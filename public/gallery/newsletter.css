@@ -1,7 +1,7 @@
 nav [aria-current]{position:relative}
 nav [aria-current]:after,.label:after{content:"";background:var(--lime);height:.24vw}
 nav [aria-current]:after{position:absolute;inset:auto 0 -.8vw}
-main{height:41.75vw;background:url(library.png) center -1.83vw/100% auto no-repeat}
+main{height:41.75vw;background:url(library.png) center -1.55vw/100% auto no-repeat}
 .intro{position:absolute;left:16.2vw;top:6.8vw;text-shadow:0 1px 8px #0007}
 .label{color:var(--lime);font-size:1vw;letter-spacing:.035em;display:flex;align-items:center;gap:1.2vw}
 .label:after{width:2.6vw}
@@ -17,14 +17,14 @@ li{font-size:.85vw;font-weight:530;letter-spacing:-.03em;gap:.55vw;padding:0 1.2
 li+li{border-left:1px solid #737477}
 li svg{stroke:var(--lime);stroke-width:1.55}
 .cover{position:absolute;inset:6% 15% 13% 59%}
-.archive{display:grid;grid-template-columns:16.2vw 25.4vw 27.4vw 1fr;padding:clamp(14px,1.2vw,22px) 1vw 3.5vw 3.1vw;border-top:1px solid #8a8c8d;background:linear-gradient(125deg,#0b1013,#161a1e,#0a0e11)}
+.archive{display:grid;grid-template-columns:16.2vw 25.4vw 27.4vw 1fr;padding:clamp(14px,1.2vw,22px) 1vw 3.5vw 3.1vw;border-top:1px solid #8a8c8d;background:#101417}
 .archive h2{font-size:2.3vw;line-height:1.03;letter-spacing:-.045em;margin:0;font-weight:810}
 .archive hr{margin:1.2vw .15vw}
 .archive p{font-size:1.08vw;font-weight:490;margin:0 .15vw;color:#e4e9fa}
 .archive button{position:relative;display:flex;align-items:start;flex-direction:column;padding:.1vw .7vw 0 12.75vw;text-align:left;height:10.6vw;font-size:1.14vw;line-height:1.23;font-weight:680}
 .archive button+button{border-left:1px solid #555b61;padding-left:14vw}
 .archive button:last-child{padding-left:14.65vw}
-.archive i{position:absolute;inset:0 auto 0 0;width:11.4vw;border-radius:.4vw;background:url(library.png) 8% bottom/auto 335%}
+.archive i{position:absolute;inset:0 auto 0 0;width:11.4vw;border-radius:.4vw;background:url(library.png) 8% bottom/auto 335% no-repeat}
 .archive button+button i{left:1.1vw;background-position:46% bottom}
 .archive button:last-child i{width:12.15vw;background-position:89% bottom}
 .archive small{font-size:.77vw;color:#bec3ce;letter-spacing:.03em;margin-bottom:.62vw;font-weight:600}
