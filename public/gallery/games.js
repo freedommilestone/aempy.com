@@ -22,7 +22,7 @@ const platforms={
 for(const k of Object.keys(platforms))$('platform').add(new Option(k,k))
 const tabs={
  all:['All games','players','overview','Browse the full catalog. Player counts are for Steam only.'],
- trend:['Trending','trend','charts','Games gaining players over the last day or week.'],
+ trend:['Trending','trend','charts','Games gaining players over the last 24 hours.'],
  breakout:['Breakouts','breakout','discovery','Growing games with fewer than 25,000 concurrent players.'],
  gem:['Hidden Gems','gem','discovery','At least 85% positive with 50–30,000 reviews.'],
  recent:['New Releases','released','store','Released within 90 days of the catalog snapshot.'],
@@ -54,11 +54,11 @@ function metrics(game){
   const [t,n]=g.history.reduce((a,b)=>Math.abs(a[0]-target)<Math.abs(b[0]-target)?a:b)
   return n&&Math.abs(t-target)<hour*.75?(players/n-1)*100:null
  }
- const day=change(24),week=change(168)
+ const day=change(24)
  const peak=time?Math.max(...g.history.filter(([t])=>time-t<=24*hour).map(x=>x[1])):null
  const reviews=(g.positive+g.negative)||null
  const rating=reviews?Math.round(1000*g.positive/reviews)/10:null
- const trend=day!=null&&week!=null?clamp(50+day*.6+week*.4):null
+ const trend=day!=null?clamp(50+day):null
  const breakout=trend!=null?clamp(trend*.75+25*Math.max(0,1-players/25000)):null
  const gem=reviews>=50?clamp(.75*rating+25*Math.max(0,1-reviews/30000)):null
  const score=trend!=null&&rating!=null?clamp(.65*rating+.35*trend):null
@@ -69,9 +69,9 @@ function metrics(game){
   found.badge=true
   save('aempy-discoveries',discoveries)
  }
- return {...g,time,players,day,week,hour:change(1),peak,reviews,rating,trend,breakout,gem,score,released,systems,badge:found?.badge,votes:votes?(votes[g.id]||0):null,low:g.low??g.price,updated:g.update?.[1],growth:g.recent&&reviews>g.recent?100*g.recent/(reviews-g.recent):null}
+ return {...g,time,players,day,hour:change(1),peak,reviews,rating,trend,breakout,gem,score,released,systems,badge:found?.badge,votes:votes?(votes[g.id]||0):null,low:g.low??g.price,updated:g.update?.[1],growth:g.recent&&reviews>g.recent?100*g.recent/(reviews-g.recent):null}
 }
-function chart(g,hours=168,large=false){
+function chart(g,hours=24,large=false){
  const points=g.history.filter(([t])=>g.time-t<=hours*hour)
  const values=points.map(x=>x[1]),low=Math.min(...values),high=Math.max(...values)
  const width=large?480:130,height=large?126:38
@@ -87,10 +87,10 @@ function image(g){
 const money=n=>n==null?'—':n===0?'Free':'$'+(n/100).toFixed(2)
 const when=n=>new Date(n*1000).toLocaleDateString('en-US',{dateStyle:'medium'})
 const duration=n=>n>0?(n/60).toFixed(1)+'h':'—'
-const columns={score:'Aempy',players:'Players',hour:'1h',day:'24h',week:'7d',peak:'24h peak',chart:'7d trend',rating:'Positive',reviews:'Reviews',recent:'New · 30d',recentRating:'30d positive',growth:'Est. growth',price:'US price',discount:'Discount',low:'Tracked low',released:'Release',wish:'Wishlist',trend:'Trending',gem:'Gem',breakout:'Breakout',votes:'Votes',minutes:'Median',updated:'Update news'}
+const columns={score:'Aempy',players:'Players',hour:'1h',day:'24h',peak:'24h peak',chart:'24h trend',rating:'Positive',reviews:'Reviews',recent:'New · 30d',recentRating:'30d positive',growth:'Est. growth',price:'US price',discount:'Discount',low:'Tracked low',released:'Release',wish:'Wishlist',trend:'Trending',gem:'Gem',breakout:'Breakout',votes:'Votes',minutes:'Median',updated:'Update news'}
 const views={
  overview:['score','players','day','rating','price','votes','chart'],
- charts:['players','hour','day','week','peak','trend','chart'],
+ charts:['players','hour','day','peak','trend','chart'],
  discovery:['score','trend','breakout','gem','players','rating','reviews'],
  reviews:['rating','reviews','recent','recentRating','growth','minutes'],
  store:['released','price','discount','low','wish','updated']
@@ -101,7 +101,7 @@ function value(g,k){
  if(k==='price')return money(g.price)+(g.discount?' <span class="sale">−'+g.discount+'%</span>':'')
  const n=g[k]
  if(n==null)return '—'
- if(['hour','day','week','growth'].includes(k))return pct(n)
+ if(['hour','day','growth'].includes(k))return pct(n)
  if(['rating','recentRating','discount'].includes(k))return n+'%'
  if(k==='score')return '<span class="score">'+n+'</span>'
  if(k==='wish')return '#'+n
@@ -118,7 +118,7 @@ function matches(g){
  if($('price').value==='free'&&!g.free)return false
  if($('platform').value&&!g.systems.includes($('platform').value))return false
  if(!({'':true,solo:g.modes.includes('Single-player'),multi:g.modes.some(m=>/multi|co-op|pvp/i.test(m)),demo:g.demo,short:g.minutes>0&&g.minutes<600,trailer:g.trailer,badge:g.badge})[$('play').value])return false
- return {all:true,saved:saved.has(g.id),up:g.day>0,down:g.day<0,trend:g.trend>50,breakout:g.players<25000&&g.trend>50,gem:g.rating>=85&&g.reviews>=50&&g.reviews<=30000,recent:g.released&&g.released<=asOf&&asOf-g.released<90*24*hour,soon:g.upcoming,top:g.reviews>=100,free:g.free&&!g.upcoming,deals:g.discount>0,wish:g.wish,community:true}[mode]
+ return {all:true,saved:saved.has(g.id),up:g.day>0,down:g.day<0,trend:g.day>0,breakout:g.players<25000&&g.day>0,gem:g.rating>=85&&g.reviews>=50&&g.reviews<=30000,recent:g.released&&g.released<=asOf&&asOf-g.released<90*24*hour,soon:g.upcoming,top:g.reviews>=100,free:g.free&&!g.upcoming,deals:g.discount>0,wish:g.wish,community:true}[mode]
 }
 function render(){
  const list=data.filter(matches)
@@ -137,8 +137,8 @@ function render(){
 function load(games){
  data=games.map(metrics)
  const most=key=>data.filter(g=>g[key]!=null&&g.players>=100).sort((a,b)=>b[key]-a[key])[0]
- const leaders=[most('players'),most('day'),most('week')]
- $('leaders').innerHTML=leaders.map((g,i)=>g?'<button title="'+esc(g.name)+'" data-game="'+g.id+'">'+image(g)+'<div><small>'+['MOST PLAYED','TOP GAINER · 24H','TOP GAINER · 7D'][i]+'</small><strong>'+esc(g.name)+'</strong>'+(i?pct(i===1?g.day:g.week):fmt(g.players)+' players')+'</div></button>':'').join('')
+ const leaders=[most('players'),most('day'),data.filter(g=>g.players>=100&&g.day!=null).sort((a,b)=>a.day-b.day)[0]]
+ $('leaders').innerHTML=leaders.map((g,i)=>g?'<button title="'+esc(g.name)+'" data-game="'+g.id+'">'+image(g)+'<div><small>'+['MOST PLAYED','TOP GAINER · 24H','BIGGEST DROP · 24H'][i]+'</small><strong>'+esc(g.name)+'</strong>'+(i?pct(g.day):fmt(g.players)+' players')+'</div></button>':'').join('')
  $('stamp').textContent='Steam · Latest sample '+date(Math.max(...data.map(g=>g.time)))
  render()
 }
@@ -209,7 +209,7 @@ function detail(g){
  <button id="vote">${voteLabel()}</button></div>
  <small id="voteMsg" role="status">${g.badge?'✦ Early discovery · you starred it before players doubled.':''}</small>
  <p>${esc(g.modes.join(' · '))}</p>
- ${g.players!=null?'<strong>'+fmt(g.players)+' players</strong>　'+pct(g.day)+' vs 24h ago<div id="period"><button data-hours="24">24H</button><button data-hours="168">7D</button></div><div id="graph"></div><small>'+date(g.time)+' · <a href="https://steamcharts.com/app/'+g.id+'" target="_blank" rel="noopener">Source ↗</a></small>':'<small>Player history unavailable</small>'}
+ ${g.players!=null?'<strong>'+fmt(g.players)+' players</strong>　'+pct(g.day)+' vs 24h ago<h3>24h trend</h3><div id="graph"></div><small>'+date(g.time)+' · <a href="https://steamcharts.com/app/'+g.id+'" target="_blank" rel="noopener">Source ↗</a></small>':'<small>Player history unavailable</small>'}
  <div class="stats">${stats}</div>
  <details><summary>Reviews &amp; player feedback</summary>
  <p>${g.recentRating!=null?g.recentRating+'% positive over the last 30 days. ':''}${esc(recap(g))}</p>
@@ -271,14 +271,12 @@ function detail(g){
   graph.onpointermove=e=>{
    const bounds=graph.getBoundingClientRect()
    const target=g.time-(1-(e.clientX-bounds.left)/bounds.width)*h*hour
-   const [time,count]=g.history.reduce((a,b)=>Math.abs(a[0]-target)<Math.abs(b[0]-target)?a:b)
+   const [time,count]=g.history.filter(([t])=>g.time-t<=h*hour).reduce((a,b)=>Math.abs(a[0]-target)<Math.abs(b[0]-target)?a:b)
    label.textContent=date(time)+' · '+fmt(count)+' players'
   }
   graph.onpointerleave=()=>label.textContent=range
-  document.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hours===h))
  }
- $('period').onclick=e=>{if(e.target.dataset.hours)plot(+e.target.dataset.hours)}
- plot(168)
+ plot(24)
  panel.scrollTop=0
 }
 const filters=['query','genre','price','platform','play']
@@ -323,7 +321,7 @@ $('view').onchange=()=>{
 }
 $('method').onclick=()=>show(`<h2>How scores work</h2>
 <p>Scores use a 0–100 scale, rounded and capped. A dash means data is missing.</p>
-<p>Trending starts at 50 and adds 60% of the daily player change and 40% of the weekly change, in percentage points. Aempy combines 65% positive review share and 35% Trending.</p>
+<p>Trending starts at 50 and adds the percentage change in players over the last 24 hours. Aempy combines 65% positive review share and 35% Trending.</p>
 <p>Breakout uses 75% Trending plus up to 25 points for a smaller audience, falling linearly to zero bonus at 25,000 players. Gem uses 75% positive review share with the same bonus falling to zero at 30,000 reviews. It requires 50 reviews.</p>
 <p>Estimated review growth divides Steam’s last 30 days of reviews by the SteamSpy total minus those recent reviews. Sources count reviews differently. Median hours are SteamSpy playtime estimates, not completion times. Update news is the latest matching announcement in the sample.</p>
 <p>Recommendations count once per browser profile and can be withdrawn. Stars stay on this device. Star a game below 25,000 players and return after it doubles to at least 100 to earn ✦. Clearing browser data resets your watchlist and badges.</p>`)
