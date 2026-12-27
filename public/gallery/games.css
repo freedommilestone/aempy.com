@@ -85,3 +85,51 @@ td{height:57px}
 #graph .trend{cursor:crosshair}
 #leaders strong{font-size:clamp(17px,1.32vw,23px);max-width:83%}
 @media(max-width:650px){.filters:after{content:"Swipe table for more stats →";color:var(--muted);font-size:11px;width:100%}}
+.bar{display:block}
+.modes{display:flex;flex-wrap:wrap;justify-content:start;gap:0 19px;border-bottom:1px solid var(--line)}
+.modes button{font-size:13px;flex:none}
+#guide,.actions,.stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#guide{justify-content:space-between;margin:14px 0;color:var(--muted);font-size:13px}
+#method,.score,.profile a:not(.store){color:var(--lime)}
+#method,#clear{letter-spacing:0}
+#clear{color:#b8c0c6;padding:8px}
+.filters{flex-wrap:wrap}
+.filters input{flex:1;min-width:205px}
+select{max-width:155px}
+#view{max-width:178px;border-color:#879750}
+.sale{display:inline-block;font-size:11px;background:#253b24;color:var(--lime);padding:3px 5px;border-radius:5px}
+.sources{color:var(--muted);font-size:12px}
+dialog:has(.profile){width:min(620px,96vw);max-height:92svh;padding:24px}
+.close{z-index:2;box-shadow:0 0 0 1px #9996}
+#photos img,.profile video{width:100%;aspect-ratio:16/9;object-fit:contain;background:#090b0d;border-radius:10px}
+.actions{margin:8px 0;font-size:14px}
+.actions button{border:1px solid #444d56;font-size:14px;text-align:center;min-width:36px;min-height:34px}
+.actions a:last-child,#vote{margin-left:auto}
+#vote{color:var(--lime)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#32393d;border:1px solid #32393d;border-radius:10px;overflow:hidden;margin:18px 0;font-size:14px;align-items:stretch}
+.stats div{background:#101418;padding:12px}
+.stats small{display:block;margin-bottom:5px}
+.profile details{border-top:1px solid #343b43;padding:14px 0;font-size:14px}
+summary{cursor:pointer;font-weight:650}
+.profile .similar{display:flex;align-items:center;gap:12px;width:100%;margin:5px 0;font-size:14px}
+.similar img{width:88px;border-radius:5px}
+@media(max-width:760px){
+.modes{gap:0 14px}
+.modes button{padding:7px 0;font-size:12px}
+.filters input{flex-basis:100%}
+.filters select,#view{min-width:40%;max-width:49%;font-size:12px;padding:0 6px}
+#guide{font-size:12px}
+dialog:has(.profile){padding:16px}
+.stats div{padding:9px 6px;font-size:12px}
+.stats small{font-size:10px}
+.actions{gap:6px;font-size:12px}
+}
+#leaders button:before{background:linear-gradient(90deg,#171c21 35%,#171c21ed 48%,#12182070 82%,transparent)}
+@media(max-width:760px){
+.modes{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;scrollbar-color:#505b63 transparent}
+#guide{margin:10px 0}
+#context{font-size:11px}
+#leaders button{padding:14px}
+.filters{gap:6px}
+.filters input,.filters select{height:36px}
+}

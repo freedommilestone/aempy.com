@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import games from "./data.json";
+import catalog from "./catalog.json";
+import original from "./data.json";
+const games=catalog.games.map(g=>({...g,history:original.find(x=>x.id===g.id)?.history??g.history}));
 
 export const dynamic = "force-static";
 export async function GET() {
@@ -10,7 +12,7 @@ export async function GET() {
     .replace("location.reload()", "location.href='/'")
     .replace("browse('Search')","document.getElementById('query').focus()")
     .replace(">Games<",' aria-current="page">Games<');
-  return new Response(page.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify(games).replaceAll("<","\\u003c")), {
+  return new Response(page.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify({asOf:catalog.asOf,games}).replaceAll("<","\\u003c")), {
     headers:{"Content-Type":"text/html; charset=utf-8"}
   });
 }

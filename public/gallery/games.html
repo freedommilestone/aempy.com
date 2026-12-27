@@ -11,17 +11,23 @@
 <div class="heading"><h1>Game Scanner<span>.</span></h1><div id="stamp"></div></div>
 <div id="leaders"></div>
 <div class="bar">
-<div class="modes"><button data-mode="all">All games</button><button data-mode="up">Gainers</button><button data-mode="down">Losers</button><button data-mode="saved">☆ Watchlist <span id="savedCount"></span></button></div>
+<div class="modes" id="tabs"></div>
+<div id="guide"><div id="context"></div><button id="method">How scores work ⓘ</button></div>
 <div class="filters">
 <input type="search" id="query" aria-label="Search games or studios" placeholder="Search games or studios">
 <select id="genre" aria-label="Genre"><option value="">All genres</option></select>
 <select id="price" aria-label="Price"><option value="">All prices</option><option value="free">Free to play</option><option value="paid">Paid</option></select>
+<select id="platform" aria-label="Platform"><option value="">All platforms</option></select>
+<select id="play" aria-label="Features"><option value="">Any feature</option><option value="multi">Multiplayer</option><option value="solo">Single-player</option><option value="demo">Free demo</option><option value="short">Under 10h median</option><option value="trailer">Has trailer</option><option value="badge">My badges</option></select>
+<select id="view" aria-label="Table view"><option value="overview">Overview</option><option value="charts">Player charts</option><option value="discovery">Discovery scores</option><option value="reviews">Reviews</option><option value="store">Store data</option></select>
+<button id="clear">Reset</button>
 </div></div>
 <div class="grid"><table>
-<thead><tr><th>☆</th><th>#</th><th><button data-key="name">Game</button></th><th><button data-key="players">Players</button></th><th><button data-key="hour">1h</button></th><th><button data-key="day">24h</button></th><th><button data-key="week">7d</button></th><th><button data-key="peak">24h peak</button></th><th>7d trend</th></tr></thead>
+<thead id="columns"></thead>
 <tbody id="rows"></tbody></table></div>
 <div id="empty" hidden>No matching games. <button id="reset">Show all games</button></div>
 <div class="note"><div id="total" aria-live="polite"></div>Steam concurrent players · Changes compare sampled counts · <a href="https://steamcharts.com/" target="_blank" rel="noopener">Steam Charts ↗</a></div>
+<div class="sources">US Steam prices · <a href="https://steamspy.com/">SteamSpy</a> estimates · Catalog and review snapshot <time id="asOf"></time>. Other platform listings are curated and partial.</div>
 </main>
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
 <script id="snapshot" type="application/json"><!--games--></script>

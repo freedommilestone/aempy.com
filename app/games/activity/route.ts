@@ -1,12 +1,14 @@
-import games from "../data.json";
+import original from "../data.json";
+import catalog from "../catalog.json";
+const games=[...original,...catalog.games.filter(g=>g.history.length>1)];
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 45;
 
 export async function GET() {
   const results = [];
-  for (let i = 0; i < games.length; i += 6) {
-    results.push(...await Promise.all(games.slice(i, i+6).map(async game => {
+  for (let i = 0; i < games.length; i += 9) {
+    results.push(...await Promise.all(games.slice(i, i+9).map(async game => {
       try {
         const response = await fetch(`https://steamcharts.com/app/${game.id}/chart-data.json`, {
           next: {revalidate: 3600}, signal: AbortSignal.timeout(2800)
@@ -20,5 +22,5 @@ export async function GET() {
       return game;
     })));
   }
-  return Response.json(results,{headers:{"Cache-Control":"public, s-maxage=3600, stale-while-revalidate=86400"}});
+  return Response.json(results.map(({id,history})=>({id,history})),{headers:{"Cache-Control":"public, s-maxage=3600, stale-while-revalidate=86400"}});
 }
