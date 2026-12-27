@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta name="description" content="Browse AI tools, indie games and creator stories in the Aempy gallery.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aempy — Discover the next generation of creators</title>
+<link rel="stylesheet" href="/gallery/style.css">
+<header>
+<button class="brand" onclick="location.reload()">aempy<span>.</span></button>
+<nav><button onclick="browse('Discover')">Discover</button><button onclick="browse('AI Tools')">AI Tools</button><button onclick="browse('Indie Games')">Indie Games</button><button onclick="browse('Creator Spotlight')">Creator Spotlight</button><button onclick="newsletter()">Newsletter</button></nav>
+<button class="search" aria-label="Search" onclick="browse('Search')"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="M16 16l6 6"/></svg></button>
+<button class="fill" onclick="newsletter()">Subscribe</button>
+<button class="outline" onclick="sponsor()">Sponsor</button>
+<button class="menu" aria-label="Menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+</header>
+<main>
+<section>
+<h1>Discover the<br>next generation<br>of creators.</h1>
+<p>AI tools, indie games, and the<br>people building them.</p>
+<hr>
+<form><input type="email" required placeholder="Enter your email" aria-label="Email address"><button class="fill">Subscribe</button></form>
+<button class="outline exhibit" onclick="sponsor()"><svg viewBox="0 0 28 26"><path d="M1 6L14 1l13 5H1ZM3 8h22M3 22h22M1 24h26M6 9v12M11 9v12M17 9v12M22 9v12"/></svg>Sponsor an exhibit <b>→</b></button>
+</section>
+<div id="hall"><button class="card"></button><button class="card"></button><button class="card"></button></div>
+</main>
+<footer><button aria-label="Previous story" onclick="moveToStory(active-1)">❮</button>Featured stories<div id="track"></div><button aria-label="Next story" onclick="moveToStory(active+1)">❯</button></footer>
+<dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
+<script src="/gallery/app.js"></script>
+</html>
