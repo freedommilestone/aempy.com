@@ -12,32 +12,67 @@ const picks=[
  ['JldMvQMO_5U','Elden Ring','Gameplay preview','BANDAI NAMCO Europe','Gameplay','battle']
 ].map(([id,game,title,channel,category,art])=>({id,game,title,channel,category,art:'/gallery/clips/'+art+'.webp'}))
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
-let posts=[],selected='All',featured=0,saved=new Set(),current=null
-try{saved=new Set(JSON.parse(localStorage.getItem('aempy-videos')||'[]'))}catch{}
-function feature(n){
- featured=(n+3)%3
- const v=picks[featured]
- $('heroArt').src=v.art
- $("headline").textContent=v.game.replace("Redemption 2","Redemption\u00a02")
- $('subtitle').textContent=v.title+' · '+v.channel
- $('dots').innerHTML=picks.slice(0,3).map((v,i)=>'<button aria-label="'+v.game+'" aria-current="'+(i===featured)+'" data-step="'+i+'"></button>').join('')
+const paths={
+ all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
+ following:'M14 21v-2a6 6 0 0 0-12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M15 11l2 2 5-5',
+ community:'M16 21v-2a6 6 0 0 0-6-6H8a6 6 0 0 0-6 6v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 4 0 7M18 14q4 1 4 7',
+ picks:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',
+ saved:'M5 3h14v18l-7-5-7 5z',
+ liked:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z',
+ mine:'M2 4h20v16H2zM10 9v6l5-3z',
+ link:'M9 15 15 9M10 6l2-2a5.65 5.65 0 0 1 8 8l-2 2M14 18l-2 2a5.65 5.65 0 0 1-8-8l2-2',
+ list:'M3 4h18v6H3zM3 14h18v6H3z',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
 }
-function videos(){return [...posts,...[...picks.slice(1),picks[0]].filter(v=>!posts.some(p=>p.id===v.id))]}
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+const labels={all:'For you',following:'Following',community:'Community',picks:'Aempy picks',saved:'Saved',liked:'Liked videos',mine:'My posts'}
+const sets={}
+for(const name of ['videos','following','liked']){
+ sets[name]=new Set()
+ try{sets[name]=new Set(JSON.parse(localStorage.getItem('aempy-'+name)||'[]'))}catch{}
+}
+let posts=[],selected='All',source='all',layout='list',current=null,channel='',playing=''
+const videos=()=>[...posts,...[...picks.slice(1),picks[0]].filter(v=>!posts.some(p=>p.id===v.id))]
+const find=id=>videos().find(v=>v.id===id)
+const avatar=v=>'<span class="avatar" style="--h:'+((v.channel.charCodeAt(0)*17+v.channel.length*53)%360)+'">'+esc(v.channel.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span>'
+function follow(v){
+ const on=sets.following.has(v.channel)
+ return '<button class="follow" data-toggle="following" data-id="'+v.id+'" aria-pressed="'+on+'">'+(on?'Following':'+ Follow')+'</button>'
+}
+function person(v,extra=false){
+ return '<div class="person"><button data-channel="'+v.id+'">'+avatar(v)+'<strong>'+esc(v.channel)+'</strong></button>'+(extra?follow(v):'')+'</div>'
+}
+function thumbnail(v){
+ return `<button class="thumb" data-start="${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></button>`
+}
+function item(v){
+ const buttons=[['liked','liked','Like'],['videos','saved','Save']].map(([name,k,text])=>{
+  const on=sets[name].has(v.id)
+  return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}">${icon(k)}${on?text+'d':text}</button>`
+ }).join('')
+ return `<div class="clip">
+ <div class="author"><button data-channel="${v.id}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></button>${follow(v)}</div>
+ <button class="title" data-play="${v.id}">${esc(v.title)}</button>
+ <div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
+ <div class="tools">${buttons}<button data-link="${v.id}">${icon('link')}Share</button><button data-play="${v.id}" aria-label="Video details and options">•••</button></div></div>`
+}
 function render(){
- const q=$('videoSearch').value.toLowerCase().trim()
+ playing=''
+ const q=$('videoSearch').value.trim().toLowerCase()
+ const items=videos()
+ $('heading').textContent=channel||labels[source]
+ $('sections').innerHTML=Object.entries(labels).map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&k===source)+'">'+icon(k)+label+'</button>').join('')
+ updatePeople()
+ $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
  $('categories').innerHTML=['All',...topics].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const filtered=videos().filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&
- ({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:saved.has(v.id)})[$('source').value])
- $('videos').innerHTML=filtered.map(v=>`<div class="clip">
- <button class="tile" data-play="${v.id}"><div class="thumb"><img loading="lazy" alt="" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}"><em>${v.category}</em><b>▶</b></div>
- ${esc(v.art?v.game+' · '+v.title:v.title)}
- <small>${esc(v.channel)} · ${v.art?'Aempy pick':esc(v.game)+' · '+new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></button>
- <button class="save" aria-label="Save ${esc(v.title)}" data-bookmark="${v.id}" aria-pressed="${saved.has(v.id)}">${saved.has(v.id)?'★':'☆'}</button></div>`).join('')||
- '<div class="empty">No videos in this view yet.<button class="primary share">Share a video</button><button id="resetFeed">Show all videos</button></div>'
+ const filtered=items.filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&(!channel||channel===v.channel)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),following:sets.following.has(v.channel)})[source])
+ $('videos').className=layout
+ $('videos').innerHTML=filtered.map(item).join('')||'<div class="empty">'+(source==='following'&&!sets.following.size?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
 }
-function reset(){
+function reset(next='all',name=''){
  $('videoSearch').value=''
- $('source').value='all'
+ source=next
+ channel=name
  selected='All'
  render()
 }
@@ -100,27 +135,57 @@ panel.addEventListener('close',()=>{
  content.replaceChildren()
  if(current){history.replaceState(null,'','/');current=null}
 })
-$('watch').onclick=()=>play(picks[featured])
-$('next').onclick=()=>feature(featured+1)
-$('previous').onclick=()=>feature(featured-1)
+function stopPlayback(){
+ if(playing&&$('slot-'+playing))$('slot-'+playing).innerHTML=thumbnail(find(playing))
+ playing=''
+}
 $('videoSearch').oninput=render
-$('source').onchange=render
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
- if(btn.classList.contains('share'))share()
- if(btn.id==='resetFeed')reset()
- if(d.step)feature(+d.step)
+ if(btn.classList.contains('share')){stopPlayback();share()}
+ if(d.section){reset(d.section);window.scrollTo(0,0)}
+ if(d.channel){reset('all',find(d.channel).channel);window.scrollTo(0,0)}
+ if(d.layout){layout=d.layout;render()}
  if(d.type){selected=d.type;render()}
- if(d.play)play(videos().find(v=>v.id===d.play))
- if(d.bookmark){
-  saved.has(d.bookmark)?saved.delete(d.bookmark):saved.add(d.bookmark)
-  try{localStorage.setItem('aempy-videos',JSON.stringify([...saved]))}catch{}
-  render()
+ if(d.play){stopPlayback();play(find(d.play))}
+ if(d.start){
+  stopPlayback()
+  playing=d.start
+  $('slot-'+playing).innerHTML='<iframe title="Video player" src="https://www.youtube-nocookie.com/embed/'+playing+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+playing+'">Open on YouTube ↗</a>'
+ }
+ if(d.link){
+  const url=location.origin+'/?video='+d.link
+  try{
+   await navigator.clipboard.writeText(url)
+   btn.textContent='Copied!'
+   setTimeout(()=>btn.innerHTML=icon('link')+'Share',1800)
+  }catch{window.prompt('Copy video link',url)}
+ }
+ if(d.toggle){
+  const set=sets[d.toggle]
+  const value=d.toggle==='following'?find(d.id).channel:d.id
+  set.has(value)?set.delete(value):set.add(value)
+  try{localStorage.setItem('aempy-'+d.toggle,JSON.stringify([...set]))}catch{}
+  if(source===d.toggle||source==='saved'&&d.toggle==='videos')render()
+  else{
+   document.querySelectorAll('[data-toggle="'+d.toggle+'"]').forEach(b=>{
+    if((d.toggle==='following'?find(b.dataset.id).channel:b.dataset.id)!==value)return
+    const on=set.has(value)
+    b.setAttribute('aria-pressed',on)
+    b.innerHTML=d.toggle==='following'?(on?'Following':'+ Follow'):icon(d.toggle==='videos'?'saved':'liked')+(d.toggle==='videos'?'Save':'Like')+(on?'d':'')
+   })
+   if(d.toggle==='following')updatePeople()
+  }
  }
 })
-feature(0)
+function updatePeople(){
+ const unique=[...new Map(videos().map(v=>[v.channel,v])).values()]
+ $('channels').innerHTML=unique.filter(v=>sets.following.has(v.channel)).map(v=>person(v)).join('')||'<small>Follow channels to see their videos here.</small>'
+ $('suggestions').innerHTML=unique.filter(v=>!sets.following.has(v.channel)).slice(0,4).map(v=>person(v,true)).join('')||'<small>You follow every channel.</small>'
+}
+$('games').innerHTML=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']].map(([id,name,genre])=>'<a href="/games?q='+encodeURIComponent(name)+'"><img alt="" src="/gallery/games/'+id+'.jpg"><div>'+name+'<small>'+genre+'</small></div></a>').join('')
 render()
 async function init(){
  const id=new URLSearchParams(location.search).get('video')
@@ -128,8 +193,7 @@ async function init(){
   const r=await fetch('/videos')
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(!$('status').textContent)posts=incoming
-  render()
+  if(!$('status').textContent&&incoming.length){posts=incoming;render()}
  }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
  if(id&&!panel.open)play(videos().find(v=>v.id===id))
 }

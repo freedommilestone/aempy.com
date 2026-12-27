@@ -327,6 +327,7 @@ $('method').onclick=()=>show(`<h2>How scores work</h2>
 <p>Recommendations count once per browser profile and can be withdrawn. Stars stay on this device. Star a game below 25,000 players and return after it doubles to at least 100 to earn ✦. Clearing browser data resets your watchlist and badges.</p>`)
 for(const genre of [...new Set(games.flatMap(g=>g.genres))].sort())if(genre!=='Free To Play')$('genre').add(new Option(genre,genre))
 for(const id of filters)$(id).oninput=render
+$('query').value=new URLSearchParams(location.search).get('q')||''
 load(games)
 async function refresh(endpoint){
  try{

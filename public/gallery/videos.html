@@ -8,21 +8,24 @@
 <link rel="stylesheet" href="/gallery/videos.css">
 <!--header-->
 <main>
-<div id="feature">
-<img id="heroArt" alt="" src="/gallery/clips/red.webp" fetchpriority="high">
-<div class="featureText">
-<div class="tag"><i></i> AEMPY PICKS</div>
-<h1 id="headline">Red Dead Redemption 2</h1>
-<div id="subtitle">Combat &amp; open world free roam · DKGames</div>
-<div class="actions"><button class="primary" id="watch">▶　Watch now</button><button class="secondary share">＋　Share video</button></div>
-</div>
-<div class="steps"><button id="previous" aria-label="Previous featured video">‹</button><div id="dots"></div><button id="next" aria-label="Next featured video">›</button></div>
-</div>
-<div class="feed">
-<div class="row"><h2>Gaming videos<span>.</span></h2><input id="videoSearch" type="search" placeholder="Search videos, games or channels" aria-label="Search videos, games or channels"></div>
-<div class="row filters"><div id="categories"></div><select id="source" aria-label="Video source"><option value="all">All videos</option><option value="community">Community</option><option value="picks">Aempy picks</option><option value="mine">My posts</option><option value="saved">Saved</option></select></div>
+<aside id="rail">
+<div id="sections"></div>
+<button class="primary share">＋　Share video</button>
+<div class="sideTitle">Following</div>
+<div id="channels"></div>
+</aside>
+<div class="stream">
+<div class="bar"><h1 id="heading">For you</h1><div id="layouts"></div></div>
+<button class="composer share"><span class="avatar">＋</span>Share a gaming moment…<svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg></button>
+<div id="categories"></div>
 <div id="status" role="status"></div><div id="videos"></div>
 </div>
+<aside id="right">
+<div class="lookup"><input id="videoSearch" type="search" placeholder="Search videos, games, channels" aria-label="Search videos, games or channels"></div>
+<div class="box"><h2>Popular games</h2><div id="games"></div><a href="/games">Game Scanner　→</a></div>
+<div class="box"><h2>Channels to follow</h2><div id="suggestions"></div></div>
+<small>Follows, likes and saves stay on this browser.</small>
+</aside>
 </main>
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
 <script src="/gallery/app.js"></script>
