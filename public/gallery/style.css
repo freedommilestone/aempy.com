@@ -75,3 +75,6 @@ nav{gap:2.85vw}
 .exhibit{gap:.65vw}
 }
 article a{color:var(--lime)}
+
+nav a{color:inherit;text-decoration:none;letter-spacing:-.045em}
+nav a:hover{color:var(--lime)}
