@@ -14,6 +14,7 @@ function show(html){
  panel.showModal()
 }
 function read(i){
+ if(i===0){location.href='/articles/ai-tools-for-indie-game-developers';return}
  const [title,category,body]=stories[i]
  show('<span>'+category+'</span><h2>'+title.replaceAll('|',' ')+'</h2><p>'+body+'</p><button onclick="browse(\''+category+'\')">More in '+category+' →</button>')
 }

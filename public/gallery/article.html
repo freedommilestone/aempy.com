@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5 AI tools every indie game developer should know | Aempy</title>
+<link rel="stylesheet" href="/gallery/style.css">
+<link rel="stylesheet" href="/gallery/article.css">
+<!--header-->
+<main>
+<div class="story">
+<div class="topic">AI &amp; GAME DEVELOPMENT</div>
+<h1>5 AI tools every indie game developer should know</h1>
+<div class="by"><img src="/gallery/story/jake.webp" alt=""><strong>Jake Zheng</strong><div>8 min read</div>Jan 16, 2025</div>
+<img class="scene" src="/gallery/story/village.webp" alt="An adventurer crosses a stone bridge in a village beside a waterfall">
+<p>AI is quickly becoming a practical co-creator for indie game developers — from generating game art and animations to speeding up level design, writing, and testing. In this guide, we’ll break down 5 standout AI tools that can help you build better games, work faster, and keep your creative momentum, even with a small team.</p>
+<details><summary>Read the full guide</summary>
+<h3>1. ChatGPT for quest design</h3>
+<p>Imagine the player reaches the village after the mill closes. The quest requires a bag of flour. What happens if the player already sold it? Give ChatGPT the quest flags, inventory rules and possible entrances. Ask for a table of ways to reach the baker without the flour. Walk each path in your build and decide which ones deserve a new line of dialogue.</p>
+<h3>2. Adobe Firefly for lighting studies</h3>
+<p>Use a screenshot of your own level as a reference. Try dawn, high noon and a stormy dusk, keeping the camera fixed. Shrink the results to thumbnail size. If the bridge disappears into the river in two versions, adjust the contrast in the game before spending time on detailed textures.</p>
+<h3>3. Cascadeur for character animation</h3>
+<p>Block out a jump across a broken bridge. Set the takeoff, apex and landing poses, then use AutoPhysics to check the arc. Review the result from the gameplay camera. A convincing landing can still feel sluggish if it locks movement for too long. Test the clip alongside the actual controller.</p>
+<h3>4. GitHub Copilot for regression tests</h3>
+<p>After fixing a bug where the baker rewards a player twice, ask Copilot to draft tests for repeated conversations, reloading a save and leaving the area mid-dialogue. Run each test against the old code first. A test that passes before the fix may be missing the bug entirely.</p>
+<h3>5. Whisper for playtest notes</h3>
+<p>With permission, transcribe a recorded playtest and search for phrases like “I thought” and “where do I go?” Watch the moments just before each question. If three players miss the same turn, move the lantern at the corner and run another session before adding a tutorial.</p>
+<p>Pick one recurring task for your next build. Compare the time you save with the time you spend reviewing and correcting the output. Check licensing and privacy terms before uploading assets or shipping generated work.</p>
+</details>
+<div class="tabs"><h2>Comments &amp; promotions</h2><button aria-pressed="true" onclick="sortPosts(false)">Top sponsors</button><button aria-pressed="false" onclick="sortPosts(true)">Most recent</button></div>
+<div id="posts">
+<div class="post"><img src="/gallery/story/tower.webp" alt=""><div><strong>PixelForge AI</strong> <small>Sample sponsor · $50</small><p>We built PixelForge AI to help indie devs create production-ready game assets in minutes — from characters and environment props to full tile sets, with a style that actually fits your game. Used by our own team on our current indie project!</p><button onclick="show('<h2>PixelForge AI</h2><p>This sample promotion shows how a featured asset pack will appear.</p>')">Explore tool →</button></div><div class="pack">PixelForge AI<sup>AI GAME ASSET PACK</sup></div></div>
+<div class="post"><img src="/gallery/story/fox.webp" alt=""><div><strong>Foxwood Games</strong> <small>Sample sponsor · $15</small><p>The AI level design workflow in this article is a game-changer. We used a similar setup to prototype biomes for our upcoming cozy adventure, and it cut our iteration time by more than half.</p></div></div>
+</div>
+<button class="pay" onclick="show('<h2>Paid comments</h2><p>Comments start at $1. Checkout is not available yet.</p>')">✎　Pay to comment · from $1 <b>➤</b></button>
+</div>
+<aside>
+<div class="promo"><h2>Promote your<br>project <svg viewBox="0 0 64 30"><path d="M3 10Q60 -5 24 12L2 28Q34 12 62 9"/></svg></h2>
+<p>Get your game, tool, or creative project featured in this article and reach an engaged audience of indie developers, AI creators, and game makers.</p>
+Sponsorships from <span>$15</span>
+<button class="fill" onclick="sponsor()">Sponsor this article　→</button></div>
+<h2>More from Aempy</h2>
+<button class="related" onclick="previewStory(this,0)"><img src="/gallery/story/hero.webp" alt=""><div><span>CREATOR SPOTLIGHT</span>How a solo dev used AI to ship a stunning indie RPG</div></button>
+<button class="related" onclick="previewStory(this,1)"><img src="/gallery/story/cabin.webp" alt=""><div><span>INDIE GAMES</span>10 upcoming indie games from small teams to watch in 2025</div></button>
+<button class="related" onclick="previewStory(this,2)"><img src="/gallery/story/dev.webp" alt=""><div><span>AI TOOLS</span>The best AI creative tools for game developers right now</div></button>
+</aside>
+</main>
+<dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
+<script src="/gallery/app.js"></script>
+<script>
+function previewStory(button,index){
+ const excerpts=[
+  'A solo RPG developer can use a language model to check dialogue against a quest log. Start by listing what each character knows, then flag lines that reveal a secret before the player discovers it.',
+  'A look back at the 2025 indie calendar, from Citizen Sleeper 2 and Keep Driving to Blue Prince, Wanderstop, Despelote, Sword of the Sea, Baby Steps, Hollow Knight: Silksong, Ball x Pit and The Drifter.',
+  'To test a level before committing to final art, try Firefly for lighting ideas, Cascadeur for a jump animation and Whisper for transcribing playtest notes. The five-tool guide on this page covers each workflow.'
+ ]
+ show('<span>Story preview</span><h2>'+button.querySelector('div').lastChild.textContent+'</h2><p>'+excerpts[index]+'</p>')
+}
+function sortPosts(recent){
+ document.querySelectorAll('.tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',Boolean(i)===recent))
+ document.getElementById('posts').classList.toggle('recent',recent)
+}
+</script>
+</html>
