@@ -78,3 +78,4 @@ article a{color:var(--lime)}
 
 nav a{color:inherit;text-decoration:none;letter-spacing:-.045em}
 nav a:hover{color:var(--lime)}
+nav a[aria-current="page"]{color:var(--lime)}
