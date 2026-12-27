@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Scanner — Steam player charts | Aempy</title>
+<meta name="description" content="Explore Steam player counts, rising games and seven-day trends. Compare genres and save your own watchlist.">
+<link rel="stylesheet" href="/gallery/style.css">
+<link rel="stylesheet" href="/gallery/games.css">
+<!--header-->
+<main>
+<div class="heading"><h1>Game Scanner<span>.</span></h1><div id="stamp"></div></div>
+<div id="leaders"></div>
+<div class="bar">
+<div class="modes"><button data-mode="all">All games</button><button data-mode="up">Gainers</button><button data-mode="down">Losers</button><button data-mode="saved">☆ Watchlist <span id="savedCount"></span></button></div>
+<div class="filters">
+<input type="search" id="query" aria-label="Search games or studios" placeholder="Search games or studios">
+<select id="genre" aria-label="Genre"><option value="">All genres</option></select>
+<select id="price" aria-label="Price"><option value="">All prices</option><option value="free">Free to play</option><option value="paid">Paid</option></select>
+</div></div>
+<div class="grid"><table>
+<thead><tr><th>☆</th><th>#</th><th><button data-key="name">Game</button></th><th><button data-key="players">Players</button></th><th><button data-key="hour">1h</button></th><th><button data-key="day">24h</button></th><th><button data-key="week">7d</button></th><th><button data-key="peak">24h peak</button></th><th>7d trend</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div id="empty" hidden>No matching games. <button id="reset">Show all games</button></div>
+<div class="note"><div id="total" aria-live="polite"></div>Steam concurrent players · Changes compare sampled counts · <a href="https://steamcharts.com/" target="_blank" rel="noopener">Steam Charts ↗</a></div>
+</main>
+<dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
+<script id="snapshot" type="application/json"><!--games--></script>
+<script src="/gallery/app.js"></script>
+<script src="/gallery/games.js"></script>
+</html>
