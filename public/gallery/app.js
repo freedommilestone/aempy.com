@@ -30,14 +30,27 @@ function browse(category){
  input.oninput=filter
  filter()
 }
-function newsletter(){show('<h2>Subscribe to Aempy</h2><p>Newsletter signups aren’t open yet. Your email has not been saved.</p>')}
+const emailField=document.querySelector('#email')
+function newsletter(focus=false){
+ if(!emailField){
+  location.href='/newsletter'+(focus?'#email':'')
+  return
+ }
+ document.querySelector('nav').classList.remove('open')
+ emailField.focus()
+}
 function sponsor(){show('<h2>Sponsor an exhibit</h2><p>Sponsorship requests aren’t open yet.</p>')}
 document.addEventListener('submit',event=>{
  event.preventDefault()
- newsletter()
+ if(!emailField){
+  try {sessionStorage.setItem('newsletterDraft',event.target.querySelector('input').value)} catch {}
+  newsletter(true)
+  return
+ }
+ show('<h2>Signups open soon</h2><p>Your address hasn’t been saved. You can read the sample issues below.</p>')
 })
 if(location.hash==='#waitlist') location.replace('/studio#waitlist')
-stories.forEach(([title],i)=>{
+if(document.getElementById("track")) stories.forEach(([title],i)=>{
  const dot=document.createElement('button')
  dot.ariaLabel=title.replaceAll('|',' ')
  dot.onclick=()=>moveToStory(i)
@@ -56,4 +69,4 @@ function moveToStory(i){
  card.style.color=i!==0&&j===active%3?'var(--lime)':''
  })
 }
-moveToStory(0)
+if(document.getElementById("track")) moveToStory(0)
