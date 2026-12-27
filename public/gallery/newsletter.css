@@ -1,7 +1,7 @@
 nav [aria-current]{position:relative}
 nav [aria-current]:after,.label:after{content:"";background:var(--lime);height:.24vw}
 nav [aria-current]:after{position:absolute;inset:auto 0 -.8vw}
-main{height:41.75vw;background:url(library.png) center -1.55vw/100% auto no-repeat}
+main{height:auto;aspect-ratio:1585/660;background:url(newsletter-hero.png) center/cover no-repeat}
 .intro{position:absolute;left:16.2vw;top:6.8vw;text-shadow:0 1px 8px #0007}
 .label{color:var(--lime);font-size:1vw;letter-spacing:.035em;display:flex;align-items:center;gap:1.2vw}
 .label:after{width:2.6vw}
@@ -17,21 +17,17 @@ li{font-size:.85vw;font-weight:530;letter-spacing:-.03em;gap:.55vw;padding:0 1.2
 li+li{border-left:1px solid #737477}
 li svg{stroke:var(--lime);stroke-width:1.55}
 .cover{position:absolute;inset:6% 15% 13% 59%}
-.archive{display:grid;grid-template-columns:16.2vw 25.4vw 27.4vw 1fr;padding:clamp(14px,1.2vw,22px) 1vw 3.5vw 3.1vw;border-top:1px solid #8a8c8d;background:#101417}
+.archive{display:grid;grid-template-columns:19vw repeat(3,1fr);padding:clamp(14px,1.2vw,22px) 3.1vw 2vw 3.1vw;border-top:1px solid #8a8c8d;background:#101417}
 .archive h2{font-size:2.3vw;line-height:1.03;letter-spacing:-.045em;margin:0;font-weight:810}
 .archive hr{margin:1.2vw .15vw}
 .archive p{font-size:1.08vw;font-weight:490;margin:0 .15vw;color:#e4e9fa}
-.archive button{position:relative;display:flex;align-items:start;flex-direction:column;padding:.1vw .7vw 0 12.75vw;text-align:left;height:10.6vw;font-size:1.14vw;line-height:1.23;font-weight:680}
-.archive button+button{border-left:1px solid #555b61;padding-left:14vw}
-.archive button:last-child{padding-left:14.65vw}
-.archive i{position:absolute;inset:0 auto 0 0;width:11.4vw;border-radius:.4vw;background:url(library.png) 8% bottom/auto 335% no-repeat}
-.archive button+button i{left:1.1vw;background-position:46% bottom}
-.archive button:last-child i{width:12.15vw;background-position:89% bottom}
+.archive button{position:relative;display:flex;align-items:start;flex-direction:column;padding:.1vw 2vw 0;text-align:left;height:10.6vw;font-size:1.32vw;line-height:1.23;font-weight:680}
+.archive button{border-left:1px solid #555b61}
 .archive small{font-size:.77vw;color:#bec3ce;letter-spacing:.03em;margin-bottom:.62vw;font-weight:600}
 .archive span{position:absolute;bottom:1.6vw;font-size:1.04vw}
 .archive button:hover span{text-decoration:underline}
 @media(max-width:900px),(max-aspect-ratio:6/5){
-main{height:auto;background:none}
+main{height:auto;aspect-ratio:auto;background:none}
 .intro{position:relative;inset:auto;padding:36px 6% 10px;background:linear-gradient(115deg,#1a2228,#101417)}
 .label{font-size:13px;gap:14px}.label:after{width:34px;height:3px}
 h1{font-size:6.8vw;margin:16px 0;transform:none}
@@ -41,11 +37,10 @@ form input,form button.fill{height:46px;font-size:15px;padding:0 8px;border-radi
 form input{width:60%}form button.fill{width:40%}
 ul{display:grid;grid-template-columns:42% 58%;gap:12px 0;margin:22px 0 0}
 li{font-size:13px;gap:8px;padding:0}li+li{border:none}li svg{width:22px}
-.cover{position:static;display:block;width:100%;height:100vw;background:url(library.png) 90% top/232% auto no-repeat;box-shadow:inset 0 22px 20px -12px #101417}
+.cover{position:static;display:block;width:100%;height:96vw;background:url(newsletter-hero.png) 90% top/232% auto no-repeat;box-shadow:inset 0 22px 20px -12px #101417}
 .archive{display:block;padding:14px 6% 26px}
 .archive h2{font-size:30px}.archive br{display:none}.archive hr{height:3px;width:35px;margin:14px 0}
 .archive p{font-size:16px;margin-bottom:22px}
-.archive button,.archive button+button,.archive button:last-child{width:100%;border:0;border-top:1px solid #474c50;padding:16px 0 16px 38%;height:auto;min-height:146px;font-size:17px}
-.archive button i,.archive button+button i,.archive button:last-child i{left:0;top:16px;width:33%;height:112px;border-radius:6px}
+.archive button{width:100%;border:0;border-top:1px solid #474c50;padding:16px 0;height:auto;font-size:17px}
 .archive small{font-size:12px;margin-bottom:7px}.archive span{position:static;font-size:15px;margin-top:12px}
 }
