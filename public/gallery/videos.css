@@ -259,3 +259,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .grid .tools button{font-size:0}
 .grid .tools svg{width:18px}
 @media(max-width:550px){.tools button{font-size:0;gap:0}.tools svg{width:18px}.watchBody .tools button:not(:has(svg)){font-size:13px}}
+.clip .audience:not(:has([data-viewers])):before{display:none}
+.clip .tools:has([data-viewers]){container-type:inline-size;column-gap:6px}
+.tools [data-viewers]{font:540 13px M;color:#b5bfcb;white-space:nowrap}
+@container (max-width:460px){.clip .tools button{font-size:0;gap:0}}

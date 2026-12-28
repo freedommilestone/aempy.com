@@ -3,10 +3,11 @@ const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const counts=new Map()
 const label=n=>n==null?'':n.toLocaleString()+' view'+(n===1?'':'s')
-function audience(v){
+function viewCount(v){return `<div data-viewers="${v.id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(v.id)??(loaded?0:null))}</div>`}
+function audience(v,dateOnly=false){
  const date=new Date(v.created)
  const day=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
- return `<div class="audience"><div data-viewers="${v.id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(v.id)??(loaded?0:null))}</div><time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">Posted ${day}</time></div>`
+ return `<div class="audience">${dateOnly?"":viewCount(v)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">Posted ${day}</time></div>`
 }
 function refreshCounts(){
  document.querySelectorAll('[data-viewers]').forEach(el=>{
@@ -402,8 +403,8 @@ function item(v,paid){
  return `<div class="clip" ${paid?'data-sponsored':''}>${paid?'<div class="sponsorLabel">Sponsored</div>':''}${attribution(v)}
  ${author(v)}
  <a class="title" href="/watch/${v.id}">${esc(v.title)}</a>
- ${audience(v)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
- <div class="tools">${actions(v)}${channel||game?`<a href="/watch/${v.id}" aria-label="Video details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
+ ${audience(v,!channel&&!game)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
+ <div class="tools">${channel||game?"":viewCount(v)}${actions(v)}${channel||game?`<a href="/watch/${v.id}" aria-label="Video details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function render(){
  const q=$('videoSearch').value.trim().toLowerCase()
