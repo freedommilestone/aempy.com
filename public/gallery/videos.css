@@ -208,3 +208,15 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .audience [data-viewers]:not(:empty):after{content:' ·'}
 .audience [data-viewers]:empty{display:none}
 .audience time{white-space:nowrap}
+
+#videoDetails{background:#161c22;border:1px solid var(--edge);border-radius:14px;padding:17px 19px;margin:4px 0 20px;font:500 15px/1.55 M;overflow-wrap:anywhere}
+.videoText{white-space:pre-wrap}
+.videoText:not(.expanded){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#videoDetails>button{font:700 14px M;color:var(--lime);margin:9px 14px 0 0}
+.videoTags{display:flex;flex-wrap:wrap;gap:7px}
+.videoText~.videoTags{margin-top:12px}
+.videoTags span{font:600 13px M;padding:6px 10px;border-radius:15px;background:#283226;max-width:100%}
+#editDetails,#editDetails label{display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#editDetails input,#editDetails textarea,#shareForm textarea{width:100%;border-radius:10px;font:500 16px/1.4 M;padding:10px 12px;background:#101519;color:white;border:1px solid #414953;resize:vertical;min-width:0;height:auto}
+#editDetails textarea{min-height:150px}
+#editDetails button:disabled{opacity:.55}

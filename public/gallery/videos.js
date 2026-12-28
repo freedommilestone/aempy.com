@@ -177,12 +177,108 @@ function reset(next='all'){
  selected='All'
  render()
 }
+const detailFields=`<label>Description<textarea name="description" rows="4" maxlength="5000" placeholder="Tell viewers about this video…"></textarea></label>
+ <label>Video tags<input name="tags" maxlength="600" placeholder="Gameplay, boss fight, tips"><small>Separate up to 12 tags with commas.</small></label>`
+
+async function videoDetails(v){
+ const box=$('videoDetails')
+ let editable=v.mine
+ let description=v.description||''
+ let tags=v.tags||[]
+ if(v.art){
+  tags=[v.game,v.category]
+  description=v.id==='E3Huy2cdih0'?'The first gameplay reveal for Elden Ring introduces the Lands Between.\n\nWatch for the shifts between horseback exploration, close combat and towering boss encounters.\n\nThe trailer also offers a look at how players can approach the same fight with different weapons and magic.':v.title+' · '+v.game+' by '+v.channel
+  try{
+   const response=await fetch('/videos?pick='+encodeURIComponent(v.id))
+   if(response.ok){
+    const details=await response.json()
+    editable=details.editable
+    description=details.description??description
+    tags=details.tags??tags
+   }
+  }catch{}
+ }
+ function display(){
+  box.replaceChildren()
+  box.hidden=!description&&!tags.length&&!editable
+  if(description){
+   const text=document.createElement('div')
+   text.className='videoText'
+   text.id='descriptionText'
+   text.textContent=description
+   box.append(text)
+   const toggle=document.createElement('button')
+   toggle.type='button'
+   toggle.textContent='Show more'
+   toggle.setAttribute('aria-expanded','false')
+   toggle.setAttribute('aria-controls',text.id)
+   toggle.onclick=()=>{
+    const expanded=text.classList.toggle('expanded')
+    toggle.textContent=expanded?'Show less':'Show more'
+    toggle.setAttribute('aria-expanded',String(expanded))
+   }
+   box.append(toggle)
+   const measure=()=>{
+    if(!text.isConnected){observer.disconnect();return}
+    if(!text.classList.contains('expanded'))toggle.hidden=text.scrollHeight<=text.clientHeight+1
+   }
+   const observer=new ResizeObserver(measure)
+   observer.observe(text)
+   measure()
+  }
+  if(tags.length){
+   const list=document.createElement('div')
+   list.className='videoTags'
+   for(const tag of tags){
+    const chip=document.createElement('span')
+    chip.textContent='#'+tag
+    list.append(chip)
+   }
+   box.append(list)
+  }
+  if(editable){
+   const edit=document.createElement('button')
+   edit.textContent=description||tags.length?'Edit description and tags':'Add description and tags'
+   edit.onclick=editor
+   box.append(edit)
+  }
+ }
+ function editor(){
+  box.innerHTML=`<form id="editDetails">${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
+  const form=$('editDetails')
+  form.description.value=description
+  form.tags.value=tags.join(', ')
+  form.description.focus()
+  form.querySelector('[type=button]').onclick=display
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   e.stopPropagation()
+   const buttons=form.querySelectorAll('button')
+   buttons.forEach(b=>b.disabled=true)
+   try{
+    const r=await fetch('/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value})})
+    const result=await r.json()
+    if(!r.ok)throw Error(result.message)
+    const saved=v.art?result:result.find(p=>p.id===v.id)
+    description=saved.description
+    tags=saved.tags
+    display()
+   }catch(err){
+    form.querySelector('[role=status]').textContent=err.message||'Could not save changes.'
+    buttons.forEach(b=>b.disabled=false)
+   }
+  }
+ }
+ display()
+}
+
 function share(){
  show(`<h2>Share a video</h2><p>Post a public YouTube video or Short to the Aempy homepage. The original title and channel will appear automatically.</p>
  <form id="shareForm">
  <label>Video link<input type="url" placeholder="https://youtu.be/…" required maxlength="600" name="url"></label>
  <label>Game<input required name="game" ${game?'readonly value="'+game[1]+'"':''} maxlength="65" placeholder="Game title"></label>
  <label>Category<select name="category">${topics.map(t=>'<option>'+t+'</option>').join('')}</select></label>
+ ${detailFields}
  <small>Share gaming content you have permission to post. You can remove your post from this browser.</small>
  <div id="message" role="status"></div>
  <button class="primary">Publish video</button></form>`)
@@ -197,7 +293,7 @@ function share(){
    $('message').textContent='Enter a YouTube video or Shorts link.'
    return
   }
-  await change({action:'post',id,game:fields.get('game'),category:fields.get('category')},form.querySelector('button'))
+  await change({action:'post',id,game:fields.get('game'),category:fields.get('category'),description:fields.get('description'),tags:fields.get('tags')},form.querySelector('button'))
  }
 }
 async function change(body,button){
@@ -236,6 +332,7 @@ function watch(v){
  <div class="tools">${actions(v)}<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a>
  ${v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'Reported':'<button id="report">Report</button>'}</div>
  <div id="message" role="status"></div>
+ <div id="videoDetails" hidden></div>
  <div class="discussion" data-thread="${v.id}"></div></div>
  <div class="related"><h2>More videos</h2><div class="lookup"><input type="search" placeholder="Search videos" aria-label="Search videos" id="videoSearch"></div><div id="nextVideos"></div></div>`
  function suggestions(){
@@ -244,6 +341,7 @@ function watch(v){
  }
  $('videoSearch').oninput=suggestions
  suggestions()
+ videoDetails(v)
  track(main.querySelector('iframe'),v.id)
  window.openReturnedThread()
  main.querySelector('.threadToggle[aria-expanded=false]')?.click()
