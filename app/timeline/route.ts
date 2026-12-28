@@ -1,7 +1,7 @@
 import {get,put} from '@vercel/blob'
 import {cookies} from 'next/headers'
 import {randomUUID,createHash} from 'node:crypto'
-import {createClient} from '@supabase/supabase-js'
+import {verifiedMember} from '../../lib/member'
 import {subject} from '../../lib/paid-comments'
 
 type Repost={player:string,id:string,key:string,time:number}
@@ -16,9 +16,8 @@ export async function POST(req:Request){
  if(action!=='read'&&typeof value!=='boolean')return reply(null,400)
  const token=req.headers.get('authorization')
  let identity:string
- if(token){
-  const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})
-  const user=(await client.auth.getUser(token.replace(/^Bearer /,''))).data.user
+ if(token||['liked','videos','repost'].includes(action)){
+  const user=await verifiedMember(req)
   if(!user)return reply(null,401)
   identity='user:'+user.id
  }else{

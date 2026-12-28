@@ -158,13 +158,14 @@ function attribution(v){
  return `<div class="via">${icon('reposts')}<div>${playerLink(share.player)} reposted${rows.length>1?' · '+rows.length+' reposts':''}</div>${share.player===social.me?'':playerFollow(share.player)}</div>`
 }
 function repostButton(v){
- if(!social.me)return ''
+ if(!social.me&&window.memberToken())return ''
  if(v.mine)return sharesFor(v).length?`<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`:''
  const on=!!mine(v)
  return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
 }
 async function timeline(action='read',id,value){
- const response=await fetch('/timeline',{method:'POST',headers:memberHeaders(),body:JSON.stringify({action,id,value})})
+ const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value})})
+ if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return}
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
  social=await response.json()
  if(action==='liked'||action==='videos'){
@@ -424,7 +425,7 @@ function reactionButton(v,name){
  const text=like?'Like':'Save'
  const row=social.totals?.[videoKey(v)]
  const count=social.totals?counter(row?.[name]??0):''
- return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" title="${text}" ${social.me?'':'disabled'}>${icon(like?'liked':'saved')}${text}${on?'d':''}${count}</button>`
+ return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" title="${text}" ${social.me||!window.memberToken()?'':'disabled'}>${icon(like?'liked':'saved')}${text}${on?'d':''}${count}</button>`
 }
 function actions(v){
  const buttons=['liked','videos'].map(name=>reactionButton(v,name)).join('')
@@ -638,7 +639,7 @@ function watch(v){
  videoDetails(v)
  track(main.querySelector('iframe'),v.id)
  window.openReturnedThread()
- main.querySelector('.threadToggle[aria-expanded=false]')?.click()
+ main.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  for(const action of ['report','remove'])if($(action))$(action).onclick=e=>{
   if(confirm(action==='report'?'Report this post for review?':'Remove this video from Aempy?'))change({id:v.id,action},e.currentTarget)
  }
@@ -649,6 +650,7 @@ document.addEventListener('click',async e=>{
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
+ if((d.repost||d.toggle==='liked'||d.toggle==='videos')&&!window.memberToken())return window.signInToParticipate()
  if(btn.classList.contains('share')){share()}
  if(d.boost){sponsorPost(find(d.boost));return}
  if(d.interests){editInterests();return}

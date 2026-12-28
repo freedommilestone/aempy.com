@@ -27,6 +27,15 @@ export default function Account() {
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
 
+  useEffect(() => {
+    if (mode !== 'profile' || !user) return
+    const path = new URLSearchParams(location.search).get('returnTo')
+    if (path?.startsWith('/') && !path.startsWith('//')) {
+      const target = new URL(path, location.origin)
+      if (target.origin === location.origin && target.pathname !== '/account') location.replace(target.href)
+    }
+  }, [mode, user])
+
   function go(next: Mode, text = '') {
     setMode(next)
     setMessage(text)
@@ -92,7 +101,7 @@ export default function Account() {
         if (error) throw error
         go('profile','Password updated.')
       } else if (mode === 'signup') {
-        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect } })
+        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search } })
         if (error) throw error
         if (data.session) go('profile')
         else go('login','Check your email for a confirmation link. Open it in this browser, then sign in.')

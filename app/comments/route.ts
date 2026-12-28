@@ -1,3 +1,4 @@
+import {verifiedMember} from '../../lib/member'
 import {put,del} from '@vercel/blob'
 import {randomUUID} from 'node:crypto'
 import {subject,read,update,payment,destination,uploadFormat} from '../../lib/paid-comments'
@@ -12,6 +13,7 @@ export async function POST(req:Request){
   const form=multipart?await req.formData():null
   const input=form?JSON.parse(String(form.get('payload'))):await req.json()
   const {id,action,price,name,message,receipt,youtube}=input
+  if(action==='checkout'&&!await verifiedMember(req))return fail('Sign in to comment.',401)
   const upload=form?.get('upload')
   if(form&&(action!=='checkout'||!(upload instanceof File)))return fail('Invalid upload.')
   const item=typeof id==='string'&&await subject(id)

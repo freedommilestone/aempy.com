@@ -1,4 +1,16 @@
 ;(()=>{
+ window.memberToken=()=>{
+  try{
+   const session=JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'))
+   if(session?.user?.id&&session.expires_at>Date.now()/1000)return session.access_token
+  }catch{}
+  return null
+ }
+ window.signInToParticipate=(thread)=>{
+  const url=new URL(location.href)
+  if(thread)url.searchParams.set('comments',thread)
+  location.assign('/account?returnTo='+encodeURIComponent(url.pathname+url.search+url.hash))
+ }
  const money=cents=>'$'+(cents/100).toFixed(2)
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/></svg>'
  function player(video,src){
@@ -20,7 +32,15 @@
    const payload=JSON.stringify({id,action,...values})
    const data=new FormData()
    if(upload){data.append('payload',payload);data.append('upload',upload)}
-   const response=await fetch('/comments',{method:'POST',...(upload?{body:data}:{headers:{'Content-Type':'application/json'},body:payload})})
+   const headers=new Headers()
+   if(!upload)headers.set('Content-Type','application/json')
+   if(action==='checkout'){
+    const token=window.memberToken()
+    if(!token)return window.signInToParticipate(id)
+    headers.set('Authorization','Bearer '+token)
+   }
+   const response=await fetch('/comments',{method:'POST',headers,body:upload?data:payload})
+   if(response.status===401&&action==='checkout')return window.signInToParticipate(id)
    const result=await response.json()
    if(!response.ok)throw Error(result.error)
    if(result.url){location.assign(result.url);return}
@@ -42,67 +62,71 @@
     add('div','You receive 70% of each payment. Aempy keeps 30% and pays Stripe fees.','hint')
     if(share&&!enabled)add('button','Set up Stripe payouts →').onclick=()=>load(box,'connect')
    }
-   const form=add('form','','commentComposer')
-   form.innerHTML=`<label>Public display name<input name="alias" maxlength="32" required></label>
-    <label>Public comment<textarea rows="3" name="message" placeholder="Write a comment or add media…" maxlength="400"></textarea></label>
-    <div class="attachments">
-     <button type="button" data-pick="image">＋ Image</button>
-     <button type="button" data-pick="video">＋ Video</button>
-     <button type="button" data-pick="link">YouTube link</button>
-    </div>
-    <input type="file" name="attachment" hidden>
-    <input name="youtube" type="url" placeholder="Paste a YouTube or Shorts link" aria-label="YouTube link" hidden>
-    <div class="mediaPreview"></div>
-    <button type="button" class="clearMedia" hidden>Remove media</button>
-    <div class="hint">One image or video up to 4 MB, or a YouTube link. Captions are optional.</div>
-    <button type="submit" ${price&&enabled?'':'disabled'}>${price&&enabled?'Pay '+money(price)+' USD to comment →':'Checkout unavailable'}</button>`
-   const file=form.attachment,link=form.youtube,preview=form.querySelector('.mediaPreview'),remove=form.querySelector('.clearMedia')
-   function clear(){
-    file.value=link.value=status.textContent=''
-    link.hidden=remove.hidden=true
-    preview.replaceChildren()
-   }
-   remove.onclick=clear
-   form.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
-    clear()
-    if(btn.dataset.pick==='link'){
-     link.hidden=remove.hidden=false
-     link.focus()
-    }else{
-     file.accept=btn.dataset.pick==='image'?'image/png,image/jpeg,image/gif,image/webp':'video/mp4,video/webm'
-     file.click()
+   if(!window.memberToken()){
+    add('button','Sign in to comment').onclick=()=>window.signInToParticipate(id)
+   }else{
+    const form=add('form','','commentComposer')
+    form.innerHTML=`<label>Public display name<input name="alias" maxlength="32" required></label>
+     <label>Public comment<textarea rows="3" name="message" placeholder="Write a comment or add media…" maxlength="400"></textarea></label>
+     <div class="attachments">
+      <button type="button" data-pick="image">＋ Image</button>
+      <button type="button" data-pick="video">＋ Video</button>
+      <button type="button" data-pick="link">YouTube link</button>
+     </div>
+     <input type="file" name="attachment" hidden>
+     <input name="youtube" type="url" placeholder="Paste a YouTube or Shorts link" aria-label="YouTube link" hidden>
+     <div class="mediaPreview"></div>
+     <button type="button" class="clearMedia" hidden>Remove media</button>
+     <div class="hint">One image or video up to 4 MB, or a YouTube link. Captions are optional.</div>
+     <button type="submit" ${price&&enabled?'':'disabled'}>${price&&enabled?'Pay '+money(price)+' USD to comment →':'Checkout unavailable'}</button>`
+    const file=form.attachment,link=form.youtube,preview=form.querySelector('.mediaPreview'),remove=form.querySelector('.clearMedia')
+    function clear(){
+     file.value=link.value=status.textContent=''
+     link.hidden=remove.hidden=true
+     preview.replaceChildren()
     }
-   })
-   file.onchange=()=>{
-    const attachment=file.files[0]
-    if(!attachment)return
-    if(!attachment.size||attachment.size>4000000||!file.accept.split(',').includes(attachment.type)){
+    remove.onclick=clear
+    form.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
      clear()
-     status.textContent='Choose a JPEG, PNG, WebP, GIF, MP4 or WebM up to 4 MB.'
-     return
+     if(btn.dataset.pick==='link'){
+      link.hidden=remove.hidden=false
+      link.focus()
+     }else{
+      file.accept=btn.dataset.pick==='image'?'image/png,image/jpeg,image/gif,image/webp':'video/mp4,video/webm'
+      file.click()
+     }
+    })
+    file.onchange=()=>{
+     const attachment=file.files[0]
+     if(!attachment)return
+     if(!attachment.size||attachment.size>4000000||!file.accept.split(',').includes(attachment.type)){
+      clear()
+      status.textContent='Choose a JPEG, PNG, WebP, GIF, MP4 or WebM up to 4 MB.'
+      return
+     }
+     remove.hidden=false
+     const reader=new FileReader()
+     reader.onload=()=>{
+      if(file.files[0]===attachment)preview.replaceChildren(player(attachment.type.startsWith('video/'),reader.result))
+     }
+     reader.readAsDataURL(attachment)
     }
-    remove.hidden=false
-    const reader=new FileReader()
-    reader.onload=()=>{
-     if(file.files[0]===attachment)preview.replaceChildren(player(attachment.type.startsWith('video/'),reader.result))
+    form.onsubmit=e=>{
+     e.preventDefault()
+     const message=form.message.value.trim(),upload=file.files[0]
+     let youtube=''
+     if(link.value){
+      const url=new URL(link.value)
+      const host=url.hostname.replace(/^(www|m)\./,'')
+      if(host==='youtu.be')youtube=url.pathname.slice(1)
+      if(host==='youtube.com')youtube=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1]
+      if(!/^[\w-]{11}$/.test(youtube||'')){status.textContent='Enter a valid YouTube video link.';return}
+     }
+     if(!message&&!upload&&!youtube){status.textContent='Write a comment or add media first.';return}
+     load(box,'checkout',{name:form.alias.value,message,price,upload,youtube})
     }
-    reader.readAsDataURL(attachment)
+    add('div',price&&enabled?'One payment publishes one comment after Stripe confirms payment. Names are unverified.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
    }
-   form.onsubmit=e=>{
-    e.preventDefault()
-    const message=form.message.value.trim(),upload=file.files[0]
-    let youtube=''
-    if(link.value){
-     const url=new URL(link.value)
-     const host=url.hostname.replace(/^(www|m)\./,'')
-     if(host==='youtu.be')youtube=url.pathname.slice(1)
-     if(host==='youtube.com')youtube=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1]
-     if(!/^[\w-]{11}$/.test(youtube||'')){status.textContent='Enter a valid YouTube video link.';return}
-    }
-    if(!message&&!upload&&!youtube){status.textContent='Write a comment or add media first.';return}
-    load(box,'checkout',{name:form.alias.value,message,price,upload,youtube})
-   }
-   add('div',price&&enabled?'One payment publishes one comment after Stripe confirms payment. Names are unverified.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
    for(const entry of entries){
     const reply=add('div',entry.message,'reply')
     const title=document.createElement('strong')
@@ -139,7 +163,8 @@
   if(box.firstChild)return
   box.innerHTML='<button class="threadToggle" aria-expanded="false">'+icon+'Comments</button>'
   const button=box.firstChild
-  button.onclick=()=>{
+  button.onclick=event=>{
+   if(event&&!window.memberToken())return window.signInToParticipate(box.dataset.thread)
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))
@@ -153,14 +178,14 @@
   for(const box of document.querySelectorAll('[data-thread]')){
    mount(box)
    if(box.dataset.thread===id){
-    if(!box.querySelector('.threadBody'))box.firstChild.click()
+    if(!box.querySelector('.threadBody'))box.firstChild.onclick()
     box.scrollIntoView({block:'center'})
    }
   }
  }
  if(location.pathname.startsWith('/articles/')){
   window.openReturnedThread()
-  document.querySelector('.threadToggle[aria-expanded=false]')?.click()
+  document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  }else{
   window.mountThreads=()=>document.querySelectorAll('[data-thread]').forEach(mount)
  }
