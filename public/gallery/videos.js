@@ -584,7 +584,7 @@ function watch(v){
  <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
  <h1>${esc(v.title)}</h1>${audience(v)}
  ${author(v)}
- <div class="tools">${actions(v)}<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a>
+ <div class="tools">${actions(v)}
  ${v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'Reported':'<button id="report">Report</button>'}</div>
  <div id="message" role="status"></div>
  <div id="videoDetails" hidden></div>
