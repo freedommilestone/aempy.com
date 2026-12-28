@@ -32,15 +32,17 @@ const ready=fetch('/viewers').then(async r=>{
  refreshCounts()
 }).catch(()=>{})
 let api
-function track(frame,id){
+function track(frame,id,events={}){
  if(!api)api=new Promise(resolve=>{
   if(window.YT?.Player)return resolve()
   window.onYouTubeIframeAPIReady=resolve
   const script=document.createElement('script')
   script.src='https://www.youtube.com/iframe_api'
+  script.onerror=()=>resolve()
   document.head.append(script)
  })
  api.then(()=>{
+  if(!window.YT?.Player){events.onError?.();return}
   if(!frame.isConnected)return
   let sent=false
   async function record(player){
@@ -55,7 +57,15 @@ function track(frame,id){
     refreshCounts()
    }catch{sent=false}
   }
-  new YT.Player(frame,{events:{onReady:e=>record(e.target),onStateChange:e=>record(e.target)}})
+  let dwell
+  new YT.Player(frame,{events:{...events,
+   onReady:e=>events.onReady?events.onReady(e):record(e.target),
+   onStateChange:e=>{
+    events.onStateChange?.(e)
+    clearTimeout(dwell)
+    if(e.data===1)dwell=setTimeout(()=>record(e.target),events.onReady?3000:0)
+   }
+  }})
  })
 }
 const picks=[
@@ -438,6 +448,96 @@ function item(v,paid){
  ${audience(v,!channel&&!game)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
  <div class="tools">${channel||game?"":viewCount(v)}${actions(v)}${channel||game?`<a href="/watch/${v.id}" aria-label="Video details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
+function setupFeedPlayback(){
+ if(location.pathname!=='/'||player)return ()=>{}
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const positions=new Map()
+ let current,pending,timer,animation
+ function stop(){
+  clearTimeout(timer)
+  pending=null
+  if(!current)return
+  const {slot,frame,controller,id,timeout}=current
+  current=null
+  clearTimeout(timeout)
+  const time=controller?.getCurrentTime?.()
+  if(time>0)positions.set(id,Math.floor(time))
+  controller?.destroy()
+  frame.remove()
+  slot.querySelector('.thumb').hidden=false
+ }
+ function start(slot){
+  const id=slot.id.slice(5)
+  const frame=document.createElement('iframe')
+  frame.title=find(id).title
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+  frame.allowFullscreen=true
+  frame.className='feedPlayer'
+  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?'+new URLSearchParams({
+   enablejsapi:1,playsinline:1,mute:1,rel:0,origin:location.origin,start:positions.get(id)||0
+  })
+  slot.append(frame)
+  const active=current={slot,frame,id}
+  function fallback(){
+   if(active!==current)return
+   clearTimeout(active.timeout)
+   active.controller?.destroy()
+   active.controller=null
+   frame.remove()
+   slot.querySelector('.thumb').hidden=false
+  }
+  active.timeout=setTimeout(fallback,12000)
+  track(frame,id,{
+   onReady({target}){
+    if(!frame.isConnected)return
+    active.controller=target
+    target.mute()
+    target.playVideo()
+   },
+   onError:fallback,onAutoplayBlocked:fallback,
+   onStateChange({data}){
+    if(!frame.isConnected||data!==1)return
+    clearTimeout(active.timeout)
+    frame.classList.add('playing')
+    slot.querySelector('.thumb').hidden=true
+   }
+  })
+ }
+ function update(){
+  animation=0
+  if(document.fullscreenElement)return
+  if(document.hidden||motion.matches||navigator.connection?.saveData||document.querySelector('dialog[open]'))return stop()
+  let best=null,distance=Infinity
+  for(const slot of $('videos').querySelectorAll('.clip .media')){
+   const r=slot.getBoundingClientRect()
+   const visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top)
+   if(!r.height||visible<0.55*Math.min(innerHeight,r.height))continue
+   const score=Math.abs(r.top+r.height/2-innerHeight/2)+Math.abs(r.left+r.width/2-innerWidth/2)*0.1
+   if(score<distance){distance=score;best=slot}
+  }
+  if(best&&(best===current?.slot||best===pending))return
+  stop()
+  if(best){
+   pending=best
+   timer=setTimeout(()=>{
+    pending=null
+    if(best.isConnected&&!document.hidden)start(best)
+   },300)
+  }
+ }
+ function schedule(){if(!animation)animation=requestAnimationFrame(update)}
+ addEventListener('scroll',schedule,{passive:true})
+ addEventListener('resize',schedule)
+ addEventListener('pagehide',stop)
+ addEventListener('pageshow',schedule)
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():schedule())
+ document.addEventListener('fullscreenchange',schedule)
+ motion.addEventListener('change',schedule)
+ new MutationObserver(schedule).observe(document.querySelector('dialog'),{attributes:true,attributeFilter:['open']})
+ new ResizeObserver(schedule).observe($('videos'))
+ return schedule
+}
+const refreshPlayback=setupFeedPlayback()
 function render(){
  const q=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(v=>game?matchesGame(v):!channel||v.channel===channel)
@@ -458,6 +558,7 @@ function render(){
  $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
  measurePromotion(paid)
  window.mountThreads()
+ refreshPlayback()
 }
 function reset(next='all'){
  $('videoSearch').value=''
