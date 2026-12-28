@@ -16,7 +16,7 @@ export async function POST(req:Request){
   if(action==='checkout'&&!await verifiedMember(req))return fail('Sign in to comment.',401)
   const upload=form?.get('upload')
   if(form&&(action!=='checkout'||!(upload instanceof File)))return fail('Invalid upload.')
-  const item=typeof id==='string'&&await subject(id)
+  const item=typeof id==='string'&&await subject(id,req)
   if(!item)return fail('Post unavailable.',404)
   const {key,owner,studio,back,payee}=item
   const base='https://www.aempy.com'+back+'?comments='+encodeURIComponent(id)

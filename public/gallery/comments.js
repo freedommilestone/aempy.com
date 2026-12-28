@@ -33,6 +33,7 @@
    const data=new FormData()
    if(upload){data.append('payload',payload);data.append('upload',upload)}
    const headers=new Headers()
+   if(window.memberToken())headers.set('Authorization','Bearer '+window.memberToken())
    if(!upload)headers.set('Content-Type','application/json')
    if(action==='checkout'){
     const token=window.memberToken()
@@ -183,7 +184,7 @@
    }
   }
  }
- if(location.pathname.startsWith('/articles/')){
+ if(location.pathname.startsWith('/articles/')&&!document.getElementById('videos')){
   window.openReturnedThread()
   document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  }else{

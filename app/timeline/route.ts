@@ -29,7 +29,7 @@ export async function POST(req:Request){
  const me=createHash('sha256').update('aempy-player:'+identity).digest('hex').slice(0,20)
  const reaction=action==='liked'||action==='videos'
  if((reaction||action==='repost')&&(typeof id!=='string'||!/^[-\w]{11}$/.test(id)))return reply(null,400)
- const video=reaction||(action==='repost'&&value)?await subject(id):null
+ const video=reaction||(action==='repost'&&value)?await subject(id,req):null
  if(reaction&&!video)return reply(null,404)
  if(action==='repost'&&value&&(!video||video.owner))return reply(null,403)
  for(let attempt=0;attempt<5;attempt++){

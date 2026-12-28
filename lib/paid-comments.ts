@@ -1,3 +1,4 @@
+import {articleAuthor} from './member'
 import {get,put} from '@vercel/blob'
 import {createHash} from 'node:crypto'
 import {cookies} from 'next/headers'
@@ -8,7 +9,7 @@ export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
 type Entry={media?:string,receipt:string, name:string, message:string, created:number}
 type Thread={price:number, entries:Entry[]}
-export async function subject(id:string){
+export async function subject(id:string,req?:Request){
  const article=id==='ai-tools-for-indie-game-developers'
  if(!article&&!/^[\w-]{11}$/.test(id))return null
  const studio=await hasStudioSession()
@@ -16,11 +17,12 @@ export async function subject(id:string){
  if(article||picks.has(id))return {key:id,owner:studio,studio,back,payee:'studio-'+id}
  const blob=await get('community/videos.json',{access:'private',useCache:false})
  if(!blob?.stream)return null
- const posts:{id:string,created:number,owner:string,reports:string[]}[]=await new Response(blob.stream).json()
+ const posts:{article?:boolean,id:string,created:number,owner:string,reports:string[]}[]=await new Response(blob.stream).json()
  const post=posts.find(p=>p.id===id)
  if(!post||post.reports.length>=3)return null
  const cookie=(await cookies()).get('aempy_clips')?.value
- return {key:id+'-'+post.created,owner:!!cookie&&digest(cookie)===post.owner,studio,back,payee:digest('comments:'+post.owner)}
+ const owner=post.article?!!req&&(await articleAuthor(req))?.owner===post.owner:!!cookie&&digest(cookie)===post.owner
+ return {key:id+'-'+post.created,owner,studio,back:post.article?'/articles/'+id:back,payee:digest('comments:'+post.owner)}
 }
 export async function read(key:string){
  const blob=await get('comments/'+key+'.json',{access:'private',useCache:false})

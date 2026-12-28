@@ -289,3 +289,15 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .media.portrait{width:min(100%,43.875vh);width:min(100%,43.875svh);margin-inline:auto}
 .media.portrait .thumb,.media.portrait iframe{aspect-ratio:9/16}
 #editDetails select{display:block;width:100%;padding:10px;border-radius:10px;color:white;background:#101519;border:1px solid #414953;font:500 16px M}
+.composeRow{display:flex;align-items:stretch;margin:0 24px;gap:10px}
+.composeRow .composer{flex:1;width:auto;margin:0;min-width:0}
+.writeButton{color:var(--lime);border:1px solid var(--edge);border-radius:14px;background:#161d23;padding:0 14px;font:650 14px M}
+.writeButton:hover,.storyCard:hover{border-color:var(--lime)}
+.storyCard{display:grid;gap:14px;background:linear-gradient(130deg,#1a2527,#13181f);border:1px solid var(--edge);border-radius:15px;padding:22px;overflow-wrap:anywhere}
+.storyCard strong,.articleKicker{color:var(--lime);font:700 12px M;letter-spacing:.07em}
+.storyCard span{font:500 16px/1.6 M;color:#e6eaf2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.storyCard b{font:700 14px M}
+.articleText{white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch;font:450 18px/1.75 M;margin:20px 0 28px;color:#e5e9ee}
+#writeForm textarea{width:100%;box-sizing:border-box;font:500 16px/1.5 M;color:white;background:#101519;border:1px solid #414953;border-radius:10px;padding:12px;resize:vertical}
+#writeForm [role=alert]:empty{display:none}
+@media(max-width:600px){.composeRow{margin:0 14px}.writeButton{font-size:13px;padding:0 9px}.composeRow .composer svg{display:none}}
