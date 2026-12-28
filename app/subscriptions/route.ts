@@ -1,10 +1,11 @@
+import {parseProfile,publicProfile,type ChannelProfile} from '../../lib/channel-profile'
 import { get, put } from '@vercel/blob'
 import { cookies } from 'next/headers'
 import { randomUUID, createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { hasStudioSession } from '../../lib/studio-auth'
 
-type Row={members:string[], visible:boolean, manager?:string}
+type Row={members:string[], visible:boolean, manager?:string,profile?:ChannelProfile}
 const path='community/subscriptions.json'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
@@ -23,7 +24,7 @@ async function identity(req:Request){
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
  const input=await req.json().catch(()=>null)
- if(!input||!['read','follow','visibility','manager'].includes(input.action))return reply(null,400)
+ if(!input||!['read','follow','visibility','manager','profile'].includes(input.action))return reply(null,400)
  const {action,name,value}=input
  const studio=await hasStudioSession()
  const user=await identity(req)
@@ -51,9 +52,17 @@ export async function POST(req:Request){
   for(const channel of legacy)if(channels.has(channel))follow(channel,true)
   if(action!=='read'){
    const row=rows.get(name)||{members:[],visible:false}
-   if(action==='manager'){
+   if(action==='profile'){
+    if(!manages(row)&&!(studio&&!row.manager))return reply(null,403)
+    const profile=parseProfile(value)
+    if(!profile)return reply(null,400)
+    row.profile=profile
+    rows.set(name,row)
+    changed=true
+   }else if(action==='manager'){
     if(!studio)return reply(null,403)
     if(typeof value!=='string'||(value&&!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)))return reply(null,400)
+    if(row.manager!==value.toLowerCase())delete row.profile
     row.manager=value.toLowerCase()
     row.visible=false
     rows.set(name,row)
@@ -77,6 +86,8 @@ export async function POST(req:Request){
   }
   return reply({studio,channels:[...rows].map(([channel,row])=>({
    channel,count:row.members.length,visible:row.visible,following:row.members.includes(hash(browser+':'+channel)),
+   profile:channel===input.profileChannel?publicProfile(row.profile):undefined,
+   draft:channel===input.profileChannel&&(manages(row)||(studio&&!row.manager))?row.profile:undefined,
    editable:manages(row)||(studio&&!row.manager),manager:studio?row.manager:undefined
   }))})
  }

@@ -272,3 +272,17 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .clip .media .feedPlayer{position:absolute;inset:0;height:100%;opacity:0;pointer-events:none}
 .clip .media .feedPlayer.playing{opacity:1;pointer-events:auto}
 .clip .media .thumb[hidden]{visibility:hidden;display:block}
+#channelAbout:empty{display:none}
+#channelAbout{padding:16px clamp(0px,2vw,18px);border-bottom:1px solid var(--edge);font:500 15px/1.55 M;overflow-wrap:anywhere}
+#channelAbout .bio{white-space:pre-wrap;max-width:75ch}
+#channelAbout .location{font-size:14px;color:#b5bfcb}
+#channelAbout>*+*{margin-top:7px}
+#channelAbout a{display:inline-block;margin-right:18px;max-width:100%;font-weight:650}
+#channelAbout a:hover{text-decoration:underline}
+#channelEditor{display:grid;gap:12px}
+#channelEditor :is(h2,p){margin:0}
+#channelEditor label{display:block;margin:0;font:600 14px/1.5 M}
+#channelEditor textarea,#channelEditor input[name=location]{box-sizing:border-box;display:block;width:100%;margin:5px 0 0;background:#101519;color:white;border:1px solid #414953;border-radius:10px;padding:10px;font:500 16px/1.4 M;resize:vertical}
+#channelEditor input[type=checkbox]{width:17px;height:17px;margin:0 8px 2px 0;vertical-align:middle;accent-color:var(--lime)}
+#channelEditor [role=alert]{color:#ffa494}
+#channelEditor [role=alert]:empty{display:none}

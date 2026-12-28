@@ -258,13 +258,85 @@ function badge(name){
  const show=location.pathname==='/'&&row?.visible
  return `<span class="subscriberBadge" data-count-for="${esc(name)}">${show?subscriberText(row.count):''}</span>`
 }
+function renderAbout(profile){
+ const about=$('channelAbout')
+ about.replaceChildren()
+ if(!profile)return
+ for(const field of ['bio','location']){
+  if(!profile[field])continue
+  const line=document.createElement('div')
+  line.className=field
+  line.textContent=(field==='location'?'Location · ':'')+profile[field]
+  about.append(line)
+ }
+ for(const href of profile.links||[]){
+  const link=document.createElement('a')
+  link.href=href
+  link.textContent=href.replace(/^https?:\/\//,'').replace(/\/$/,'')+' ↗'
+  link.target='_blank'
+  link.rel='noopener noreferrer nofollow ugc'
+  about.append(link)
+ }
+}
+function editProfile(draft={}){
+ show(`<form id="channelEditor">
+  <h2>Edit channel profile</h2>
+  <p>Only checked details appear on your channel. Leave any field blank to remove it.</p>
+  <label>Bio<textarea name="bio" rows="4" maxlength="500"></textarea></label>
+  <label><input type="checkbox" name="showBio">Show bio</label>
+  <label>Location<input name="location" maxlength="100" placeholder="City or country"></label>
+  <label><input type="checkbox" name="showLocation">Show location</label>
+  <label>Links · Up to five, one per line<textarea name="links" rows="3" placeholder="https://example.com"></textarea></label>
+  <label><input type="checkbox" name="showLinks">Show links</label>
+  <div role="alert"></div><button class="primary">Save profile</button>
+ </form>`)
+ const form=$('channelEditor'),fields=form.elements
+ fields.bio.value=draft.bio||''
+ fields.location.value=draft.location||''
+ fields.links.value=(draft.links||[]).join('\n')
+ for(const key of ['showBio','showLocation','showLinks'])fields[key].checked=!!draft[key]
+ form.onsubmit=async event=>{
+  event.stopPropagation()
+  event.preventDefault()
+  const error=form.querySelector('[role=alert]')
+  const links=fields.links.value.split('\n').map(s=>s.trim()).filter(Boolean)
+  if(links.length>5||links.some(link=>{
+   try{
+    const url=new URL(link)
+    return !/^https?:\/\//i.test(link)||url.username||url.password||link.length>500||url.href.length>500
+   }catch{return true}
+  })){
+   error.textContent='Enter up to five valid http:// or https:// links, each under 501 characters.'
+   return
+  }
+  const value={bio:fields.bio.value,location:fields.location.value,links,
+   showBio:fields.showBio.checked,showLocation:fields.showLocation.checked,showLinks:fields.showLinks.checked}
+  const button=form.querySelector('button')
+  button.disabled=true
+  error.textContent=''
+  const saving=queue.then(()=>syncSubscriptions('profile',channel,value))
+  queue=saving.catch(()=>{})
+  try{
+   await saving
+   if(form.isConnected)panel.close()
+  }catch{
+   error.textContent='Could not save your profile. Check your sign-in and try again.'
+   button.disabled=false
+  }
+ }
+}
 function settings(){
  const area=$('subscriberSettings')
  if(!area||!subscriptions)return
  const row=subscriptions.get(channel)||{count:0,editable:studio}
  $('channelCount').textContent=subscriberText(row.count)+' · '
+ renderAbout(row.profile)
  area.replaceChildren()
  if(row.editable){
+  const edit=document.createElement('button')
+  edit.textContent='Edit profile'
+  edit.onclick=()=>editProfile(row.draft)
+  area.append(edit)
   const label=document.createElement('label')
   const input=document.createElement('input')
   input.type='checkbox'
@@ -277,7 +349,7 @@ function settings(){
   const assign=document.createElement('button')
   assign.textContent=row.manager?'Change channel manager':'Assign channel manager'
   assign.onclick=()=>{
-   const value=prompt('Verified creator’s Aempy account ID. Leave blank to revoke. Changing the manager hides the count on Home.',row.manager||'')
+   const value=prompt('Verified creator’s Aempy account ID. Leave blank to revoke. Changing the manager clears profile details and hides the count on Home.',row.manager||'')
    if(value!==null&&value.trim()!==(row.manager||''))saveSubscription('manager',channel,value.trim())
   }
   area.append(assign)
@@ -289,7 +361,7 @@ async function syncSubscriptions(action='read',name,value){
  try{
   if(!localStorage.getItem(storageKey('follow-migrated')))legacy=[...sets.following]
  }catch{}
- const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy})})
+ const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy,profileChannel:channel})})
  if(!r.ok)throw Error()
  const data=await r.json()
  studio=data.studio
@@ -334,7 +406,7 @@ function profile(items){
  $('profile').innerHTML=`<div class="channelBanner"><img src="${art}" alt=""><a href="/">← Home</a></div>
  <div class="identity">${avatar(first)}<div class="channelName"><h1>${esc(channel)}</h1>
  <small><span id="channelCount" title="Aempy subscriptions"></span>${items.length} video${items.length===1?'':'s'} on Aempy · ${games.length} game${games.length===1?'':'s'}</small></div>
- ${follow(first)}<button id="copyChannel">${icon('link')} Share channel</button></div><div id="subscriberSettings"></div>`
+ ${follow(first)}<button id="copyChannel">${icon('link')} Share channel</button></div><div id="channelAbout"></div><div id="subscriberSettings"></div>`
  settings()
  $('copyChannel').onclick=async e=>{
   const button=e.currentTarget
