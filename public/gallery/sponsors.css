@@ -1,0 +1,14 @@
+.sponsorStrip{display:flex;gap:14px;justify-content:space-between;align-items:center;margin:19px 0;padding:16px 20px;border:1px solid #3c4936;border-radius:14px;background:linear-gradient(105deg,#19231f,#151a20)}
+.sponsorStrip strong{display:block;font-size:18px;margin-bottom:4px}
+.sponsorStrip a,.adPrimary{display:inline-block;white-space:nowrap;text-decoration:none;background:#d5ff64;color:#0c1014;font:bold 15px M,Arial,sans-serif;border:none;border-radius:9px;padding:12px 18px}
+.sponsorStrip a:hover{background:#e4ff9c;color:#0c1014}
+#gameSponsors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+.gameAd{box-sizing:border-box;text-decoration:none;color:#fff;position:relative;isolation:isolate;border:1px solid #49544a;display:flex;flex-direction:column;align-items:flex-start;gap:12px;border-radius:16px;min-height:234px;padding:22px;overflow-wrap:anywhere;min-width:0;background:linear-gradient(100deg,#0a1514fa,#0a1514b5),url(/gallery/story/valley.webp) center/cover;font:550 15px/1.4 M,Arial,sans-serif}
+.gameAd.night{background-image:linear-gradient(105deg,#10112afa,#10112aaa),url(/gallery/story/cabin.webp)}
+.gameAd.sunset{background-image:linear-gradient(105deg,#341318fa,#341318ad),url(/gallery/story/village.webp)}
+.gameAd:hover{border-color:#d5ff64;color:#fff}
+.gameAd>*{max-width:100%}
+.gameAd small{font:650 12px M,Arial,sans-serif;color:#d5ff64}
+.gameAd strong{font-size:25px;line-height:1.1;letter-spacing:-.04em}
+.gameAd b{color:#d5ff64;margin-top:auto}
+@media(max-width:550px){.sponsorStrip{padding:12px}.sponsorStrip strong{font-size:15px}.sponsorStrip a{font-size:13px;padding:10px}}

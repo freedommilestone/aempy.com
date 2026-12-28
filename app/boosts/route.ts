@@ -9,12 +9,21 @@ const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cach
 function sign(visitor:string,campaign:string,key:string,issued:number){
  return createHmac('sha256',process.env.STUDIO_SESSION_SECRET!).update(JSON.stringify(['placement',visitor,campaign,key,issued])).digest('hex')
 }
-export async function GET(){
+export async function GET(req:Request){
+ const games=new URL(req.url).searchParams.get("placement")==="games"
  const jar=await cookies()
  const visitor=jar.get('aempy_ad')?.value||randomUUID()
  jar.set('aempy_ad',visitor,{path:'/boosts',httpOnly:true,secure:true,sameSite:'lax',maxAge:172800})
  const issued=Date.now()
- const offers=process.env.STUDIO_SESSION_SECRET?(await active(visitor)).map(c=>({...c,issued,proof:sign(visitor,c.campaign,c.key,issued)})):[]
+ const offers=process.env.STUDIO_SESSION_SECRET?(await active(visitor,games)).map(c=>({...c,issued,proof:sign(visitor,c.campaign,c.key,issued)})):[]
+ if(games){
+  const ads:typeof offers=[]
+  while(offers.length&&ads.length<3){
+   const [offer]=offers.splice(Math.floor(Math.random()*offers.length),1)
+   if(!ads.some(x=>x.ad?.url===offer.ad?.url))ads.push(offer)
+  }
+  return reply({active:ads})
+ }
  return reply({plans,enabled:enabled(),active:offers})
 }
 export async function POST(req:Request){

@@ -1,0 +1,16 @@
+@font-face{font-family:M;src:url(/gallery/font.woff2);font-weight:100 900}
+.adPage{background:#0d1115;color:#faf7f2;min-height:100svh;font:550 15px/1.5 M,Arial,sans-serif;padding:40px 5%}
+.adInner{max-width:1020px;margin:auto}
+.adPage h1{font:850 clamp(32px,4vw,52px) M;letter-spacing:-.055em;margin:22px 0 0}
+.adPage h2{margin:0 0 14px;font-size:21px}
+.adPage a:not(.adPrimary),.adPage span,.adPage [role=status]{color:#d5ff64;text-decoration:none}
+.adPage p,.adPage label+small,.adPage form small{color:#bec8d4}
+.adColumns{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;margin-top:26px}
+.adLogin,.adColumns form{padding:24px;border-radius:18px;background:#151b20;border:1px solid #303a42}
+.adLogin a{margin:8px 15px 0 0}
+.adColumns form,.adColumns label{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.adColumns label{gap:5px}
+.adColumns :is(input,textarea,select,button:not(.adPrimary)){width:100%;min-width:0;background:#0c1217;color:inherit;padding:11px;border-radius:8px;border:1px solid #45515b;font:540 16px M}
+.adColumns button:disabled{opacity:.55;cursor:default}
+.adColumns>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){.adColumns{grid-template-columns:minmax(0,1fr)}.adColumns form{padding:16px}.adPage{padding-top:22px}}

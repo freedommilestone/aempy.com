@@ -6,9 +6,12 @@
 <meta name="description" content="Discover games made with AI tools through developer disclosures. Explore Steam player counts, rising games and 24-hour trends. Compare genres and save your own watchlist.">
 <link rel="stylesheet" href="/gallery/style.css">
 <link rel="stylesheet" href="/gallery/games.css">
+<link rel="stylesheet" href="/gallery/sponsors.css">
 <!--header-->
 <main>
 <div class="heading"><h1>Discover Games<span>.</span></h1></div>
+<div class="sponsorStrip"><div><strong>Promote a game</strong><small>Sponsored placements from $2 for 250 impressions</small></div><a href="/games/sponsor">＋ Create ad</a></div>
+<div id="gameSponsors" role="region" aria-label="Sponsored games"></div>
 <div class="aiShelf" role="region" aria-labelledby="aiTitle">
 <div class="aiHead"><h2 id="aiTitle">New games made with AI tools</h2><button aria-controls="aiGames" aria-expanded="false" id="allAI">View all 6</button></div>
 <div class="aiSource">How developers used AI, according to their Steam disclosures</div>
@@ -80,4 +83,5 @@
 <script id="snapshot" type="application/json"><!--games--></script>
 <script src="/gallery/app.js"></script>
 <script src="/gallery/games.js"></script>
+<script src="/gallery/sponsors.js"></script>
 </html>
