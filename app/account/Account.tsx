@@ -1,0 +1,122 @@
+'use client'
+
+import { createClient, type User } from '@supabase/supabase-js'
+import { useEffect, useState, type FormEvent } from 'react'
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+const auth = typeof window !== 'undefined' && url && key
+  ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: false } }).auth
+  : null
+
+const titles = {
+  login: 'Sign in',
+  signup: 'Create account',
+  forgot: 'Reset password',
+  change: 'Set new password',
+  profile: 'Your account'
+}
+type Mode = keyof typeof titles
+let exchange: ReturnType<NonNullable<typeof auth>['exchangeCodeForSession']> | undefined
+
+export default function Account() {
+  const [mode, setMode] = useState<Mode>('login')
+  const [user, setUser] = useState<User | null>(null)
+  const [busy, setBusy] = useState(true)
+  const [message, setMessage] = useState('')
+  const [email, setEmail] = useState('')
+
+  function go(next: Mode, text = '') {
+    setMode(next)
+    setMessage(text)
+  }
+
+  useEffect(() => {
+    if (!auth) {
+      setMessage('Account setup is still in progress.')
+      return
+    }
+    const client = auth
+    const params = new URLSearchParams(location.search)
+    const { data } = client.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null)
+      if (event === 'SIGNED_OUT') go('login')
+      if (event === 'SIGNED_IN') setMode(old => old === 'change' ? old : 'profile')
+      try {
+        if (session) localStorage.setItem('aempy-member', '1')
+        else localStorage.removeItem('aempy-member')
+      } catch {}
+    })
+    async function start() {
+      const code = params.get('code')
+      if (code || params.has('error')) {
+        if (!code) throw new Error()
+        exchange ??= client.exchangeCodeForSession(code)
+        const { error } = await exchange
+        if (error) throw error
+      }
+      const { data: { user } } = await client.getUser()
+      if (user) go(params.has('reset') ? 'change' : 'profile')
+      else go(params.has('signup') ? 'signup' : 'login')
+    }
+    start().catch(() => go('login','This link could not be verified. Open it in the browser where you requested it or request a new link.'))
+      .finally(() => {
+        if (params.has('code') || params.has('error')) history.replaceState(null,'','/account')
+        setBusy(false)
+      })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!auth || busy) return
+    const password = String(new FormData(e.currentTarget).get('password') ?? '')
+    const redirect = location.origin + '/account'
+    const credentials = { email: email.trim(), password }
+    setBusy(true)
+    setMessage('')
+    try {
+      if (mode === 'profile') {
+        const { error } = await auth.signOut({ scope: 'local' })
+        if (error) throw error
+        setEmail('')
+        go('login','Signed out on this device.')
+      } else if (mode === 'forgot') {
+        const { error } = await auth.resetPasswordForEmail(credentials.email, { redirectTo: redirect + '?reset=1' })
+        if (error) throw error
+        go('login','If an account exists, open the reset email in this browser.')
+      } else if (mode === 'change') {
+        const { error } = await auth.updateUser({ password })
+        if (error) throw error
+        go('profile','Password updated.')
+      } else if (mode === 'signup') {
+        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect } })
+        if (error) throw error
+        if (data.session) go('profile')
+        else go('login','Check your email for a confirmation link. Open it in this browser, then sign in.')
+      } else {
+        const { error } = await auth.signInWithPassword(credentials)
+        if (error) throw error
+        go('profile')
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <form key={mode} onSubmit={submit} method="post">
+    <h1>{titles[mode]}</h1>
+    {mode === 'profile' ? <p>{user?.email}</p> : <>
+      {mode !== 'change' && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
+      {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least 8 characters'} /></label>}
+    </>}
+    {message && <p role="status">{message}</p>}
+    <button disabled={busy} type="submit">{mode === 'profile' ? 'Sign out' : mode === 'forgot' ? 'Send reset link' : titles[mode]}</button>
+    {mode === 'login' && <button disabled={busy} type="button" onClick={() => go('forgot')}>Forgot password?</button>}
+    <button disabled={busy} type="button" onClick={() => go(mode === 'profile' ? 'change' : mode === 'change' ? 'profile' : mode === 'login' ? 'signup' : 'login')}>
+      {mode === 'profile' ? 'Change password' : mode === 'change' ? 'Cancel' : mode === 'login' ? 'New to Aempy? Sign up' : 'Back to sign in'}
+    </button>
+  </form>
+}

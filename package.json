@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "@vercel/blob": "^3.0.1",
     "hls.js": "^1.7.5",
     "next": "^15.5.3",

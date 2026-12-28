@@ -1,0 +1,16 @@
+@font-face{font-family:Aempy;src:url(/gallery/font.woff2);font-weight:100 900}
+.playerAuth{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;background:radial-gradient(ellipse at top,#202b29,#0c0f12 70%);font:550 15px Aempy,sans-serif;padding:28px 16px}
+.playerAuth a{text-decoration:none}
+.playerAuth .authBrand{font-size:40px;font-weight:900;letter-spacing:-2px}
+.playerAuth span,.playerAuth a:hover,.playerAuth button:hover{color:#d5ff64}
+.authCard{width:min(100%,440px);background:#151a20;border:1px solid #343d42;border-radius:20px;overflow:hidden}
+.authArt{background:url(/gallery/story/hero.webp) center/cover;height:132px}
+.authCard form,.authCard label{display:grid;gap:16px;min-width:0}
+.authCard form{padding:clamp(20px,5vw,34px)}
+.authCard label{gap:8px}
+.authCard h1,.authCard p{margin:0;overflow-wrap:anywhere}
+.authCard p{color:#c6ced7;line-height:1.5}
+.authCard input,.authCard button{border-radius:9px;color:inherit;background:none;border:none}
+.authCard input{background:#0e1216;padding:13px;border:1px solid #48525f;min-width:0;font-size:16px}
+.authCard button[type=submit]{padding:14px;background:#d5ff64;color:#111;font-weight:800}
+.authCard button:disabled{opacity:.6}

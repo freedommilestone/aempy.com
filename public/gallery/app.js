@@ -72,3 +72,10 @@ function moveToStory(i){
  })
 }
 if(document.getElementById("track")) moveToStory(0)
+
+function updateMemberLink(){
+  const link=document.querySelector('.memberLink')
+  if(link) link.textContent=localStorage.getItem('aempy-member') ? 'Account' : 'Sign in'
+}
+window.addEventListener('pageshow',updateMemberLink)
+window.addEventListener('storage',updateMemberLink)
