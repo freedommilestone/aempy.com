@@ -15,7 +15,10 @@ export async function POST(req:Request){
  }
  if(!event.account&&event.type==='checkout.session.completed'&&event.livemode===secret.startsWith('sk_live_')){
   const session=event.data.object
-  if(session.metadata?.product==='aempy-comment'){
+  if(session.metadata?.product==='aempy-boost'){
+   const {activate}=await import('../../../lib/boosts')
+   await activate(await new Stripe(secret).checkout.sessions.retrieve(session.id))
+  }else if(session.metadata?.product==='aempy-comment'){
    const verified=await new Stripe(secret).checkout.sessions.retrieve(session.id)
    await publish(verified)
   }

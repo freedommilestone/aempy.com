@@ -35,6 +35,7 @@ function track(frame,id){
   async function record(player){
    if(sent||!frame.isConnected||player.getPlayerState()!==1)return
    sent=true
+   remember('watched',id)
    await ready
    try{
     const r=await fetch('/viewers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),keepalive:true})
@@ -64,6 +65,8 @@ const picks=[
  art:typeof art==='number'?'/gallery/games/'+art+'.jpg':'/gallery/clips/'+art+'.webp'}))
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
 const paths={
+ boost:'M13 2L4 14h7l-1 8 10-13h-8z',
+ reposts:'M3 10V7a2 2 0 0 1 2-2h14l-3-3m3 3-3 3M21 14v3a2 2 0 0 1-2 2H5l3-3m-3 3 3 3',
  all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
  following:'M14 21v-2a6 6 0 0 0-12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M15 11l2 2 5-5',
  community:'M16 21v-2a6 6 0 0 0-6-6H8a6 6 0 0 0-6 6v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 4 0 7M18 14q4 1 4 7',
@@ -76,13 +79,24 @@ const paths={
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
 }
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
-const labels={all:'For you',following:'Following',community:'Community',picks:'Aempy picks',saved:'Saved',liked:'Liked videos',mine:'My posts'}
+const labels={all:'For you',following:'Following',community:'Community',picks:'Aempy picks',saved:'Saved',liked:'Liked videos',mine:'My posts',reposts:'Reposts'}
+function session(){
+ try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'))}catch{return null}
+}
+const member=session()?.user?.id
+const storageKey=name=>'aempy-'+(member?member+'-':'')+name
+function memberHeaders(){
+ const token=session()?.access_token
+ return {'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}
+}
 const sets={}
-for(const name of ['videos','following','liked']){
+for(const name of ['videos','following','liked','watched','interests']){
  sets[name]=new Set()
- try{sets[name]=new Set(JSON.parse(localStorage.getItem('aempy-'+name)||'[]'))}catch{}
+ try{sets[name]=new Set(JSON.parse(localStorage.getItem(storageKey(name))||'[]'))}catch{}
 }
 let posts=[],selected='All',source='all',layout='list'
+const feedParam=new URLSearchParams(location.search).get('feed')
+if(location.pathname==='/'&&Object.hasOwn(labels,feedParam))source=feedParam
 const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']]
 const game=location.pathname.startsWith('/game/')&&popular.find(([id])=>String(id)===location.pathname.split('/')[2])
 const aliases={730:['cs2','counterstrike2'],570:['dota2'],578080:['pubg','pubgbattlegrounds','playerunknownsbattlegrounds'],413150:['stardewvalley'],1245620:['eldenring']}
@@ -110,6 +124,92 @@ if(channel){
  $('videoSearch').placeholder='Search this channel'
  $('videoSearch').setAttribute('aria-label','Search this channel')
 }
+let social={me:'',following:[],shares:[]}
+const target=new URLSearchParams(location.search).get('player')
+const player=location.pathname==='/'&&/^[a-f0-9]{20}$/.test(target||'')?target:''
+const handle=id=>'Player '+id.slice(0,7)
+const byVideo=new Map()
+const sharesFor=v=>byVideo.get(v.art?v.id:v.id+'-'+v.created)||[]
+const mine=v=>sharesFor(v).find(s=>s.player===social.me)
+const viaFriend=v=>sharesFor(v).find(s=>social.following.includes(s.player))
+const playerLink=id=>`<a href="/?player=${id}">${id===social.me?'You':handle(id)}</a>`
+const playerFollow=id=>`<button data-player="${id}" aria-pressed="${social.following.includes(id)}">${social.following.includes(id)?'Following':'+ Follow player'}</button>`
+function attribution(v){
+ const rows=sharesFor(v)
+ const share=rows.find(s=>s.player===player)||mine(v)||viaFriend(v)||rows[0]
+ if(!share)return ''
+ return `<div class="via">${icon('reposts')}<div>${playerLink(share.player)} reposted${rows.length>1?' · '+rows.length+' reposts':''}</div>${share.player===social.me?'':playerFollow(share.player)}</div>`
+}
+function repostButton(v){
+ if(v.mine||!social.me)return ''
+ const on=!!mine(v)
+ return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}</button>`
+}
+async function timeline(action='read',id,value){
+ const response=await fetch('/timeline',{method:'POST',headers:memberHeaders(),body:JSON.stringify({action,id,value})})
+ if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
+ social=await response.json()
+ byVideo.clear()
+ for(const share of social.shares){
+  if(!byVideo.has(share.key))byVideo.set(share.key,[])
+  byVideo.get(share.key).push(share)
+ }
+}
+function remember(key,value){
+ const values=sets[key]
+ values.delete(value)
+ values.add(value)
+ if(values.size>100)values.delete(values.values().next().value)
+ try{localStorage.setItem(storageKey(key),JSON.stringify([...values]))}catch{}
+}
+function rank(items){
+ const gameScores=new Map(),typeScores=new Map()
+ const add=(map,key,n)=>map.set(key,(map.get(key)||0)+n)
+ const norm=v=>v.game.toLowerCase().trim()
+ for(const v of videos()){
+  const weight=(v.mine?5:0)+(mine(v)?5:0)+(sets.liked.has(v.id)?3:0)+(sets.videos.has(v.id)?3:0)+(sets.watched.has(v.id)?1:0)
+  add(gameScores,norm(v),weight)
+  add(typeScores,v.category,weight)
+ }
+ const score=v=>{
+  const recent=sharesFor(v)[0]?.time||0
+  return (sets.following.has(v.channel)?12:0)+(viaFriend(v)?14:0)
+   +(sets.interests.has(v.game)?12:0)+(sets.interests.has(v.category)?7:0)
+   +Math.min(8,gameScores.get(norm(v))||0)+Math.min(4,(typeScores.get(v.category)||0)/2)
+   +(sets.watched.has(v.id)?-5:0)+(v.mine?2:0)
+   +(recent?3/(1+Math.max(0,Date.now()-recent)/86400000):0)
+ }
+ const scores=new Map(items.map(v=>[v.id,score(v)]))
+ return items.sort((a,b)=>scores.get(b.id)-scores.get(a.id))
+}
+function editInterests(){
+ const choices=[...new Set([...topics,...videos().map(v=>v.game),...sets.interests])]
+ show(`<h2>Personalize Home</h2><p>Choose games and topics to see more of. Your follows, posts, reposts, likes, saves and viewing history also shape For you.</p><div id="interestChoices">${choices.map((s,i)=>`<button data-choice="${i}" aria-pressed="${sets.interests.has(s)}">${esc(s)}</button>`).join('')}</div><button class="primary" id="applyChoices">Save interests</button><button id="clearHistory">Clear viewing history</button>`)
+ const options=[...document.querySelectorAll('[data-choice]')]
+ options.forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')))
+ $('applyChoices').onclick=()=>{
+  sets.interests=new Set(options.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>choices[b.dataset.choice]))
+  try{localStorage.setItem(storageKey('interests'),JSON.stringify([...sets.interests]))}catch{}
+  panel.close()
+  reset()
+ }
+ $('clearHistory').onclick=e=>{
+  sets.watched.clear()
+  try{localStorage.removeItem(storageKey('watched'))}catch{}
+  e.target.textContent='Viewing history cleared'
+  render()
+ }
+}
+function socialHeading(){
+ const bar=$('socialBar')
+ if(!bar)return
+ bar.hidden=!!channel||!!game
+ if(player)bar.innerHTML=player===social.me?'Your public reposts':playerFollow(player)
+ else if(source==='reposts')bar.innerHTML=social.me?`<a href="/?player=${social.me}">Your public timeline ↗</a>`:'Your reposts'
+ else if(source==='all')bar.innerHTML='<button data-interests="true">Tune your feed</button>'
+ else bar.innerHTML=''
+}
+
 let subscriptions=null,studio=false
 function subscriberText(n){
  return n.toLocaleString()+' subscriber'+(n===1?'':'s')
@@ -145,16 +245,10 @@ function settings(){
  }
 }
 async function syncSubscriptions(action='read',name,value){
- const headers={'Content-Type':'application/json'}
- if(channel){
-  try{
-   const token=JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'))?.access_token
-   if(token)headers.Authorization='Bearer '+token
-  }catch{}
- }
+ const headers=memberHeaders()
  let legacy=[]
  try{
-  if(!localStorage.getItem('aempy-follow-migrated'))legacy=[...sets.following]
+  if(!localStorage.getItem(storageKey('follow-migrated')))legacy=[...sets.following]
  }catch{}
  const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy})})
  if(!r.ok)throw Error()
@@ -163,8 +257,8 @@ async function syncSubscriptions(action='read',name,value){
  subscriptions=new Map(data.channels.map(row=>[row.channel,row]))
  sets.following=new Set(data.channels.filter(row=>row.following).map(row=>row.channel))
  try{
-  localStorage.setItem('aempy-following',JSON.stringify([...sets.following]))
-  localStorage.setItem('aempy-follow-migrated','1')
+  localStorage.setItem(storageKey('following'),JSON.stringify([...sets.following]))
+  localStorage.setItem(storageKey('follow-migrated'),'1')
  }catch{}
  document.querySelectorAll('[data-toggle="following"]').forEach(button=>{
   const on=sets.following.has(find(button.dataset.id)?.channel)
@@ -177,7 +271,7 @@ async function syncSubscriptions(action='read',name,value){
  })
  settings()
  if(!watchId){
-  if(source==='following')render()
+  if(source==='following'||action==='read'&&source==='all'&&!channel&&!game&&!document.querySelector('.threadBody'))render()
   else updatePeople()
  }
 }
@@ -188,7 +282,7 @@ function saveSubscription(action,name,value){
   if(action!=='read')alert('Could not save this change. Check your connection or account permissions and try again.')
  })
 }
-window.addEventListener('pageshow',e=>{if(e.persisted)saveSubscription('read')})
+window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}saveSubscription('read');timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
 
 function profile(items){
  const first=items[0]
@@ -224,15 +318,88 @@ function thumbnail(v){
  return `<a class="thumb" href="/watch/${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></a>`
 }
 function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong>${badge(v.channel)}<small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
+const videoKey=v=>v.art?v.id:v.id+'-'+v.created
+let boosts={active:[],plans:{},enabled:false}
+const rotation=Math.random()
+const boostReady=fetch('/boosts').then(async r=>{if(r.ok)boosts=await r.json()}).catch(()=>{})
+const boostRequest=async fields=>{
+ const response=await fetch('/boosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)})
+ const result=await response.json()
+ if(!response.ok)throw Error(result?.error||'Please try again.')
+ return result
+}
+async function sponsorPost(v){
+ await boostReady
+ const offers=Object.entries(boosts.plans)
+ show(`<h2>Boost this post</h2><p>${esc(v.title)} · ${esc(v.channel)}</p>
+ <p>Anyone can sponsor a post on For you. The original channel keeps credit. Your promotion is labeled Sponsored.</p>
+ <div id="boostOffers">${offers.map(([n,cents])=>`<button data-pack="${n}" aria-pressed="false"><strong>${Number(n).toLocaleString()} impressions</strong><small>$${(10*cents/n).toFixed(2)} per 1,000</small><b>$${cents/100}</b></button>`).join('')}</div>
+ <p>One impression counts when at least half the post is visible for two seconds. Each browser counts once per campaign per UTC day. Delivery depends on traffic. Impressions never expire and don’t guarantee video plays. Removed posts stop receiving impressions.</p>
+ <button id="buyBoost" class="primary" disabled></button><small id="boostStatus" role="status"></small>`)
+ const buy=$('buyBoost'),status=$('boostStatus')
+ if(!offers.length){buy.textContent='Pricing unavailable';return}
+ let quantity
+ const buttons=[...$('boostOffers').querySelectorAll('button')]
+ for(const button of buttons)button.onclick=()=>{
+  quantity=button.dataset.pack
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  buy.textContent=boosts.enabled?'Checkout · $'+boosts.plans[quantity]/100+' USD':'Checkout unavailable'
+  buy.disabled=!boosts.enabled
+ }
+ buttons[0].click()
+ buy.onclick=async()=>{
+  for(const b of [...buttons,buy])b.disabled=true
+  try{
+   const result=await boostRequest({id:v.id,key:videoKey(v),quantity,amount:boosts.plans[quantity]})
+   location.assign(result.url)
+  }catch(e){status.textContent=e.message;for(const b of [...buttons,buy])b.disabled=false}
+ }
+}
+let stopMeasuring=()=>{}
+function measurePromotion(c){
+ stopMeasuring()
+ const card=document.querySelector('[data-sponsored]')
+ if(!card||!c)return
+ let timer,visible=false
+ function check(){
+  clearTimeout(timer)
+  if(visible&&!document.hidden&&!panel.open)timer=setTimeout(()=>{
+   if(!card.isConnected||document.hidden||panel.open)return
+   stopMeasuring()
+   boosts.active=boosts.active.filter(a=>a.campaign!==c.campaign)
+   boostRequest({action:'impression',...c}).catch(()=>{})
+  },2000)
+ }
+ const observer=new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.5;check()},{threshold:[.5]})
+ observer.observe(card)
+ const dialogs=new MutationObserver(check)
+ dialogs.observe(panel,{attributes:true,attributeFilter:['open']})
+ document.addEventListener('visibilitychange',check)
+ stopMeasuring=()=>{
+  clearTimeout(timer)
+  observer.disconnect()
+  dialogs.disconnect()
+  document.removeEventListener('visibilitychange',check)
+ }
+}
+function promote(items){
+ const eligible=boosts.active.filter(c=>items.some(v=>videoKey(v)===c.key&&!v.reported&&!v.mine))
+ const pick=eligible[Math.floor(rotation*eligible.length)]
+ if(!pick)return
+ const index=items.findIndex(v=>videoKey(v)===pick.key)
+ items.splice(Math.min(index,2),0,...items.splice(index,1))
+ return pick
+}
+
 function actions(v){
  const buttons=[['liked','liked','Like'],['videos','saved','Save']].map(([name,k,text])=>{
   const on=sets[name].has(v.id)
   return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}">${icon(k)}${on?text+'d':text}</button>`
  }).join('')
- return `${buttons}<button data-link="${v.id}">${icon('link')}Share</button>`
+ return `${buttons}${repostButton(v)}<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button><button data-link="${v.id}">${icon('link')}Share</button>`
 }
-function item(v){
- return `<div class="clip">
+function item(v,paid){
+ return `<div class="clip" ${paid?'data-sponsored':''}>${paid?'<div class="sponsorLabel">Sponsored</div>':''}${attribution(v)}
  ${author(v)}
  <a class="title" href="/watch/${v.id}">${esc(v.title)}</a>
  ${audience(v)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
@@ -242,14 +409,21 @@ function render(){
  const q=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(v=>game?matchesGame(v):!channel||v.channel===channel)
  if(channel)profile(items)
- $('heading').textContent=game?(source==='all'?'All videos':labels[source]):channel?'Videos':labels[source]
- $('sections').innerHTML=Object.entries(labels).map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&k===source)+'">'+icon(k)+label+'</button>').join('')
+ socialHeading()
+ $('heading').textContent=player?handle(player)+' · Reposts':game?(source==='all'?'All videos':labels[source]):channel?'Videos':labels[source]
+ $('sections').innerHTML=Object.entries(labels).map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&!player&&k===source)+'">'+icon(k)+label+'</button>').join('')
  updatePeople()
  $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
  $('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):topics)].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const filtered=items.filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),following:sets.following.has(v.channel)})[source])
+ const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
+ if(player||source==='reposts'){
+  const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
+  filtered.sort((a,b)=>when(b)-when(a))
+ }else if(!game&&!channel&&source==='all')rank(filtered)
+ const paid=source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
- $('videos').innerHTML=filtered.map(item).join('')||'<div class="empty">'+(source==='following'&&!sets.following.size?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
+ $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
+ measurePromotion(paid)
  window.mountThreads()
 }
 function reset(next='all'){
@@ -422,6 +596,13 @@ function watch(v){
  }
  $('videoSearch').oninput=suggestions
  suggestions()
+ const sessionId=new URLSearchParams(location.hash.slice(1)).get('session')
+ if(sessionId?.startsWith('cs_')){
+  $('message').textContent='Confirming your boost…'
+  boostRequest({action:'progress',session:sessionId}).then(data=>{
+   $('message').textContent=data?'Boost delivery: '+(data.total-data.remaining)+' of '+data.total+' impressions. Bookmark this private link to check progress.':'Awaiting payment confirmation. Refresh in a moment.'
+  }).catch(()=>{$('message').textContent='Could not load campaign progress.'})
+ }
  videoDetails(v)
  track(main.querySelector('iframe'),v.id)
  window.openReturnedThread()
@@ -437,7 +618,23 @@ document.addEventListener('click',async e=>{
  if(!btn)return
  const d=btn.dataset
  if(btn.classList.contains('share')){share()}
- if(d.section&&channel){location.href='/';return}
+ if(d.boost){sponsorPost(find(d.boost));return}
+ if(d.interests){editInterests();return}
+ if(d.repost||d.player){
+  const isRepost=!!d.repost
+  const on=btn.getAttribute('aria-pressed')==='true'
+  if(isRepost&&!on&&!confirm('Repost this video publicly as '+handle(social.me)+'? It will appear on your timeline and can be shown to others.'))return
+  btn.disabled=true
+  try{
+   await timeline(isRepost?'repost':'follow',d.repost||d.player,!on)
+   if(watchId){
+    if(isRepost)btn.outerHTML=repostButton(find(d.repost))
+   }else render()
+  }catch(error){alert(error.message)}
+  finally{btn.disabled=false}
+  return
+ }
+ if(d.section&&(channel||player)){location.href='/?feed='+d.section;return}
  if(d.section){reset(d.section);window.scrollTo(0,0)}
  if(d.layout){layout=d.layout;render()}
  if(d.type){selected=d.type;render()}
@@ -458,7 +655,7 @@ document.addEventListener('click',async e=>{
   const set=sets[d.toggle]
   const value=d.id
   set.has(value)?set.delete(value):set.add(value)
-  try{localStorage.setItem('aempy-'+d.toggle,JSON.stringify([...set]))}catch{}
+  try{localStorage.setItem(storageKey(d.toggle),JSON.stringify([...set]))}catch{}
   if(source===d.toggle||source==='saved'&&d.toggle==='videos')render()
   else{
    document.querySelectorAll('[data-toggle="'+d.toggle+'"]').forEach(b=>{
@@ -474,20 +671,25 @@ document.addEventListener('click',async e=>{
 function updatePeople(){
  const unique=[...new Map(videos().filter(v=>!game||matchesGame(v)).map(v=>[v.channel,v])).values()]
  $('channels').innerHTML=unique.filter(v=>sets.following.has(v.channel)).map(v=>person(v)).join('')||'<small>Follow channels to see their videos here.</small>'
+ if(social.following.length)$('channels').innerHTML=(unique.some(v=>sets.following.has(v.channel))?$('channels').innerHTML:'')+social.following.map(id=>'<div class="via">'+playerLink(id)+'</div>').join('')
  $('suggestions').innerHTML=unique.filter(v=>!sets.following.has(v.channel)).slice(0,4).map(v=>person(v,true)).join('')||'<small>You follow every channel.</small>'
 }
 $('games').innerHTML=popular.map(([id,name,genre])=>`<a href="/game/${id}" ${id===game?.[0]?'aria-current="page"':''}><img alt="" src="/gallery/games/${id}.jpg"><div>${name}<small>${genre}</small></div></a>`).join('')
 
+if(player)document.querySelector('.composer').hidden=true
 if(!watchId)render()
 saveSubscription('read')
 async function init(){
+ const sync=timeline().catch(error=>{social.me='';if(member)$('status').textContent=error.message})
  try{
   const r=await fetch('/videos')
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(!$('status').textContent&&incoming.length){posts=incoming;if(!watchId)render()}
+  if(incoming.length){posts=incoming;if(!watchId)render()}
  }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+ await Promise.all([sync,boostReady])
  if(watchId){watch(find(watchId));return}
+ if(!document.querySelector('.threadBody'))render()
  fetching=false
  if(channel)profile(videos().filter(v=>v.channel===channel))
  window.openReturnedThread()

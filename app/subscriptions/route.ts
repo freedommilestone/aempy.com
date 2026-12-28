@@ -28,8 +28,10 @@ export async function POST(req:Request){
  const studio=await hasStudioSession()
  const user=await identity(req)
  const jar=await cookies()
- const browser=jar.get('aempy_subscriber')?.value||randomUUID()
- jar.set('aempy_subscriber',browser,{httpOnly:true,secure:true,sameSite:'lax',path:'/subscriptions',maxAge:31536000})
+ if(req.headers.has('authorization')&&!user)return reply(null,401)
+ const guest=jar.get('aempy_subscriber')?.value||randomUUID()
+ const browser=user?'member:'+user:guest
+ if(!user)jar.set('aempy_subscriber',guest,{httpOnly:true,secure:true,sameSite:'lax',path:'/subscriptions',maxAge:31536000})
  const legacy=action==='read'&&Array.isArray(input.legacy)?input.legacy.slice(0,2000):[]
  const channels=action!=='read'||legacy.length?await known():new Set<string>()
  if(action!=='read'&&!channels.has(name))return reply(null,404)

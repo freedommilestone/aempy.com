@@ -1,0 +1,30 @@
+const ts=require('typescript'),assert=require('node:assert/strict')
+let stored,visitor='a'
+const mock={
+ '@vercel/blob':{get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,data)=>{stored=data}},
+ 'next/headers':{cookies:async()=>({get:()=>({value:visitor}),set(){}})},
+ '../../lib/paid-comments':{subject:async id=>id==='E3Huy2cdih0'?{key:id,owner:false}:null}
+}
+const code=ts.transpileModule(require('fs').readFileSync('app/timeline/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
+const api={}
+new Function('require','exports',code)(id=>mock[id]||require(id),api)
+async function send(action,id,value){
+ const r=await api.POST(new Request('https://example.org/timeline',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({action,id,value})}))
+ return r.ok?r.json():r.status
+}
+async function test(){
+ const video='E3Huy2cdih0'
+ const a=await send('repost',video,true)
+ assert.equal((await send('repost',video,true)).shares.length,1)
+ assert.equal(await send('repost','invalid',true),400)
+ assert.equal(await send('follow',a.me,true),400)
+ visitor='b'
+ const b=await send('follow',a.me,true)
+ assert.deepEqual(b.following,[a.me])
+ assert.equal((await send('repost',video,false)).shares.length,1)
+ visitor='a'
+ assert.deepEqual((await send('read')).following,[])
+ assert.equal((await send('repost',video,false)).shares.length,0)
+ console.log('Timeline tests passed')
+}
+test()

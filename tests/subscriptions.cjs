@@ -10,7 +10,7 @@ const code=ts.transpileModule(require('fs').readFileSync('app/subscriptions/rout
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)
 async function send(action,value,legacy=[]){
- const res=await api.POST(new Request('https://example.org/subscriptions',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({name:'Xbox',action,value,legacy})}))
+ const res=await api.POST(new Request('https://example.org/subscriptions',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',...(user?{authorization:'Bearer test'}:{})},body:JSON.stringify({name:'Xbox',action,value,legacy})}))
  return res.ok?(await res.json()).channels[0]:res.status
 }
 async function test(){
