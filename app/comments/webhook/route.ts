@@ -1,5 +1,6 @@
+import {del} from '@vercel/blob'
 import Stripe from 'stripe'
-import {publish} from '../../../lib/paid-comments'
+import {publish,validUpload} from '../../../lib/paid-comments'
 export async function POST(req:Request){
  const secret=process.env.STRIPE_SECRET_KEY
  const hook=process.env.STRIPE_COMMENT_WEBHOOK_SECRET
@@ -8,6 +9,10 @@ export async function POST(req:Request){
  try{
   event=new Stripe(secret).webhooks.constructEvent(await req.text(),req.headers.get('stripe-signature')||'',hook)
  }catch{return new Response(null,{status:400})}
+ if(!event.account&&event.type==='checkout.session.expired'&&event.livemode===secret.startsWith('sk_live_')){
+  const m=event.data.object.metadata
+  if(m?.product==='aempy-comment'&&validUpload(m.media))await del('comment-media/'+m.media)
+ }
  if(!event.account&&event.type==='checkout.session.completed'&&event.livemode===secret.startsWith('sk_live_')){
   const session=event.data.object
   if(session.metadata?.product==='aempy-comment'){

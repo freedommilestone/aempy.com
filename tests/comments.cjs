@@ -49,6 +49,31 @@ async function test(){
  await notify('valid')
  await notify('valid')
  assert.equal((await lib.read(id)).thread.entries.length,1)
+ const media=load('app/comments/media/route.ts')
+ const post=(body)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org'},body}))
+ const upload=bytes=>{
+  const data=new FormData()
+  data.set('payload',JSON.stringify({id,price:101,message:'',name:'Player',action:'checkout'}))
+  data.set('upload',new Blob([bytes]),'image.jpg')
+  return post(data)
+ }
+ assert.equal((await upload('not an image at all')).status,400)
+ assert.equal((await upload(new Uint8Array(4000001))).status,413)
+ for(const [ext,bytes] of [['jpg',require('fs').readFileSync('public/gallery/games/730.jpg')],['mp4',Buffer.from('0000ftypisom0000')]]){
+  assert.equal((await upload(bytes)).status,200)
+  assert.ok(checkout.metadata.media.endsWith('.'+ext))
+  verified={...verified,id:'cs_'+ext,metadata:checkout.metadata}
+  const receipt=require('crypto').createHash('sha256').update(verified.id).digest('hex')
+  const get=()=>media.GET(new Request('https://example.org/comments/media?id='+id+'&receipt='+receipt,{headers:{range:'bytes=0-3'}}))
+  assert.equal((await get()).status,404)
+  await notify('valid')
+  const response=await get()
+  assert.equal(response.status,206)
+  assert.equal((await response.arrayBuffer()).byteLength,4)
+  admin=true
+  await route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({id,action:'hide',receipt})}))
+  assert.equal((await get()).status,404)
+ }
  console.log('Paid comment route tests passed')
 }
 test()

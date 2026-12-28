@@ -12,3 +12,12 @@
 .threadBody .reply strong{display:block;font:750 15px M;margin-bottom:4px}
 .threadBody .hint{color:#acb8c4;font:520 13px/1.5 M}
 .threadBody [role=status]:empty{display:none}
+.commentComposer [hidden]{display:none!important}
+.commentComposer .attachments{display:flex;flex-wrap:wrap;gap:7px}
+.commentComposer .attachments button,.commentComposer .clearMedia{background:#202931;color:#e4edf3;border:1px solid #38434b;border-radius:20px;padding:8px 12px;font-size:13px}
+.commentComposer .attachments button:hover{border-color:var(--lime);color:var(--lime)}
+.threadBody .commentComposer button:disabled{background:#303b43;color:#c2cbd1;cursor:not-allowed}
+.threadBody :is(.reply,.mediaPreview) :is(img,video,iframe){display:block;width:100%;max-height:420px;object-fit:contain;background:#080a0c;border:none;border-radius:10px;margin-top:10px}
+.threadBody .reply iframe{aspect-ratio:16/9}
+.threadBody .mediaPreview:empty{display:none}
+.threadBody .reply,.threadBody form{min-width:0;grid-template-columns:minmax(0,1fr)}

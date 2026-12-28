@@ -1,6 +1,13 @@
 ;(()=>{
  const money=cents=>'$'+(cents/100).toFixed(2)
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/></svg>'
+ function player(video,src){
+  const el=document.createElement(video?'video':'img')
+  if(video){el.controls=true;el.playsInline=true;el.preload='metadata'}
+  else{el.alt='Comment attachment';el.loading='lazy'}
+  el.src=src
+  return el
+ }
  async function load(box,action='read',fields={}){
   const id=box.dataset.thread
   const status=box.querySelector('[role=status]')
@@ -9,7 +16,11 @@
   status.textContent=action==='read'?'Loading comments…':'Please wait…'
   const body=box.querySelector('.threadBody')
   try{
-   const response=await fetch('/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,...fields})})
+   const {upload,...values}=fields
+   const payload=JSON.stringify({id,action,...values})
+   const data=new FormData()
+   if(upload){data.append('payload',payload);data.append('upload',upload)}
+   const response=await fetch('/comments',{method:'POST',...(upload?{body:data}:{headers:{'Content-Type':'application/json'},body:payload})})
    const result=await response.json()
    if(!response.ok)throw Error(result.error)
    if(result.url){location.assign(result.url);return}
@@ -31,17 +42,83 @@
     add('div','You receive 70% of each payment. Aempy keeps 30% and pays Stripe fees.','hint')
     if(share&&!enabled)add('button','Set up Stripe payouts →').onclick=()=>load(box,'connect')
    }
-   if(price&&enabled){
-    const form=add('form','')
-    form.innerHTML='<label>Public display name<input name="alias" maxlength="32" required></label><label>Public comment<textarea rows="3" name="message" required maxlength="400"></textarea></label><button>Pay '+money(price)+' USD to comment →</button>'
-    form.onsubmit=e=>{e.preventDefault();load(box,'checkout',{name:form.alias.value,message:form.message.value,price})}
-    add('div','One payment publishes one comment after Stripe confirms payment. Names are unverified.','hint')
-   }else add('div',(price?money(price)+' per comment · ':'')+'Paid comments are not open yet.','hint')
+   const form=add('form','','commentComposer')
+   form.innerHTML=`<label>Public display name<input name="alias" maxlength="32" required></label>
+    <label>Public comment<textarea rows="3" name="message" placeholder="Write a comment or add media…" maxlength="400"></textarea></label>
+    <div class="attachments">
+     <button type="button" data-pick="image">＋ Image</button>
+     <button type="button" data-pick="video">＋ Video</button>
+     <button type="button" data-pick="link">YouTube link</button>
+    </div>
+    <input type="file" name="attachment" hidden>
+    <input name="youtube" type="url" placeholder="Paste a YouTube or Shorts link" aria-label="YouTube link" hidden>
+    <div class="mediaPreview"></div>
+    <button type="button" class="clearMedia" hidden>Remove media</button>
+    <div class="hint">One image or video up to 4 MB, or a YouTube link. Captions are optional.</div>
+    <button type="submit" ${price&&enabled?'':'disabled'}>${price&&enabled?'Pay '+money(price)+' USD to comment →':'Checkout unavailable'}</button>`
+   const file=form.attachment,link=form.youtube,preview=form.querySelector('.mediaPreview'),remove=form.querySelector('.clearMedia')
+   function clear(){
+    file.value=link.value=status.textContent=''
+    link.hidden=remove.hidden=true
+    preview.replaceChildren()
+   }
+   remove.onclick=clear
+   form.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
+    clear()
+    if(btn.dataset.pick==='link'){
+     link.hidden=remove.hidden=false
+     link.focus()
+    }else{
+     file.accept=btn.dataset.pick==='image'?'image/png,image/jpeg,image/gif,image/webp':'video/mp4,video/webm'
+     file.click()
+    }
+   })
+   file.onchange=()=>{
+    const attachment=file.files[0]
+    if(!attachment)return
+    if(!attachment.size||attachment.size>4000000||!file.accept.split(',').includes(attachment.type)){
+     clear()
+     status.textContent='Choose a JPEG, PNG, WebP, GIF, MP4 or WebM up to 4 MB.'
+     return
+    }
+    remove.hidden=false
+    const reader=new FileReader()
+    reader.onload=()=>{
+     if(file.files[0]===attachment)preview.replaceChildren(player(attachment.type.startsWith('video/'),reader.result))
+    }
+    reader.readAsDataURL(attachment)
+   }
+   form.onsubmit=e=>{
+    e.preventDefault()
+    const message=form.message.value.trim(),upload=file.files[0]
+    let youtube=''
+    if(link.value){
+     const url=new URL(link.value)
+     const host=url.hostname.replace(/^(www|m)\./,'')
+     if(host==='youtu.be')youtube=url.pathname.slice(1)
+     if(host==='youtube.com')youtube=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1]
+     if(!/^[\w-]{11}$/.test(youtube||'')){status.textContent='Enter a valid YouTube video link.';return}
+    }
+    if(!message&&!upload&&!youtube){status.textContent='Write a comment or add media first.';return}
+    load(box,'checkout',{name:form.alias.value,message,price,upload,youtube})
+   }
+   add('div',price&&enabled?'One payment publishes one comment after Stripe confirms payment. Names are unverified.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
    for(const entry of entries){
     const reply=add('div',entry.message,'reply')
     const title=document.createElement('strong')
     title.textContent=entry.name+' · '+new Date(entry.created).toLocaleDateString()
     reply.prepend(title)
+    if(entry.media?.startsWith('yt:')){
+     const frame=document.createElement('iframe')
+     frame.title='YouTube video comment'
+     frame.loading='lazy'
+     frame.allowFullscreen=true
+     frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(entry.media.slice(3))
+     reply.append(frame)
+    }else if(entry.media){
+     const src='/comments/media?'+new URLSearchParams({id,receipt:entry.receipt})
+     reply.append(player(/\.(mp4|webm)$/.test(entry.media),src))
+    }
     if(studio)add('button','Hide comment').onclick=()=>load(box,'hide',{receipt:entry.receipt})
    }
    const paid=new URLSearchParams(location.search).get('paid')
