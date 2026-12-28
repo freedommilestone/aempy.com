@@ -19,8 +19,9 @@ article iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;backgroun
 .close{z-index:1}
 #message{font-size:14px;color:var(--lime);overflow-wrap:anywhere}
 #message:empty{display:none}
-:root{--edge:#293039;--muted:#9ca8b6;--top:max(62px,3.85vw)}
-header{position:sticky;top:0;z-index:5;height:var(--top);border-color:var(--edge)}
+:root{--edge:#293039;--muted:#9ca8b6;--top:3.85vw}
+header{position:sticky;top:0;z-index:5}
+@media(max-aspect-ratio:6/5),(max-width:760px){:root{--top:60px}}
 main{display:grid;grid-template-columns:218px minmax(0,740px) minmax(280px,330px);gap:clamp(20px,3vw,52px);max-width:1470px;padding:0 4% 70px;justify-content:center;margin:auto;letter-spacing:-.02em}
 aside{position:sticky;top:var(--top);align-self:start;padding-top:26px;max-height:calc(100svh - var(--top));overflow:auto;scrollbar-width:none}
 .stream{border-inline:1px solid var(--edge);min-width:0}
@@ -61,7 +62,7 @@ h1{font-size:28px;transform:none;font-weight:780;overflow-wrap:anywhere}
 .tools button{padding:15px 0;gap:7px;font-size:13px}
 .tools button:not([aria-pressed=true]):not(:hover){color:#b5bfcb}
 .tools button[aria-pressed=true] svg{fill:currentColor}
-a{color:var(--lime);text-decoration:none;font-size:13px}
+:where(main,dialog) a{color:var(--lime);text-decoration:none;font-size:13px}
 .lookup input,article input,article select{background:#161d23;color:white;border:1px solid var(--edge);width:100%;font:520 14px M;height:44px;border-radius:10px;padding:0 13px;letter-spacing:-.02em}
 .lookup input{border-radius:25px;padding:0 20px}
 .box{margin:20px 0;border:1px solid var(--edge);padding:19px;border-radius:16px;background:#11171c}
