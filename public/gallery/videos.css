@@ -122,3 +122,9 @@ small{font-size:12px}
 .grid .thumb em{display:none}
 .grid .title{font-size:13px}
 }
+
+.audience{display:flex;align-items:center;gap:6px;font:540 13px M;color:#b5bfcb;margin:5px 0 12px}
+.audience:empty{display:none}
+.audience:before{content:'';width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5bfcb' stroke-width='1.8'%3E%3Cpath d='M1 12Q12 -5 23 12Q12 29 1 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.clip .title{margin-bottom:0}
+.grid .audience{margin-bottom:auto;padding-bottom:10px}

@@ -1,6 +1,47 @@
 (()=>{
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const counts=new Map()
+const label=n=>n==null?'':n.toLocaleString()+' Aempy viewer'+(n===1?'':'s')
+const audience=id=>`<div class="audience" data-viewers="${id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(id)??(loaded?0:null))}</div>`
+function refreshCounts(){
+ document.querySelectorAll('[data-viewers]').forEach(el=>{
+  el.textContent=label(counts.get(el.dataset.viewers)??(loaded?0:null))
+ })
+}
+let loaded=false
+const ready=fetch('/viewers').then(async r=>{
+ if(!r.ok)return
+ for(const [id,n] of Object.entries(await r.json()))counts.set(id,n)
+ loaded=true
+ refreshCounts()
+}).catch(()=>{})
+let api
+function track(frame,id){
+ if(!api)api=new Promise(resolve=>{
+  if(window.YT?.Player)return resolve()
+  window.onYouTubeIframeAPIReady=resolve
+  const script=document.createElement('script')
+  script.src='https://www.youtube.com/iframe_api'
+  document.head.append(script)
+ })
+ api.then(()=>{
+  if(!frame.isConnected)return
+  let sent=false
+  async function record(player){
+   if(sent||!frame.isConnected||player.getPlayerState()!==1)return
+   sent=true
+   await ready
+   try{
+    const r=await fetch('/viewers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),keepalive:true})
+    if(!r.ok)throw Error()
+    counts.set(id,await r.json())
+    refreshCounts()
+   }catch{sent=false}
+  }
+  new YT.Player(frame,{events:{onReady:e=>record(e.target),onStateChange:e=>record(e.target)}})
+ })
+}
 const picks=[
  ['0d-U2QL2Qvc','Red Dead Redemption 2','Combat & open world free roam','DKGames','Gameplay','red'],
  ['E3Huy2cdih0','Elden Ring','Official gameplay reveal','BANDAI NAMCO Europe','Gameplay','ring'],
@@ -53,7 +94,7 @@ function item(v){
  return `<div class="clip">
  <div class="author"><button data-channel="${v.id}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></button>${follow(v)}</div>
  <button class="title" data-play="${v.id}">${esc(v.title)}</button>
- <div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
+ ${audience(v.id)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
  <div class="tools">${buttons}<button data-link="${v.id}">${icon('link')}Share</button><button data-play="${v.id}" aria-label="Video details and options">•••</button></div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function render(){
@@ -120,10 +161,11 @@ function play(v){
  if(!v)return
  current=v.id
  history.replaceState(null,'','/?video='+v.id)
- show(`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
- <h2>${esc(v.title)}</h2><p>${esc(v.game)} · ${esc(v.channel)} · ${v.category}</p>
+ show(`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+ <h2>${esc(v.title)}</h2>${audience(v.id)}<p>${esc(v.game)} · ${esc(v.channel)} · ${v.category}</p>
  <div class="actions"><button id="copy" class="primary">Copy link</button><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
  ${v.art?'':v.canDelete?'<button class="secondary" id="remove">Remove post</button>':v.reported?'Reported':'<button class="secondary" id="report">Report</button>'}</div><p id="message" role="status"></p>`)
+ track(content.querySelector('iframe'),v.id)
  $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(location.href);$('message').textContent='Link copied.'}
   catch{$('message').textContent=location.href}
@@ -154,7 +196,8 @@ document.addEventListener('click',async e=>{
  if(d.start){
   stopPlayback()
   playing=d.start
-  $('slot-'+playing).innerHTML='<iframe title="Video player" src="https://www.youtube-nocookie.com/embed/'+playing+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+playing+'">Open on YouTube ↗</a>'
+  $('slot-'+playing).innerHTML='<iframe title="Video player" src="https://www.youtube-nocookie.com/embed/'+playing+'?autoplay=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+playing+'">Open on YouTube ↗</a>'
+  track($('slot-'+playing).querySelector('iframe'),playing)
  }
  if(d.link){
   const url=location.origin+'/?video='+d.link
