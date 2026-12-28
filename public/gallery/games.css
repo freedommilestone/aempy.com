@@ -133,3 +133,23 @@ dialog:has(.profile){padding:16px}
 .filters{gap:6px}
 .filters input,.filters select{height:36px}
 }
+
+.aiShelf{margin:24px 0 32px}
+.aiHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+main h2{font-size:clamp(20px,1.65vw,28px);letter-spacing:-.04em;margin:0}
+.aiHead h2:before{content:'✦';color:var(--lime);margin-right:9px}
+.aiSource{color:var(--muted);font-size:13px;margin:5px 0 16px}
+#allAI,#aiGames b{color:var(--lime);font-size:13px;white-space:nowrap}
+#allAI{padding:8px 12px;border:1px solid #424950;border-radius:20px}
+#aiGames{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#aiGames a{display:flex;flex-direction:column;border:1px solid var(--line);background:#151a20;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;padding:0 17px 16px}
+#aiGames a:hover,#allAI:hover{border-color:var(--lime)}
+#aiGames img{width:calc(100% + 34px);margin:0 -17px 15px;aspect-ratio:460/215;object-fit:cover}
+#aiGames strong{font-size:21px;margin:5px 0}
+#aiGames span{color:#c6ced7;line-height:1.45;margin-bottom:14px;flex:1}
+#aiGames:not(.expanded) a:nth-child(n+4){display:none}
+@media(max-width:800px){
+#aiGames{grid-template-columns:1fr}
+#aiGames:not(.expanded){display:flex;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+#aiGames:not(.expanded) a:nth-child(n){display:flex;flex:0 0 min(87%,390px);scroll-snap-align:start}
+}

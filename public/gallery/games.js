@@ -350,3 +350,10 @@ for(const endpoint of ['community','prices','activity']){
  setInterval(()=>refresh(endpoint),endpoint==='community'?120000:3600000)
 }
 })()
+
+document.getElementById('allAI').addEventListener('click', function () {
+  const list = document.getElementById('aiGames')
+  const expanded = list.classList.toggle('expanded')
+  this.setAttribute('aria-expanded', String(expanded))
+  this.textContent = expanded ? 'Show less' : 'View all ' + list.childElementCount
+})
