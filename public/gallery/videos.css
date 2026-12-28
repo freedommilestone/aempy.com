@@ -204,3 +204,7 @@ main:not(.channelPage,.watchPage) #right .box:has(#games){display:block;grid-row
 #games img{width:30px;height:30px;border-radius:50%}
 main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 }
+.audience{flex-wrap:wrap;row-gap:3px}
+.audience [data-viewers]:not(:empty):after{content:' ·'}
+.audience [data-viewers]:empty{display:none}
+.audience time{white-space:nowrap}

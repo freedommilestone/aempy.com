@@ -2,8 +2,12 @@
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const counts=new Map()
-const label=n=>n==null?'':n.toLocaleString()+' Aempy viewer'+(n===1?'':'s')
-const audience=id=>`<div class="audience" data-viewers="${id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(id)??(loaded?0:null))}</div>`
+const label=n=>n==null?'':n.toLocaleString()+' view'+(n===1?'':'s')
+function audience(v){
+ const date=new Date(v.created)
+ const day=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+ return `<div class="audience"><div data-viewers="${v.id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(v.id)??(loaded?0:null))}</div><time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">Posted ${day}</time></div>`
+}
 function refreshCounts(){
  document.querySelectorAll('[data-viewers]').forEach(el=>{
   el.textContent=label(counts.get(el.dataset.viewers)??(loaded?0:null))
@@ -54,7 +58,10 @@ const picks=[
  ['c80dVYcL69E','Counter-Strike 2','Official launch trailer','GameSpot','Trailers',730],
  ['-cSFPIwMEq4','Dota 2','Dota 2 Gamescom trailer','dota2','Trailers',570],
  ['fDLAFIhfFy4','PUBG','Steam Early Access launch trailer','PUBG: BATTLEGROUNDS','Trailers',578080]
-].map(([id,game,title,channel,category,art])=>({id,game,title,channel,category,art:typeof art==='number'?'/gallery/games/'+art+'.jpg':'/gallery/clips/'+art+'.webp'}))
+].map(([id,game,title,channel,category,art])=>({id,game,title,channel,category,
+ // First inclusion on Aempy, independent of the YouTube upload date.
+ created:Date.parse(typeof art==='number'?'2026-12-28T00:09:36-06:00':'2026-12-27T17:02:02-06:00'),
+ art:typeof art==='number'?'/gallery/games/'+art+'.jpg':'/gallery/clips/'+art+'.webp'}))
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
 const paths={
  all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
@@ -135,7 +142,7 @@ function person(v,extra=false){
 function thumbnail(v){
  return `<a class="thumb" href="/watch/${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></a>`
 }
-function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
+function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
 function actions(v){
  const buttons=[['liked','liked','Like'],['videos','saved','Save']].map(([name,k,text])=>{
   const on=sets[name].has(v.id)
@@ -147,7 +154,7 @@ function item(v){
  return `<div class="clip">
  ${author(v)}
  <a class="title" href="/watch/${v.id}">${esc(v.title)}</a>
- ${audience(v.id)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
+ ${audience(v)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
  <div class="tools">${actions(v)}<a href="/watch/${v.id}" aria-label="Video details and options">•••</a></div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function render(){
@@ -224,7 +231,7 @@ function watch(v){
  const more=videos().filter(other=>other.id!==v.id).sort((a,b)=>Number(b.channel===v.channel)-Number(a.channel===v.channel))
  main.innerHTML=`<div class="watchBody">
  <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
- <h1>${esc(v.title)}</h1>${audience(v.id)}
+ <h1>${esc(v.title)}</h1>${audience(v)}
  ${author(v)}
  <div class="tools">${actions(v)}<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a>
  ${v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'Reported':'<button id="report">Report</button>'}</div>
@@ -233,7 +240,7 @@ function watch(v){
  <div class="related"><h2>More videos</h2><div class="lookup"><input type="search" placeholder="Search videos" aria-label="Search videos" id="videoSearch"></div><div id="nextVideos"></div></div>`
  function suggestions(){
   const q=$('videoSearch').value.toLowerCase().trim()
-  $('nextVideos').innerHTML=more.filter(o=>[o.title,o.channel,o.game].join(' ').toLowerCase().includes(q)).slice(0,12).map(o=>`<div class="suggestion">${thumbnail(o)}<div><a href="/watch/${o.id}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o.id)}</div></div>`).join('')||'No matching videos.'
+  $('nextVideos').innerHTML=more.filter(o=>[o.title,o.channel,o.game].join(' ').toLowerCase().includes(q)).slice(0,12).map(o=>`<div class="suggestion">${thumbnail(o)}<div><a href="/watch/${o.id}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o)}</div></div>`).join('')||'No matching videos.'
  }
  $('videoSearch').oninput=suggestions
  suggestions()
