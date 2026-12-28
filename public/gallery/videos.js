@@ -4,10 +4,20 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const counts=new Map()
 const label=n=>n==null?'':n.toLocaleString()+' view'+(n===1?'':'s')
 function viewCount(v){return `<div data-viewers="${v.id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(v.id)??(loaded?0:null))}</div>`}
+const relativeTime=new Intl.RelativeTimeFormat('en')
+function postAge(date){
+ const seconds=(Date.now()-date.getTime())/1000
+ for(const [unit,size] of [['year',31536000],['month',2592000],['week',604800],['day',86400],['hour',3600],['minute',60]]){
+  if(seconds>=size)return relativeTime.format(-Math.floor(seconds/size),unit)
+ }
+ return 'Just now'
+}
+setInterval(()=>{
+ document.querySelectorAll('.audience time').forEach(el=>{el.textContent=postAge(new Date(el.dateTime))})
+},60000)
 function audience(v,dateOnly=false){
  const date=new Date(v.created)
- const day=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
- return `<div class="audience">${dateOnly?"":viewCount(v)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">Posted ${day}</time></div>`
+ return `<div class="audience">${dateOnly?"":viewCount(v)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div>`
 }
 function refreshCounts(){
  document.querySelectorAll('[data-viewers]').forEach(el=>{
