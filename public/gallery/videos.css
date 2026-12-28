@@ -128,3 +128,40 @@ small{font-size:12px}
 .audience:before{content:'';width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5bfcb' stroke-width='1.8'%3E%3Cpath d='M1 12Q12 -5 23 12Q12 29 1 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 .clip .title{margin-bottom:0}
 .grid .audience{margin-bottom:auto;padding-bottom:10px}
+
+.person a,.author a{display:flex;gap:10px;align-items:center;color:inherit;font:inherit;min-width:0;overflow-wrap:anywhere}
+.person a{font-size:13px;gap:9px}
+.author a:hover strong,.person a:hover strong{color:var(--lime)}
+main.channelPage{display:block;max-width:1230px;margin:auto;padding:22px 4% 60px}
+.channelPage aside,.channelPage .author{display:none}
+.channelPage .stream{border:none}
+.channelBanner{height:clamp(160px,22vw,310px);position:relative;overflow:hidden;border-radius:18px;background:#20272c}
+.channelBanner img{width:100%;height:100%;object-fit:cover;object-position:center 44%}
+.channelBanner a{position:absolute;left:18px;top:16px;padding:9px 15px;background:#080c10db;border-radius:24px;color:white}
+.identity{display:flex;gap:16px;align-items:center;padding:20px 18px 26px;border-bottom:1px solid var(--edge)}
+.identity .avatar{position:relative;width:108px;height:108px;margin-top:-48px;border:5px solid #0c1014;font-size:34px}
+.channelName{flex:1;min-width:0;overflow-wrap:anywhere}
+.identity h1{font-size:clamp(23px,2.5vw,38px);margin:0 0 5px}
+.identity small{font-size:14px}
+#copyChannel,.identity .follow{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:30px;border:1px solid #414952;font:700 14px M}
+#copyChannel svg{width:17px}
+.identity .follow[aria-pressed=false]{background:var(--lime);color:#101417}
+.channelPage .lookup{margin-left:auto;padding:0;width:min(48%,320px)}
+.channelPage .bar{gap:12px;padding:22px 0 8px}
+.channelPage #categories{padding:10px 0 18px}
+.channelPage .grid{gap:20px}
+.channelPage .grid .clip{padding:0;border:0}
+.channelPage .list{max-width:760px;margin:auto}
+.channelPage .grid .media{order:-1}
+.channelPage .grid .title{margin:14px 0 0;font-size:18px}
+@media(max-width:760px){
+.identity{flex-wrap:wrap;padding:14px 0 18px;gap:10px}
+.identity .avatar{width:76px;height:76px;font-size:23px;margin-top:-32px}
+.channelName{flex-basis:calc(100% - 90px)}
+.identity small{font-size:12px}
+.channelPage .lookup{order:0;min-width:0;flex:1}
+.channelPage .lookup input{font-size:13px}
+.channelPage .grid{grid-template-columns:1fr}
+.channelPage .grid .tools button{font-size:12px}
+.channelPage .bar h1{font-size:18px}
+}

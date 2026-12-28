@@ -72,7 +72,40 @@ for(const name of ['videos','following','liked']){
  sets[name]=new Set()
  try{sets[name]=new Set(JSON.parse(localStorage.getItem('aempy-'+name)||'[]'))}catch{}
 }
-let posts=[],selected='All',source='all',layout='list',current=null,channel='',playing=''
+let posts=[],selected='All',source='all',layout='list',current=null,playing=''
+const channel=location.pathname.startsWith('/channel/')?decodeURIComponent(location.pathname.split('/')[2]).slice(1):''
+const channelUrl=name=>'/channel/@'+encodeURIComponent(name)
+const homePath=channel?channelUrl(channel):'/'
+let fetching=true
+if(channel){
+ layout='grid'
+ const stream=document.querySelector('.stream')
+ stream.insertAdjacentHTML('afterbegin','<div id="profile"></div>')
+ stream.querySelector('.composer').remove()
+ const lookup=document.querySelector('.lookup')
+ stream.querySelector('.bar').insertBefore(lookup,$('layouts'))
+ $('videoSearch').placeholder='Search this channel'
+ $('videoSearch').setAttribute('aria-label','Search this channel')
+}
+function profile(items){
+ const first=items[0]
+ if(!first){
+  $('profile').textContent=fetching?'Loading channel…':'This channel has no videos available on Aempy.'
+  return
+ }
+ const games=[...new Set(items.map(v=>v.game))]
+ const art=first.art||'https://i.ytimg.com/vi/'+first.id+'/hqdefault.jpg'
+ $('profile').innerHTML=`<div class="channelBanner"><img src="${art}" alt=""><a href="/">← Home</a></div>
+ <div class="identity">${avatar(first)}<div class="channelName"><h1>${esc(channel)}</h1>
+ <small>${items.length} video${items.length===1?'':'s'} on Aempy · ${games.length} game${games.length===1?'':'s'}</small></div>
+ ${follow(first)}<button id="copyChannel">${icon('link')} Share channel</button></div>`
+ $('copyChannel').onclick=async e=>{
+  const button=e.currentTarget
+  const url=location.origin+homePath
+  try{await navigator.clipboard.writeText(url);button.textContent='Link copied'}
+  catch{window.prompt('Copy channel link',url)}
+ }
+}
 const videos=()=>[...posts,...[...picks.slice(1),picks[0]].filter(v=>!posts.some(p=>p.id===v.id))]
 const find=id=>videos().find(v=>v.id===id)
 const avatar=v=>'<span class="avatar" style="--h:'+((v.channel.charCodeAt(0)*17+v.channel.length*53)%360)+'">'+esc(v.channel.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span>'
@@ -81,7 +114,7 @@ function follow(v){
  return '<button class="follow" data-toggle="following" data-id="'+v.id+'" aria-pressed="'+on+'">'+(on?'Following':'+ Follow')+'</button>'
 }
 function person(v,extra=false){
- return '<div class="person"><button data-channel="'+v.id+'">'+avatar(v)+'<strong>'+esc(v.channel)+'</strong></button>'+(extra?follow(v):'')+'</div>'
+ return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<strong>'+esc(v.channel)+'</strong></a>'+(extra?follow(v):'')+'</div>'
 }
 function thumbnail(v){
  return `<button class="thumb" data-start="${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></button>`
@@ -92,7 +125,7 @@ function item(v){
   return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}">${icon(k)}${on?text+'d':text}</button>`
  }).join('')
  return `<div class="clip">
- <div class="author"><button data-channel="${v.id}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></button>${follow(v)}</div>
+ <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>
  <button class="title" data-play="${v.id}">${esc(v.title)}</button>
  ${audience(v.id)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
  <div class="tools">${buttons}<button data-link="${v.id}">${icon('link')}Share</button><button data-play="${v.id}" aria-label="Video details and options">•••</button></div><div class="discussion" data-thread="${v.id}"></div></div>`
@@ -100,21 +133,21 @@ function item(v){
 function render(){
  playing=''
  const q=$('videoSearch').value.trim().toLowerCase()
- const items=videos()
- $('heading').textContent=channel||labels[source]
+ const items=videos().filter(v=>!channel||v.channel===channel)
+ if(channel)profile(items)
+ $('heading').textContent=channel?'Videos':labels[source]
  $('sections').innerHTML=Object.entries(labels).map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&k===source)+'">'+icon(k)+label+'</button>').join('')
  updatePeople()
  $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
- $('categories').innerHTML=['All',...topics].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const filtered=items.filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&(!channel||channel===v.channel)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),following:sets.following.has(v.channel)})[source])
+ $('categories').innerHTML=['All',...(channel?new Set(items.map(v=>v.category)):topics)].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
+ const filtered=items.filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),following:sets.following.has(v.channel)})[source])
  $('videos').className=layout
  $('videos').innerHTML=filtered.map(item).join('')||'<div class="empty">'+(source==='following'&&!sets.following.size?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
  window.mountThreads()
 }
-function reset(next='all',name=''){
+function reset(next='all'){
  $('videoSearch').value=''
  source=next
- channel=name
  selected='All'
  render()
 }
@@ -160,9 +193,9 @@ async function change(body,button){
 function play(v){
  if(!v)return
  current=v.id
- history.replaceState(null,'','/?video='+v.id)
+ history.replaceState(null,'',homePath+'?video='+v.id)
  show(`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
- <h2>${esc(v.title)}</h2>${audience(v.id)}<p>${esc(v.game)} · ${esc(v.channel)} · ${v.category}</p>
+ <h2>${esc(v.title)}</h2>${audience(v.id)}<p>${esc(v.game)} · <a href="${channelUrl(v.channel)}">${esc(v.channel)}</a> · ${v.category}</p>
  <div class="actions"><button id="copy" class="primary">Copy link</button><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
  ${v.art?'':v.canDelete?'<button class="secondary" id="remove">Remove post</button>':v.reported?'Reported':'<button class="secondary" id="report">Report</button>'}</div><p id="message" role="status"></p>`)
  track(content.querySelector('iframe'),v.id)
@@ -176,7 +209,7 @@ function play(v){
 }
 panel.addEventListener('close',()=>{
  content.replaceChildren()
- if(current){history.replaceState(null,'','/');current=null}
+ if(current){history.replaceState(null,'',homePath);current=null}
 })
 function stopPlayback(){
  if(playing&&$('slot-'+playing))$('slot-'+playing).innerHTML=thumbnail(find(playing))
@@ -188,8 +221,8 @@ document.addEventListener('click',async e=>{
  if(!btn)return
  const d=btn.dataset
  if(btn.classList.contains('share')){stopPlayback();share()}
+ if(d.section&&channel){location.href='/';return}
  if(d.section){reset(d.section);window.scrollTo(0,0)}
- if(d.channel){reset('all',find(d.channel).channel);window.scrollTo(0,0)}
  if(d.layout){layout=d.layout;render()}
  if(d.type){selected=d.type;render()}
  if(d.play){stopPlayback();play(find(d.play))}
@@ -239,8 +272,10 @@ async function init(){
   const incoming=await r.json()
   if(!$('status').textContent&&incoming.length){posts=incoming;render()}
  }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+ fetching=false
+ if(channel)profile(videos().filter(v=>v.channel===channel))
  window.openReturnedThread()
- if(id&&!panel.open)play(videos().find(v=>v.id===id))
+ if(id&&!panel.open)play(videos().find(v=>v.id===id&&(!channel||v.channel===channel)))
 }
 init()
 })()
