@@ -403,7 +403,7 @@ function item(v,paid){
  ${author(v)}
  <a class="title" href="/watch/${v.id}">${esc(v.title)}</a>
  ${audience(v)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
- <div class="tools">${actions(v)}<a href="/watch/${v.id}" aria-label="Video details and options">•••</a></div><div class="discussion" data-thread="${v.id}"></div></div>`
+ <div class="tools">${actions(v)}${channel||game?`<a href="/watch/${v.id}" aria-label="Video details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function render(){
  const q=$('videoSearch').value.trim().toLowerCase()
