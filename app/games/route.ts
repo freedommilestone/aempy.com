@@ -11,7 +11,7 @@ export async function GET() {
   const header = home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9)
     .replace("location.reload()", "location.href='/'")
     .replace("browse('Search')","document.getElementById('query').focus()")
-    .replace(">Game Scanner<",' aria-current="page">Game Scanner<');
+    .replace(">Discover Games<",' aria-current="page">Discover Games<');
   return new Response(page.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify({asOf:catalog.asOf,games}).replaceAll("<","\\u003c")), {
     headers:{"Content-Type":"text/html; charset=utf-8"}
   });
