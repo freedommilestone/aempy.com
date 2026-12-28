@@ -263,3 +263,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .clip .tools:has([data-viewers]){container-type:inline-size;column-gap:6px}
 .tools [data-viewers]{font:540 13px M;color:#b5bfcb;white-space:nowrap}
 @container (max-width:460px){.clip .tools button{font-size:0;gap:0}}
+.tools .actionCount{font:600 12px M;margin-left:3px}
+.tools>span:has(.actionCount){display:flex;align-items:center;color:#b5bfcb}
+.clip .tools{container-type:inline-size;flex-wrap:wrap;row-gap:0}
+@container(max-width:560px){.clip .tools button,.channelPage .grid .tools button,.grid .tools button:last-child{font-size:0;gap:0}}

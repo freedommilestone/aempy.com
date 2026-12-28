@@ -125,6 +125,11 @@ if(channel){
  $('videoSearch').placeholder='Search this channel'
  $('videoSearch').setAttribute('aria-label','Search this channel')
 }
+const localReactions={liked:new Set(sets.liked),videos:new Set(sets.videos)}
+const compactCount=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1})
+function counter(n){
+ return `<span class="actionCount" title="${n.toLocaleString()}">${compactCount.format(n)}</span>`
+}
 let social={me:'',following:[],shares:[]}
 const target=new URLSearchParams(location.search).get('player')
 const player=location.pathname==='/'&&/^[a-f0-9]{20}$/.test(target||'')?target:''
@@ -142,14 +147,25 @@ function attribution(v){
  return `<div class="via">${icon('reposts')}<div>${playerLink(share.player)} reposted${rows.length>1?' · '+rows.length+' reposts':''}</div>${share.player===social.me?'':playerFollow(share.player)}</div>`
 }
 function repostButton(v){
- if(v.mine||!social.me)return ''
+ if(!social.me)return ''
+ if(v.mine)return `<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`
  const on=!!mine(v)
- return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}</button>`
+ return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
 }
 async function timeline(action='read',id,value){
  const response=await fetch('/timeline',{method:'POST',headers:memberHeaders(),body:JSON.stringify({action,id,value})})
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
  social=await response.json()
+ if(action==='liked'||action==='videos'){
+  localReactions[action].delete(id)
+  try{localStorage.setItem(storageKey(action),JSON.stringify([...localReactions[action]]))}catch{}
+ }
+ sets.liked=new Set(localReactions.liked)
+ sets.videos=new Set(localReactions.videos)
+ for(const [key,row] of Object.entries(social.totals||{})){
+  if(row.myLike)sets.liked.add(key.slice(0,11))
+  if(row.mySave)sets.videos.add(key.slice(0,11))
+ }
  byVideo.clear()
  for(const share of social.shares){
   if(!byVideo.has(share.key))byVideo.set(share.key,[])
@@ -392,11 +408,15 @@ function promote(items){
  return pick
 }
 
+function reactionButton(v,name){
+ const like=name==='liked',on=sets[name].has(v.id)
+ const text=like?'Like':'Save'
+ const row=social.totals?.[videoKey(v)]
+ const count=social.totals?counter(row?.[name]??0):''
+ return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" title="${text}" ${social.me?'':'disabled'}>${icon(like?'liked':'saved')}${text}${on?'d':''}${count}</button>`
+}
 function actions(v){
- const buttons=[['liked','liked','Like'],['videos','saved','Save']].map(([name,k,text])=>{
-  const on=sets[name].has(v.id)
-  return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}">${icon(k)}${on?text+'d':text}</button>`
- }).join('')
+ const buttons=['liked','videos'].map(name=>reactionButton(v,name)).join('')
  return `${buttons}${repostButton(v)}<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button><button data-link="${v.id}">${icon('link')}Share</button>`
 }
 function item(v,paid){
@@ -652,21 +672,14 @@ document.addEventListener('click',async e=>{
   saveSubscription('follow',name,!sets.following.has(name))
   return
  }
- if(d.toggle){
-  const set=sets[d.toggle]
-  const value=d.id
-  set.has(value)?set.delete(value):set.add(value)
-  try{localStorage.setItem(storageKey(d.toggle),JSON.stringify([...set]))}catch{}
-  if(source===d.toggle||source==='saved'&&d.toggle==='videos')render()
-  else{
-   document.querySelectorAll('[data-toggle="'+d.toggle+'"]').forEach(b=>{
-    if(b.dataset.id!==value)return
-    const on=set.has(value)
-    b.setAttribute('aria-pressed',on)
-    b.innerHTML=icon(d.toggle==='videos'?'saved':'liked')+(d.toggle==='videos'?'Save':'Like')+(on?'d':'')
-   })
-
-  }
+ if(d.toggle==='liked'||d.toggle==='videos'){
+  btn.disabled=true
+  try{
+   await timeline(d.toggle,d.id,!sets[d.toggle].has(d.id))
+   if(!watchId&&(source===d.toggle||source==='saved'&&d.toggle==='videos'))render()
+   else btn.outerHTML=reactionButton(find(d.id),d.toggle)
+  }catch(error){alert(error.message)}
+  finally{btn.disabled=false}
  }
 })
 function updatePeople(){
@@ -691,6 +704,7 @@ async function init(){
  await Promise.all([sync,boostReady])
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
+ else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{const v=find(btn.dataset.id);if(v){btn.nextElementSibling.outerHTML=reactionButton(v,"videos")+repostButton(v);btn.outerHTML=reactionButton(v,"liked")}})
  fetching=false
  if(channel)profile(videos().filter(v=>v.channel===channel))
  window.openReturnedThread()
