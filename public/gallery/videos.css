@@ -267,3 +267,4 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .tools>span:has(.actionCount){display:flex;align-items:center;color:#b5bfcb}
 .clip .tools{container-type:inline-size;flex-wrap:wrap;row-gap:0}
 @container(max-width:560px){.clip .tools button,.channelPage .grid .tools button,.grid .tools button:last-child{font-size:0;gap:0}}
+.tools [data-viewers]:empty,.audience:has([data-viewers]:empty):before{display:none}

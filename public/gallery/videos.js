@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const counts=new Map()
-const label=n=>n==null?'':n.toLocaleString()+' view'+(n===1?'':'s')
+const label=n=>!n?'':n.toLocaleString()+' view'+(n===1?'':'s')
 function viewCount(v){return `<div data-viewers="${v.id}" title="Distinct browsers that started playback on Aempy">${label(counts.get(v.id)??(loaded?0:null))}</div>`}
 const relativeTime=new Intl.RelativeTimeFormat('en')
 function postAge(date){
@@ -138,6 +138,7 @@ if(channel){
 const localReactions={liked:new Set(sets.liked),videos:new Set(sets.videos)}
 const compactCount=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1})
 function counter(n){
+ if(!n)return ''
  return `<span class="actionCount" title="${n.toLocaleString()}">${compactCount.format(n)}</span>`
 }
 let social={me:'',following:[],shares:[]}
@@ -158,7 +159,7 @@ function attribution(v){
 }
 function repostButton(v){
  if(!social.me)return ''
- if(v.mine)return `<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`
+ if(v.mine)return sharesFor(v).length?`<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`:''
  const on=!!mine(v)
  return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
 }
