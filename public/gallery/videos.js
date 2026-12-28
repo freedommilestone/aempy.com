@@ -72,7 +72,10 @@ for(const name of ['videos','following','liked']){
  sets[name]=new Set()
  try{sets[name]=new Set(JSON.parse(localStorage.getItem('aempy-'+name)||'[]'))}catch{}
 }
-let posts=[],selected='All',source='all',layout='list',current=null,playing=''
+let posts=[],selected='All',source='all',layout='list'
+const watchId=location.pathname.startsWith('/watch/')?location.pathname.split('/')[2]:''
+const legacy=new URLSearchParams(location.search).get('video')
+if(!watchId&&legacy&&/^[\w-]{11}$/.test(legacy)){location.replace('/watch/'+legacy);return}
 const channel=location.pathname.startsWith('/channel/')?decodeURIComponent(location.pathname.split('/')[2]).slice(1):''
 const channelUrl=name=>'/channel/@'+encodeURIComponent(name)
 const homePath=channel?channelUrl(channel):'/'
@@ -117,21 +120,24 @@ function person(v,extra=false){
  return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<strong>'+esc(v.channel)+'</strong></a>'+(extra?follow(v):'')+'</div>'
 }
 function thumbnail(v){
- return `<button class="thumb" data-start="${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></button>`
+ return `<a class="thumb" href="/watch/${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></a>`
 }
-function item(v){
+function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
+function actions(v){
  const buttons=[['liked','liked','Like'],['videos','saved','Save']].map(([name,k,text])=>{
   const on=sets[name].has(v.id)
   return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}">${icon(k)}${on?text+'d':text}</button>`
  }).join('')
+ return `${buttons}<button data-link="${v.id}">${icon('link')}Share</button>`
+}
+function item(v){
  return `<div class="clip">
- <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>
- <button class="title" data-play="${v.id}">${esc(v.title)}</button>
+ ${author(v)}
+ <a class="title" href="/watch/${v.id}">${esc(v.title)}</a>
  ${audience(v.id)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
- <div class="tools">${buttons}<button data-link="${v.id}">${icon('link')}Share</button><button data-play="${v.id}" aria-label="Video details and options">•••</button></div><div class="discussion" data-thread="${v.id}"></div></div>`
+ <div class="tools">${actions(v)}<a href="/watch/${v.id}" aria-label="Video details and options">•••</a></div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function render(){
- playing=''
  const q=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(v=>!channel||v.channel===channel)
  if(channel)profile(items)
@@ -182,6 +188,11 @@ async function change(body,button){
   const response=await fetch('/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   const result=await response.json()
   if(!response.ok)throw Error(result.message||'Could not save. Please try again.')
+  if(watchId){
+   if(body.action==='remove')location.replace('/')
+   else{message.textContent='Report received.';button.remove()}
+   return
+  }
   posts=result
   if(message.isConnected)panel.close()
   reset()
@@ -190,50 +201,49 @@ async function change(body,button){
  }catch(e){message.textContent=e.message}
  finally{button.disabled=false}
 }
-function play(v){
- if(!v)return
- current=v.id
- history.replaceState(null,'',homePath+'?video='+v.id)
- show(`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
- <h2>${esc(v.title)}</h2>${audience(v.id)}<p>${esc(v.game)} · <a href="${channelUrl(v.channel)}">${esc(v.channel)}</a> · ${v.category}</p>
- <div class="actions"><button id="copy" class="primary">Copy link</button><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
- ${v.art?'':v.canDelete?'<button class="secondary" id="remove">Remove post</button>':v.reported?'Reported':'<button class="secondary" id="report">Report</button>'}</div><p id="message" role="status"></p>`)
- track(content.querySelector('iframe'),v.id)
- $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(location.href);$('message').textContent='Link copied.'}
-  catch{$('message').textContent=location.href}
+function watch(v){
+ const main=document.querySelector('main')
+ if(!v){
+  main.innerHTML='<div class="empty">This video is unavailable. <a href="/">Browse videos</a></div>'
+  return
  }
+ document.title=v.title+' | Aempy'
+ const more=videos().filter(other=>other.id!==v.id).sort((a,b)=>Number(b.channel===v.channel)-Number(a.channel===v.channel))
+ main.innerHTML=`<div class="watchBody">
+ <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+ <h1>${esc(v.title)}</h1>${audience(v.id)}
+ ${author(v)}
+ <div class="tools">${actions(v)}<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a>
+ ${v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'Reported':'<button id="report">Report</button>'}</div>
+ <div id="message" role="status"></div>
+ <div class="discussion" data-thread="${v.id}"></div></div>
+ <div class="related"><h2>More videos</h2><div class="lookup"><input type="search" placeholder="Search videos" aria-label="Search videos" id="videoSearch"></div><div id="nextVideos"></div></div>`
+ function suggestions(){
+  const q=$('videoSearch').value.toLowerCase().trim()
+  $('nextVideos').innerHTML=more.filter(o=>[o.title,o.channel,o.game].join(' ').toLowerCase().includes(q)).slice(0,12).map(o=>`<div class="suggestion">${thumbnail(o)}<div><a href="/watch/${o.id}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o.id)}</div></div>`).join('')||'No matching videos.'
+ }
+ $('videoSearch').oninput=suggestions
+ suggestions()
+ track(main.querySelector('iframe'),v.id)
+ window.openReturnedThread()
+ main.querySelector('.threadToggle[aria-expanded=false]')?.click()
  for(const action of ['report','remove'])if($(action))$(action).onclick=e=>{
   if(confirm(action==='report'?'Report this post for review?':'Remove this video from Aempy?'))change({id:v.id,action},e.currentTarget)
  }
 }
-panel.addEventListener('close',()=>{
- content.replaceChildren()
- if(current){history.replaceState(null,'',homePath);current=null}
-})
-function stopPlayback(){
- if(playing&&$('slot-'+playing))$('slot-'+playing).innerHTML=thumbnail(find(playing))
- playing=''
-}
+panel.addEventListener('close',()=>content.replaceChildren())
 $('videoSearch').oninput=render
 document.addEventListener('click',async e=>{
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
- if(btn.classList.contains('share')){stopPlayback();share()}
+ if(btn.classList.contains('share')){share()}
  if(d.section&&channel){location.href='/';return}
  if(d.section){reset(d.section);window.scrollTo(0,0)}
  if(d.layout){layout=d.layout;render()}
  if(d.type){selected=d.type;render()}
- if(d.play){stopPlayback();play(find(d.play))}
- if(d.start){
-  stopPlayback()
-  playing=d.start
-  $('slot-'+playing).innerHTML='<iframe title="Video player" src="https://www.youtube-nocookie.com/embed/'+playing+'?autoplay=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+playing+'">Open on YouTube ↗</a>'
-  track($('slot-'+playing).querySelector('iframe'),playing)
- }
  if(d.link){
-  const url=location.origin+'/?video='+d.link
+  const url=location.origin+'/watch/'+d.link
   try{
    await navigator.clipboard.writeText(url)
    btn.textContent='Copied!'
@@ -253,7 +263,7 @@ document.addEventListener('click',async e=>{
     b.setAttribute('aria-pressed',on)
     b.innerHTML=d.toggle==='following'?(on?'Following':'+ Follow'):icon(d.toggle==='videos'?'saved':'liked')+(d.toggle==='videos'?'Save':'Like')+(on?'d':'')
    })
-   if(d.toggle==='following')updatePeople()
+   if(!watchId&&d.toggle==='following')updatePeople()
   }
  }
 })
@@ -263,19 +273,19 @@ function updatePeople(){
  $('suggestions').innerHTML=unique.filter(v=>!sets.following.has(v.channel)).slice(0,4).map(v=>person(v,true)).join('')||'<small>You follow every channel.</small>'
 }
 $('games').innerHTML=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']].map(([id,name,genre])=>'<a href="/games?q='+encodeURIComponent(name)+'"><img alt="" src="/gallery/games/'+id+'.jpg"><div>'+name+'<small>'+genre+'</small></div></a>').join('')
-render()
+if(!watchId)render()
 async function init(){
- const id=new URLSearchParams(location.search).get('video')
  try{
   const r=await fetch('/videos')
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(!$('status').textContent&&incoming.length){posts=incoming;render()}
+  if(!$('status').textContent&&incoming.length){posts=incoming;if(!watchId)render()}
  }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+ if(watchId){watch(find(watchId));return}
  fetching=false
  if(channel)profile(videos().filter(v=>v.channel===channel))
  window.openReturnedThread()
- if(id&&!panel.open)play(videos().find(v=>v.id===id&&(!channel||v.channel===channel)))
+
 }
 init()
 })()

@@ -165,3 +165,24 @@ main.channelPage{display:block;max-width:1230px;margin:auto;padding:22px 4% 60px
 .channelPage .grid .tools button{font-size:12px}
 .channelPage .bar h1{font-size:18px}
 }
+
+.clip a.title{display:block;color:inherit;letter-spacing:-.045em}
+.clip a.title:hover,.suggestion a:hover{color:var(--lime)}
+.tools>a[aria-label]{color:#b5bfcb;padding:12px 0}
+.thumb em{color:white}
+main.watchPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,26%);gap:32px;padding:24px 4% 64px;max-width:1620px;margin:auto}
+.watchPage #rail,.watchPage .stream,.watchPage #right{display:none}
+.watchBody,.related{min-width:0}
+.watchBody h1{font-size:clamp(22px,2vw,34px);margin:18px 0 8px}
+.watchBody .author{padding:10px 0}
+.watchBody .tools{flex-wrap:wrap}
+.watchBody #message:not(:empty){padding:10px}
+.related h2{font-size:22px;margin:0 0 14px}
+.related .lookup{padding:0 0 15px}
+.suggestion{display:grid;grid-template-columns:44% minmax(0,1fr);gap:12px;margin-bottom:18px;overflow-wrap:anywhere}
+.suggestion .thumb{border-radius:8px}
+.suggestion .thumb span,.suggestion .thumb em{display:none}
+.suggestion a{color:var(--muted);display:block}
+.suggestion strong{display:block;color:#faf7f2;font-size:15px;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.suggestion .audience{margin:5px 0;font-size:12px}
+@media(max-width:930px){main.watchPage{grid-template-columns:minmax(0,1fr);padding:15px 4% 45px;gap:22px}.related .suggestion{grid-template-columns:min(42%,215px) 1fr}}
