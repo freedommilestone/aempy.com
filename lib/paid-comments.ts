@@ -4,7 +4,7 @@ import {cookies} from 'next/headers'
 import {hasStudioSession} from './studio-auth'
 import Stripe from 'stripe'
 
-const picks = new Set(['0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
+const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
 type Entry={receipt:string, name:string, message:string, created:number}
 type Thread={price:number, entries:Entry[]}

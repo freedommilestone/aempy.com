@@ -50,8 +50,11 @@ const picks=[
  ['ot7uXNQskhs','Stardew Valley','Stardew Valley trailer','ConcernedApe','Trailers','farm'],
  ['UAO2urG23S4','Hollow Knight','Release trailer','Team Cherry','Trailers','knight'],
  ['gOE2BVRCUkM','God of War','Be a Warrior — gameplay trailer','PlayStation','Gameplay','god'],
- ['JldMvQMO_5U','Elden Ring','Gameplay preview','BANDAI NAMCO Europe','Gameplay','battle']
-].map(([id,game,title,channel,category,art])=>({id,game,title,channel,category,art:'/gallery/clips/'+art+'.webp'}))
+ ['JldMvQMO_5U','Elden Ring','Gameplay preview','BANDAI NAMCO Europe','Gameplay','battle'],
+ ['c80dVYcL69E','Counter-Strike 2','Official launch trailer','GameSpot','Trailers',730],
+ ['-cSFPIwMEq4','Dota 2','Dota 2 Gamescom trailer','dota2','Trailers',570],
+ ['fDLAFIhfFy4','PUBG','Steam Early Access launch trailer','PUBG: BATTLEGROUNDS','Trailers',578080]
+].map(([id,game,title,channel,category,art])=>({id,game,title,channel,category,art:typeof art==='number'?'/gallery/games/'+art+'.jpg':'/gallery/clips/'+art+'.webp'}))
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
 const paths={
  all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
@@ -73,6 +76,16 @@ for(const name of ['videos','following','liked']){
  try{sets[name]=new Set(JSON.parse(localStorage.getItem('aempy-'+name)||'[]'))}catch{}
 }
 let posts=[],selected='All',source='all',layout='list'
+const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']]
+const game=location.pathname.startsWith('/game/')&&popular.find(([id])=>String(id)===location.pathname.split('/')[2])
+const aliases={730:['cs2','counterstrike2'],570:['dota2'],578080:['pubg','pubgbattlegrounds','playerunknownsbattlegrounds'],413150:['stardewvalley'],1245620:['eldenring']}
+const matchesGame=v=>aliases[game[0]].includes(v.game.toLowerCase().replace(/[^a-z0-9]/g,''))
+if(game){
+ const [id,name,genre]=game
+ document.querySelector('.stream').insertAdjacentHTML('afterbegin',`<div class="gameBanner"><img alt="" src="/gallery/games/${id}.jpg"><div><small>${genre}</small><h1>${name}</h1><a href="/games?q=${encodeURIComponent(name)}">View game stats →</a></div></div>`)
+ $('videoSearch').placeholder='Search '+name+' videos'
+ document.querySelector('.composer').childNodes[1].textContent='Share a '+name+' video…'
+}
 const watchId=location.pathname.startsWith('/watch/')?location.pathname.split('/')[2]:''
 const legacy=new URLSearchParams(location.search).get('video')
 if(!watchId&&legacy&&/^[\w-]{11}$/.test(legacy)){location.replace('/watch/'+legacy);return}
@@ -139,13 +152,13 @@ function item(v){
 }
 function render(){
  const q=$('videoSearch').value.trim().toLowerCase()
- const items=videos().filter(v=>!channel||v.channel===channel)
+ const items=videos().filter(v=>game?matchesGame(v):!channel||v.channel===channel)
  if(channel)profile(items)
- $('heading').textContent=channel?'Videos':labels[source]
+ $('heading').textContent=game?(source==='all'?'All videos':labels[source]):channel?'Videos':labels[source]
  $('sections').innerHTML=Object.entries(labels).map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&k===source)+'">'+icon(k)+label+'</button>').join('')
  updatePeople()
  $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
- $('categories').innerHTML=['All',...(channel?new Set(items.map(v=>v.category)):topics)].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
+ $('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):topics)].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
  const filtered=items.filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),following:sets.following.has(v.channel)})[source])
  $('videos').className=layout
  $('videos').innerHTML=filtered.map(item).join('')||'<div class="empty">'+(source==='following'&&!sets.following.size?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
@@ -161,7 +174,7 @@ function share(){
  show(`<h2>Share a video</h2><p>Post a public YouTube video or Short to the Aempy homepage. The original title and channel will appear automatically.</p>
  <form id="shareForm">
  <label>Video link<input type="url" placeholder="https://youtu.be/…" required maxlength="600" name="url"></label>
- <label>Game<input required name="game" maxlength="65" placeholder="Game title"></label>
+ <label>Game<input required name="game" ${game?'readonly value="'+game[1]+'"':''} maxlength="65" placeholder="Game title"></label>
  <label>Category<select name="category">${topics.map(t=>'<option>'+t+'</option>').join('')}</select></label>
  <small>Share gaming content you have permission to post. You can remove your post from this browser.</small>
  <div id="message" role="status"></div>
@@ -268,11 +281,12 @@ document.addEventListener('click',async e=>{
  }
 })
 function updatePeople(){
- const unique=[...new Map(videos().map(v=>[v.channel,v])).values()]
+ const unique=[...new Map(videos().filter(v=>!game||matchesGame(v)).map(v=>[v.channel,v])).values()]
  $('channels').innerHTML=unique.filter(v=>sets.following.has(v.channel)).map(v=>person(v)).join('')||'<small>Follow channels to see their videos here.</small>'
  $('suggestions').innerHTML=unique.filter(v=>!sets.following.has(v.channel)).slice(0,4).map(v=>person(v,true)).join('')||'<small>You follow every channel.</small>'
 }
-$('games').innerHTML=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']].map(([id,name,genre])=>'<a href="/games?q='+encodeURIComponent(name)+'"><img alt="" src="/gallery/games/'+id+'.jpg"><div>'+name+'<small>'+genre+'</small></div></a>').join('')
+$('games').innerHTML=popular.map(([id,name,genre])=>`<a href="/game/${id}" ${id===game?.[0]?'aria-current="page"':''}><img alt="" src="/gallery/games/${id}.jpg"><div>${name}<small>${genre}</small></div></a>`).join('')
+
 if(!watchId)render()
 async function init(){
  try{
