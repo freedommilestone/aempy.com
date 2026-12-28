@@ -286,3 +286,6 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 #channelEditor input[type=checkbox]{width:17px;height:17px;margin:0 8px 2px 0;vertical-align:middle;accent-color:var(--lime)}
 #channelEditor [role=alert]{color:#ffa494}
 #channelEditor [role=alert]:empty{display:none}
+.media.portrait{width:min(100%,43.875vh);width:min(100%,43.875svh);margin-inline:auto}
+.media.portrait .thumb,.media.portrait iframe{aspect-ratio:9/16}
+#editDetails select{display:block;width:100%;padding:10px;border-radius:10px;color:white;background:#101519;border:1px solid #414953;font:500 16px M}

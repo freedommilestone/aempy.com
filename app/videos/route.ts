@@ -7,7 +7,7 @@ import {picks} from '../../lib/paid-comments';
 export const dynamic='force-dynamic';
 const path='community/videos.json';
 const types=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers'];
-type Clip={description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[]};
+type Clip={short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[]};
 async function read(){
  const result=await get(path,{access:'private',useCache:false});
  const posts:Clip[]=result?.stream?await new Response(result.stream).json():[];
@@ -16,7 +16,7 @@ async function read(){
 function hash(value:string){return createHash('sha256').update(value).digest('hex')}
 function publicList(posts:Clip[],owner:string,admin:boolean){
  return Response.json(posts.filter(p=>admin||p.owner===owner||p.reports.length<3).map(p=>({
-  id:p.id,description:p.description||'',tags:p.tags||[],title:p.title,channel:p.channel,category:p.category,game:p.game,created:p.created,
+  id:p.id,short:p.short===true,description:p.description||'',tags:p.tags||[],title:p.title,channel:p.channel,category:p.category,game:p.game,created:p.created,
   mine:p.owner===owner,canDelete:p.owner===owner||admin,reported:p.reports.includes(owner),flags:admin?p.reports.length:undefined
  })),{headers:{'Cache-Control':'private, no-store'}});
 }
@@ -79,10 +79,11 @@ export async function POST(req:Request){
     if(item)return error('This video is already in the community feed.',409);
     if(posts.filter(p=>p.owner===owner&&Date.now()-p.created<3600000).length>=5)return error('You can share five videos per hour. Please try again later.',429);
     if(posts.length>=2000)return error('The feed is full. Please try again later.',503);
-    posts.unshift({id,...info,...details,game,category,owner,created:Date.now(),reports:[]});
+    posts.unshift({id,short:input.short===true,...info,...details,game,category,owner,created:Date.now(),reports:[]});
    }else if(!item)return error('Video no longer available.',404);
    else if(action==='edit'){
     if(item.owner!==owner)return error('Only the original poster can edit this video.',403)
+    if(typeof input.short==='boolean')item.short=input.short
     Object.assign(item,details)
    }else if(action==='remove'){
     if(!admin&&item.owner!==owner)return error('Only the sharer can remove this video.',403);

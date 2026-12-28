@@ -517,7 +517,7 @@ function item(v,paid){
  return `<div class="clip" ${paid?'data-sponsored':''}>${paid?'<div class="sponsorLabel">Sponsored</div>':''}${attribution(v)}
  ${author(v)}
  <a class="title" href="/watch/${v.id}">${esc(v.title)}</a>
- ${audience(v,!channel&&!game)}<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
+ ${audience(v,!channel&&!game)}<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>
  <div class="tools">${channel||game?"":viewCount(v)}${actions(v)}${channel||game?`<a href="/watch/${v.id}" aria-label="Video details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function setupFeedPlayback(){
@@ -638,6 +638,10 @@ function reset(next='all'){
  selected='All'
  render()
 }
+const formatField=short=>`<label>Video format<select name="format">
+ <option value="wide">Video (16:9)</option>
+ <option value="short" ${short?'selected':''}>Short (9:16)</option>
+ </select></label>`
 const detailFields=`<label>Description<textarea name="description" rows="4" maxlength="5000" placeholder="Tell viewers about this video…"></textarea></label>
  <label>Video tags<input name="tags" maxlength="600" placeholder="Gameplay, boss fight, tips"><small>Separate up to 12 tags with commas.</small></label>`
 
@@ -699,13 +703,13 @@ async function videoDetails(v){
   }
   if(editable){
    const edit=document.createElement('button')
-   edit.textContent=description||tags.length?'Edit description and tags':'Add description and tags'
+   edit.textContent=description||tags.length?'Edit video details':'Add video details'
    edit.onclick=editor
    box.append(edit)
   }
  }
  function editor(){
-  box.innerHTML=`<form id="editDetails">${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
+  box.innerHTML=`<form id="editDetails">${v.art?'':formatField(v.short)}${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
   const form=$('editDetails')
   form.description.value=description
   form.tags.value=tags.join(', ')
@@ -717,12 +721,16 @@ async function videoDetails(v){
    const buttons=form.querySelectorAll('button')
    buttons.forEach(b=>b.disabled=true)
    try{
-    const r=await fetch('/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value})})
+    const r=await fetch('/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,short:v.art?undefined:form.elements.format.value==='short'})})
     const result=await r.json()
     if(!r.ok)throw Error(result.message)
     const saved=v.art?result:result.find(p=>p.id===v.id)
     description=saved.description
     tags=saved.tags
+    if(!v.art){
+     v.short=saved.short
+     document.querySelector('.watchBody .media').classList.toggle('portrait',!!v.short)
+    }
     display()
    }catch(err){
     form.querySelector('[role=status]').textContent=err.message||'Could not save changes.'
@@ -737,12 +745,20 @@ function share(){
  show(`<h2>Share a video</h2><p>Post a public YouTube video or Short to the Aempy homepage. The original title and channel will appear automatically.</p>
  <form id="shareForm">
  <label>Video link<input type="url" placeholder="https://youtu.be/…" required maxlength="600" name="url"></label>
+ ${formatField(false)}
  <label>Game<input required name="game" ${game?'readonly value="'+game[1]+'"':''} maxlength="65" placeholder="Game title"></label>
  <label>Category<select name="category">${topics.map(t=>'<option>'+t+'</option>').join('')}</select></label>
  ${detailFields}
  <small>Share gaming content you have permission to post. You can remove your post from this browser.</small>
  <div id="message" role="status"></div>
  <button class="primary">Publish video</button></form>`)
+ const fields=$('shareForm').elements
+ fields.url.oninput=()=>{
+  try{
+   const url=new URL(fields.url.value)
+   fields.format.value=url.pathname.startsWith('/shorts/')?'short':'wide'
+  }catch{}
+ }
  $('shareForm').onsubmit=async e=>{
   e.preventDefault()
   const form=e.currentTarget
@@ -754,7 +770,7 @@ function share(){
    $('message').textContent='Enter a YouTube video or Shorts link.'
    return
   }
-  await change({action:'post',id,game:fields.get('game'),category:fields.get('category'),description:fields.get('description'),tags:fields.get('tags')},form.querySelector('button'))
+  await change({action:'post',id,short:fields.get('format')==='short',game:fields.get('game'),category:fields.get('category'),description:fields.get('description'),tags:fields.get('tags')},form.querySelector('button'))
  }
 }
 async function change(body,button){
@@ -787,7 +803,7 @@ function watch(v){
  document.title=v.title+' | Aempy'
  const more=videos().filter(other=>other.id!==v.id).sort((a,b)=>Number(b.channel===v.channel)-Number(a.channel===v.channel))
  main.innerHTML=`<div class="watchBody">
- <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+ <div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
  <h1>${esc(v.title)}</h1>${audience(v)}
  ${author(v)}
  <div class="tools">${actions(v)}
