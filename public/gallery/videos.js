@@ -110,6 +110,86 @@ if(channel){
  $('videoSearch').placeholder='Search this channel'
  $('videoSearch').setAttribute('aria-label','Search this channel')
 }
+let subscriptions=null,studio=false
+function subscriberText(n){
+ return n.toLocaleString()+' subscriber'+(n===1?'':'s')
+}
+function badge(name){
+ const row=subscriptions?.get(name)
+ const show=location.pathname==='/'&&row?.visible
+ return `<span class="subscriberBadge" data-count-for="${esc(name)}">${show?subscriberText(row.count):''}</span>`
+}
+function settings(){
+ const area=$('subscriberSettings')
+ if(!area||!subscriptions)return
+ const row=subscriptions.get(channel)||{count:0,editable:studio}
+ $('channelCount').textContent=subscriberText(row.count)+' · '
+ area.replaceChildren()
+ if(row.editable){
+  const label=document.createElement('label')
+  const input=document.createElement('input')
+  input.type='checkbox'
+  input.checked=!!row.visible
+  input.onchange=()=>saveSubscription('visibility',channel,input.checked)
+  label.append(input,'Show subscriber count on Home')
+  area.append(label)
+ }
+ if(studio){
+  const assign=document.createElement('button')
+  assign.textContent=row.manager?'Change channel manager':'Assign channel manager'
+  assign.onclick=()=>{
+   const value=prompt('Verified creator’s Aempy account ID. Leave blank to revoke. Changing the manager hides the count on Home.',row.manager||'')
+   if(value!==null&&value.trim()!==(row.manager||''))saveSubscription('manager',channel,value.trim())
+  }
+  area.append(assign)
+ }
+}
+async function syncSubscriptions(action='read',name,value){
+ const headers={'Content-Type':'application/json'}
+ if(channel){
+  try{
+   const token=JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'))?.access_token
+   if(token)headers.Authorization='Bearer '+token
+  }catch{}
+ }
+ let legacy=[]
+ try{
+  if(!localStorage.getItem('aempy-follow-migrated'))legacy=[...sets.following]
+ }catch{}
+ const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy})})
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ studio=data.studio
+ subscriptions=new Map(data.channels.map(row=>[row.channel,row]))
+ sets.following=new Set(data.channels.filter(row=>row.following).map(row=>row.channel))
+ try{
+  localStorage.setItem('aempy-following',JSON.stringify([...sets.following]))
+  localStorage.setItem('aempy-follow-migrated','1')
+ }catch{}
+ document.querySelectorAll('[data-toggle="following"]').forEach(button=>{
+  const on=sets.following.has(find(button.dataset.id)?.channel)
+  button.setAttribute('aria-pressed',String(on))
+  button.textContent=on?'Following':'+ Follow'
+ })
+ document.querySelectorAll('[data-count-for]').forEach(el=>{
+  const row=subscriptions.get(el.dataset.countFor)
+  el.textContent=location.pathname==='/'&&row?.visible?subscriberText(row.count):''
+ })
+ settings()
+ if(!watchId){
+  if(source==='following')render()
+  else updatePeople()
+ }
+}
+let queue=Promise.resolve()
+function saveSubscription(action,name,value){
+ queue=queue.then(()=>syncSubscriptions(action,name,value)).catch(()=>{
+  settings()
+  if(action!=='read')alert('Could not save this change. Check your connection or account permissions and try again.')
+ })
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)saveSubscription('read')})
+
 function profile(items){
  const first=items[0]
  if(!first){
@@ -120,8 +200,9 @@ function profile(items){
  const art=first.art||'https://i.ytimg.com/vi/'+first.id+'/hqdefault.jpg'
  $('profile').innerHTML=`<div class="channelBanner"><img src="${art}" alt=""><a href="/">← Home</a></div>
  <div class="identity">${avatar(first)}<div class="channelName"><h1>${esc(channel)}</h1>
- <small>${items.length} video${items.length===1?'':'s'} on Aempy · ${games.length} game${games.length===1?'':'s'}</small></div>
- ${follow(first)}<button id="copyChannel">${icon('link')} Share channel</button></div>`
+ <small><span id="channelCount" title="Aempy subscriptions"></span>${items.length} video${items.length===1?'':'s'} on Aempy · ${games.length} game${games.length===1?'':'s'}</small></div>
+ ${follow(first)}<button id="copyChannel">${icon('link')} Share channel</button></div><div id="subscriberSettings"></div>`
+ settings()
  $('copyChannel').onclick=async e=>{
   const button=e.currentTarget
   const url=location.origin+homePath
@@ -137,12 +218,12 @@ function follow(v){
  return '<button class="follow" data-toggle="following" data-id="'+v.id+'" aria-pressed="'+on+'">'+(on?'Following':'+ Follow')+'</button>'
 }
 function person(v,extra=false){
- return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<strong>'+esc(v.channel)+'</strong></a>'+(extra?follow(v):'')+'</div>'
+ return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<div><strong>'+esc(v.channel)+'</strong>'+badge(v.channel)+'</div></a>'+(extra?follow(v):'')+'</div>'
 }
 function thumbnail(v){
  return `<a class="thumb" href="/watch/${v.id}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></a>`
 }
-function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
+function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong>${badge(v.channel)}<small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
 function actions(v){
  const buttons=[['liked','liked','Like'],['videos','saved','Save']].map(([name,k,text])=>{
   const on=sets[name].has(v.id)
@@ -368,20 +449,25 @@ document.addEventListener('click',async e=>{
    setTimeout(()=>btn.innerHTML=icon('link')+'Share',1800)
   }catch{window.prompt('Copy video link',url)}
  }
+ if(d.toggle==='following'){
+  const name=find(d.id).channel
+  saveSubscription('follow',name,!sets.following.has(name))
+  return
+ }
  if(d.toggle){
   const set=sets[d.toggle]
-  const value=d.toggle==='following'?find(d.id).channel:d.id
+  const value=d.id
   set.has(value)?set.delete(value):set.add(value)
   try{localStorage.setItem('aempy-'+d.toggle,JSON.stringify([...set]))}catch{}
   if(source===d.toggle||source==='saved'&&d.toggle==='videos')render()
   else{
    document.querySelectorAll('[data-toggle="'+d.toggle+'"]').forEach(b=>{
-    if((d.toggle==='following'?find(b.dataset.id).channel:b.dataset.id)!==value)return
+    if(b.dataset.id!==value)return
     const on=set.has(value)
     b.setAttribute('aria-pressed',on)
-    b.innerHTML=d.toggle==='following'?(on?'Following':'+ Follow'):icon(d.toggle==='videos'?'saved':'liked')+(d.toggle==='videos'?'Save':'Like')+(on?'d':'')
+    b.innerHTML=icon(d.toggle==='videos'?'saved':'liked')+(d.toggle==='videos'?'Save':'Like')+(on?'d':'')
    })
-   if(!watchId&&d.toggle==='following')updatePeople()
+
   }
  }
 })
@@ -393,6 +479,7 @@ function updatePeople(){
 $('games').innerHTML=popular.map(([id,name,genre])=>`<a href="/game/${id}" ${id===game?.[0]?'aria-current="page"':''}><img alt="" src="/gallery/games/${id}.jpg"><div>${name}<small>${genre}</small></div></a>`).join('')
 
 if(!watchId)render()
+saveSubscription('read')
 async function init(){
  try{
   const r=await fetch('/videos')

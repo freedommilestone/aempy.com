@@ -220,3 +220,14 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 #editDetails input,#editDetails textarea,#shareForm textarea{width:100%;border-radius:10px;font:500 16px/1.4 M;padding:10px 12px;background:#101519;color:white;border:1px solid #414953;resize:vertical;min-width:0;height:auto}
 #editDetails textarea{min-height:150px}
 #editDetails button:disabled{opacity:.55}
+
+#channelCount,.subscriberBadge{color:var(--muted);font-weight:540}
+.subscriberBadge{font-size:13px;display:inline-block;margin-left:10px;letter-spacing:normal}
+.subscriberBadge:empty,#subscriberSettings:empty{display:none}
+.person .subscriberBadge{display:block;margin:3px 0 0;font-size:12px}
+.person .subscriberBadge:empty{display:none}
+#subscriberSettings{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:16px;border-bottom:1px solid var(--edge);font-size:14px}
+#subscriberSettings label{display:flex;align-items:center;gap:9px;cursor:pointer}
+#subscriberSettings input{width:18px;height:18px;accent-color:var(--lime);margin:0}
+#subscriberSettings button{color:var(--lime)}
+@media(max-width:560px){.author .subscriberBadge:not(:empty){display:block;margin:2px 0;font-size:12px}}
