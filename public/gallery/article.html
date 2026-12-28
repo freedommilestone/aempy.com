@@ -26,12 +26,8 @@
 <p>With permission, transcribe a recorded playtest and search for phrases like “I thought” and “where do I go?” Watch the moments just before each question. If three players miss the same turn, move the lantern at the corner and run another session before adding a tutorial.</p>
 <p>Pick one recurring task for your next build. Compare the time you save with the time you spend reviewing and correcting the output. Check licensing and privacy terms before uploading assets or shipping generated work.</p>
 </details>
-<div class="tabs"><h2>Comments &amp; promotions</h2><button aria-pressed="true" onclick="sortPosts(false)">Top sponsors</button><button aria-pressed="false" onclick="sortPosts(true)">Most recent</button></div>
-<div id="posts">
-<div class="post"><img src="/gallery/story/tower.webp" alt=""><div><strong>PixelForge AI</strong> <small>Sample sponsor · $50</small><p>We built PixelForge AI to help indie devs create production-ready game assets in minutes — from characters and environment props to full tile sets, with a style that actually fits your game. Used by our own team on our current indie project!</p><button onclick="show('<h2>PixelForge AI</h2><p>This sample promotion shows how a featured asset pack will appear.</p>')">Explore tool →</button></div><div class="pack">PixelForge AI<sup>AI GAME ASSET PACK</sup></div></div>
-<div class="post"><img src="/gallery/story/fox.webp" alt=""><div><strong>Foxwood Games</strong> <small>Sample sponsor · $15</small><p>The AI level design workflow in this article is a game-changer. We used a similar setup to prototype biomes for our upcoming cozy adventure, and it cut our iteration time by more than half.</p></div></div>
-</div>
-<button class="pay" onclick="show('<h2>Paid comments</h2><p>Comments start at $1. Checkout is not available yet.</p>')">✎　Pay to comment · from $1 <b>➤</b></button>
+<div class="discussion" data-thread="ai-tools-for-indie-game-developers"></div>
+
 </div>
 <aside>
 <div class="promo"><h2>Promote your<br>project <svg viewBox="0 0 64 30"><path d="M3 10Q60 -5 24 12L2 28Q34 12 62 9"/></svg></h2>
@@ -45,6 +41,8 @@ Sponsorships from <span>$15</span>
 </aside>
 </main>
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
+<link rel="stylesheet" href="/gallery/comments.css">
+<script src="/gallery/comments.js"></script>
 <script src="/gallery/app.js"></script>
 <script>
 function previewStory(button,index){
@@ -54,10 +52,6 @@ function previewStory(button,index){
   'To test a level before committing to final art, try Firefly for lighting ideas, Cascadeur for a jump animation and Whisper for transcribing playtest notes. The five-tool guide on this page covers each workflow.'
  ]
  show('<span>Story preview</span><h2>'+button.querySelector('div').lastChild.textContent+'</h2><p>'+excerpts[index]+'</p>')
-}
-function sortPosts(recent){
- document.querySelectorAll('.tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',Boolean(i)===recent))
- document.getElementById('posts').classList.toggle('recent',recent)
 }
 </script>
 </html>

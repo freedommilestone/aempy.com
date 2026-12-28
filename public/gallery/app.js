@@ -42,7 +42,7 @@ function newsletter(focus=false){
 }
 function sponsor(){show('<h2>Sponsor an exhibit</h2><p>Sponsorship requests aren’t open yet.</p>')}
 document.addEventListener('submit',event=>{
- if(event.target.id==="shareForm")return
+ if(event.target.id==="shareForm"||event.target.closest(".discussion"))return
  event.preventDefault()
  if(!emailField){
   try {sessionStorage.setItem('newsletterDraft',event.target.querySelector('input').value)} catch {}

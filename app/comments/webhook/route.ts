@@ -1,0 +1,19 @@
+import Stripe from 'stripe'
+import {publish} from '../../../lib/paid-comments'
+export async function POST(req:Request){
+ const secret=process.env.STRIPE_SECRET_KEY
+ const hook=process.env.STRIPE_COMMENT_WEBHOOK_SECRET
+ if(!secret||!hook)return new Response(null,{status:503})
+ let event:Stripe.Event
+ try{
+  event=new Stripe(secret).webhooks.constructEvent(await req.text(),req.headers.get('stripe-signature')||'',hook)
+ }catch{return new Response(null,{status:400})}
+ if(!event.account&&event.type==='checkout.session.completed'&&event.livemode===secret.startsWith('sk_live_')){
+  const session=event.data.object
+  if(session.metadata?.product==='aempy-comment'){
+   const verified=await new Stripe(secret).checkout.sessions.retrieve(session.id)
+   await publish(verified)
+  }
+ }
+ return new Response(null,{status:200})
+}

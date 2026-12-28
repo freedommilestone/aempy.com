@@ -54,7 +54,7 @@ function item(v){
  <div class="author"><button data-channel="${v.id}">${avatar(v)}<div><strong>${esc(v.channel)}</strong><small>${esc(v.game)} · ${v.art?'Aempy pick':new Date(v.created).toLocaleDateString()}${v.flags?' · Reports: '+v.flags:''}</small></div></button>${follow(v)}</div>
  <button class="title" data-play="${v.id}">${esc(v.title)}</button>
  <div class="media" id="slot-${v.id}">${thumbnail(v)}</div>
- <div class="tools">${buttons}<button data-link="${v.id}">${icon('link')}Share</button><button data-play="${v.id}" aria-label="Video details and options">•••</button></div></div>`
+ <div class="tools">${buttons}<button data-link="${v.id}">${icon('link')}Share</button><button data-play="${v.id}" aria-label="Video details and options">•••</button></div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function render(){
  playing=''
@@ -68,6 +68,7 @@ function render(){
  const filtered=items.filter(v=>[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&(!channel||channel===v.channel)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),following:sets.following.has(v.channel)})[source])
  $('videos').className=layout
  $('videos').innerHTML=filtered.map(item).join('')||'<div class="empty">'+(source==='following'&&!sets.following.size?'Follow a channel to see its videos here.':'No matching videos yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
+ window.mountThreads()
 }
 function reset(next='all',name=''){
  $('videoSearch').value=''
@@ -195,6 +196,7 @@ async function init(){
   const incoming=await r.json()
   if(!$('status').textContent&&incoming.length){posts=incoming;render()}
  }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+ window.openReturnedThread()
  if(id&&!panel.open)play(videos().find(v=>v.id===id))
 }
 init()
