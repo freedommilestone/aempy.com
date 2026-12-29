@@ -103,6 +103,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844})
  page.locator('.postBottomNav a',has_text='Create').click()
  expect(page.get_by_role('heading',name='Create a post')).to_be_visible()
+ expect(page).to_have_url(BASE+'/create?type=video')
  page.goto(BASE+'/articles/ai-tools-for-indie-game-developers',wait_until='domcontentloaded')
  expect(page.locator('.editorialPost h1')).to_be_visible()
  expect(page.locator('.postBottomNav')).to_be_visible()

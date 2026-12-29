@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page.goto(BASE+"/account",wait_until="domcontentloaded")
     expect(page.get_by_role("heading",name="Your gaming library")).to_be_visible(timeout=25000)
     expect(page.locator(".hubSiteNav").get_by_role("link",name="Discover Games")).to_have_attribute("href","/games")
-    expect(page.locator(".hubHeaderCreate")).to_have_attribute("href","/?create=1")
+    expect(page.locator(".hubHeaderCreate")).to_have_attribute("href","/create")
     expect(page.get_by_role("navigation",name="Account sections").get_by_role("button",name="My library")).to_have_attribute("aria-pressed","true")
     expect(page.locator(".hubLibraryGrid button")).to_have_count(5)
     expect(page.locator(".hubBottomNav")).not_to_be_visible()

@@ -1,0 +1,1434 @@
+{
+  "checked": "2026-12-29",
+  "games": [
+    {
+      "id": "super-mario-odyssey",
+      "name": "Super Mario Odyssey",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/super-mario-odyssey-switch/",
+      "description": "Mario and Cappy travel between kingdoms, collecting Power Moons and using captured creatures to solve traversal puzzles.",
+      "aliases": [
+        "mario odyssey"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/super-mario-odyssey-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000001130/c42553b4fd0312c31e70ec7468c6c9bccd739f340152925b9600631f2d29f8b5"
+    },
+    {
+      "id": "zelda-tears-of-the-kingdom",
+      "name": "The Legend of Zelda: Tears of the Kingdom",
+      "genre": "Adventure",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/",
+      "description": "Link explores Hyrule, its skies and underground regions, combining objects and devices to navigate and solve puzzles.",
+      "aliases": [
+        "totk",
+        "zelda totk"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117"
+    },
+    {
+      "id": "zelda-breath-of-the-wild",
+      "name": "The Legend of Zelda: Breath of the Wild",
+      "genre": "Adventure",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/",
+      "description": "An open-world adventure through Hyrule with exploration, shrines, cooking and environmental puzzles.",
+      "aliases": [
+        "botw",
+        "zelda botw"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000000025/7137262b5a64d921e193653f8aa0b722925abc5680380ca0e18a5cfd91697f58"
+    },
+    {
+      "id": "pikmin-4",
+      "name": "Pikmin 4",
+      "genre": "Strategy",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/pikmin-4-switch/",
+      "description": "Command groups of small plantlike creatures, recover treasure and use their different abilities to solve environmental challenges.",
+      "aliases": [],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/pikmin-4-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000005308/43af89ed5bd76ac5ec6b367b4b53092f8bf94a1d1312fdfc1d4664329fd5077b"
+    },
+    {
+      "id": "mario-kart-8-deluxe",
+      "name": "Mario Kart 8 Deluxe",
+      "genre": "Racing",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/mario-kart-8-deluxe-switch/",
+      "description": "Kart races feature Nintendo characters, varied tracks, items, local multiplayer and online competition.",
+      "aliases": [
+        "mk8dx"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/mario-kart-8-deluxe-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000000153/de697f487a36d802dd9a5ff0341f717c8486221f2f1219b675af37aca63bc453"
+    },
+    {
+      "id": "super-mario-bros-wonder",
+      "name": "Super Mario Bros. Wonder",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/super-mario-bros-wonder-switch/",
+      "description": "A side-scrolling Mario adventure through the Flower Kingdom featuring changing level mechanics and cooperative play.",
+      "aliases": [
+        "mario wonder"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/super-mario-bros-wonder-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000068688/87e8aa5f1fdc950b88eae7d7c62ed185c8a6373c845090bbdb2e2cf039b38da1"
+    },
+    {
+      "id": "pokemon-legends-z-a",
+      "name": "Pokémon Legends: Z-A",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/pokemon-legends-z-a-switch/",
+      "description": "Explore Lumiose City, catch Pokémon and build a team for battles in an urban adventure.",
+      "aliases": [
+        "pokemon za",
+        "pokemon legends za"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/pokemon-legends-z-a-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000094234/357e68d5f1e168a213f3b2db2dda7da9e0ba2c0f0900360cc72c3f90649f7091"
+    },
+    {
+      "id": "donkey-kong-bananza",
+      "name": "Donkey Kong Bananza",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch 2"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/donkey-kong-bananza-switch-2/",
+      "description": "Donkey Kong and Pauline explore underground areas where players break terrain and create paths through destructible environments.",
+      "aliases": [
+        "dk bananza"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/donkey-kong-bananza-switch-2/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch2/70010000096809/3c8219fbdcd3bdd0ebd6239cf32c651fe10f2157aa7730fcc6a7d96cd27460e5"
+    },
+    {
+      "id": "astro-bot",
+      "name": "Astro Bot",
+      "genre": "Platformer",
+      "developer": "Team Asobi",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/astro-bot/",
+      "description": "A 3D platforming adventure through themed planets featuring collectibles, traversal challenges and rescued robot companions.",
+      "aliases": [],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/astro-bot/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202406/0500/8f15268257b878597757fcc5f2c9545840867bc71fc863b1.png"
+    },
+    {
+      "id": "ghost-of-yotei",
+      "name": "Ghost of Yōtei",
+      "genre": "Adventure",
+      "developer": "Sucker Punch Productions",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/ghost-of-yotei/",
+      "description": "Explore northern Japan as Atsu, following a personal quest across an open world of settlements and wilderness.",
+      "aliases": [
+        "ghost of yotei"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/ghost-of-yotei/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202607/2723/890df32c227f619c5bd80e9f34ba2be53d0fea4b1615adee.png"
+    },
+    {
+      "id": "gran-turismo-7",
+      "name": "Gran Turismo 7",
+      "genre": "Racing",
+      "developer": "Polyphony Digital",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/gran-turismo-7/",
+      "description": "Drive and collect cars, compete in circuit races and practice driving techniques in a simulation-focused racing game.",
+      "aliases": [
+        "gt7"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/gran-turismo-7/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202511/0707/303f5701426596a09891f9f33fa93e49ae522d5295b26dce.png"
+    },
+    {
+      "id": "demons-souls",
+      "name": "Demon’s Souls",
+      "genre": "RPG",
+      "developer": "Bluepoint Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/demons-souls/",
+      "description": "A remake of the action RPG set in Boletaria, with challenging combat, character builds and connected areas.",
+      "aliases": [
+        "demons souls remake"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/demons-souls/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/img/rnd/202011/1717/GemRaOZaCMhGxQ9dRhnQQyT5.png"
+    },
+    {
+      "id": "returnal",
+      "name": "Returnal",
+      "genre": "Action",
+      "developer": "Housemarque",
+      "platforms": [
+        "PlayStation",
+        "Windows"
+      ],
+      "official": "https://www.playstation.com/en-us/games/returnal/",
+      "description": "A science-fiction roguelike following Selene as she repeatedly explores changing environments on an alien planet.",
+      "aliases": [],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/returnal/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202011/1621/fYZQHZ42eXXUt7c6D5YjLrq5.png"
+    },
+    {
+      "id": "ratchet-and-clank-rift-apart",
+      "name": "Ratchet & Clank: Rift Apart",
+      "genre": "Platformer",
+      "developer": "Insomniac Games",
+      "platforms": [
+        "PlayStation",
+        "Windows"
+      ],
+      "official": "https://www.playstation.com/en-us/games/ratchet-and-clank-rift-apart/",
+      "description": "Ratchet, Clank and Rivet travel between dimensions in an adventure built around platforming and imaginative gadgets.",
+      "aliases": [
+        "ratchet and clank"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/ratchet-and-clank-rift-apart/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202101/2921/DwVjpbKOsFOyPdNzmSTSWuxG.png"
+    },
+    {
+      "id": "marvels-spider-man-2",
+      "name": "Marvel’s Spider-Man 2",
+      "genre": "Adventure",
+      "developer": "Insomniac Games",
+      "platforms": [
+        "PlayStation",
+        "Windows"
+      ],
+      "official": "https://www.playstation.com/en-us/games/marvels-spider-man-2/",
+      "description": "Play as Peter Parker and Miles Morales, exploring New York City and taking on story missions with their distinct abilities.",
+      "aliases": [
+        "spider-man 2",
+        "spiderman 2"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/marvels-spider-man-2/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202306/1219/1c7b75d8ed9271516546560d219ad0b22ee0a263b4537bd8.png"
+    },
+    {
+      "id": "god-of-war-ragnarok",
+      "name": "God of War Ragnarök",
+      "genre": "Action",
+      "developer": "Santa Monica Studio",
+      "platforms": [
+        "PlayStation",
+        "Windows"
+      ],
+      "official": "https://www.playstation.com/en-us/games/god-of-war-ragnarok/",
+      "description": "Kratos and Atreus journey through realms inspired by Norse mythology in a story-driven action adventure.",
+      "aliases": [
+        "god of war ragnarok",
+        "gow ragnarok"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/god-of-war-ragnarok/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202503/2016/b69c06fb108299866057126b0d3a0530bdf96a39d2ce1cb9.png"
+    },
+    {
+      "id": "horizon-forbidden-west",
+      "name": "Horizon Forbidden West",
+      "genre": "RPG",
+      "developer": "Guerrilla Games",
+      "platforms": [
+        "PlayStation",
+        "Windows"
+      ],
+      "official": "https://www.playstation.com/en-us/games/horizon-forbidden-west/",
+      "description": "Aloy travels through a future landscape inhabited by machines, exploring settlements, ruins and varied ecosystems.",
+      "aliases": [],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/horizon-forbidden-west/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202107/3100/HO8vkO9pfXhwbHi5WHECQJdN.png"
+    },
+    {
+      "id": "the-last-of-us-part-i",
+      "name": "The Last of Us Part I",
+      "genre": "Adventure",
+      "developer": "Naughty Dog",
+      "platforms": [
+        "PlayStation",
+        "Windows"
+      ],
+      "official": "https://www.playstation.com/en-us/games/the-last-of-us-part-i/",
+      "description": "A story-focused remake following Joel and Ellie across a post-pandemic United States.",
+      "aliases": [
+        "tlou part 1",
+        "the last of us 1"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.playstation.com/en-us/games/the-last-of-us-part-i/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://image.api.playstation.com/vulcan/ap/rnd/202206/0720/eEczyEMDd2BLa3dtkGJVE9Id.png"
+    },
+    {
+      "id": "halo-infinite",
+      "name": "Halo Infinite",
+      "genre": "Shooter",
+      "developer": "Halo Studios",
+      "platforms": [
+        "Xbox",
+        "Windows"
+      ],
+      "official": "https://www.xbox.com/en-US/games/store/halo-infinite/9PP5G1F0C2B6",
+      "description": "A science-fiction action game with a story campaign, multiplayer maps and the Forge community creation tools.",
+      "aliases": [
+        "halo"
+      ],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://www.xbox.com/en-us/games/halo-infinite",
+        "https://www.xbox.com/en-US/games/store/halo-infinite/9PP5G1F0C2B6"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "priceNote": "Free multiplayer; campaign sold separately"
+    },
+    {
+      "id": "forza-motorsport",
+      "name": "Forza Motorsport",
+      "genre": "Racing",
+      "developer": "Turn 10 Studios",
+      "platforms": [
+        "Xbox",
+        "Windows"
+      ],
+      "official": "https://www.xbox.com/en-US/games/store/x/9P0TRPTHG7VF",
+      "description": "A circuit racing simulation focused on car tuning, track competition and driver progression.",
+      "aliases": [],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.xbox.com/en-US/games/store/x/9P0TRPTHG7VF"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "gears-5",
+      "name": "Gears 5",
+      "genre": "Shooter",
+      "developer": "The Coalition",
+      "platforms": [
+        "Xbox",
+        "Windows"
+      ],
+      "official": "https://www.xbox.com/en-US/games/store/p/C2KDNLT2H7DM",
+      "description": "A third-person science-fiction action game with a story campaign, cooperative modes and competitive multiplayer.",
+      "aliases": [
+        "gears of war 5"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.xbox.com/en-US/games/store/p/C2KDNLT2H7DM"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "sea-of-thieves",
+      "name": "Sea of Thieves",
+      "genre": "Adventure",
+      "developer": "Rare",
+      "platforms": [
+        "Xbox",
+        "Windows"
+      ],
+      "official": "https://www.xbox.com/en-us/games/sea-of-thieves",
+      "description": "A shared-world pirate adventure built around sailing crews, exploration, treasure hunts and cooperative voyages.",
+      "aliases": [
+        "sot"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.xbox.com/en-us/games/sea-of-thieves"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.xboxservices.com/assets/2e/13/2e132e08-bc1a-437c-8a33-d2648c675272.jpg?n=SoT_sharing_200x200.jpg"
+    },
+    {
+      "id": "microsoft-flight-simulator-2024",
+      "name": "Microsoft Flight Simulator 2024",
+      "genre": "Simulation",
+      "developer": "Asobo Studio",
+      "platforms": [
+        "Xbox",
+        "Windows"
+      ],
+      "official": "https://www.xbox.com/en-us/games/microsoft-flight-simulator-2024",
+      "description": "A civilian aviation simulation with aircraft, flight challenges and career activities across a recreation of Earth.",
+      "aliases": [
+        "msfs 2024",
+        "flight sim 2024"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.xbox.com/en-us/games/microsoft-flight-simulator-2024"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://assets.xboxservices.com/assets/39/d5/39d5eaec-5f96-4aeb-ae65-5b7132b08015.jpg?n=3304022203_Sharing_200x200.jpg"
+    },
+    {
+      "id": "doom-the-dark-ages",
+      "name": "DOOM: The Dark Ages",
+      "genre": "Shooter",
+      "developer": "id Software",
+      "platforms": [
+        "Xbox",
+        "Windows"
+      ],
+      "official": "https://www.xbox.com/en-us/games/doom-the-dark-ages",
+      "description": "A single-player fantasy science-fiction action game set before the modern DOOM series.",
+      "aliases": [
+        "doom dark ages"
+      ],
+      "free": false,
+      "existing": false,
+      "sources": [
+        "https://www.xbox.com/en-us/games/doom-the-dark-ages"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false,
+      "art": "https://cms-assets.xboxservices.com/assets/45/bb/45bb87d0-b7bd-4b46-af9a-bb82eba14773.jpg?n=330050505_Sharing_200x200.jpg"
+    },
+    {
+      "id": "super-smash-bros-ultimate",
+      "name": "Super Smash Bros. Ultimate",
+      "genre": "Fighting",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/super-smash-bros-ultimate-switch/",
+      "description": "A crossover fighting game where players choose characters from multiple franchises and compete to knock opponents off stages.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/super-smash-bros-ultimate-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "splatoon-3",
+      "name": "Splatoon 3",
+      "genre": "Shooter",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/splatoon-3-switch/",
+      "description": "Teams compete to cover arenas with colored ink in a multiplayer-focused action game with a solo campaign.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/splatoon-3-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "animal-crossing-new-horizons",
+      "name": "Animal Crossing: New Horizons",
+      "genre": "Simulation",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/animal-crossing-new-horizons-switch/",
+      "description": "Design an island community, collect items, decorate homes and connect with friends in a life simulation.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/animal-crossing-new-horizons-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "mario-kart-world",
+      "name": "Mario Kart World",
+      "genre": "Racing",
+      "developer": "Nintendo",
+      "platforms": [
+        "Nintendo Switch 2"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/mario-kart-world-switch-2/",
+      "description": "Players race across connected environments in a kart racing game with exploration and competitive modes.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/mario-kart-world-switch-2/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "553850",
+      "name": "HELLDIVERS 2",
+      "genre": "Shooter",
+      "developer": "Arrowhead Game Studios",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
+      "official": "https://www.playstation.com/en-us/games/helldivers-2/",
+      "description": "Cooperative science-fiction missions designed for squads of up to four players.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/helldivers-2/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1593500",
+      "name": "God of War",
+      "genre": "Action",
+      "developer": "Santa Monica Studio",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/god-of-war/",
+      "description": "Kratos and his son Atreus travel through a world inspired by Norse mythology.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/god-of-war/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1245620",
+      "name": "Elden Ring",
+      "genre": "RPG",
+      "developer": "FromSoftware",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/elden-ring/",
+      "description": "An action RPG centered on discovering the Lands Between, exploring dungeons and developing character builds.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/elden-ring/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1086940",
+      "name": "Baldur’s Gate 3",
+      "genre": "RPG",
+      "developer": "Larian Studios",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/baldurs-gate-3/",
+      "description": "A party-based role-playing adventure based on Dungeons & Dragons, featuring turn-based battles and branching decisions.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/baldurs-gate-3/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1091500",
+      "name": "Cyberpunk 2077",
+      "genre": "RPG",
+      "developer": "CD Projekt Red",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/cyberpunk-2077/",
+      "description": "A role-playing game set in Night City featuring missions, character progression and open-world exploration.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/cyberpunk-2077/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "990080",
+      "name": "Hogwarts Legacy",
+      "genre": "RPG",
+      "developer": "Avalanche Software",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/hogwarts-legacy/",
+      "description": "An action RPG set in the wizarding world, with spellcasting, exploration and school-based adventures.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/hogwarts-legacy/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1817070",
+      "name": "Marvel’s Spider-Man Remastered",
+      "genre": "Adventure",
+      "developer": "Insomniac Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/marvels-spider-man-remastered/",
+      "description": "A remastered action adventure following Peter Parker through missions and exploration in New York City.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/marvels-spider-man-remastered/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "diablo-iv",
+      "name": "Diablo IV",
+      "genre": "RPG",
+      "developer": "Blizzard Entertainment",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
+      "official": "https://www.playstation.com/en-us/games/diablo-iv/",
+      "description": "An action RPG in Sanctuary featuring character classes, loot, exploration and cooperative gameplay.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/diablo-iv/",
+        "https://www.xbox.com/en-us/games/diablo-iv"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "fortnite",
+      "name": "Fortnite",
+      "genre": "Shooter",
+      "developer": "Epic Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/fortnite/",
+      "description": "A collection of multiplayer experiences spanning battle royale, creative maps and other player-created games.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/fortnite/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "rocket-league",
+      "name": "Rocket League",
+      "genre": "Sports",
+      "developer": "Psyonix",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/rocket-league/",
+      "description": "A competitive vehicle-based sports game where players use rocket-powered cars to score goals.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/rocket-league/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "413150",
+      "name": "Stardew Valley",
+      "genre": "Simulation",
+      "developer": "ConcernedApe",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/stardew-valley-switch/",
+      "description": "Restore a farm, build relationships, explore mines and develop skills across the seasons.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/stardew-valley-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "105600",
+      "name": "Terraria",
+      "genre": "Sandbox",
+      "developer": "Re-Logic",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/terraria-switch/",
+      "description": "A 2D sandbox adventure combining exploration, resource gathering, building and progression.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/terraria-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1145360",
+      "name": "Hades",
+      "genre": "Action",
+      "developer": "Supergiant Games",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/hades-switch/",
+      "description": "An action roguelike following Zagreus as he attempts to escape the Underworld.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/hades-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "367520",
+      "name": "Hollow Knight",
+      "genre": "Adventure",
+      "developer": "Team Cherry",
+      "platforms": [
+        "Nintendo Switch"
+      ],
+      "official": "https://www.nintendo.com/us/store/products/hollow-knight-switch/",
+      "description": "A hand-drawn exploration adventure through Hallownest featuring platforming and challenging encounters.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.nintendo.com/us/store/products/hollow-knight-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1551360",
+      "name": "Forza Horizon 5",
+      "genre": "Racing",
+      "developer": "Playground Games",
+      "platforms": [
+        "Xbox"
+      ],
+      "official": "https://www.xbox.com/en-us/games/forza-horizon-5",
+      "description": "Explore Mexico in an open-world driving game featuring cars, events and varied terrain.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.xbox.com/en-us/games/forza-horizon-5"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "axie-infinity-origins",
+      "name": "Axie Infinity: Origins",
+      "genre": "Strategy",
+      "developer": "Sky Mavis",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Android",
+        "iOS"
+      ],
+      "official": "https://axieinfinity.com/",
+      "description": "A turn-based creature battle game where players build teams of Axies and use cards in adventure and arena modes. Starter creatures do not require NFT ownership.",
+      "aliases": [
+        "axie infinity",
+        "axie origins"
+      ],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://axieinfinity.com/",
+        "https://support.axieinfinity.com/hc/en-us/articles/4702490760603-Axie-Origins-Overview"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free starter play; iOS availability varies by region and some features involve digital assets"
+    },
+    {
+      "id": "gods-unchained",
+      "name": "Gods Unchained",
+      "genre": "Strategy",
+      "developer": "Gods Unchained",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Android"
+      ],
+      "official": "https://godsunchained.com/",
+      "description": "A fantasy digital trading card game in which players build decks, compete in turn-based matches and can use blockchain-based collectible cards.",
+      "aliases": [],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://godsunchained.com/",
+        "https://portal.godsunchained.com/blog/the-role-of-tokenomics",
+        "https://portal.godsunchained.com/getting-started",
+        "https://portal.godsunchained.com/blog/gods-unchained-2026-a-year-of-new-chapters"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs",
+      "art": "https://godsunchained.com/assets/images/backgrounds/wide-hi-res-god.jpg"
+    },
+    {
+      "id": "splinterlands",
+      "name": "Splinterlands",
+      "genre": "Strategy",
+      "developer": "Splinterlands",
+      "platforms": [
+        "Web browser"
+      ],
+      "official": "https://splinterlands.com/",
+      "description": "A digital collectible card strategy game featuring team composition and battles, with collectible cards integrated into the Hive blockchain.",
+      "aliases": [],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://splinterlands.com/",
+        "https://docs.splinterlands.com/",
+        "https://docs.splinterlands.com/summoners-spellbook"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs"
+    },
+    {
+      "id": "pixels",
+      "name": "Pixels",
+      "genre": "Simulation",
+      "developer": "Pixels",
+      "platforms": [
+        "Web browser"
+      ],
+      "official": "https://www.pixels.xyz/",
+      "description": "An online farming and community game featuring resource gathering, skills, crop management and blockchain-linked collectibles.",
+      "aliases": [
+        "pixels xyz"
+      ],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://www.pixels.xyz/",
+        "https://www.roninchain.com/games/pixels"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs",
+      "art": "https://cdn.prod.website-files.com/62be13fdb8a06d0f7cf4aa7b/62d5bfccf87b7d0fe3772651_group-1948756519.webp"
+    },
+    {
+      "id": "big-time",
+      "name": "Big Time",
+      "genre": "RPG",
+      "developer": "Big Time Studios",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://www.bigtime.gg/",
+      "description": "A multiplayer RPG about exploring different eras, completing procedurally generated dungeons and collecting items. Some collectible features use digital assets.",
+      "aliases": [],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://www.bigtime.gg/",
+        "https://wiki.bigtime.gg/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs",
+      "art": "https://www.bigtime.gg/images/bt-preview.jpg"
+    },
+    {
+      "id": "parallel-tcg",
+      "name": "Parallel TCG",
+      "genre": "Strategy",
+      "developer": "Parallel Studios",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://parallel.life/game",
+      "description": "A science-fiction digital card game with five factions and competitive deck-based battles. Some collectible cards use blockchain technology.",
+      "aliases": [
+        "parallel",
+        "parallel card game"
+      ],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://parallel.life/game",
+        "https://parallel.life/faq"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs",
+      "art": "https://storage.googleapis.com/prod-assets-parallel-life/images/home-page/parallel_tcg_bg.webp"
+    },
+    {
+      "id": "illuvium-arena",
+      "name": "Illuvium: Arena",
+      "genre": "Strategy",
+      "developer": "Illuvium Labs",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://portal.illuvium.io/illuvium-arena-frequently-asked-questions-faq",
+      "description": "An autobattler where players assemble teams of Illuvials and compete against other teams. It is part of a shared blockchain-enabled game universe.",
+      "aliases": [
+        "illuvium"
+      ],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://portal.illuvium.io/illuvium-arena-frequently-asked-questions-faq",
+        "https://portal.illuvium.io/illuvium-frequently-asked-questions-faq"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs"
+    },
+    {
+      "id": "illuvium-zero",
+      "name": "Illuvium: Zero",
+      "genre": "Simulation",
+      "developer": "Illuvium Labs",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://portal.illuvium.io/illuvium-zero-frequently-asked-questions-faq",
+      "description": "A city-building game centered on resource production and infrastructure management that connects to the broader Illuvium universe.",
+      "aliases": [],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://portal.illuvium.io/illuvium-zero-frequently-asked-questions-faq",
+        "https://portal.illuvium.io/illuvium-frequently-asked-questions-faq"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs"
+    },
+    {
+      "id": "guild-of-guardians",
+      "name": "Guild of Guardians",
+      "genre": "RPG",
+      "developer": "Immutable / Mineloader",
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "official": "https://www.guildofguardians.com/",
+      "description": "A mobile fantasy RPG focused on assembling a team of Guardians, developing their skills and exploring dungeons. Collectible features integrate blockchain assets.",
+      "aliases": [
+        "gog"
+      ],
+      "free": true,
+      "existing": false,
+      "sources": [
+        "https://www.guildofguardians.com/",
+        "https://guildofguardians.com/how-to-play",
+        "https://portal.guildofguardians.com/team"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Free to start; optional purchases or blockchain features may have costs"
+    },
+    {
+      "id": "wild-forest",
+      "name": "Wild Forest",
+      "genre": "Strategy",
+      "developer": "Zillion Whales",
+      "platforms": [
+        "Windows",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://playwildforest.io/",
+      "description": "A real-time strategy game featuring short matches, base-building and squads of collectible units. Unit collectibles can use the Ronin network.",
+      "aliases": [],
+      "free": null,
+      "existing": false,
+      "sources": [
+        "https://playwildforest.io/",
+        "https://www.roninchain.com/games/wild-forest"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Check official game requirements; blockchain features may involve costs"
+    },
+    {
+      "id": "lumiterra",
+      "name": "Lumiterra",
+      "genre": "MMORPG",
+      "developer": "Ticker Logic Studio",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://lumiterra.net/",
+      "description": "An open-world role-playing game combining gathering, farming, crafting and cooperative encounters in a player-driven economy.",
+      "aliases": [],
+      "free": null,
+      "existing": false,
+      "sources": [
+        "https://lumiterra.net/",
+        "https://www.roninchain.com/games/lumiterra"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Check official game requirements; blockchain features may involve costs",
+      "art": "https://lumiterra.net/assets/framerusercontent.com/assets/RzPA8GmiEwuRRT97ccKgSrB1etc.png"
+    },
+    {
+      "id": "ragnarok-landverse-genesis",
+      "name": "Ragnarok Landverse: Genesis",
+      "genre": "MMORPG",
+      "developer": "Maxion",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://rolg.maxion.gg/",
+      "description": "An online role-playing game inspired by Ragnarok Online, with character jobs, dungeons, guild battles and blockchain-linked collectibles.",
+      "aliases": [
+        "ragnarok landverse"
+      ],
+      "free": null,
+      "existing": false,
+      "sources": [
+        "https://rolg.maxion.gg/",
+        "https://www.roninchain.com/games/ragnarok-landverse-genesis"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Check official game requirements; blockchain features may involve costs"
+    },
+    {
+      "id": "fableborne",
+      "name": "Fableborne",
+      "genre": "RPG",
+      "developer": "Pixion Games",
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "official": "https://fableborne.com/",
+      "description": "A mobile action RPG with hero-driven raids, base construction, defenses and seasonal progression. Its economy includes blockchain-linked assets.",
+      "aliases": [],
+      "free": null,
+      "existing": false,
+      "sources": [
+        "https://fableborne.com/",
+        "https://www.roninchain.com/games/fableborne",
+        "https://fableborne.com/eula"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Check official game requirements; blockchain features may involve costs"
+    },
+    {
+      "id": "star-atlas",
+      "name": "Star Atlas",
+      "genre": "Strategy",
+      "developer": "ATMTA",
+      "platforms": [
+        "Windows",
+        "Web browser"
+      ],
+      "official": "https://support.staratlas.com/hc/en-us/articles/47061399229331-What-is-Star-Atlas",
+      "description": "A science-fiction universe with separate space exploration and browser-based strategy experiences. Some game assets are linked to the Solana blockchain.",
+      "aliases": [],
+      "free": null,
+      "existing": false,
+      "sources": [
+        "https://support.staratlas.com/hc/en-us/articles/47061399229331-What-is-Star-Atlas",
+        "https://support.staratlas.com/hc/en-us/articles/47061430298899-Where-Can-I-Play-Star-Atlas",
+        "https://build.staratlas.com/introduction/what-is-star-atlas"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": true,
+      "priceNote": "Check official game requirements; blockchain features may involve costs"
+    },
+    {
+      "id": "1172470",
+      "name": "Apex Legends",
+      "genre": "Shooter",
+      "developer": "Respawn Entertainment",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/apex-legends/",
+      "description": "A squad-based competitive action game featuring distinct playable Legends, team abilities and fast movement.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/apex-legends/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "2357570",
+      "name": "Overwatch",
+      "genre": "Shooter",
+      "developer": "Blizzard Entertainment",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/overwatch/",
+      "description": "A team-focused action game in which heroes with distinct abilities compete across objective-based modes.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/overwatch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "230410",
+      "name": "Warframe",
+      "genre": "Action",
+      "developer": "Digital Extremes",
+      "platforms": [
+        "PlayStation",
+        "Nintendo Switch"
+      ],
+      "official": "https://www.playstation.com/en-us/games/warframe/",
+      "description": "An online action RPG in which players develop Warframes and equipment through missions and exploration.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/warframe/",
+        "https://www.nintendo.com/us/store/products/warframe-switch/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "3240220",
+      "name": "Grand Theft Auto V Enhanced",
+      "genre": "Action",
+      "developer": "Rockstar Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/grand-theft-auto-v/",
+      "description": "An open-world action adventure on modern platforms with three playable protagonists and a separate online multiplayer experience.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/grand-theft-auto-v/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "578080",
+      "name": "PUBG: BATTLEGROUNDS",
+      "genre": "Shooter",
+      "developer": "Krafton",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/playerunknowns-battlegrounds/",
+      "description": "A multiplayer battle royale game with competitive matches across large maps.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/playerunknowns-battlegrounds/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "valorant",
+      "name": "VALORANT",
+      "genre": "Shooter",
+      "developer": "Riot Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/valorant/",
+      "description": "A competitive team-based game in which agents combine distinct abilities with precision aiming.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/valorant/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "2767030",
+      "name": "Marvel Rivals",
+      "genre": "Shooter",
+      "developer": "NetEase Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/marvel-rivals/",
+      "description": "A team-based competitive game featuring heroes and villains from Marvel comics.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/marvel-rivals/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "2694490",
+      "name": "Path of Exile 2",
+      "genre": "RPG",
+      "developer": "Grinding Gear Games",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/path-of-exile-2/",
+      "description": "An action RPG focused on character builds, exploration, equipment and encounters in a fantasy world.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/path-of-exile-2/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1085660",
+      "name": "Destiny 2",
+      "genre": "Shooter",
+      "developer": "Bungie",
+      "platforms": [
+        "PlayStation"
+      ],
+      "official": "https://www.playstation.com/en-us/games/destiny-2/",
+      "description": "An online science-fiction action game with cooperative missions, equipment progression and competitive activities.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/destiny-2/"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    },
+    {
+      "id": "1151340",
+      "name": "Fallout 76",
+      "genre": "RPG",
+      "developer": "Bethesda Game Studios",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
+      "official": "https://www.playstation.com/en-us/games/fallout-76/",
+      "description": "An online role-playing game set in post-apocalyptic Appalachia with exploration, crafting and cooperative activities.",
+      "aliases": [],
+      "free": null,
+      "existing": true,
+      "sources": [
+        "https://www.playstation.com/en-us/games/fallout-76/",
+        "https://www.xbox.com/en-us/games/fallout-76"
+      ],
+      "checked": "2026-12-29",
+      "blockchain": false
+    }
+  ]
+}

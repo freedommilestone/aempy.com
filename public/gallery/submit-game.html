@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Submit a game | Aempy</title><meta name="robots" content="noindex, follow"><link rel="stylesheet" href="/gallery/style.css"><link rel="stylesheet" href="/gallery/post-navigation.css"><link rel="stylesheet" href="/gallery/create.css"><link rel="stylesheet" href="/gallery/submit-game.css"></head>
+<body class="createPage">
+<!--header-->
+<main class="createMain">
+<a class="backHome" href="/games">← Back to Discover Games</a>
+<div class="createHeading"><div><div class="createEyebrow">COMMUNITY GAME DIRECTORY</div><h1>Submit a game</h1><p>Help gamers discover a title they might love. Developers and players can suggest games for free.</p></div></div>
+<div class="createLayout">
+<div class="createCard">
+<div id="submitGate" class="createSignIn"><h2>Sign in to submit a game</h2><p>Your submission will be reviewed before it becomes a public game listing. You can browse the directory without an account.</p><div class="createActions"><a class="createPrimary" href="/account?returnTo=%2Fgames%2Fsubmit">Sign in →</a><a class="createSecondary" href="/account?signup=1&amp;returnTo=%2Fgames%2Fsubmit">Create account</a></div></div>
+<form id="gameSubmitForm" hidden>
+<div class="createStep"><span>1</span><h2>Game details</h2></div>
+<label for="gameName">Game title</label><input id="gameName" name="name" required minlength="2" maxlength="65" placeholder="Game name">
+<label for="developer">Developer or studio</label><input id="developer" name="developer" required maxlength="100" placeholder="Studio name">
+<label for="official">Official website or store page</label><input id="official" name="official" required type="url" maxlength="400" placeholder="https://…">
+<small class="createFieldHint">Use a page run by the developer, publisher or official store. No affiliate links.</small>
+<div class="createFields"><div><label for="genre">Genre</label><select id="genre" name="genre" required><option value="">Choose a genre</option><!--genres--></select></div><div><label for="releaseStatus">Release status</label><select id="releaseStatus" name="releaseStatus"><!--release-statuses--></select></div></div>
+<fieldset class="submitPlatforms"><legend>Platforms (choose at least one)</legend><!--platforms--></fieldset>
+<label class="submitPlatform"><input type="checkbox" name="blockchain" value="yes"> This game uses blockchain or NFT features</label><small class="createFieldHint">For review: describe gameplay and link to the official game, not token exchanges or investment offers.</small>
+<label for="price">Price model</label><select name="price" id="price"><option value="unknown">Not sure</option><option value="free">Free to start</option><option value="paid">Paid</option></select>
+<label for="description">Original game description</label><textarea id="description" name="description" required rows="5" minlength="80" maxlength="600" placeholder="Describe the setting, gameplay, and what makes the game distinct. Use your own words."></textarea><small class="createFieldHint" id="submitCount">0 / 600 characters · minimum 80</small>
+<div class="createPublish"><div class="createStep"><span>2</span><h2>Submit for review</h2></div><p class="createHint">Only submit games that exist or have a verifiable official announcement. No spam, duplicate or copied descriptions. Approved listings get a public game page.</p><div id="submitStatus" role="status" aria-live="polite" class="createStatus"></div><button class="createPrimary" type="submit">Submit game →</button></div>
+</form>
+<div id="submitSuccess" class="createSuccess" hidden tabindex="-1"><span class="createSuccessIcon">✓</span><h2>Submitted for review</h2><p>Your game is in the review queue. It is not public yet.</p><p class="createFieldHint" id="submissionReference"></p><div class="createActions"><a class="createPrimary" href="/games">Discover games →</a><a class="createSecondary" href="/games/submit">Submit another</a></div></div>
+</div>
+<aside class="createAside"><div class="createCard" id="myGameSubmissions" hidden><h3>My submissions</h3><div id="mySubmissionRows" class="createHint" role="status"></div></div><div class="createCard createTips"><div class="createEyebrow">WHY SUBMIT?</div><h3>A dedicated home for each game.</h3><p>Approved directory pages give players a direct link to the official game, relevant content and creator videos. Discoverability depends on indexing and actual interest, not paid placement.</p><a href="/games">Browse the directory →</a></div><div class="createCard"><h3>For developers</h3><p class="createHint">Share your game page with your community after approval. Publish gameplay or development updates on Aempy, or explore sponsored promotion when available.</p><a class="createSecondary" href="/create">Create a post</a></div></aside>
+</div>
+</main>
+<!--site-footer-->
+<script src="/gallery/post-navigation.js"></script><script src="/gallery/comments.js"></script><script src="/gallery/submit-game.js"></script>
+</body></html>

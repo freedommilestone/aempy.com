@@ -11,22 +11,28 @@
 <link rel="stylesheet" href="/gallery/discover.css">
 <!--header-->
 <main class="discoverMain">
-<div class="discoverHeading"><div><h1>Discover games<span>.</span></h1><p>Find your next game, watch gameplay and support its creators.</p></div><button type="button" id="openCharts">Steam charts &amp; stats ↗</button></div>
+<div class="discoverHeading"><div><h1>Discover games<span>.</span></h1><p>Explore the game directory, official links, gameplay and creators.</p></div><div class="discoverHeadingActions"><a class="discoverSubmit" href="/games/submit">＋ Submit a game</a><button type="button" id="openCharts">Steam charts &amp; stats ↗</button></div></div>
 <div class="discoverSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="discoverQuery" type="search" placeholder="Search any game, genre or studio" aria-label="Search all games"></div>
 <nav class="discoverTabs" aria-label="Game categories">
 <button data-discover-mode="all" aria-pressed="true">All games</button>
+<a data-discover-mode="mobile" href="/games/mobile">Mobile games</a>
+<a data-discover-mode="console" href="/games/console">Console games</a>
+<a data-discover-mode="crypto" href="/games/crypto">Crypto games</a>
 <button data-discover-mode="twitch" aria-pressed="false">Popular on Twitch</button>
 <button data-discover-mode="mmorpg" aria-pressed="false">MMORPGs</button>
 <button data-discover-mode="indie" aria-pressed="false">Indie</button>
 <button data-discover-mode="free" aria-pressed="false">Free to play</button>
+<button data-discover-mode="community" aria-pressed="false">Community listings</button>
 <button data-discover-mode="saved" aria-pressed="false">Watchlist</button>
 </nav>
+<div id="mobilePlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Mobile platforms" hidden><button type="button" data-mobile-platform="all" aria-pressed="true">All mobile</button><button type="button" data-mobile-platform="ios" aria-pressed="false">iOS</button><button type="button" data-mobile-platform="android" aria-pressed="false">Android</button></div>
+<div id="consolePlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Console platforms" hidden><button type="button" data-console-platform="all" aria-pressed="true">All consoles</button><button type="button" data-console-platform="playstation" aria-pressed="false">PlayStation</button><button type="button" data-console-platform="xbox" aria-pressed="false">Xbox</button><button type="button" data-console-platform="switch" aria-pressed="false">Switch</button><button type="button" data-console-platform="switch2" aria-pressed="false">Switch 2</button></div>
 <div id="gameSponsors" role="region" aria-label="Sponsored games"></div>
-<div class="discoverListHeading"><div><h2 id="discoverTitle">Explore games</h2><p id="discoverInfo">Steam, independent launchers and console games.</p></div><div id="discoverCount" aria-live="polite"></div></div>
+<div class="discoverListHeading"><div><h2 id="discoverTitle">Explore games</h2><p id="discoverInfo">Steam, console, mobile and independent games.</p></div><div id="discoverCount" aria-live="polite"><!--discover-count--></div></div>
 <div id="discoverCards" class="discoverCards"><!--discover-cards--></div>
-<p id="discoverEmpty" hidden>No games match your search.</p>
-<button id="discoverMore" type="button" class="discoverMore">Show more games</button>
-<div class="discoverSources"><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · 30-day snapshot, Dec 27, 2026</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
+<p id="discoverEmpty" hidden>No games match your search. <a href="/games/submit">Submit a missing game →</a></p>
+<button id="discoverMore" type="button" class="discoverMore" hidden>Show more games</button>
+<div class="discoverSources"><a href="/games/directory.json">Public game directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · 30-day snapshot, Dec 27, 2026</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
 <div class="sponsorStrip"><div><strong>Promote a game</strong><small>Sponsored placements from $2 for 250 impressions</small></div><a href="/games/sponsor">Create ad</a></div>
 <details id="aiTools" class="discoverExpandable"><summary>Discover games made with AI tools</summary>
 <div class="aiShelf" role="region" aria-labelledby="aiTitle">

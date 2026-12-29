@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create a post | Aempy</title><meta name="description" content="Share a gaming video, Short or article on Aempy.">
+<meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="/gallery/style.css">
+<link rel="stylesheet" href="/gallery/post-navigation.css">
+<link rel="stylesheet" href="/gallery/create.css">
+</head>
+<body class="createPage">
+<!--header-->
+<main class="createMain" id="createMain">
+ <a class="backHome" href="/">← Back to Home</a>
+ <div class="createHeading"><div><div class="createEyebrow">CREATOR WORKSPACE</div><h1>Create a post</h1><p>Share a gaming moment, guide, review or story.</p></div><a class="createSecondary" href="/account">Your account →</a></div>
+ <div class="createLayout" id="createLayout">
+  <div class="createEditor">
+   <div class="createCard createTypeCard">
+    <div class="createStep"><span>1</span><h2>Choose a format</h2></div>
+    <div class="createTypes" role="group" aria-label="Content format">
+     <button type="button" data-create-type="video" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Video</strong><small>Public YouTube link</small></button>
+     <button type="button" data-create-type="short" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Short</strong><small>Vertical video</small></button>
+     <button type="button" data-create-type="article" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v5h5M8 11h8m-8 4h8m-8 4h5"/></svg><strong>Article</strong><small>Write a post</small></button>
+    </div>
+   </div>
+   <div class="createCard createFormCard" id="videoEditor">
+    <div class="createStep"><span>2</span><h2 id="videoTitle">Share a video</h2></div><p class="createHint">Paste a public, embeddable YouTube link. The original title and channel are filled in when published.</p>
+    <form id="videoForm" method="post">
+     <label for="videoUrl">YouTube link <span class="required">Required</span></label>
+     <input id="videoUrl" type="url" name="url" required maxlength="600" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" inputmode="url">
+     <div id="videoLinkHint" class="createFieldHint">YouTube videos, Shorts and public recordings are supported.</div>
+     <div id="mobileLinkPreview" class="mobileLinkPreview" hidden><img id="mobileThumb" alt="YouTube thumbnail preview"><div><strong>Thumbnail preview</strong><small>Title and channel are verified at publish.</small></div></div>
+     <div class="createFields">
+      <div><label for="videoGame">Game <span class="required">Required</span></label><input id="videoGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
+      <div><label for="videoCategory">Category</label><select id="videoCategory" name="category"><option>Gameplay</option><option>Highlights</option><option>Guides</option><option>Speedruns</option><option>Reviews</option><option>Trailers</option></select></div>
+     </div>
+     <details class="createOptional"><summary>Additional details <span>Optional</span></summary><label for="videoDescription">Description</label><textarea id="videoDescription" name="description" rows="4" maxlength="5000" placeholder="Tell viewers what makes this video worth watching…"></textarea><label for="videoTags">Tags</label><input id="videoTags" name="tags" maxlength="600" placeholder="Gameplay, tips, boss fight"><small class="createFieldHint">Up to 12 comma-separated tags (40 characters each).</small></details>
+     <div class="createPublish"><div class="createStep"><span>3</span><h2>Publish</h2></div><p class="createHint">Your video will be public. Only share content you own or have permission to share.</p><p class="createFieldHint">Shared YouTube posts retain their source channel; management is tied to this browser.</p><div id="videoStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary" id="publishVideo">Publish video →</button></div>
+    </form>
+   </div>
+   <div class="createCard createFormCard" id="articleEditor" hidden>
+    <div class="createStep"><span>2</span><h2>Write your article</h2></div><p class="createHint">Give your guide, review, or story a title, choose the game, and write your content.</p>
+    <div class="createSignIn" id="articleGate" hidden><h3>Sign in to publish articles</h3><p>Articles are associated with your Aempy account. Sign in or create a free account to begin.</p><div class="createActions"><a id="articleSignIn" class="createPrimary" href="/account">Sign in →</a><a id="articleSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
+    <form id="articleForm" method="post" hidden>
+     <label for="articleTitle">Title <span class="required">Required</span></label><input id="articleTitle" name="title" required maxlength="150" placeholder="Give your article a clear title">
+     <label for="articleGame">Game <span class="required">Required</span></label><input id="articleGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game">
+     <label for="articleContent">Article <span class="required">Required</span></label><textarea id="articleContent" name="description" required maxlength="20000" rows="10" placeholder="Share your guide, review, story or experience…"></textarea><small class="createFieldHint" id="articleCount">0 / 20,000 characters</small>
+     <details class="createOptional"><summary>Tags <span>Optional</span></summary><label for="articleTags">Tags</label><input id="articleTags" name="tags" maxlength="600" placeholder="Indie games, review, guide"><small class="createFieldHint">Up to 12 comma-separated tags (40 characters each).</small></details>
+     <div class="createPublish"><div class="createStep"><span>3</span><h2>Publish</h2></div><p class="createHint">Your article will be public on Aempy under your account-owned channel. Publish only content you have the rights to share.</p><div id="articleStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary">Publish article →</button></div>
+    </form>
+   </div>
+   <datalist id="createGames"><!--game-options--></datalist>
+  </div>
+  <aside class="createAside">
+   <div class="createCard createPreview"><div class="createEyebrow">PREVIEW</div><div id="mediaPreview" class="createPreviewMedia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><img id="previewThumb" alt="YouTube thumbnail preview" hidden></div><h3 id="previewTitle">Your video</h3><p id="previewMeta" class="createHint">Paste a link to preview its thumbnail.</p><p class="createFieldHint" id="previewNote">Video title and channel are verified during publishing.</p></div>
+   <div class="createCard createTips"><div class="createEyebrow">EARN FROM YOUR CONTENT</div><h3>Every supporter counts.</h3><p>No follower or watch-time minimum to qualify for paid comments. After publishing, eligible owners can set a comment price and complete payout setup when available.</p><a href="/why-aempy">Why Aempy →</a></div>
+  </aside>
+ </div>
+ <div class="createCard createSuccess" id="createSuccess" hidden tabindex="-1" role="status"><span class="createSuccessIcon" aria-hidden="true">✓</span><h2 id="successTitle">Post published</h2><p id="successText">Your content is now public on Aempy.</p><div class="createActions"><a id="successLink" class="createPrimary" href="/">View your post →</a><button type="button" id="createAnother" class="createSecondary">Create another</button><a class="createSecondary" href="/account">Your account</a></div></div>
+</main>
+<!--site-footer-->
+<script src="/gallery/post-navigation.js"></script>
+<script src="/gallery/comments.js"></script>
+<script src="/gallery/create.js"></script>
+</body></html>

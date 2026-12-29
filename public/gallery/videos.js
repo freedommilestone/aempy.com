@@ -115,7 +115,7 @@ if(game){
  const img=gameInfo.art?'<img alt="" src="'+esc(gameInfo.art)+'">':''
  const twitch=gameInfo.twitch?'<a class="gameTwitchLink" href="'+esc(gameInfo.twitch)+'" target="_blank" rel="noopener">Live on Twitch ↗</a>':''
  const source=gameInfo.tracked?'<a href="/games?q='+encodeURIComponent(name)+'&view=charts">View Steam stats →</a>':'<a href="'+esc(gameInfo.official)+'" target="_blank" rel="noopener">Game information ↗</a>'
- document.querySelector('.stream').insertAdjacentHTML('afterbegin',`<div class="gameBanner">${img}<div><small>${esc(genre)}</small><h1>${esc(name)}</h1>${source}${twitch}</div></div>`)
+ if(!document.querySelector('.gameBanner'))document.querySelector('.stream').insertAdjacentHTML('afterbegin',`<div class="gameBanner">${img}<div><small>${esc(genre)}</small><h1>${esc(name)}</h1>${source}${twitch}</div></div>`)
  $('videoSearch').placeholder='Search '+name+' videos'
  document.querySelector('.composer').childNodes[1].textContent='Share a '+name+' video…'
 }
@@ -525,8 +525,9 @@ function articlePreview(v){
  <span>${esc(v.description.slice(0,240))}</span><b>Read article →</b></a>`
 }
 function writeArticle(v){
+ if(!v){location.assign('/create?type=article');return}
  if(!window.memberToken()){
-  location.assign('/account?returnTo='+encodeURIComponent('/?write=article'))
+  location.assign('/account?returnTo='+encodeURIComponent(location.pathname))
   return
  }
  show(`<h2>${v?'Edit':'Write'} article</h2>
@@ -561,21 +562,15 @@ function writeArticle(v){
   }
  }
 }
-function showCreate(){
- show('<h2>Create a post</h2><p>Share something worth discovering.</p><div class="createChoices"><button type="button" data-create-type="video"><strong>Share a video or Short</strong><small>Paste a public YouTube link.</small></button><button type="button" data-create-type="article"><strong>Write an article</strong><small>Publish a guide, review or gaming story.</small></button></div>')
- content.querySelector('[data-create-type=video]').onclick=()=>share()
- content.querySelector('[data-create-type=article]').onclick=()=>writeArticle()
-}
 function setupCleanHome(){
  if(!cleanHome)return
  document.body.classList.add('cleanHome')
  const header=document.querySelector('header'),nav=header.querySelector('nav')
  nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/games">Discover Games</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
- const create=document.createElement('button')
+ const create=document.createElement('a')
  create.className='homeCreate'
- create.type='button'
+ create.href='/create'
  create.innerHTML=icon('create')+'<span>Create</span>'
- create.onclick=showCreate
  header.insertBefore(create,header.querySelector('.memberLink'))
  const search=header.querySelector('.search')
  search.removeAttribute('onclick')
@@ -605,8 +600,7 @@ function setupCleanHome(){
  const mobile=document.createElement('nav')
  mobile.className='homeBottomNav'
  mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/games">'+icon('discover')+'<span>Discover</span></a><button type="button" data-home-create>'+icon('create')+'<span>Create</span></button><a href="/account">'+icon('account')+'<span>Account</span></a>'
- mobile.querySelector('button').onclick=showCreate
+ mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/games">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
  document.body.append(mobile)
  document.querySelector('.composer').hidden=true
 }
@@ -875,36 +869,7 @@ async function videoDetails(v){
 }
 
 function share(){
- show(`<h2>Share a video</h2><p>Post a public YouTube video or Short to the Aempy homepage. The original title and channel will appear automatically.</p>
- <form id="shareForm">
- <label>Video link<input type="url" placeholder="https://youtu.be/…" required maxlength="600" name="url"></label>
- ${formatField(false)}
- <label>Game<input required name="game" ${game?'readonly value="'+esc(game[1])+'"':''} maxlength="65" placeholder="Game title"></label>
- <label>Category<select name="category">${topics.map(t=>'<option>'+t+'</option>').join('')}</select></label>
- ${detailFields}
- <small>Share gaming content you have permission to post. You can remove your post from this browser.</small>
- <div id="message" role="status"></div>
- <button class="primary">Publish video</button></form>`)
- const fields=$('shareForm').elements
- fields.url.oninput=()=>{
-  try{
-   const url=new URL(fields.url.value)
-   fields.format.value=url.pathname.startsWith('/shorts/')?'short':'wide'
-  }catch{}
- }
- $('shareForm').onsubmit=async e=>{
-  e.preventDefault()
-  const form=e.currentTarget
-  const fields=new FormData(form)
-  const url=new URL(fields.get('url'))
-  const host=url.hostname.replace(/^(www|m)\./,'')
-  const id=host==='youtu.be'?url.pathname.split('/')[1]:host==='youtube.com'?(url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null
-  if(!id||!/^[-_a-zA-Z0-9]{11}$/.test(id)){
-   $('message').textContent='Enter a YouTube video or Shorts link.'
-   return
-  }
-  await change({action:'post',id,short:fields.get('format')==='short',game:fields.get('game'),category:fields.get('category'),description:fields.get('description'),tags:fields.get('tags')},form.querySelector('button'))
- }
+ location.assign('/create?type=video'+(game?'&game='+encodeURIComponent(game[1]):''))
 }
 async function change(body,button){
  const message=$('message')
@@ -1090,16 +1055,7 @@ async function init(){
   if(repost)repost.outerHTML=repostButton(v)
   btn.outerHTML=reactionButton(v,"liked")
  })
- if(cleanHome&&new URLSearchParams(location.search).get('create')==='1'){history.replaceState({},'','/');showCreate()}
  if(cleanHome&&new URLSearchParams(location.search).get('search')==='1'){history.replaceState({},'','/');document.querySelector('header .search').click()}
- if(location.pathname==='/'&&new URLSearchParams(location.search).get('share')==='video'&&window.memberToken()){
-  history.replaceState({},'','/')
-  share()
- }
- if(location.pathname==='/'&&new URLSearchParams(location.search).get('write')==='article'&&window.memberToken()){
-  history.replaceState({},'','/')
-  writeArticle()
- }
  fetching=false
  if(channel){const items=videos().filter(v=>v.channel===channel);profile(items);if(!items.length)render()}
  window.openReturnedThread()

@@ -51,3 +51,20 @@ body.cleanPost{background:#0c1014}
 @media(max-width:600px){.discoverMain{padding:18px 12px calc(90px + env(safe-area-inset-bottom))}.discoverHeading h1{font-size:27px}.discoverHeading{display:block;margin-bottom:13px}.discoverHeading p{margin-bottom:9px}#openCharts{min-height:32px;padding:6px 10px}.discoverSearch input{height:44px;font-size:16px}.discoverTabs{margin:12px -12px 15px;padding:0 12px;gap:6px}.discoverTabs button{font-size:12px;padding:8px 11px;min-height:36px}.discoverCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}.discoverListHeading{align-items:flex-start;margin:10px 0}.discoverListHeading h2{font-size:18px}.discoverListHeading p{font-size:11px}.discoverArt{border-radius:8px;aspect-ratio:16/10}.discoverGameLink strong{font-size:13px}.discoverMeta{font-size:11px}.discoverStar{min-width:32px;height:32px;font-size:22px}.discoverSources{display:grid}.discoverMain .sponsorStrip{gap:8px}}
 
 .cleanPost .postBottomNav a[aria-current=page]{color:var(--lime)}
+
+.discoverHeadingActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.discoverSubmit{display:inline-flex;min-height:40px;align-items:center;justify-content:center;border-radius:9px;padding:10px 14px;background:var(--lime);color:#121809!important;font:750 13px M;text-decoration:none;white-space:nowrap}
+.discoverSubmit:hover{background:#edffb0}
+#discoverEmpty a{color:var(--lime);text-decoration:underline}
+@media(max-width:600px){.discoverHeadingActions{justify-content:flex-start;margin-top:8px}.discoverSubmit{min-height:36px;padding:8px 12px;font-size:12px}}
+.discoverTabs a{flex:none;border-radius:9px;background:#20282e;color:#d2dce4;white-space:nowrap;font:650 13px M;padding:10px 15px;min-height:40px;letter-spacing:normal;display:inline-flex;align-items:center;text-decoration:none}
+.discoverTabs a[aria-current=page]{background:#edf1e7;color:#101510}
+.discoverTabs a:hover{color:var(--lime)}
+.discoverTabs a[aria-current=page]:hover{color:#101510}
+.mobilePlatformFilters{display:flex;align-items:center;gap:8px;margin:-9px 0 15px}
+.mobilePlatformFilters[hidden],#openCharts[hidden],.discoverExpandable[hidden]{display:none!important}
+.mobilePlatformFilters button{border:1px solid #37454b;border-radius:20px;min-height:36px;padding:8px 15px;font:650 12px M;color:#c8d6dd;background:#151d23}
+.mobilePlatformFilters button[aria-pressed=true]{background:#293b23;border-color:#607b43;color:var(--lime)}
+@media(max-width:600px){.discoverTabs a{font-size:12px;padding:8px 11px;min-height:36px}.mobilePlatformFilters{margin:0 0 10px}}
+
+.mobilePlatformFilters{overflow-x:auto;scrollbar-width:none}.mobilePlatformFilters button{flex:none;white-space:nowrap}

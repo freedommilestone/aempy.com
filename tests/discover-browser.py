@@ -17,7 +17,7 @@ with sync_playwright() as p:
  for name,value in {'boosts':{'active':[],'plans':{}},'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():
   page.route(BASE+'/'+name+'*',response(value))
  page.goto(BASE+'/games',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('206 games')
+ expect(page.locator('#discoverCount')).to_have_text('274 games')
  expect(page.locator('.discoverTile')).to_have_count(24)
  assert not tracked,'analytics requested before Steam tools opened'
  expect(page.locator('.postBottomNav')).to_be_visible()
@@ -30,7 +30,7 @@ with sync_playwright() as p:
  expect(page.locator('.discoverTile').first).to_contain_text('Grand Theft Auto VI')
  expect(page.locator('.discoverTile',has_text='Just Chatting')).to_have_count(0)
  page.get_by_role('button',name='MMORPGs',exact=True).click()
- expect(page.locator('#discoverCount')).to_have_text('26 games')
+ expect(page.locator('#discoverCount')).to_have_text('33 games')
  expect(page.locator('.discoverTile',has=page.locator('a[href="/game/world-of-warcraft"]'))).to_be_visible()
  page.locator('#discoverQuery').fill('OSRS')
  expect(page.locator('#discoverCount')).to_have_text('1 game')
@@ -47,7 +47,8 @@ with sync_playwright() as p:
  expect(page.locator('.discoverTile')).to_have_count(2)
  page.locator('a[href="/game/world-of-warcraft"]').click()
  expect(page.locator('.gameBanner h1')).to_have_text('World of Warcraft')
- expect(page.locator('meta[name=robots]')).to_have_attribute('content','noindex, follow')
+ expect(page.locator('meta[name=robots]')).to_have_count(0)
+ expect(page.locator('.directoryFacts')).to_contain_text('Official game sources')
  expect(page.locator('.gameBanner a').first).to_have_attribute('href','https://worldofwarcraft.blizzard.com/')
  page.goto(BASE+'/games',wait_until='domcontentloaded')
  page.locator('#discoverQuery').fill('Guild Wars 2')
@@ -67,4 +68,4 @@ with sync_playwright() as p:
  page.screenshot(path='/tmp/aempy-discover-desktop.png',full_page=False)
  assert not errors,errors
  browser.close()
-print('Discover browser tests passed: 206 games, 37 Twitch picks, 26 MMORPGs, aliases, watchlist, new game page, Steam charts on demand, mobile and desktop.')
+print('Discover browser tests passed: 274 games, 37 Twitch picks, 33 MMORPGs, aliases, watchlist, new game page, Steam charts on demand, mobile and desktop.')

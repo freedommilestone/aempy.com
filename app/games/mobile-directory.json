@@ -1,0 +1,723 @@
+{
+  "asOf": "2026-12-29",
+  "region": "US",
+  "games": [
+    {
+      "id": "black-desert-mobile",
+      "name": "Black Desert Mobile",
+      "genre": "MMORPG",
+      "publisher": "Pearl Abyss Corp.",
+      "description": "A fantasy MMORPG designed for mobile, with action combat, character classes, crafting and exploration. This is the mobile adaptation of Black Desert, rather than the original PC listing.",
+      "appStore": "https://apps.apple.com/us/app/black-desert-mobile/id1477186880",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.pearlabyss.blackdesertm.gl&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0a/36/09/0a3609cf-ec02-2c89-0f72-232381bbbf79/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "BDM"
+      ]
+    },
+    {
+      "id": "diablo-immortal",
+      "name": "Diablo Immortal",
+      "genre": "MMORPG",
+      "publisher": "Blizzard Entertainment, Inc.",
+      "description": "A mobile dark-fantasy action RPG set in Sanctuary. Choose a class, tackle dungeons and boss encounters, and collect equipment to improve a character build.",
+      "appStore": "https://apps.apple.com/us/app/diablo-immortal/id1492005122",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.blizzard.diablo.immortal&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/50/c5/33/50c5334c-de66-e5d3-3ee6-c65afc23e350/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "call-of-duty-mobile",
+      "name": "Call of Duty: Mobile",
+      "genre": "Shooter",
+      "publisher": "Activision Publishing, Inc.",
+      "description": "A mobile-focused Call of Duty shooter with traditional multiplayer matches and battle royale. Familiar modes and maps are adapted for play on touch-screen devices.",
+      "appStore": "https://apps.apple.com/us/app/call-of-duty-mobile/id1287282214",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2d/4c/30/2d4c300d-738d-a754-60aa-5e75e22f1e1a/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "COD Mobile",
+        "CODM"
+      ]
+    },
+    {
+      "id": "pubg-mobile",
+      "name": "PUBG MOBILE",
+      "genre": "Battle royale",
+      "publisher": "Tencent Mobile International Limited",
+      "description": "A mobile battle royale in which players gather supplies, move through a shrinking play area and compete to be the last team or player remaining. It is a separate mobile title from PUBG: BATTLEGROUNDS on PC.",
+      "appStore": "https://apps.apple.com/us/app/pubg-mobile/id1330123889",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.tencent.ig&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0c/1a/dc/0c1adcc0-b63f-6bdb-3cba-d74161aad06a/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "PUBGM",
+        "PUBG M"
+      ]
+    },
+    {
+      "id": "wild-rift",
+      "name": "League of Legends: Wild Rift",
+      "genre": "MOBA",
+      "publisher": "Riot Games",
+      "description": "A mobile adaptation of League of Legends with five-player teams, champion abilities and lane-based competitive matches designed for shorter sessions on touch screens.",
+      "appStore": "https://apps.apple.com/us/app/league-of-legends-wild-rift/id1480616990",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.riotgames.league.wildrift&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/10/e5/4c10e5d1-2fbb-48f2-0851-49d5c0b30ee9/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "Wild Rift",
+        "LoL Wild Rift"
+      ]
+    },
+    {
+      "id": "mobile-legends-bang-bang",
+      "name": "Mobile Legends: Bang Bang.US",
+      "genre": "MOBA",
+      "publisher": "Skystone Games Pte. Ltd.",
+      "description": "A competitive five-versus-five mobile MOBA in which teams choose heroes and contest lanes, jungle objectives and structures. The linked stores are the US edition, Mobile Legends: Bang Bang.US.",
+      "appStore": "https://apps.apple.com/us/app/mobile-legends-bang-bang-us/id6741568655",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.mobile.legends.usa&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/bd/cd/96/bdcd969c-63ce-fb89-21fa-b76727025406/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "MLBB",
+        "Mobile Legends Bang Bang"
+      ]
+    },
+    {
+      "id": "brawl-stars",
+      "name": "Brawl Stars",
+      "genre": "Action",
+      "publisher": "Supercell",
+      "description": "A mobile multiplayer arena game built around short objective-based and survival matches. Unlock brawlers with different attacks and special abilities, and combine them with teammates.",
+      "appStore": "https://apps.apple.com/us/app/brawl-stars/id1229016807",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.supercell.brawlstars&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a9/d5/b9/a9d5b9d4-4f5f-a5c1-b501-8e33022ceae5/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "clash-of-clans",
+      "name": "Clash of Clans",
+      "genre": "Strategy",
+      "publisher": "Supercell",
+      "description": "A strategy game about upgrading a village, assembling armies and attacking rival bases. Players can organize clans and participate in coordinated clan wars.",
+      "appStore": "https://apps.apple.com/us/app/clash-of-clans/id529479190",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.supercell.clashofclans&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/95/97/15/9597153e-4bc3-bee2-c2cc-aff456c387e0/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "clash-royale",
+      "name": "Clash Royale",
+      "genre": "Strategy",
+      "publisher": "Supercell",
+      "description": "A real-time strategy card game where decks determine which units and spells can be deployed. Players manage elixir and try to take down the opposing towers.",
+      "appStore": "https://apps.apple.com/us/app/clash-royale/id1053012308",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e5/e2/e1/e5e2e193-18fb-db1b-8004-31b741ea1fc1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "honor-of-kings",
+      "name": "Honor of Kings",
+      "genre": "MOBA",
+      "publisher": "Level Infinite",
+      "description": "A five-versus-five battle arena where two teams use heroes with distinct roles, contest map objectives and work toward destroying the opposing base.",
+      "appStore": "https://apps.apple.com/us/app/honor-of-kings/id1619254071",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/09/eb/d3/09ebd39e-86a5-568d-8155-f1db17b428d5/AppIcon-1x_U007emarketing-0-7-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-go",
+      "name": "Pokémon GO",
+      "genre": "Adventure",
+      "publisher": "Scopely Explore, Inc.",
+      "description": "A location-based Pokémon collecting game. Explore real places to encounter Pokémon, participate in cooperative raids, battle and complete research tasks.",
+      "appStore": "https://apps.apple.com/us/app/pok%C3%A9mon-go/id1094591345",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.nianticlabs.pokemongo&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/60/5f/7b605fca-78f5-3251-2642-19da7f55920c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "Pokemon Go",
+        "PoGo"
+      ]
+    },
+    {
+      "id": "pokemon-unite",
+      "name": "Pokémon UNITE",
+      "genre": "MOBA",
+      "publisher": "The Pokemon Company",
+      "description": "A team-based Pokémon arena game featuring five-versus-five matches. Players level up their Pokémon during a match, fight for objectives and score points in opposing goals.",
+      "appStore": "https://apps.apple.com/us/app/pok%C3%A9mon-unite/id1512321575",
+      "googlePlay": "https://play.google.com/store/apps/details?id=jp.pokemon.pokemonunite&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e9/6d/fa/e96dfa81-0bbb-96bf-46a4-27764d8a857e/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "Pokemon Unite"
+      ]
+    },
+    {
+      "id": "free-fire",
+      "name": "Free Fire",
+      "genre": "Battle royale",
+      "publisher": "GARENA INTERNATIONAL I PRIVATE LIMITED",
+      "description": "A mobile battle royale built around quick survival matches. Players choose equipment and characters, gather supplies and compete while the safe zone contracts.",
+      "appStore": "https://apps.apple.com/us/app/free-fire-winterlands/id1300146617",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.dts.freefireth&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f8/ab/78/f8ab78d0-9fe1-b199-1eb1-876345add998/AppIcon-1795753726-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "stumble-guys",
+      "name": "Stumble Guys",
+      "genre": "Party",
+      "publisher": "Scopely, Inc.",
+      "description": "An online multiplayer party game where contestants dodge obstacles and race through elimination rounds. The remaining players compete to finish the final course.",
+      "appStore": "https://apps.apple.com/us/app/stumble-guys/id1541153375",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.kitkagames.fallbuddies&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ce/98/94/ce9894e5-642d-263b-1ed8-4d91497b2945/AppIcon-0-0-1x_U007emarketing-0-5-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "subway-surfers",
+      "name": "Subway Surfers",
+      "genre": "Arcade",
+      "publisher": "Sybo Games ApS",
+      "description": "An endless runner set on railway tracks. Players swipe to dodge obstacles, collect coins and use power-ups to keep a run going.",
+      "appStore": "https://apps.apple.com/us/app/subway-surfers/id512939461",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.kiloo.subwaysurf&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4c/bf/10/4cbf1024-3a28-cb55-3074-910201b14456/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "candy-crush-saga",
+      "name": "Candy Crush Saga",
+      "genre": "Puzzle",
+      "publisher": "King",
+      "description": "A level-based match-three puzzle game. Matching colored candies activates combinations and special effects to complete different board objectives.",
+      "appStore": "https://apps.apple.com/us/app/candy-crush-saga/id553834731",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.king.candycrushsaga&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/76/52/76/7652761b-c6e0-26f6-fde5-6e1b05f54929/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "afk-journey",
+      "name": "AFK Journey",
+      "genre": "RPG",
+      "publisher": "Farlight Games",
+      "description": "An exploratory fantasy RPG with a team of collectible heroes and tactical encounters. Players roam a storybook world and experiment with formations and progression.",
+      "appStore": "https://apps.apple.com/us/app/afk-journey/id1628970855",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.farlightgames.igame.gp&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/47/27/68/472768e8-7e20-c1bf-7d0f-9cb2609a1f7a/AppIcon-Global-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "afk-arena",
+      "name": "AFK Arena",
+      "genre": "RPG",
+      "publisher": "Lilith Games",
+      "description": "A squad-building fantasy RPG combining idle progression with strategic battles. Players assemble heroes, improve their abilities and adjust teams against different encounters.",
+      "appStore": "https://apps.apple.com/us/app/afk-arena/id1375425432",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.lilithgame.hgame.gp&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fe/e8/c8/fee8c821-1f35-5bf6-4c53-979b5d590559/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "arknights",
+      "name": "Arknights",
+      "genre": "Strategy",
+      "publisher": "YOSTAR LIMITED",
+      "description": "A tactical tower-defense RPG in which players recruit Operators and deploy them on maps to stop waves of enemies. Costs, roles, placement and timing shape each stage.",
+      "appStore": "https://apps.apple.com/us/app/arknights/id1464872022",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.YoStarEN.Arknights&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/25/e0/a8/25e0a896-fda6-db47-ae50-db5f7207c030/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "blue-archive",
+      "name": "Blue Archive",
+      "genre": "RPG",
+      "publisher": "NEXON Company",
+      "description": "A character-collecting anime RPG set in the city of Kivotos. Players lead squads through tactical missions and read character-focused school stories.",
+      "appStore": "https://apps.apple.com/us/app/blue-archive/id1571873795",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.nexon.bluearchive&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/56/be/b7/56beb7f8-3f84-e4e7-56cc-7fe0302d6dfa/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "nikke",
+      "name": "GODDESS OF VICTORY: NIKKE",
+      "genre": "RPG",
+      "publisher": "Level Infinite",
+      "description": "A character-focused science-fiction RPG with squad-based shooting encounters. Players develop teams of fighters and take on missions in a world threatened by machines.",
+      "appStore": "https://apps.apple.com/us/app/goddess-of-victory-nikke/id1585915174",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.proximabeta.nikke&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/55/f1/f9/55f1f9a2-6d2a-6702-9521-3e55226df1d7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "Nikke",
+        "Goddess of Victory"
+      ]
+    },
+    {
+      "id": "dragon-ball-legends",
+      "name": "Dragon Ball Legends",
+      "genre": "Action RPG",
+      "publisher": "Bandai Namco Entertainment Inc.",
+      "description": "An action RPG based on Dragon Ball that combines character collection with fast real-time combat. Players train teams and compete in story stages and online matches.",
+      "appStore": "https://apps.apple.com/us/app/dragon-ball-legends/id1358222641",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.bandainamcoent.dblegends_ww&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/4f/4c/4c4f4c77-4e46-19c3-3e9d-32ab335c5bd2/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "one-piece-bounty-rush",
+      "name": "One Piece Bounty Rush",
+      "genre": "Action",
+      "publisher": "Bandai Namco Entertainment Inc.",
+      "description": "A treasure-focused multiplayer battle arena based on One Piece. Two teams of four use characters with different roles to capture and defend objectives.",
+      "appStore": "https://apps.apple.com/us/app/one-piece-bounty-rush/id1343688545",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.bandainamcoent.opbrww&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/07/e3/6f/07e36fa5-a760-7f9e-c302-bf7aa837bf66/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "maplestory-m",
+      "name": "MapleStory M",
+      "genre": "MMORPG",
+      "publisher": "NEXON Company",
+      "description": "A mobile MMORPG inspired by MapleStory, featuring side-scrolling fantasy environments, classes, quests and party adventures. The mobile adaptation has its own progression and listing.",
+      "appStore": "https://apps.apple.com/us/app/maplestory-m-fantasy-mmorpg/id1290086677",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.nexon.maplem.global&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/08/99/e208997f-6faa-9660-ce4c-49991a5f6567/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "torchlight-infinite",
+      "name": "Torchlight: Infinite",
+      "genre": "Action RPG",
+      "publisher": "XD Entertainment Pte Ltd",
+      "description": "A loot-driven action RPG in which heroes explore levels, collect gear and combine talent and skill choices into character builds.",
+      "appStore": "https://apps.apple.com/us/app/torchlight-infinite/id1593130084",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.xd.TLglobal&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ae/2e/44/ae2e445a-54da-67b5-6b80-0034ce70c26e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "eve-echoes",
+      "name": "EVE Echoes",
+      "genre": "MMORPG",
+      "publisher": "NetEase Games",
+      "description": "A separate mobile space MMORPG set in the EVE universe. Players explore solar systems, manage ships, trade and participate in corporation and fleet activity.",
+      "appStore": "https://apps.apple.com/us/app/eve-echoes/id1446384690",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.netease.eve.en&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bc/08/96/bc0896b6-03b6-b25b-5746-275a2530572f/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "world-of-tanks-blitz",
+      "name": "World of Tanks Blitz",
+      "genre": "Action",
+      "publisher": "WARGAMING Group Limited",
+      "description": "A multiplayer armored-vehicle combat game designed for quicker matches, featuring a large catalog of tanks, map-based objectives and vehicle progression.",
+      "appStore": "https://apps.apple.com/us/app/world-of-tanks-blitz/id859204347",
+      "googlePlay": "https://play.google.com/store/apps/details?id=net.wargaming.wot.blitz&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e8/59/5c/e8595c8a-e503-0dec-b067-903eddced861/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "WoT Blitz"
+      ]
+    },
+    {
+      "id": "war-thunder-mobile",
+      "name": "War Thunder Mobile",
+      "genre": "Action",
+      "publisher": "GAIJIN NETWORK LTD",
+      "description": "A mobile multiplayer vehicle-combat game with ground, sea and air vehicles. It has a separate listing from the full War Thunder game on PC.",
+      "appStore": "https://apps.apple.com/us/app/war-thunder-mobile/id1577525428",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.gaijingames.wtm&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6a/c0/62/6ac062dd-6d15-14a5-2211-d90482400532/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "ragnarok-m",
+      "name": "Ragnarok M: Eternal Love",
+      "genre": "MMORPG",
+      "publisher": "Gravity Interactive, Inc.",
+      "description": "A mobile fantasy MMORPG based on Ragnarok Online. Players choose jobs, adventure through familiar locations, customize characters and join cooperative encounters.",
+      "appStore": "https://apps.apple.com/us/app/ragnarok-m-eternal-love/id1444739251",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.gravity.romNAg&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ca/e4/cd/cae4cd60-8f5d-069b-54d0-110aa7964fe2/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "ROM",
+        "Ragnarok Mobile"
+      ]
+    },
+    {
+      "id": "arena-of-valor",
+      "name": "Arena of Valor",
+      "genre": "MOBA",
+      "publisher": "Level Infinite",
+      "description": "A five-versus-five competitive mobile MOBA. Heroes fill different team roles as players contest lanes and map objectives on the way to destroying the opposing base.",
+      "appStore": "https://apps.apple.com/us/app/arena-of-valor/id1150318642",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.ngame.allstar.eu&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2a/a3/d8/2aa3d842-1490-70c3-f31d-a52c205d9c82/AppIcon-1x_U007emarketing-0-11-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "413150",
+      "name": "Stardew Valley",
+      "genre": "Simulation",
+      "publisher": "ConcernedApe",
+      "description": "An open-ended farming and life simulation RPG in which players develop a farm, explore mines and build relationships with the local community.",
+      "appStore": "https://apps.apple.com/us/app/stardew-valley/id1406710800",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0e/df/12/0edf1230-3f6e-fbb3-7f72-f2aa844d100a/AppIcons-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "105600",
+      "name": "Terraria",
+      "genre": "Sandbox",
+      "publisher": "505 Games (US), Inc.",
+      "description": "A two-dimensional sandbox adventure that combines building, mining, crafting and combat as players explore procedurally generated worlds.",
+      "appStore": "https://apps.apple.com/us/app/terraria/id640364616",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.and.games505.TerrariaPaid&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/a1/b5/d3a1b5b8-883f-bd91-7813-95e7b81a3adf/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "322170",
+      "name": "Geometry Dash",
+      "genre": "Platformer",
+      "publisher": "RobTop Games AB",
+      "description": "A rhythm-based platformer in which players time taps and jumps to complete obstacle courses synchronized with music.",
+      "appStore": "https://apps.apple.com/us/app/geometry-dash/id625334537",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.robtopx.geometryjump&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c2/54/50/c25450dd-65ad-c273-fec0-1ef0469968cb/AppIcon-1x_U007emarketing-0-11-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "646570",
+      "name": "Slay the Spire",
+      "genre": "Strategy",
+      "publisher": "Balor Games",
+      "description": "A roguelike deck-building game in which each run involves choosing cards, managing resources, collecting relics and fighting progressively more difficult enemies.",
+      "appStore": "https://apps.apple.com/us/app/slay-the-spire/id1491530147",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.humble.SlayTheSpire&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/91/0c/92/910c920a-0ab6-1939-e297-083995b640c7/AppIcon-1x_U007emarketing-0-11-0-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "1794680",
+      "name": "Vampire Survivors",
+      "genre": "Action",
+      "publisher": "Poncle",
+      "description": "A time-survival roguelite in which players collect upgrades, develop a build and try to withstand increasingly dense enemy waves.",
+      "appStore": "https://apps.apple.com/us/app/vampire-survivors/id6444525702",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/38/c0/8f/38c08f37-8371-9aec-3367-16144a4490cf/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "2379780",
+      "name": "Balatro",
+      "genre": "Strategy",
+      "publisher": "Playstack Ltd",
+      "description": "A poker-inspired roguelike deck builder. Jokers and rule-changing cards modify scoring combinations as players try to meet increasing round targets.",
+      "appStore": "https://apps.apple.com/us/app/balatro/id6502453075",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.playstack.balatro.android&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/e9/5b/15e95bce-1dee-47dc-30b7-29920a1b5e16/iOS_AppIcon_Premium-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "960090",
+      "name": "Bloons TD 6",
+      "genre": "Tower defense",
+      "publisher": "Ninja Kiwi",
+      "description": "A tower-defense game in which players arrange monkey towers, choose upgrade combinations and deploy heroes against waves of balloons.",
+      "appStore": "https://apps.apple.com/us/app/bloons-td-6/id1118115766",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.ninjakiwi.bloonstd6&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7e/ea/cd/7eeacded-6caf-0345-d90e-fc2dee50affe/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "588650",
+      "name": "Dead Cells",
+      "genre": "Action",
+      "publisher": "Playdigious",
+      "description": "A roguelike action platformer with evolving routes, equipment and enemies. Each attempt offers a chance to unlock more tools and improve combat skills.",
+      "appStore": "https://apps.apple.com/us/app/dead-cells/id1389752090",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.playdigious.deadcells.mobile&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/04/ab/60/04ab6088-ae26-0721-6a18-3fcece1bdec5/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "945360",
+      "name": "Among Us",
+      "genre": "Party",
+      "publisher": "InnerSloth LLC",
+      "description": "A social deduction game in which crew members complete tasks while hidden impostors attempt to sabotage the group.",
+      "appStore": "https://apps.apple.com/us/app/among-us/id1351168404",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.innersloth.spacemafia&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2e/48/aa/2e48aacf-c312-dd8a-94f8-b772ed4d5a73/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "291550",
+      "name": "Brawlhalla",
+      "genre": "Fighting",
+      "publisher": "Ubisoft",
+      "description": "A multiplayer platform fighting game with competitive and casual variants, where players attempt to knock opponents off the stage.",
+      "appStore": "https://apps.apple.com/us/app/brawlhalla/id1491520571",
+      "googlePlay": "https://play.google.com/store/apps/details?id=air.com.ubisoft.brawl.halla.platform.fighting.action.pvp&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/e8/c7/e2e8c721-139b-86bd-267a-c37102dd837f/AppIcon-1x_U007emarketing-85-220-6.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "1973530",
+      "name": "Limbus Company",
+      "genre": "RPG",
+      "publisher": "Project Moon Co., Ltd.",
+      "description": "A tactical RPG with turn-based encounters, character identities and resource management, set within Project Moon’s dystopian fictional world.",
+      "appStore": "https://apps.apple.com/us/app/limbus-company/id6444112366",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.ProjectMoon.LimbusCompany&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b2/6b/bd/b26bbd52-43a0-e31d-aa1a-aa52d9754998/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "hearthstone",
+      "name": "Hearthstone",
+      "genre": "Strategy",
+      "publisher": "Blizzard Entertainment, Inc.",
+      "description": "A collectible strategy card game based on the Warcraft universe, featuring deck construction, turn-based card battles and alternate modes.",
+      "appStore": "https://apps.apple.com/us/app/hearthstone/id625257520",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.blizzard.wtcg.hearthstone&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4a/73/b6/4a73b6b4-59f1-0e36-a577-396a9cab3332/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "761890",
+      "name": "Albion Online",
+      "genre": "MMORPG",
+      "publisher": "Sandbox Interactive GmbH",
+      "description": "A cross-platform sandbox MMORPG with a classless equipment-based system, player crafting, trading, gathering and competitive guild activity.",
+      "appStore": "https://apps.apple.com/us/app/albion-online/id1202788573",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.albiononline&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/87/63/26/87632605-91df-5abc-4b5e-1e48c267c204/AppIconA-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "teamfight-tactics",
+      "name": "Teamfight Tactics",
+      "genre": "Strategy",
+      "publisher": "Riot Games",
+      "description": "A competitive auto battler where players draft units, position a team, manage resources and adjust their composition over successive rounds.",
+      "appStore": "https://apps.apple.com/us/app/tft-teamfight-tactics/id1480616748",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.riotgames.league.teamfighttactics&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2e/a4/1a/2ea41a63-9a2d-4452-72cb-b4a29ab135a9/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "TFT"
+      ]
+    },
+    {
+      "id": "genshin-impact",
+      "name": "Genshin Impact",
+      "genre": "Action RPG",
+      "publisher": "COGNOSPHERE PTE. LTD.",
+      "description": "An open-world action RPG set in Teyvat. Players explore regions, collect characters and use elemental combinations in combat and environmental puzzles.",
+      "appStore": "https://apps.apple.com/us/app/genshin-impact/id1517783697",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/61/14/5a/61145a81-aa5b-4976-ad4a-1e2c686f4925/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "Genshin"
+      ]
+    },
+    {
+      "id": "honkai-star-rail",
+      "name": "Honkai: Star Rail",
+      "genre": "RPG",
+      "publisher": "COGNOSPHERE PTE. LTD.",
+      "description": "A space-fantasy RPG in which a party travels between worlds aboard the Astral Express. Encounters use turn-based combat and team composition.",
+      "appStore": "https://apps.apple.com/us/app/honkai-star-rail/id1599719154",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ac/a1/68/aca16826-6fa8-ecca-3730-5ea4578e35b4/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "HSR",
+        "Star Rail"
+      ]
+    },
+    {
+      "id": "zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "genre": "Action RPG",
+      "publisher": "COGNOSPHERE PTE. LTD.",
+      "description": "An urban action RPG set around the mysterious Hollows. Players assemble squads and switch between characters during fast-paced missions.",
+      "appStore": "https://apps.apple.com/us/app/zenless-zone-zero/id1606356401",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.HoYoverse.Nap&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ee/ae/db/eeaedbac-7857-3798-b6ff-de536ff16c77/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "ZZZ"
+      ]
+    },
+    {
+      "id": "wuthering-waves",
+      "name": "Wuthering Waves",
+      "genre": "Action RPG",
+      "publisher": "KURO GAMES",
+      "description": "An open-world action RPG that emphasizes exploration and responsive combat. Players recruit Resonators and combine their abilities with equipment and Echo powers.",
+      "appStore": "https://apps.apple.com/us/app/wuthering-waves/id6475033368",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/2e/7c/0a2e7c43-24ce-d8b3-ad4c-cb238014a9e4/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "WuWa"
+      ]
+    },
+    {
+      "id": "pokemon-tcg-pocket",
+      "name": "Pokémon TCG Pocket",
+      "genre": "Strategy",
+      "publisher": "The Pokemon Company",
+      "description": "A mobile Pokémon card collection and battle game. Players open digital card packs, build compact decks and participate in streamlined card battles.",
+      "appStore": "https://apps.apple.com/us/app/pok%C3%A9mon-tcg-pocket/id6479970832",
+      "googlePlay": "https://play.google.com/store/apps/details?id=jp.pokemon.pokemontcgp&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/36/be/cc36be7e-34a8-367e-5ebb-343175027e2a/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29",
+      "aliases": [
+        "PTCG Pocket",
+        "TCG Pocket"
+      ]
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "genre": "Sandbox",
+      "publisher": "Roblox Corporation",
+      "description": "A cross-platform collection of player-created experiences covering many genres. Users can discover community games and create their own experiences.",
+      "appStore": "https://apps.apple.com/us/app/roblox/id431946152",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.roblox.client&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/02/c1/fd/02c1fd54-5fed-f825-0c62-6a5095301157/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft",
+      "genre": "Sandbox",
+      "publisher": "Mojang",
+      "description": "A sandbox game where players build with blocks, craft items and explore worlds in creative or survival play.",
+      "appStore": "https://apps.apple.com/us/app/minecraft-play-with-friends/id479516143",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/db/8d/d6db8ddf-4c14-6966-97c8-8bca2e3fcb18/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": false,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "1343370",
+      "name": "Old School RuneScape",
+      "genre": "MMORPG",
+      "publisher": "Jagex",
+      "description": "A cross-platform variant of RuneScape with questing, skills, boss encounters and a community voting system. PC and mobile players share progression.",
+      "appStore": "https://apps.apple.com/us/app/old-school-runescape/id1269648762",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.jagex.oldscape.android&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c9/40/37/c94037e5-43b7-5e0c-7df9-d94bbaa0dbd2/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "1343400",
+      "name": "RuneScape",
+      "genre": "MMORPG",
+      "publisher": "Jagex",
+      "description": "A fantasy MMORPG where players explore Gielinor, train skills, pursue quests and collect equipment. It has independent character progress from Old School RuneScape.",
+      "appStore": "https://apps.apple.com/us/app/runescape/id1332022656",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.jagex.runescape.android&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8c/41/f5/8c41f5a4-2b59-6226-9c9f-303bc49c9b3d/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "2064650",
+      "name": "Tower of Fantasy",
+      "genre": "MMORPG",
+      "publisher": "Perfect World Games",
+      "description": "A shared open-world action MMORPG set on the science-fiction planet Aida, combining exploration, character progression and cooperative activities.",
+      "appStore": "https://apps.apple.com/us/app/tower-of-fantasy/id1601586278",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.levelinfinite.hotta.gp&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/68/f8/c5/68f8c533-4fe2-dab2-acec-36bfd7e86a85/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "429790",
+      "name": "AdventureQuest 3D",
+      "genre": "MMORPG",
+      "publisher": "Artix Entertainment LLC",
+      "description": "A fantasy MMORPG offering quests, character classes, multiplayer dungeons and raids, with cross-platform play between supported devices.",
+      "appStore": "https://apps.apple.com/us/app/adventurequest-3d-mmorpg/id968076300",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.battleon.aq3d&hl=en_US&gl=US",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ec/8d/4b/ec8d4b72-2b71-dfcc-29f5-c814ce343ad1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+      "iosDownloadFree": true,
+      "checked": "2026-12-29"
+    }
+  ]
+}

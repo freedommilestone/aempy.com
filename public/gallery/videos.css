@@ -315,7 +315,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .cleanHome header .search{margin:0 0 0 auto;width:39px;height:39px;border:1px solid transparent;border-radius:50%;display:grid;place-items:center;flex:none}
 .cleanHome header .search:hover,.cleanHome header .search[aria-expanded=true]{background:#202a2e;border-color:#3b4a50;color:var(--lime)}
 .cleanHome header .search svg{width:22px;height:22px}
-.cleanHome header .homeCreate{display:flex;align-items:center;gap:5px;background:var(--lime);color:#10170a;font-size:14px;font-weight:800;padding:9px 12px;border-radius:9px;white-space:nowrap;flex:none}
+.cleanHome header .homeCreate{text-decoration:none;display:flex;align-items:center;gap:5px;background:var(--lime);color:#10170a;font-size:14px;font-weight:800;padding:9px 12px;border-radius:9px;white-space:nowrap;flex:none}
 .cleanHome header .homeCreate span{color:inherit}
 .cleanHome header .homeCreate svg{width:18px;height:18px}
 .cleanHome header .memberLink{font-size:14px}
@@ -401,7 +401,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanHome .homeBottomNav a[aria-current=page],.cleanHome .homeBottomNav button:hover{color:var(--lime)}
  .cleanHome .homeBottomNav a span,.cleanHome .homeBottomNav button span{color:inherit}
  .cleanHome .homeBottomNav svg{width:21px;height:21px}
- .cleanHome .homeBottomNav button svg{width:27px;height:27px;padding:4px;background:var(--lime);color:#12190a;border-radius:8px}
+ .cleanHome .homeBottomNav .homeMobileCreate svg{width:27px;height:27px;padding:4px;background:var(--lime);color:#12190a;border-radius:8px}
  .cleanHome #videos.grid{gap:8px}
  .cleanHome .grid .clip{padding:9px 8px 0}
  .cleanHome .grid .clip .title{font-size:13px}
@@ -836,3 +836,22 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 @media(max-width:760px){.seoWatch .seoRelated{padding:0 14px}.seoClipText{padding-inline:12px}.seoClip .seoThumb{border-radius:0}}
 
 .gameBanner .gameTwitchLink{display:inline-block;margin:0 0 0 16px;color:#bdcbd4;font-size:12px}
+
+/* Public game profiles provide useful source-backed facts before the feed. */
+.directoryGame .directoryBack{display:inline-flex;padding:12px 16px;color:#b7c5ce;font:650 13px M}
+.directoryGame .gameBanner{border:1px solid #34434a;border-radius:12px;margin:0 0 10px}
+.directoryGame .gameBanner h1{transform:none;overflow-wrap:anywhere;letter-spacing:-.04em;line-height:1.1}
+.directoryGame .gameDirectoryActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.directoryGame .gameDirectoryActions a{display:inline-flex;align-items:center;gap:4px;color:#dae6ed;font:650 12px/1.4 M;border:1px solid #40515b;padding:9px 11px;border-radius:8px;background:#151e25;margin:0;text-decoration:none}
+.directoryGame .gameDirectoryActions a:hover{color:var(--lime)}
+.directoryGame .directoryFacts{background:#151d23;border:1px solid #303c45;border-radius:12px;padding:16px;margin:10px 0 16px;min-width:0}
+.directoryGame .directoryFacts h2{font:760 19px/1.3 M;margin:0 0 8px}
+.directoryGame .directoryFacts p{font:500 13px/1.55 M;letter-spacing:normal;color:#b8c5ce;margin:0 0 12px;overflow-wrap:anywhere}
+.directoryGame .directoryFacts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.directoryGame .directoryFacts dl div{background:#10171c;border:1px solid #35414b;padding:10px;border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.directoryGame .directoryFacts dt{color:#a9b8c1;font:550 11px/1.4 M;margin-bottom:4px}
+.directoryGame .directoryFacts dd{color:#e3edf1;font:650 13px/1.4 M;margin:0}
+.directoryGame .directoryFacts .directorySource{font-size:11px;color:#a9b7c1}
+.directoryGame .directoryFacts .directorySource a{color:var(--lime);font-size:11px}
+.directoryGame .gameDirectoryActions .directoryCreate{background:var(--lime);color:#11190a;border-color:var(--lime)}
+@media(max-width:760px){.directoryGame .gameBanner{border-radius:10px}.directoryGame .gameBanner>div{padding:20px 14px}.directoryGame .directoryFacts{padding:13px}.directoryGame .directoryFacts dl{gap:6px}.directoryGame .directoryFacts dd{font-size:12px}.directoryGame .gameDirectoryActions a{font-size:11px;min-height:38px}}

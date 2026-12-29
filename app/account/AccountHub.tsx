@@ -130,7 +130,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
  const list=library==='saved'?saved:library==='liked'?likes:library==='opened'?opened:watched
  const allCount=library==='saved'?(data.timeline?fmt(saved.length):'—'):library==='liked'?(data.timeline?fmt(likes.length):'—'):library==='opened'?fmt(opened.length):library==='watched'?fmt(watched.length):data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'
  const name=player||'Your Aempy account'
- const complete=[{title:'Create your Aempy account',done:true},{title:'Publish your first account-owned article',done:creator.some(p=>p.mine&&p.article),href:'/?write=article'},{title:'Set up your channel bio and links',done:!!(primary?.profile?.bio||primary?.profile?.links?.length),href:primary?channelHref(primary.channel):undefined},{title:'Review paid-comment settings',done:false,href:creator[0]?postHref(creator[0]):undefined}]
+ const complete=[{title:'Create your Aempy account',done:true},{title:'Publish your first account-owned article',done:creator.some(p=>p.mine&&p.article),href:'/create?type=article'},{title:'Set up your channel bio and links',done:!!(primary?.profile?.bio||primary?.profile?.links?.length),href:primary?channelHref(primary.channel):undefined},{title:'Review paid-comment settings',done:false,href:creator[0]?postHref(creator[0]):undefined}]
  function clearHistory(){
   if(!window.confirm('Clear your recently opened posts and playback history on this device? Likes and saves will be kept.'))return
   try{localStorage.removeItem('aempy-'+user.id+'-opened');localStorage.removeItem('aempy-'+user.id+'-watched')}catch{}
@@ -144,7 +144,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
    <div className="hubHeaderInner">
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/games">Discover Games</a></nav>
-    <a className="hubHeaderCreate" href="/?create=1"><Glyph name="create"/> Create</a>
+    <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
     <button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{identity.displayName.charAt(0).toUpperCase()}</button>
    </div>
   </header>
@@ -184,12 +184,12 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
       {library==='saved'&&!saved.length&&recent.length>0&&<section className="hubPanel"><div className="hubTitle"><div><h2>Recently viewed</h2><p>Find your way back to a post.</p></div><button className="hubTextButton" onClick={()=>chooseLibrary(opened.length?'opened':'watched')}>See history →</button></div><div className="hubCards">{recent.slice(0,4).map(p=><PostCard key={p.id} post={p}/>)}</div></section>}
      </div>}
      {tab==='creator'&&<div className="hubContent">
-      <section className="hubWelcome"><div><p className="hubEyebrow">CREATOR DASHBOARD</p><h2>Build your channel</h2><p>Manage your channel, understand your audience and prepare to earn from supporters.</p></div><a className="hubPrimary" href="/?create=1"><Glyph name="create"/> Create a post</a></section>
+      <section className="hubWelcome"><div><p className="hubEyebrow">CREATOR DASHBOARD</p><h2>Build your channel</h2><p>Manage your channel, understand your audience and prepare to earn from supporters.</p></div><a className="hubPrimary" href="/create"><Glyph name="create"/> Create a post</a></section>
       <nav className="hubJumpLinks" aria-label="Creator sections"><a href="#hubPerformance">Performance</a><a href="#hubMonetization">Monetization</a><a href="#hubChannelContent">Your content</a></nav>
       <section className="hubPanel hubChannel">
        <span className="hubAvatar hubChannelAvatar">{(primary?.channel||'A').charAt(0).toUpperCase()}</span>
        <div className="hubChannelInfo"><p className="hubEyebrow">CHANNEL PROFILE</p><h2>{primary?.channel||name}</h2><p>{primary?.profile?.bio||(!channelExists?'Publish your first article to establish your account-owned channel.':'Add a compelling bio to tell viewers why they should subscribe.')}</p><small>{primary?fmt(primary.count)+' Aempy subscribers':channelExists?'Channel exists · subscriber data unavailable':'Not published yet'}</small></div>
-       <div className="hubChannelActions">{channelExists?<a className="hubSecondary" href={channelHref(primary?.channel||player)}>View / edit channel <Glyph name="arrow"/></a>:<a className="hubSecondary" href="/?write=article">Create your channel post <Glyph name="arrow"/></a>}<a className="hubTextButton" href="/?share=video">Share a video</a></div>
+       <div className="hubChannelActions">{channelExists?<a className="hubSecondary" href={channelHref(primary?.channel||player)}>View / edit channel <Glyph name="arrow"/></a>:<a className="hubSecondary" href="/create?type=article">Create your channel post <Glyph name="arrow"/></a>}<a className="hubTextButton" href="/create?type=video">Share a video</a></div>
       </section>
       {managed.length>1&&<section className="hubPanel"><h2>Managed channels</h2><div className="hubFollowing">{managed.map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{c.channel}</strong><span>{fmt(c.count)} subscribers →</span></a>)}</div></section>}
       <section className="hubPanel hubPerformance" id="hubPerformance">
@@ -201,7 +201,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
        <section className="hubPanel hubEarnPanel">
         <p className="hubEyebrow">EARN FROM SUPPORTERS</p><h2>Monetization</h2><p>No minimum followers, views or watch hours. Paid comments require an eligible payout account and active checkout.</p>
         <div className="hubEarnStatus"><Glyph name="wallet"/><div><strong>Paid earnings &amp; payouts</strong><small>Not available in this dashboard yet</small></div></div>
-        {creator[0]?<a className="hubPrimary" href={postHref(creator[0])}>Manage paid comments <Glyph name="arrow"/></a>:<a className="hubPrimary" href="/?write=article">Publish your first post <Glyph name="arrow"/></a>}
+        {creator[0]?<a className="hubPrimary" href={postHref(creator[0])}>Manage paid comments <Glyph name="arrow"/></a>:<a className="hubPrimary" href="/create?type=article">Publish your first post <Glyph name="arrow"/></a>}
         <a className="hubTextButton" href="/why-aempy">See how Aempy compares →</a>
        </section>
        <section className="hubPanel hubProgressPanel">
@@ -210,7 +210,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
         {complete.map(step=><div className="hubStep" key={step.title}><span className={step.done?'done':''}>{step.done?'✓':'○'}</span><span>{step.title}</span>{!step.done&&step.href&&<a href={step.href}>Open →</a>}</div>)}
        </section>
       </div>
-      <section className="hubPanel" id="hubChannelContent"><div className="hubTitle"><div><h2>Channel content</h2><p>Open posts to manage content and comment settings.</p></div><a className="hubTextButton" href="/?write=article">New article →</a></div>{creator.length?<><div className="hubCards">{creator.slice(0,creatorLimit).map(p=><PostCard key={p.id} post={p} detail={data.timeline?fmt(data.timeline.totals?.[postKey(p)]?.liked??0)+' likes':undefined}/>)}</div>{creator.length>creatorLimit&&<button type="button" className="hubSecondary" onClick={()=>setCreatorLimit(n=>n+12)}>Show more channel posts</button>}</>:<Empty title={data.posts?'No channel posts yet':'Channel content unavailable'} description="Start with a gaming guide, review, or story. Your account-owned posts will appear here." href="/?write=article" cta="Write an article"/>}</section>
+      <section className="hubPanel" id="hubChannelContent"><div className="hubTitle"><div><h2>Channel content</h2><p>Open posts to manage content and comment settings.</p></div><a className="hubTextButton" href="/create?type=article">New article →</a></div>{creator.length?<><div className="hubCards">{creator.slice(0,creatorLimit).map(p=><PostCard key={p.id} post={p} detail={data.timeline?fmt(data.timeline.totals?.[postKey(p)]?.liked??0)+' likes':undefined}/>)}</div>{creator.length>creatorLimit&&<button type="button" className="hubSecondary" onClick={()=>setCreatorLimit(n=>n+12)}>Show more channel posts</button>}</>:<Empty title={data.posts?'No channel posts yet':'Channel content unavailable'} description="Start with a gaming guide, review, or story. Your account-owned posts will appear here." href="/create?type=article" cta="Write an article"/>}</section>
       {browserPosts.length>0&&<section className="hubPanel"><h2>Shared from this browser</h2><p>These videos belong to this browser's publishing session, not your verified account channel. They aren't included in your channel totals.</p><div className="hubCards">{browserPosts.slice(0,browserLimit).map(p=><PostCard key={p.id} post={p}/>)}</div>{browserPosts.length>browserLimit&&<button type="button" className="hubSecondary" onClick={()=>setBrowserLimit(n=>n+12)}>Show more browser posts</button>}</section>}
      </div>}
      {tab==='settings'&&<div className="hubContent">
@@ -229,6 +229,6 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
    </div>
    <footer className="hubFooter"><a href="/why-aempy">Why Aempy</a><a href="/how-it-works">How it works</a><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/games"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/?create=1"><Glyph name="create"/><span>Create</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/games"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
  </div>
 }

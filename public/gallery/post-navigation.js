@@ -9,7 +9,7 @@ window.setupPostNavigation=(searchPosts)=>{
  const account=glyph('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2')
  nav.innerHTML='<a href="/">Home</a><a href="/games">Discover Games</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
  const createLink=document.createElement('a')
- createLink.className='postCreate';createLink.href='/?create=1'
+ createLink.className='postCreate';createLink.href='/create'
  createLink.innerHTML=create+'<span>Create</span>'
  header.insertBefore(createLink,header.querySelector('.memberLink'))
  const search=header.querySelector('.search')
@@ -21,7 +21,7 @@ window.setupPostNavigation=(searchPosts)=>{
  document.addEventListener('click',e=>{if(!header.contains(e.target)){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})
  const mobile=document.createElement('nav')
  mobile.className='postBottomNav';mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/games">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/?create=1">'+create+'<span>Create</span></a><a href="/account">'+account+'<span>Account</span></a>'
+ mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/games">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/create">'+create+'<span>Create</span></a><a href="/account">'+account+'<span>Account</span></a>'
  document.body.append(mobile)
 }
 

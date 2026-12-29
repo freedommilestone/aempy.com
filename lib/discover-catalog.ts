@@ -1,6 +1,9 @@
 import catalog from '../app/games/catalog.json'
 import extra from '../app/games/discover-extra.json'
-export type DiscoverGame={id:string|number;name:string;genre:string;genres:string[];aliases:string[];art:string|null;portrait:boolean;official:string;twitch:string|null;steam:boolean;tracked:boolean;free:boolean|null;top:boolean;dev?:string;description?:string}
+import directoryProfiles from '../app/games/directory-profiles.json'
+import mobileDirectory from '../app/games/mobile-directory.json'
+import platformDirectory from '../app/games/platform-directory.json'
+export type DiscoverGame={id:string|number;name:string;genre:string;genres:string[];aliases:string[];art:string|null;portrait:boolean;official:string;twitch:string|null;steam:boolean;tracked:boolean;free:boolean|null;top:boolean;dev?:string;description?:string;platforms?:string[];modes?:string[];community?:boolean;sourceDate?:string;releaseStatus?:string;verifiedFacts?:boolean;sourceUrls?:string[];priceNote?:string;mobileStores?:{appStore?:string;googlePlay?:string;officialMobile?:string};mobilePublisher?:string;mobileSourceDate?:string;mobilePriceNote?:string;mobileListing?:boolean;blockchain?:boolean;platformSources?:string[];platformSourceDate?:string}
 export const normalizeGame=(value:string)=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
 export const twitchSnapshot={asOf:extra.asOf,source:extra.source}
 const topIds=new Set(extra.top.map(String))
@@ -17,13 +20,52 @@ const steamArt=(id:number)=>'https://cdn.cloudflare.steamstatic.com/steam/apps/'
 const genreFor=(g:typeof catalog.games[number])=>g.genres.includes('Indie')?'Indie':g.genres.includes('RPG')?'RPG':g.genres.find(k=>k!=='Free To Play'&&k!=='Early Access')||'Game'
 const steam:DiscoverGame[]=catalog.games.map(g=>{
  const name=names[g.id]||g.name.replace(/[®™]/g,'').trim(),genre=genreFor(g)
- return {id:g.id,name,genre,genres:g.genres,aliases:[normalizeGame(name),...(alias[g.id]||[]).map(normalizeGame)],art:'/gallery/games/'+g.id+'.jpg',portrait:false,official:steamUrl(g.id),twitch:topNames[g.id]?twitchUrl(topNames[g.id]):null,steam:true,tracked:true,free:g.free,top:topIds.has(String(g.id)),dev:g.dev,description:g.desc}
+ return {id:g.id,name,genre,genres:g.genres,aliases:[normalizeGame(name),...(alias[g.id]||[]).map(normalizeGame)],art:'/gallery/games/'+g.id+'.jpg',portrait:false,official:steamUrl(g.id),twitch:topNames[g.id]?twitchUrl(topNames[g.id]):null,steam:true,tracked:true,free:g.free,top:topIds.has(String(g.id)),dev:g.dev,description:g.desc,platforms:g.os.map(os=>(({windows:'Windows',mac:'macOS',linux:'Linux'} as Record<string,string>)[os]||os)),modes:g.modes,sourceDate:catalog.asOf}
 })
 const newGames:DiscoverGame[]=extra.games.map(g=>{
  const isSteam=typeof g.id==='number'
- return {id:g.id,name:g.name,genre:g.genre,genres:[g.genre],aliases:[normalizeGame(g.name),...g.aliases.map(normalizeGame)],art:isSteam?steamArt(g.id as number):missingTwitchArt.has(g.twitch)?null:cover(g.twitch),portrait:!isSteam,official:g.official||(isSteam?steamUrl(g.id as number):twitchUrl(g.twitch)),twitch:twitchUrl(g.twitch),steam:isSteam,tracked:false,free:g.free,top:topIds.has(String(g.id))}
+ const profile=(directoryProfiles as Record<string,{developer:string;description:string;platforms:string[];priceNote:string;sources:string[];checked:string}>)[String(g.id)]
+ return {id:g.id,name:g.name,genre:g.genre,genres:[g.genre],aliases:[normalizeGame(g.name),...g.aliases.map(normalizeGame)],art:isSteam?steamArt(g.id as number):missingTwitchArt.has(g.twitch)?null:cover(g.twitch),portrait:!isSteam,official:g.official||(isSteam?steamUrl(g.id as number):twitchUrl(g.twitch)),twitch:twitchUrl(g.twitch),steam:isSteam,tracked:false,free:g.free,top:topIds.has(String(g.id)),...(profile?{dev:profile.developer,description:profile.description,platforms:profile.platforms,priceNote:profile.priceNote,sourceDate:profile.checked,sourceUrls:profile.sources,verifiedFacts:true}: {})}
 })
 const all=[...steam,...newGames]
-export const discoverGames=[...extra.top.map(id=>all.find(g=>String(g.id)===String(id))).filter((g):g is DiscoverGame=>!!g),...newGames.filter(g=>!g.top),...steam.filter(g=>!g.top)]
+const originalGames=[...extra.top.map(id=>all.find(g=>String(g.id)===String(id))).filter((g):g is DiscoverGame=>!!g),...newGames.filter(g=>!g.top),...steam.filter(g=>!g.top)]
+const mobileById=new Map(mobileDirectory.games.map(g=>[g.id,g]))
+const mobileByName=new Map(mobileDirectory.games.flatMap(g=>[g.name,...(g.aliases||[])].map(name=>[normalizeGame(name),g] as const)))
+const mappedMobile=new Set<string>()
+const iosPrice=(free:boolean)=>free?'Free download on US App Store; optional purchases may apply':'Paid download on US App Store'
+const withMobile=(g:DiscoverGame):DiscoverGame=>{
+ const m=mobileById.get(String(g.id))||mobileByName.get(normalizeGame(g.name))
+ if(!m){
+  if(String(g.id)==='fortnite')return {...g,mobileStores:{officialMobile:'https://www.fortnite.com/mobile'},mobileSourceDate:'2026-12-29',mobilePriceNote:'Free to download in supported regions; optional purchases may apply'}
+  return g
+ }
+ mappedMobile.add(m.id)
+ return {...g,aliases:[...new Set([...g.aliases,...(m.aliases||[]).map(normalizeGame)])],platforms:[...new Set([...(g.platforms||[]),'iOS','Android'])],mobileStores:{appStore:m.appStore,googlePlay:m.googlePlay},mobilePublisher:m.publisher,mobileSourceDate:m.checked,mobilePriceNote:iosPrice(m.iosDownloadFree),
+  // Existing verified editorial profiles are kept; sparse profiles gain original
+  // facts from the official mobile listings. Keep PC price and canonical ID.
+  description:g.verifiedFacts?g.description:m.description,dev:g.dev||m.publisher,sourceDate:g.sourceDate||m.checked,sourceUrls:[...new Set([...(g.sourceUrls||[g.official]),m.appStore,m.googlePlay])],verifiedFacts:true}
+}
+const existing=originalGames.map(withMobile)
+const standalone:DiscoverGame[]=mobileDirectory.games.filter(m=>!mappedMobile.has(m.id)).map(m=>({
+ id:m.id,name:m.name,genre:m.genre,genres:[m.genre],aliases:[normalizeGame(m.name),...(m.aliases||[]).map(normalizeGame)],art:m.icon||null,portrait:true,official:m.appStore,twitch:null,steam:false,tracked:false,free:m.iosDownloadFree,top:false,dev:m.publisher,description:m.description,platforms:['iOS','Android'],sourceDate:m.checked,sourceUrls:[m.appStore,m.googlePlay],verifiedFacts:true,mobileStores:{appStore:m.appStore,googlePlay:m.googlePlay},mobilePublisher:m.publisher,mobileSourceDate:m.checked,mobilePriceNote:iosPrice(m.iosDownloadFree),mobileListing:true,priceNote:iosPrice(m.iosDownloadFree)
+}))
+type PlatformRecord={id:string;name:string;genre:string;developer:string;platforms:string[];official:string;description:string;aliases:string[];free:boolean|null;existing:boolean;sources:string[];checked:string;blockchain:boolean;priceNote?:string;art?:string}
+const platformRows=platformDirectory.games as PlatformRecord[]
+const byId=new Map(platformRows.filter(r=>r.existing).map(r=>[r.id,r]))
+const withPlatforms=(g:DiscoverGame):DiscoverGame=>{
+ const r=byId.get(String(g.id))
+ if(!r)return g
+ return {...g,platforms:[...new Set([...(g.platforms||[]),...r.platforms])],
+  official:g.official===g.twitch?r.official:g.official,dev:g.dev||r.developer,description:g.verifiedFacts?g.description:r.description,sourceDate:g.sourceDate||r.checked,
+  sourceUrls:[...new Set([...(g.sourceUrls||[g.official]),...r.sources])],verifiedFacts:true,platformSources:r.sources,platformSourceDate:r.checked}
+}
+const platformGames:DiscoverGame[]=platformRows.filter(r=>!r.existing).map(r=>({
+ id:r.id,name:r.name,genre:r.genre,genres:[r.genre],aliases:[normalizeGame(r.name),...r.aliases.map(normalizeGame)],art:r.art||null,portrait:false,official:r.official,twitch:null,steam:false,tracked:false,free:r.free,top:false,dev:r.developer,description:r.description,platforms:r.platforms,sourceDate:r.checked,sourceUrls:r.sources,verifiedFacts:true,priceNote:r.priceNote,blockchain:r.blockchain,platformSources:r.sources,platformSourceDate:r.checked
+}))
+export const discoverGames=[...existing.map(withPlatforms),...standalone.map(withPlatforms),...platformGames]
+export const consoleFamily=(p:string)=>p.startsWith('PlayStation')?'playstation':p.startsWith('Xbox')?'xbox':p==='Nintendo Switch 2'?'switch2':p.startsWith('Nintendo')?'switch':null
+export const isConsoleGame=(g:DiscoverGame)=>!!g.platforms?.some(p=>consoleFamily(p))
+export const isBlockchainGame=(g:DiscoverGame)=>g.blockchain===true
+export const isMobileGame=(g:DiscoverGame)=>!!(g.platforms?.includes('iOS')||g.platforms?.includes('Android')||g.platforms?.includes('Mobile')||g.mobileStores)
 export const gameById=(id:string)=>discoverGames.find(g=>String(g.id)===id)
 export const popularGamePages=[730,570,578080,413150,1245620].map(id=>gameById(String(id))!)

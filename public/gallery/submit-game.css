@@ -1,0 +1,8 @@
+.submitPlatforms{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:1px solid #46565f;border-radius:9px;margin:8px 0;padding:10px}
+.submitPlatforms legend{font:700 13px M;color:#d8e2e8;padding:0 5px}
+.createPage .submitPlatforms .submitPlatform{display:flex;align-items:center;gap:7px;margin:0;min-height:35px;font-size:12px;overflow-wrap:anywhere}
+.createPage form .submitPlatform input{width:19px;height:19px;min-height:0;flex:none;accent-color:#d5ff64}
+.submitStatusRow{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid #35414b;overflow-wrap:anywhere}
+.submitStatusRow:last-child{border:0}
+.submitStatusRow a{color:var(--lime);text-decoration:underline}
+.submitStatusRow small{font:650 11px M;color:#b9c9bd;text-transform:capitalize}

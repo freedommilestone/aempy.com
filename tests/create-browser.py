@@ -1,0 +1,87 @@
+"""Dedicated Create page tested against mocked publishing; no real account or posts."""
+import json,os,time
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+ID='Video000001'
+REQUESTS=[]
+def publish(route):
+ data=route.request.post_data_json
+ REQUESTS.append(data)
+ if data['game']=='Reject':
+  return route.fulfill(status=400,json={'message':'Could not verify this video. Use a public YouTube video that allows embedding.'})
+ if data['action']=='article':
+  assert route.request.headers.get('authorization')=='Bearer mock-token'
+  return route.fulfill(json=[{'id':'Article0001','article':True,'mine':True,'title':data['title'],'game':data['game']}])
+ assert 'authorization' not in route.request.headers
+ return route.fulfill(json=[{'id':data['id'],'mine':True,'title':'Example clip','short':data['short'],'channel':'Example creator'}])
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=browser.new_page(viewport={'width':1280,'height':900},reduced_motion='reduce')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route(BASE+'/videos',publish)
+ page.route('https://i.ytimg.com/**',lambda route:route.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#324c47"/></svg>',content_type='image/svg+xml'))
+ page.goto(BASE+'/create',wait_until='domcontentloaded')
+ expect(page.get_by_role('heading',name='Create a post')).to_be_visible()
+ expect(page.locator('#videoForm')).to_be_visible()
+ expect(page.locator('header .postCreate')).to_have_attribute('href','/create')
+ assert page.locator('#createGames option').count()>=274
+ page.screenshot(path='/tmp/aempy-create-desktop.png',full_page=True)
+ page.get_by_role('button',name='Article Write a post').click()
+ expect(page.locator('#articleGate')).to_be_visible()
+ expect(page.locator('#articleSignIn')).to_have_attribute('href','/account?returnTo=%2Fcreate%3Ftype%3Darticle')
+ expect(page.locator('#articleForm')).not_to_be_visible()
+ page.get_by_role('button',name='Video Public YouTube link').click()
+ page.locator('#videoUrl').fill('https://example.com/'+ID)
+ page.locator('#videoGame').fill('Elden Ring')
+ page.get_by_role('button',name='Publish video',exact=False).click()
+ expect(page.locator('#videoStatus')).to_contain_text('Enter a valid')
+ assert not REQUESTS
+ page.locator('#videoUrl').fill('https://www.youtube.com/shorts/'+ID)
+ expect(page.locator('[data-create-type=short]')).to_have_attribute('aria-pressed','true')
+ expect(page.locator('#previewThumb')).to_be_visible()
+ expect(page.locator('#videoGame')).to_have_value('Elden Ring')
+ page.locator('#videoGame').fill('Reject')
+ page.get_by_role('button',name='Publish Short',exact=False).click()
+ expect(page.locator('#videoStatus')).to_contain_text('Could not verify')
+ expect(page.locator('#videoUrl')).to_have_value('https://www.youtube.com/shorts/'+ID)
+ page.locator('#videoGame').fill('Elden Ring')
+ page.locator('#videoCategory').select_option('Highlights')
+ page.locator('#videoForm summary').click()
+ page.locator('#videoDescription').fill('An original gaming clip.')
+ page.locator('#videoTags').fill('elden ring, gameplay')
+ page.get_by_role('button',name='Publish Short',exact=False).click()
+ expect(page.locator('#successTitle')).to_have_text('Short published!')
+ expect(page.locator('#successLink')).to_have_attribute('href','/watch/'+ID)
+ assert REQUESTS[-1]=={'action':'post','id':ID,'short':True,'game':'Elden Ring','category':'Highlights','description':'An original gaming clip.','tags':'elden ring, gameplay'}
+ page.get_by_role('button',name='Create another').click()
+ expect(page.locator('#videoUrl')).to_have_value('')
+ expect(page.locator('#videoForm')).to_be_visible()
+ page.goto(BASE+'/?share=video',wait_until='domcontentloaded')
+ expect(page).to_have_url(BASE+'/create?type=video')
+ page.goto(BASE+'/?write=article',wait_until='domcontentloaded')
+ expect(page).to_have_url(BASE+'/create?type=article')
+ page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps({'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':time.time()+1000}))+")")
+ page.goto(BASE+'/create?type=article&game=Elden%20Ring',wait_until='domcontentloaded')
+ expect(page.locator('#articleForm')).to_be_visible()
+ expect(page.locator('#articleGame')).to_have_value('Elden Ring')
+ page.locator('#articleTitle').fill('My gaming guide')
+ page.locator('#articleContent').fill('Useful advice for new players.')
+ expect(page.locator('#previewTitle')).to_have_text('My gaming guide')
+ expect(page.locator('#previewMeta')).to_have_text('Useful advice for new players.')
+ page.set_viewport_size({'width':390,'height':844})
+ page.screenshot(path='/tmp/aempy-create-article-mobile.png',full_page=True)
+ page.get_by_role('button',name='Publish article',exact=False).click()
+ expect(page.locator('#successTitle')).to_have_text('Article published!')
+ expect(page.locator('#successLink')).to_have_attribute('href','/articles/Article0001')
+ assert REQUESTS[-1]['action']=='article'
+ page.goto(BASE+'/create?game=World%20of%20Warcraft',wait_until='domcontentloaded')
+ expect(page.locator('#videoGame')).to_have_value('World of Warcraft')
+ expect(page.locator('.postBottomNav .postMobileCreate')).to_have_attribute('aria-current','page')
+ for width in [320,390,768,1024,1440]:
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'Overflow at {width}'
+ page.set_viewport_size({'width':390,'height':844})
+ page.screenshot(path='/tmp/aempy-create-mobile.png',full_page=True)
+ assert not errors,errors
+ browser.close()
+ print('Create browser tests passed: dedicated route, format selection, YouTube & Shorts validation, sign-in gate, mocked video/article publishing, errors, redirects, game prefill and responsiveness.')

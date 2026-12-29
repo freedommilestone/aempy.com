@@ -28,7 +28,10 @@ export function htmlResponse(html:string,status=200,privatePage=false){
 }
 export const publicPages:Record<string,{title:string;description:string;image?:string}>={
  '/':{title:siteTitle,description:siteDescription},
- '/games':{title:'Discover games and Steam player trends | Aempy',description:'Explore MMORPGs, popular Twitch games, indie games and Steam charts. Discover games across PC, console and independent launchers on Aempy.'},
+ '/games/console':{title:'Console game directory | PlayStation, Xbox and Nintendo | Aempy',description:'Discover PlayStation, Xbox, Nintendo Switch and Switch 2 games. Browse official console game listings, platforms, gameplay videos and creator content.'},
+ '/games/crypto':{title:'Crypto game directory | Blockchain and Web3 games | Aempy',description:'Discover blockchain and Web3 video games, verified official information, gameplay videos and creator content. Informational listings, not investment advice.'},
+ '/games/mobile':{title:'Mobile game directory | iOS and Android games | Aempy',description:'Discover mobile games for iOS and Android, including MMORPGs, RPGs, strategy and multiplayer titles. Explore official US app store links and gaming creators.'},
+ '/games':{title:'Game directory | Discover games, MMORPGs and indie titles | Aempy',description:'Discover PC, console, mobile, blockchain, MMORPG and indie games, official links, creator videos and Steam charts. Browse the Aempy game directory or submit a game.'},
  '/creator-spotlight':{title:'Creator spotlight | Gaming and indie game creators | Aempy',description:'Discover gaming creators, indie games and AI tools, and learn more about the people building them.'},
  '/newsletter':{title:'The Creator Briefing | Gaming and AI newsletter | Aempy',description:'Explore Aempy’s Creator Briefing on indie games, AI tools and creator stories.'},
  '/advertise':{title:'Advertise on Aempy | Reach gaming creators and viewers',description:'Learn how paid comments, sponsored post boosts and game promotions help advertisers reach the gaming community.'},

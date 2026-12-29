@@ -1,0 +1,73 @@
+"""Verify the mobile category, filters, canonical game links, and no-JS catalog."""
+import os,json
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('https://**/*',lambda route:route.abort())
+ for endpoint,val in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(val))
+ page.goto(BASE+'/games',wait_until='domcontentloaded')
+ expect(page.get_by_role('link',name='Mobile games',exact=True)).to_have_attribute('href','/games/mobile')
+ page.get_by_role('link',name='Mobile games',exact=True).click()
+ expect(page).to_have_url(BASE+'/games/mobile')
+ expect(page.locator('h1')).to_have_text('Mobile games.')
+ expect(page.locator('#discoverCount')).to_have_text('63 games')
+ expect(page.locator('#mobilePlatformFilters')).to_be_visible()
+ expect(page.locator('script[src="/gallery/games.js"]')).to_have_count(0)
+ expect(page.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/games/mobile')
+ page.get_by_role('button',name='iOS',exact=True).click()
+ expect(page).to_have_url(BASE+'/games/mobile?platform=ios')
+ expect(page.locator('#discoverCount')).to_have_text('62 games')
+ page.get_by_role('button',name='Android',exact=True).click()
+ expect(page.locator('#discoverCount')).to_have_text('63 games')
+ page.locator('#discoverQuery').fill('Black Desert')
+ expect(page.locator('#discoverCount')).to_have_text('1 game')
+ expect(page.locator('.discoverTile')).to_contain_text('Black Desert Mobile')
+ page.locator('#discoverQuery').fill('CODM')
+ expect(page.locator('#discoverCount')).to_have_text('1 game')
+ page.locator('#discoverQuery').fill('Brawl Stars')
+ expect(page.locator('#discoverCount')).to_have_text('1 game')
+ page.locator('.discoverGameLink').click()
+ expect(page.locator('.gameBanner h1')).to_have_text('Brawl Stars')
+ expect(page.get_by_role('link',name='App Store ↗')).to_have_attribute('href','https://apps.apple.com/us/app/brawl-stars/id1229016807')
+ expect(page.get_by_role('link',name='Google Play ↗')).to_have_attribute('href','https://play.google.com/store/apps/details?id=com.supercell.brawlstars&hl=en_US&gl=US')
+ expect(page.locator('.directoryFacts')).to_contain_text('iOS, Android')
+ expect(page.locator('.directoryFacts')).to_contain_text('Verified US mobile storefronts')
+ expect(page.locator('meta[name=robots]')).to_have_count(0)
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'Game overflow at {width}'
+ page.goto(BASE+'/games/mobile',wait_until='domcontentloaded')
+ page.locator('#discoverQuery').fill('Stardew Valley')
+ expect(page.locator('.discoverTile')).to_have_count(1)
+ expect(page.locator('.discoverGameLink')).to_have_attribute('href','/game/413150')
+ page.locator('#discoverQuery').fill('')
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'Category overflow at {width}'
+ page.set_viewport_size({'width':390,'height':844})
+ page.screenshot(path='/tmp/aempy-mobile-game-directory.png')
+ page.get_by_role('button',name='All games',exact=True).click()
+ expect(page).to_have_url(BASE+'/games?category=all')
+ expect(page.locator('#discoverCount')).to_have_text('274 games')
+ assert not errors,errors
+ browser.close()
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ nojs=browser.new_page(java_script_enabled=False)
+ nojs.route('https://**/*',lambda route:route.abort())
+ nojs.goto(BASE+'/games/mobile',wait_until='domcontentloaded')
+ expect(nojs.locator('#discoverCards .discoverTile')).to_have_count(63)
+ schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
+ assert schema['mainEntity']['numberOfItems']==63
+ sitemap=nojs.request.get(BASE+'/sitemap.xml').text()
+ assert 'https://www.aempy.com/games/mobile</loc>' in sitemap
+ assert 'https://www.aempy.com/game/brawl-stars</loc>' in sitemap
+ cat=nojs.request.get(BASE+'/games/directory.json').json()
+ assert cat['count']==274
+ game=next(g for g in cat['games'] if g['id']=='brawl-stars')
+ assert game['mobileStores']['appStore'].endswith('1229016807') and game['mobileStores']['googlePlay'].startswith('https://play.google.com/')
+ assert '/games/mobile' in nojs.request.get(BASE+'/llms.txt').text()
+ browser.close()
+ print('Mobile game tests passed: 63 mobile games, 30 new listings, iOS/Android filters, verified store links, canonical cross-platform pages, sitemap, no-JS and responsive layouts.')
