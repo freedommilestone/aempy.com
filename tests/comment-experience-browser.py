@@ -82,7 +82,7 @@ with sync_playwright() as p:
  state['profile']={'username':'tester','displayName':'Test Player'}
  session={'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':9999999999}
  page.add_init_script("try {localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+");}catch{}")
- page.goto(BASE+'/watch/Video000001',wait_until='domcontentloaded')
+ page.goto(BASE+'/watch/Video000001?comments=Video000001',wait_until='domcontentloaded')
  expect(page.locator('.commentIdentity')).to_contain_text('@tester')
  page.get_by_role('textbox',name='Write your comment').fill('My example comment')
  expect(page.get_by_role('button',name='Pay $1.00 & post comment →')).to_be_enabled()

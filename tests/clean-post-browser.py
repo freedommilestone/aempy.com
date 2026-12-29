@@ -9,26 +9,36 @@ POSTS=[
 ]
 DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'receipt':'test','amount':500}]}}
 def handler(value):return lambda route:route.fulfill(json=value)
+def comments(route):
+ if route.request.post_data_json.get('action')=='preview':
+  return route.fulfill(json={'count':1,'price':100,'enabled':True,'top':{'name':'Reader','username':'reader','message':'Great post','amount':500}})
+ return route.fulfill(json={**DATA['comments'],'price':100,'enabled':True,'share':70})
 with sync_playwright() as p:
  kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
  if os.environ.get('CHROMIUM_PATH'):kwargs['executable_path']=os.environ['CHROMIUM_PATH']
  browser=p.chromium.launch(**kwargs)
  page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce')
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- for route,value in DATA.items():page.route(BASE+'/'+route+'*',handler(value))
+ for route,value in DATA.items():page.route(BASE+'/'+route+'*',comments if route=='comments' else handler(value))
  page.route('https://www.youtube.com/**',lambda route:route.abort())
  page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
  page.route('https://i.ytimg.com/**',lambda route:route.abort())
  page.goto(BASE+'/watch/Video000001',wait_until='domcontentloaded')
  expect(page.locator('.watchBody h1')).to_have_text(POSTS[0]['title'],timeout=15000)
  expect(page.locator('#postRelated')).to_be_visible()
+ assert page.locator('#postComments').bounding_box()['y']>=page.locator('.watchBody').bounding_box()['y']+page.locator('.watchBody').bounding_box()['height']
+ expect(page.locator('#postComments .threadPreview')).to_contain_text('Great post')
+ expect(page.locator('.threadBody')).to_have_count(0)
+ expect(page.locator('.threadCta')).to_have_text('Comment · $1.00')
+ page.locator('.threadToggle').click()
  expect(page.locator('.threadBody')).to_contain_text('Great post')
+ expect(page.locator('.threadBody')).to_contain_text('70% goes to the creator')
+ expect(page.get_by_role('button',name='Top support')).to_have_attribute('aria-pressed','true')
  page.locator('.threadToggle').click()
  expect(page.locator('.threadBody')).to_have_count(0)
- page.locator('.threadToggle').click()
- expect(page.locator('.threadBody')).to_contain_text('Great post')
  expect(page.locator('.videoText')).to_have_text('Helpful video notes.')
- expect(page.locator('.watchMetaGrid button[data-toggle=liked]')).not_to_be_visible()
+ expect(page.locator('.watchMetaGrid button[data-toggle=liked]')).to_be_visible()
+ expect(page.locator('.watchCreatorRow button[data-toggle=following]')).to_be_visible()
  expect(page.locator('#postComments .threadPreview')).to_be_visible()
  expect(page.locator('#postComments .featuredAmount')).to_have_text('$5.00')
  expect(page.locator('.postBottomNav')).not_to_be_visible()
@@ -50,10 +60,15 @@ with sync_playwright() as p:
  expect(page.locator('.postBottomNav')).to_be_visible()
  assert page.locator('.watchBody .media').evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
  expect(page.locator('#postComments')).to_be_visible()
- expect(page.locator('#postRelated')).not_to_be_visible()
- page.get_by_role('button',name='More posts',exact=True).click()
  expect(page.locator('#postRelated')).to_be_visible()
- expect(page.locator('#postComments')).not_to_be_visible()
+ assert page.locator('#postRelated').bounding_box()['y']>=page.locator('#postComments').bounding_box()['y']+page.locator('#postComments').bounding_box()['height']
+ assert page.locator('.watchBody h1').bounding_box()['y']<page.locator('.watchCreatorRow').bounding_box()['y']
+ assert page.locator('.suggestion .thumb').first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
+ page.screenshot(path='/tmp/aempy-watch-mobile.png',full_page=False)
+ page.locator('.threadToggle').click()
+ expect(page.locator('.threadBody')).to_contain_text('Great post')
+ expect(page.locator('#postRelated')).to_be_visible()
+ page.locator('.threadToggle').click()
  page.get_by_role('button',name='Search',exact=True).click()
  expect(page.locator('#videoSearch')).to_be_focused()
  page.locator('#videoSearch').fill('Indie creator')
@@ -66,6 +81,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/watch/Short000001',wait_until='domcontentloaded')
  expect(page.locator('.watchBody h1')).to_have_text(POSTS[2]['title'])
  expect(page.locator('.media.portrait iframe')).to_be_visible()
+ assert 'mute=1' in page.locator('.media iframe').get_attribute('src')
  page.screenshot(path='/tmp/aempy-post-mobile-short.png',full_page=False)
  for width in (320,390,768,1024):
   page.set_viewport_size({'width':width,'height':844})

@@ -64,7 +64,7 @@ with sync_playwright() as p:
     page.route(BASE+'/comments',constant({'owner':False,'studio':False,'enabled':False,'share':70,'price':100,'profile':identity['profile'],'entries':[{'name':'Real player','username':'real_player','message':'Hi there!','created':1000,'receipt':'fake'},{'name':'Legacy name','message':'Old reply','created':1000,'receipt':'old'}]}))
     page.route('https://www.youtube.com/**',lambda route:route.abort())
     page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
-    page.goto(BASE+'/watch/E3Huy2cdih0',wait_until='domcontentloaded')
+    page.goto(BASE+'/watch/E3Huy2cdih0?comments=E3Huy2cdih0',wait_until='domcontentloaded')
     expect(page.locator('.commentIdentity')).to_contain_text('@game_explorer',timeout=20000)
     expect(page.locator('.reply').first).to_contain_text('Real player @real_player')
     expect(page.locator('.reply').nth(1)).to_contain_text('Legacy name')

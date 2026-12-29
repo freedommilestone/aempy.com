@@ -250,7 +250,7 @@ function subscriberText(n){
 }
 function badge(name){
  const row=subscriptions?.get(name)
- const show=location.pathname==='/'&&row?.visible
+ const show=(location.pathname==='/'||!!watchId)&&row?.visible
  return `<span class="subscriberBadge" data-count-for="${esc(name)}">${show?subscriberText(row.count):''}</span>`
 }
 function renderAbout(profile){
@@ -378,7 +378,7 @@ async function syncSubscriptions(action='read',name,value){
  })
  document.querySelectorAll('[data-count-for]').forEach(el=>{
   const row=subscriptions.get(el.dataset.countFor)
-  el.textContent=location.pathname==='/'&&row?.visible?subscriberText(row.count):''
+  el.textContent=(location.pathname==='/'||!!watchId)&&row?.visible?subscriberText(row.count):''
  })
  settings()
  if(!watchId){
@@ -520,6 +520,7 @@ function actions(v,compact=false){
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
  const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
+ if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${boost}</div></details></div>`
  if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}</div></details>`
  if(compact)return `${buttons}${share}${menu(repostButton(v)+boost)}`
  return `${buttons}${repostButton(v)}${boost}${share}`
@@ -823,7 +824,7 @@ async function videoDetails(v){
    box.append(toggle)
    const measure=()=>{
     if(!text.isConnected){observer.disconnect();return}
-    if(!text.classList.contains('expanded'))toggle.hidden=text.scrollHeight<=text.clientHeight+1
+    if(!text.classList.contains('expanded'))toggle.hidden=!tags.length&&text.scrollHeight<=text.clientHeight+1
    }
    const observer=new ResizeObserver(measure)
    observer.observe(text)
@@ -947,43 +948,29 @@ function watch(v){
  const relevance=o=>Number(o.channel===v.channel)*4+Number(o.game.toLowerCase()===v.game.toLowerCase())*2+Number(!!o.article===!!v.article&&!!o.short===!!v.short)
  const more=videos().filter(o=>o.id!==v.id).sort((a,b)=>relevance(b)-relevance(a))
  const manage=(v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'<small>Reported</small>':'<button id="report">Report post</button>')+'<a class="postSafetyLink" href="/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath(v)})+'#contact">Report or request removal</a>'
- const postActions=actions(v,'support').replace('</div></details>',manage+'</div></details>')
+ const postActions=actions(v,'watch').replace('</div></details>',manage+'</div></details>')
  const channelHref=channelUrl(v.channel)
- main.innerHTML=`<div class="postTop"><a class="backHome" href="/">← Back to Home</a><span>${v.article?'Article':v.short?'Short':'Video'}</span></div>
+ main.innerHTML=`<div class="watchPrimary">
  <div class="watchBody">
- ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
+ ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
  <div class="watchMetaGrid">
- <a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a>
  <h1>${esc(v.title)}</h1>
- <div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(v.channel)}</a>${audience(v,v.article,true)}</div>
+ <div class="watchMetaLine">${audience(v,v.article,true)}<span class="watchGame">${esc(v.game)}</span></div>
+ <div class="watchCreatorRow"><a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a><div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}</div>${follow(v)}</div>
  ${postActions}
- <div class="watchGame">${esc(v.game)}${v.flags?' · Reports: '+v.flags:''}</div>
  </div>
  <div class="watchTextArea">
- ${v.article?'<button type="button" class="articleCommentJump">Jump to comments ↓</button>':''}
  <div id="message" role="status"></div>
  <div id="videoDetails" hidden></div>
  ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
  </div>
- <nav class="postSections" aria-label="Post sections"><button type="button" data-post-section="comments" aria-pressed="true" aria-controls="postComments">Comments</button><button type="button" data-post-section="related" aria-pressed="false" aria-controls="postRelated">More posts</button></nav>
  </div>
- <div class="postComments" id="postComments"><div class="discussion" data-thread="${v.id}" data-preview="detail"></div></div>
- <aside class="related" id="postRelated"><div class="relatedHead"><h2>More to explore</h2><a href="/">Browse all →</a></div><div class="lookup"><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
- const mobile=matchMedia('(max-width: 930px)')
- function selectSection(section,jump=false){
-  main.dataset.postSection=section
-  main.querySelectorAll('[data-post-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.postSection===section)))
-  if(jump){
-   const target=section==='comments'?$('postComments'):$('postRelated')
-   target.scrollIntoView({block:'nearest'})
-  }
- }
- main.querySelectorAll('[data-post-section]').forEach(b=>b.onclick=()=>selectSection(b.dataset.postSection,!mobile.matches))
- selectSection('comments')
- main.querySelector('.articleCommentJump')?.addEventListener('click',()=>{selectSection('comments');$('postComments').scrollIntoView({block:'start'})})
+ <div class="postComments" id="postComments" role="region" aria-label="Comments"><div class="discussion" data-thread="${v.id}" data-preview="watch"></div></div>
+ </div>
+ <aside class="related" id="postRelated"><div class="relatedHead"><h2>Up next</h2><a href="/">Browse all →</a></div><div class="lookup" hidden><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
  searchPosts=()=>{
-  selectSection('related')
-  $('postRelated').scrollIntoView({block:'nearest'})
+  $('videoSearch').parentElement.hidden=false
+  $('postRelated').scrollIntoView({block:'start'})
   $('videoSearch').focus({preventScroll:true})
  }
  let limit=5
@@ -991,7 +978,7 @@ function watch(v){
  function suggestions(){
   const q=$('videoSearch').value.toLowerCase().trim()
   const matches=more.filter(o=>[o.title,o.channel,o.game,o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
-  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div><small class="relatedType">${o.article?'Article':o.short?'Short':'Video'}</small><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o,o.article)}</div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
+  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(o.channel)} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
   showMore.hidden=matches.length<=limit
  }
  $('videoSearch').oninput=()=>{limit=5;suggestions()}
@@ -1011,7 +998,6 @@ function watch(v){
   track(main.querySelector('iframe'),v.id)
  }
  window.openReturnedThread()
- main.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  for(const action of ['report','remove'])if($(action))$(action).onclick=e=>{
   if(confirm(action==='report'?'Report this post for review?':'Remove this post from Aempy?'))change({id:v.id,action},e.currentTarget)
  }

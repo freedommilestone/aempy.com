@@ -74,3 +74,20 @@
 :is(.cleanHome,.cleanPost) .featuredMedia{font:500 11px M;color:#a8bdb0}
 
 .cleanPost .postComments .threadPreview,.cleanPost .story .threadPreview{margin:12px 0 4px}
+
+/* Compact watch-page comment card. Paid placement is clearly identified. */
+.cleanWatch .postComments .threadToggle{display:flex;width:100%;gap:8px;min-height:44px;padding:10px 0 8px;align-items:center;text-align:left;color:#f0f4f5;font:750 14px/1.25 M}
+.cleanWatch .threadToggle .threadCta{margin-left:auto;font:650 12px/1.2 M;color:#c2ced4;white-space:nowrap}
+.cleanWatch .threadToggle[data-payable=true] .threadCta{color:var(--lime)}
+.cleanWatch .threadToggle .threadArrow{font:600 22px/1 M;color:#a6b4bd}
+.cleanWatch .threadToggle[aria-expanded=true] .threadArrow{transform:rotate(90deg)}
+.cleanWatch .postComments .threadPreview{padding:8px 11px;margin:0 0 2px;background:#212d26;border:0;border-radius:8px;gap:3px}
+.cleanWatch .postComments .threadPreview:has(.watchCommentHint){background:none;padding:0;color:#a6b4bd}
+.cleanWatch .watchCommentHint{font:500 13px/1.4 M;margin:0}
+.cleanWatch .postComments .featuredKicker{font-size:10px}
+.cleanWatch .postComments .featuredAmount{font-size:12px;padding:3px 6px}
+.cleanWatch .postComments .featuredMessage{-webkit-line-clamp:2}
+.cleanWatch .postComments .threadBody{padding:6px 0 5px}
+.cleanWatch .threadBody .commentSupport{background:#232e27;border:0}
+.cleanWatch .threadBody .reply{background:transparent;border:0;border-bottom:1px solid #2c373e;border-radius:0;padding:10px 0}
+.cleanWatch .threadBody .commentList{gap:0}

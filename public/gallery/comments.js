@@ -19,7 +19,8 @@
  const previewCache=new Map(),previewPending=new Map(),previewQueue=[]
  let previewBusy=0
  const isFeedPreview=box=>box.dataset.preview==='true'
- const hasFeatured=box=>isFeedPreview(box)||box.dataset.preview==='detail'
+ const isWatchPreview=box=>box.dataset.preview==='watch'
+ const hasFeatured=box=>isFeedPreview(box)||isWatchPreview(box)||box.dataset.preview==='detail'
  function summarize(entries,price,enabled){
   const top=[...entries].filter(e=>e.name&&recordedAmount(e)!==null).sort((a,b)=>recordedAmount(b)-recordedAmount(a)||b.created-a.created)[0]
   const text=top?[...top.message]:[]
@@ -33,11 +34,21 @@
   const top=data.top&&recordedAmount(data.top)!==null?data.top:null
   button.dataset.payable=String(paid)
   const open=button.getAttribute('aria-expanded')==='true'
-  label.textContent=open?'Hide comments':paid&&data.count===0?'Be the first to support · '+money(data.price):
+  if(isWatchPreview(box)){
+   label.textContent='Comments · '+data.count.toLocaleString()
+   const cta=button.querySelector('.threadCta')
+   cta.textContent=open?'Close':paid?'Comment · '+money(data.price):'View'
+  }else label.textContent=open?'Hide comments':paid&&data.count===0?'Be the first to support · '+money(data.price):
    (data.count?'View '+data.count+' comment'+(data.count===1?'':'s'):'View comments')+(paid?' · Support creator':'')
   preview.replaceChildren()
-  preview.hidden=!top||(open&&isFeedPreview(box))
-  if(!top)return
+  preview.hidden=open&&(isFeedPreview(box)||isWatchPreview(box))||(!top&&!isWatchPreview(box))
+  if(!top){
+   if(isWatchPreview(box)){
+    const hint=document.createElement('p');hint.className='watchCommentHint';hint.textContent=data.count?'Read the conversation':paid?'Be the first to support this creator':'No comments yet'
+    preview.append(hint)
+   }
+   return
+  }
   const headline=document.createElement('div');headline.className='featuredHead'
   const kicker=document.createElement('span');kicker.className='featuredKicker';kicker.textContent='TOP PAID COMMENT'
   const amount=document.createElement('span');amount.className='featuredAmount';amount.textContent=money(top.amount);amount.title='Verified payment'
@@ -163,7 +174,7 @@
     link.href='/credits?'+query
    }
    if(!window.memberToken()){
-    add('button','Sign in to comment',payable?'commentPrimary':'commentSecondary').onclick=()=>window.signInToParticipate(id)
+    if(payable||!isWatchPreview(box))add('button','Sign in to comment',payable?'commentPrimary':'commentSecondary').onclick=()=>window.signInToParticipate(id)
    }else if(!profile){
     add('div',profileUnavailable?'Your profile is temporarily unavailable. Try again shortly.':'Choose your unique @username and display name to comment.','hint')
     add('button',profileUnavailable?'Retry':'Complete your profile →','commentPrimary').onclick=()=>profileUnavailable?load(box):window.signInToParticipate(id)
@@ -236,12 +247,12 @@
    const listHead=add('div','','commentListHead')
    const listTitle=document.createElement('h3');listTitle.textContent='Conversation'
    const order=document.createElement('div');order.className='commentSort';order.setAttribute('aria-label','Sort comments')
+   let sortMode=isWatchPreview(box)?'top':'recent'
    for(const [mode,label] of [['recent','Recent'],['top','Top support']]){
-    const b=document.createElement('button');b.type='button';b.dataset.commentSort=mode;b.textContent=label;b.title=mode==='top'?'Highest verified single-comment payment first':'Newest comments first';b.setAttribute('aria-pressed',String(mode==='recent'));order.append(b)
+    const b=document.createElement('button');b.type='button';b.dataset.commentSort=mode;b.textContent=label;b.title=mode==='top'?'Highest verified single-comment payment first':'Newest comments first';b.setAttribute('aria-pressed',String(mode===sortMode));order.append(b)
    }
    listHead.append(listTitle,order)
    const list=add('div','','commentList')
-   let sortMode='recent'
    function renderEntries(){
     order.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.commentSort===sortMode)))
     const sorted=[...entries].sort((a,b)=>(sortMode==='top'?(recordedAmount(b)||0)-(recordedAmount(a)||0):0)||b.created-a.created)
@@ -298,19 +309,19 @@
  }
  function mount(box){
   if(box.firstChild)return
-  const feed=isFeedPreview(box),featured=hasFeatured(box)
-  box.innerHTML=(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
+  const feed=isFeedPreview(box),watch=isWatchPreview(box),featured=hasFeatured(box)
+  box.innerHTML=watch?'<button type="button" class="threadToggle" aria-expanded="false"><span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
   const button=box.querySelector('.threadToggle')
   button.onclick=()=>{
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))
-   if(body){body.remove();if(featured&&!cachedPreview(box))button.querySelector('.threadLabel').textContent='View comments';return}
-   if(featured){if(feed)box.querySelector('.threadPreview').hidden=true;button.querySelector('.threadLabel').textContent='Hide comments'}
+   if(body){body.remove();if(featured&&!cachedPreview(box)){button.querySelector('.threadLabel').textContent=watch?'Comments':'View comments';if(watch)button.querySelector('.threadCta').textContent='View'}return}
+   if(featured){if(feed||watch)box.querySelector('.threadPreview').hidden=true;if(!watch)button.querySelector('.threadLabel').textContent='Hide comments';else button.querySelector('.threadCta').textContent='Close'}
    box.insertAdjacentHTML('beforeend','<div class="threadBody"><div role="status"></div></div>')
    load(box)
   }
-  if(feed){const cached=cachedPreview(box);if(!cached||Date.now()-cached.at>=60000)previewObserver?.observe(box)}
+  if(feed||watch){const cached=cachedPreview(box);if(!cached||Date.now()-cached.at>=60000)previewObserver?.observe(box)}
  }
  window.openReturnedThread=()=>{
   const id=new URLSearchParams(location.search).get('comments')
@@ -326,6 +337,6 @@
   window.openReturnedThread()
   document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  }else{
-  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild)mount(box);else if(isFeedPreview(box)&&!cachedPreview(box))previewObserver?.observe(box)})}
+  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild)mount(box);else if((isFeedPreview(box)||isWatchPreview(box))&&!cachedPreview(box))previewObserver?.observe(box)})}
  }
 })()

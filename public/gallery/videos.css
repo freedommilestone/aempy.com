@@ -728,35 +728,94 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanChannel #layouts{display:none}
 }
 
-/* Individual posts use the same uncluttered title and menu as Home. */
-.cleanWatch .watchMetaGrid{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;grid-template-rows:auto auto auto;gap:4px 11px;align-items:center;padding:14px 0 12px;min-width:0}
-.cleanWatch .watchAvatarLink{grid-column:1;grid-row:1/4;align-self:start;display:block;margin-top:2px;text-decoration:none}
-.cleanWatch .watchAvatarLink .avatar{width:44px;height:44px;border:2px solid #34423c;font:800 13px M}
-.cleanWatch .watchMetaGrid h1{grid-column:2;grid-row:1;margin:0;font:780 clamp(22px,2.7vw,30px)/1.23 M;letter-spacing:-.035em;overflow-wrap:anywhere}
-.cleanWatch .watchIdentity{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;grid-column:2;grid-row:2;min-width:0;color:#aebbc7}
-.cleanWatch .watchChannelLink{font:650 14px/1.35 M;color:#e6edf3;overflow-wrap:anywhere}
-.cleanWatch .watchChannelLink:hover{color:var(--lime)}
-.cleanWatch .watchIdentity .audience{font:500 13px/1.35 M;margin:0;gap:5px}
-.cleanWatch .watchIdentity .audience:before{display:block!important;content:'·';width:auto;height:auto;background:none;color:#73828c}
-.cleanWatch .watchGame{grid-column:2;grid-row:3;color:#a6b7c1;font:500 12px/1.4 M;overflow-wrap:anywhere}
-.cleanWatch .watchMetaGrid .homeActionMenu{grid-column:3;grid-row:1/3;margin:0;align-self:start;justify-self:end}
-.cleanWatch .watchMetaGrid .postSafetyLink{display:block;padding:8px 7px;color:#bac9d2;font:600 12px/1.4 M;border-top:1px solid #3a4851;text-decoration:none;min-height:38px}
-.cleanWatch .watchMetaGrid .postSafetyLink:hover{color:var(--lime)}
-.cleanWatch .watchTextArea:empty{display:none}
-.cleanWatch .postComments .threadToggle{font:650 14px M}
+/* Video-first watch page: one continuous reading/viewing flow. */
+.cleanWatch main.watchPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,355px);grid-template-areas:"primary related";gap:26px;width:min(100%,1450px);max-width:none;padding:20px 24px 80px;margin:auto;align-items:start}
+.cleanWatch .watchPrimary{grid-area:primary;min-width:0;display:grid;gap:16px}
+.cleanWatch .watchBody{background:none;border:0;border-radius:0;padding:0;min-width:0;grid-area:auto}
+.cleanWatch .watchBody .media,.cleanWatch .watchBody .media iframe{background:#050709;border-radius:12px;width:100%}
+.cleanWatch .watchBody .media.portrait{width:min(100%,43svh);max-width:420px;margin-inline:auto}
+.cleanWatch .watchMetaGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;padding:12px 0 0}
+.cleanWatch .watchMetaGrid h1{font:780 clamp(20px,2vw,25px)/1.25 M;letter-spacing:-.025em;overflow-wrap:anywhere;margin:0}
+.cleanWatch .watchMetaLine{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:#9daab4;font:500 12px/1.4 M;min-width:0}
+.cleanWatch .watchMetaLine .audience{margin:0;font:inherit;color:inherit;gap:6px}
+.cleanWatch .watchMetaLine .audience:before{display:none}
+.cleanWatch .watchGame{overflow-wrap:anywhere;color:inherit}
+.cleanWatch .watchGame:before{content:"·";margin-right:8px;color:#72808b}
+.cleanWatch .watchCreatorRow{display:flex;align-items:center;gap:10px;margin:10px 0 3px;min-width:0}
+.cleanWatch .watchAvatarLink{flex:none;display:block;text-decoration:none}
+.cleanWatch .watchAvatarLink .avatar,.cleanWatch .suggestionAvatar .avatar{width:40px;height:40px;font:800 13px M}
+.cleanWatch .watchIdentity{display:grid;gap:3px;min-width:0;flex:1}
+.cleanWatch .watchChannelLink{font:720 15px/1.3 M;color:#f0f4f5;overflow-wrap:anywhere}
+.cleanWatch .watchIdentity .subscriberBadge{font:500 11px/1.3 M;margin:0}
+.cleanWatch .watchCreatorRow .follow{min-height:36px;border:0;background:#f1f3ee;color:#101417;font:750 13px M;padding:7px 17px}
+.cleanWatch .watchCreatorRow .follow[aria-pressed=true]{background:#29363a;color:#dce6dc}
+.cleanWatch .watchActionRow{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;margin:2px 0 4px}
+.cleanWatch .watchActionRow>button,.cleanWatch .watchActionRow .homeActionMenu summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:8px 13px;border-radius:999px;background:#22282e;color:#e8edf0;font:650 13px M;white-space:nowrap}
+.cleanWatch .watchActionRow>button svg{width:17px;height:17px}
+.cleanWatch .watchActionRow>button[aria-pressed=true],.cleanWatch .watchActionRow>button:hover{color:var(--lime);background:#2e3830}
+.cleanWatch .watchActionRow .homeActionMenu{margin:0}
+.cleanWatch .watchActionRow .homeActionMenu summary{width:37px;height:37px;padding:0}
+.cleanWatch .watchActionRow .homeActionMenu summary span{font-size:23px}
+.cleanWatch .watchActionRow .postSafetyLink{display:block;padding:10px 7px;color:#bac9d2;font:600 12px/1.4 M;border-top:1px solid #3a4851;min-height:38px}
+.cleanWatch .watchActionRow .postSafetyLink:hover{color:var(--lime)}
+.cleanWatch .watchTextArea{min-width:0}
+.cleanWatch #videoDetails{background:#1b2228;border:0;margin:8px 0 0;padding:10px 13px;border-radius:10px;font:500 13px/1.5 M}
+.cleanWatch .videoText:not(.expanded){-webkit-line-clamp:1}
+.cleanWatch #videoDetails button{font-size:12px;min-height:30px}
+.cleanWatch .videoTags{display:none}
+.cleanWatch #videoDetails:has(.videoText.expanded) .videoTags,.cleanWatch #videoDetails:not(:has(.videoText)) .videoTags,.cleanWatch #videoDetails:has(#editDetails) .videoTags{display:flex}
+.cleanWatch .videoTags span{font-size:11px;padding:3px 7px}
+.cleanWatch .articleText{margin:16px 0 4px;font:450 17px/1.7 M}
+.cleanWatch .postComments{grid-area:auto;min-width:0;margin:0;background:#1b2228;border:0;border-radius:12px;padding:0 13px 10px}
+.cleanWatch .postComments .discussion{border:0}
+.cleanWatch .related{background:none;border:0;border-radius:0;padding:0;min-width:0}
+.cleanWatch .relatedHead{margin:0 0 12px}
+.cleanWatch .relatedHead h2{font:750 17px M}
+.cleanWatch .relatedHead a{font:650 12px M;color:#a6b4bd}
+.cleanWatch .suggestion{grid-template-columns:44% minmax(0,1fr);border:0;gap:10px;padding:0;margin:0 0 14px}
+.cleanWatch .suggestion strong{font:720 13px/1.35 M;margin:1px 0 5px}
+.cleanWatch .suggestion .audience{margin:3px 0}
+.cleanWatch .suggestionAvatar{display:none}
+.cleanWatch .suggestionText{min-width:0}
+.cleanWatch .showRelated{background:#22282e;border:0;border-radius:22px;min-height:40px}
+.cleanWatch .lookup[hidden]{display:none}
+@media(min-width:1200px){
+ .cleanWatch .watchMetaGrid{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ .cleanWatch .watchMetaGrid h1,.cleanWatch .watchMetaLine{grid-column:1/-1}
+ .cleanWatch .watchActionRow{justify-content:flex-end;align-self:center;margin:10px 0 3px}
+}
+@media(max-width:930px){
+ .cleanWatch main.watchPage{display:flex;flex-direction:column;width:min(100%,820px);gap:22px;align-items:stretch}
+ .cleanWatch .related .suggestion{grid-template-columns:100%;gap:9px;margin:0 0 24px}
+ .cleanWatch .suggestionMeta{display:flex;gap:10px;align-items:start}
+ .cleanWatch .suggestionAvatar{display:block;flex:none}
+ .cleanWatch .suggestionAvatar .avatar{width:34px;height:34px;font-size:11px}
+ .cleanWatch .suggestion strong{font-size:16px;line-height:1.3}
+ .cleanWatch .suggestionText{flex:1}
+}
 @media(max-width:760px){
- .cleanWatch main.watchPage{width:100%;max-width:none;padding:4px 0 24px;gap:10px}
- .cleanWatch .postTop{margin:0 12px}
- .cleanWatch .watchBody{padding:0;border-width:1px 0;border-radius:0}
- .cleanWatch .watchBody .media:not(.portrait),.cleanWatch .watchBody .media:not(.portrait) iframe{width:100%;border-radius:0}
- .cleanWatch .watchBody .media.portrait{width:min(100%,43svh);max-width:100%}
+ .cleanWatch main.watchPage{width:100%;max-width:none;padding:0 0 calc(86px + env(safe-area-inset-bottom));gap:20px}
+ .cleanWatch .watchPrimary{gap:12px}
+ .cleanWatch .watchBody .media:not(.portrait),.cleanWatch .watchBody .media:not(.portrait) iframe{border-radius:0;width:100%}
+ .cleanWatch .watchBody .media.portrait{width:min(100%,43svh);max-width:100%;border-radius:0}
  .cleanWatch .watchBody .articleKicker{padding:14px 14px 0;margin:0}
- .cleanWatch .watchMetaGrid{padding:12px 14px;grid-template-columns:auto minmax(0,1fr) 34px;gap:3px 9px}
+ .cleanWatch .watchMetaGrid{padding:12px 14px 0;gap:5px}
+ .cleanWatch .watchMetaGrid h1{font-size:20px}
+ .cleanWatch .watchCreatorRow{margin:8px 0 4px}
  .cleanWatch .watchAvatarLink .avatar{width:36px;height:36px;font-size:12px}
- .cleanWatch .watchMetaGrid h1{font-size:21px}
- .cleanWatch .watchChannelLink{font-size:12px}
- .cleanWatch .watchIdentity .audience,.cleanWatch .watchGame{font-size:11px}
+ .cleanWatch .watchActionRow{gap:6px;flex-wrap:nowrap}
+ .cleanWatch .watchActionRow>button{font-size:12px;min-height:36px;padding:7px 10px;gap:4px}
+ .cleanWatch .watchActionRow>button svg{width:16px;height:16px}
  .cleanWatch .watchTextArea{padding:0 14px}
- .cleanWatch .postSections{margin:0 14px}
- .cleanWatch .postComments,.cleanWatch .related{margin-inline:12px}
+ .cleanWatch .postComments{margin-inline:14px}
+ .cleanWatch .relatedHead,.cleanWatch .related .lookup{padding-inline:14px}
+ .cleanWatch .related .suggestion .thumb{border-radius:0}
+ .cleanWatch .related .relatedArticle{aspect-ratio:auto;min-height:110px;margin:0 14px;border-radius:10px}
+ .cleanWatch .suggestionMeta{padding:0 14px}
+ .cleanWatch .showRelated{width:calc(100% - 28px);margin-inline:14px}
+}
+@media(max-width:340px){
+ .cleanWatch .watchActionRow{gap:4px}
+ .cleanWatch .watchActionRow>button{padding:7px 7px;font-size:11px}
+ .cleanWatch .watchActionRow>button svg{width:14px;height:14px}
 }
