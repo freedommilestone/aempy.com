@@ -51,6 +51,32 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
  return <div className="hubEmpty"><strong>{title}</strong><p>{description}</p><a className="hubSecondary" href={href}>{cta} →</a></div>
 }
 
+// The first paint is the same app workspace, not the sign-in card. No
+// cached identity, private history, or account counters are rendered here.
+export function AccountLoading({status,onRetry,onSignOut}:{status:string;onRetry?:()=>void;onSignOut?:()=>void}){
+ return <div className="accountHub hubLoading" aria-busy={!onRetry}>
+  <header className="hubHeader"><div className="hubHeaderInner">
+   <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
+   <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
+   <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
+   <a className="hubNoticeBell" href="/notifications" aria-label="Notifications"><Glyph name="bell"/></a><span className="hubHeaderAccount hubSkeleton" aria-hidden="true"/>
+  </div></header>
+  <div className="hubFrame">
+   <section className="hubHero" aria-label="Loading account profile"><div className="hubIdentity"><span className="hubAvatar hubSkeleton" aria-hidden="true"/><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>Account</h1><span className="hubSkeleton hubSkeletonHandle" aria-hidden="true"/></div></div></section>
+   <div className="hubWorkspace">
+    <aside className="hubSidebar" aria-hidden="true"><div className="hubNav hubLoadingTabs">{(Object.keys(sectionLabels) as Tab[]).map(key=><span key={key}><Glyph name={key}/>{sectionLabels[key]}</span>)}</div></aside>
+    <div className="hubContent"><section className="hubWelcome"><div><p className="hubEyebrow">YOUR COLLECTION</p><h2 aria-hidden="true">Your gaming library</h2><p role="status">{status}</p></div><a className="hubPrimary" href="/discover">Discover <Glyph name="arrow"/></a></section>
+     {onRetry?<div className="hubPanel"><button type="button" className="hubPrimary" onClick={onRetry}>Try again</button>{onSignOut&&<button type="button" className="hubSecondary" onClick={onSignOut}>Sign out</button>}</div>:<>
+      <div className="hubLibraryGrid hubLoadingGrid" aria-hidden="true">{(Object.keys(libraryLabels) as LibraryTab[]).map(key=><div key={key}><Glyph name={key}/><span className="hubSkeleton"/><small>{libraryLabels[key]}</small></div>)}</div>
+      <div className="hubPanel hubLoadingRows" aria-hidden="true">{[1,2,3].map(n=><div key={n}><span className="hubSkeleton"/><span><i className="hubSkeleton"/><i className="hubSkeleton"/></span></div>)}</div>
+     </>}
+    </div>
+   </div>
+  </div>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/notifications"><Glyph name="bell"/><span>Notifications</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
+ </div>
+}
+
 export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const [tab,setTab]=useState<Tab>('viewer')
  const unread=useNotificationUnread({userId:user.id,getToken})
@@ -132,15 +158,16 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    setPlayer(name);setDraftChannel(old=>old||name)
    const token=await tokenRef.current()
    if(!token)throw Error('Refresh your sign-in to load account activity.')
+   // Let the library and individual metrics appear as soon as their
+   // responses are available; slow creator statistics no longer block saves.
+   const assign=<K extends keyof Data>(key:K,value:Data[K])=>{if(!controller.signal.aborted)setData(old=>({...old,[key]:value}))}
    const results=await Promise.allSettled([
-    request('/videos?catalog=1',token),
-    request('/timeline',token,{action:'read'}),
-    request('/subscriptions',token,{action:'read',accountOverview:true,profileChannel:name}),
-    request('/viewers',token),
+    request('/videos?catalog=1',token).then(value=>assign('posts',Array.isArray(value)?value:null)),
+    request('/timeline',token,{action:'read'}).then(value=>assign('timeline',value)),
+    request('/subscriptions',token,{action:'read',accountOverview:true,profileChannel:name}).then(value=>assign('channels',Array.isArray(value?.channels)?value.channels:null)),
+    request('/viewers',token).then(value=>assign('views',value)),
    ])
    if(controller.signal.aborted)return
-   const value=(index:number)=>{const r=results[index];return r.status==='fulfilled'?r.value:null}
-   setData({posts:Array.isArray(value(0))?value(0):null,timeline:value(1),channels:Array.isArray(value(2)?.channels)?value(2).channels:null,views:value(3)})
    if(results.some(r=>r.status==='rejected'))setStatus('Some data could not be loaded. Missing counters are shown as unavailable.')
   }
   load().catch(e=>{if(!controller.signal.aborted)setStatus(e.message||'Account data unavailable.')}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
@@ -166,13 +193,14 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const metrics=aggregate(creator,data.timeline?.totals??null,data.views)
  const currentShares=data.timeline?.shares||[]
  const repostsFor=(p:Post)=>new Set(currentShares.filter(s=>s.key===postKey(p)&&s.id===p.id).map(s=>s.player)).size
- const repostsReceived=data.timeline?creator.reduce((n,p)=>n+repostsFor(p),0):null
+ const creatorReady=!!data.posts&&!!data.channels
+ const repostsReceived=data.timeline&&creatorReady?creator.reduce((n,p)=>n+repostsFor(p),0):null
  const ownReposts=data.timeline?posts.filter(p=>currentShares.some(s=>s.player===data.timeline?.me&&s.key===postKey(p)&&s.id===p.id)):[]
  const publicCollectionHref=data.timeline&&/^[a-f0-9]{20}$/.test(data.timeline.me)&&ownReposts.length?'/collections/player/'+data.timeline.me:'/collections'
  const primary=managed.find(c=>c.channel===player)||managed[0]
  const channelExists=!!primary||creator.some(p=>(p.article||p.ai)&&p.channel===player)
  const list=library==='saved'?saved:library==='liked'?likes:library==='opened'?opened:watched
- const allCount=library==='saved'?(data.timeline?fmt(saved.length):'—'):library==='liked'?(data.timeline?fmt(likes.length):'—'):library==='opened'?fmt(opened.length):library==='watched'?fmt(watched.length):data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'
+ const allCount=library==='saved'?(data.timeline&&data.posts?fmt(saved.length):'—'):library==='liked'?(data.timeline&&data.posts?fmt(likes.length):'—'):library==='opened'?(data.posts?fmt(opened.length):'—'):library==='watched'?(data.posts?fmt(watched.length):'—'):data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'
  const name=player||'Your Aempy account'
  const complete=[{title:'Create your Aempy account',done:true},{title:'Publish your first account-owned post',done:creator.some(p=>p.mine&&(p.article||p.ai)),href:'/create?type=article'},{title:'Set up your channel bio and links',done:!!(primary?.profile?.bio||primary?.profile?.links?.length),href:primary?channelHref(primary.channel):undefined},{title:'Review paid-comment settings',done:false,href:creator[0]?postHref(creator[0]):undefined}]
  function clearHistory(){
@@ -180,7 +208,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   try{localStorage.removeItem('aempy-'+user.id+'-opened');localStorage.removeItem('aempy-'+user.id+'-watched')}catch{}
   setHistory(old=>({...old,opened:[],watched:[]}));setStatus('Viewing history cleared on this device.')
  }
- const libraryCounts:Record<LibraryTab,string>={saved:data.timeline?fmt(saved.length):'—',liked:data.timeline?fmt(likes.length):'—',opened:fmt(opened.length),watched:fmt(watched.length),following:data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'}
+ const libraryCounts:Record<LibraryTab,string>={saved:data.timeline&&data.posts?fmt(saved.length):'—',liked:data.timeline&&data.posts?fmt(likes.length):'—',opened:data.posts?fmt(opened.length):'—',watched:data.posts?fmt(watched.length):'—',following:data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'}
  const recent=opened.length?opened:watched
  const completed=complete.filter(step=>step.done).length
  return <div className="accountHub" id="hubTop">
@@ -212,7 +240,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     </aside>
     <div className="hubMainArea" aria-label={sectionLabels[tab]}>
      {status&&<div className="hubStatus" role="status">{status} <button type="button" onClick={()=>refresh(n=>n+1)}>Refresh</button></div>}
-     {loading&&<p className="hubMuted" role="status">Loading account activity…</p>}
+     {loading&&tab==='creator'&&!creatorReady&&<p className="hubMuted" role="status">Loading creator activity…</p>}
      {tab==='viewer'&&<div className="hubContent">
       <section className="hubWelcome"><div><p className="hubEyebrow">YOUR COLLECTION</p><h2>Your gaming library</h2><p>Return to your favorites, pick up where you left off, and find creators you follow.</p></div><a className="hubPrimary" href="/discover">Discover <Glyph name="arrow"/></a></section>
       <nav className="hubLibraryGrid" aria-label="Library filters">
@@ -226,7 +254,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
        {library==='following'?<div className="hubFollowing">{followed.length||data.timeline?.following.length?<>{followed.slice(0,limit).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>View channel <Glyph name="arrow"/></span></a>)}{(data.timeline?.following||[]).slice(0,limit).map(id=><a className="hubFollow" key={id} href={'/collections/player/'+encodeURIComponent(id)}><span className="hubMiniAvatar">P</span><strong>Player {id.slice(0,7)}</strong><span>View timeline <Glyph name="arrow"/></span></a>)}</>:<Empty title={data.channels?'No followed channels yet':'Following data unavailable'} description="Find creators and players you enjoy. Follow them to build your personal feed."/>}{followed.length>limit||(data.timeline?.following.length||0)>limit?<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>:null}</div>:
         list.length?<><div className="hubCards">{list.slice(0,limit).map(p=><PostCard key={p.id} post={p}/>)}</div>{list.length>limit&&<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>}</>:<Empty title={loading?'Loading your collection…':!data.timeline&&(library==='saved'||library==='liked')?'Activity unavailable':'Nothing here yet'} description={library==='saved'?'Save posts you want to return to.':library==='liked'?'Like posts to build a collection of favorites.':'Open or play gaming posts to start a history.'}/>}
        <p className="hubMuted hubCollectionNote">Likes and saves sync when signed in. Viewing history stays on this device.</p>
-       <div className="hubNote"><span>Public reposts: {data.timeline?fmt(ownReposts.length):'—'}. Your private saves are not shared.</span><a className="hubTextButton" href={publicCollectionHref}>{ownReposts.length?'View public collection':'Explore collections'} →</a></div>
+       <div className="hubNote"><span>Public reposts: {data.timeline&&data.posts?fmt(ownReposts.length):'—'}. Your private saves are not shared.</span><a className="hubTextButton" href={publicCollectionHref}>{ownReposts.length?'View public collection':'Explore collections'} →</a></div>
       </section>
       {library==='saved'&&!saved.length&&recent.length>0&&<section className="hubPanel"><div className="hubTitle"><div><h2>Recently viewed</h2><p>Find your way back to a post.</p></div><button className="hubTextButton" onClick={()=>chooseLibrary(opened.length?'opened':'watched')}>See history →</button></div><div className="hubCards">{recent.slice(0,4).map(p=><PostCard key={p.id} post={p}/>)}</div></section>}
      </div>}
@@ -235,13 +263,13 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       <nav className="hubJumpLinks" aria-label="Creator sections"><a href="#hubPerformance">Performance</a><a href="#hubMonetization">Monetization</a><a href="#hubChannelContent">Your content</a></nav>
       <section className="hubPanel hubChannel">
        <span className="hubAvatar hubChannelAvatar">{avatarNode(primary?.channel===player||!primary?identity.avatarUrl:undefined,identity.channelName||primary?.channel||'A')}</span>
-       <div className="hubChannelInfo"><p className="hubEyebrow">CHANNEL PROFILE</p><h2>{primary?.channel===player||!primary?identity.channelName||name:primary.channel}</h2><p>{primary?.profile?.bio||(!channelExists?'Publish your first account-owned article or AI entertainment video to establish your channel.':'Add a compelling bio to tell viewers why they should subscribe.')}</p><small>{primary?fmt(primary.count)+' Aempy subscribers':channelExists?'Channel exists · subscriber data unavailable':'Not published yet'}</small></div>
+       <div className="hubChannelInfo"><p className="hubEyebrow">CHANNEL PROFILE</p><h2>{primary?.channel===player||!primary?identity.channelName||name:primary.channel}</h2><p>{primary?.profile?.bio||(!creatorReady&&loading?'Loading your channel…':!channelExists?'Publish your first account-owned article or AI entertainment video to establish your channel.':'Add a compelling bio to tell viewers why they should subscribe.')}</p><small>{primary?fmt(primary.count)+' Aempy subscribers':channelExists?'Channel exists · subscriber data unavailable':loading&&!creatorReady?'Checking channel…':'Not published yet'}</small></div>
        <div className="hubChannelActions">{channelExists?<a className="hubSecondary" href={channelHref(primary?.channel||player)}>View / edit channel <Glyph name="arrow"/></a>:<a className="hubSecondary" href="/create?type=article">Create your channel post <Glyph name="arrow"/></a>}<a className="hubTextButton" href="/create?type=video">Share a video</a></div>
       </section>
       {managed.length>1&&<section className="hubPanel"><h2>Managed channels</h2><div className="hubFollowing">{managed.map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>{fmt(c.count)} subscribers →</span></a>)}</div></section>}
       <section className="hubPanel hubPerformance" id="hubPerformance">
        <div className="hubTitle"><div><h2>Channel performance</h2><p>Totals for your account-owned and verified managed content.</p></div></div>
-       <div className="hubStats">{([['Channel posts',data.posts?fmt(metrics.posts):'—','viewer'],['Video playbacks',data.posts?fmt(metrics.views):'—','watched'],['Likes received',data.posts?fmt(metrics.likes):'—','liked'],['Saves received',data.posts?fmt(metrics.saves):'—','saved'],['Reposts received',data.posts?fmt(repostsReceived):'—','following']] as [string,string,keyof typeof glyphs][]).map(([label,count,glyph])=><div className="hubStat" key={label}><Glyph name={glyph}/><strong>{count}</strong><span>{label}</span></div>)}</div>
+       <div className="hubStats">{([['Channel posts',creatorReady?fmt(metrics.posts):'—','viewer'],['Video playbacks',creatorReady?fmt(metrics.views):'—','watched'],['Likes received',creatorReady?fmt(metrics.likes):'—','liked'],['Saves received',creatorReady?fmt(metrics.saves):'—','saved'],['Reposts received',creatorReady?fmt(repostsReceived):'—','following']] as [string,string,keyof typeof glyphs][]).map(([label,count,glyph])=><div className="hubStat" key={label}><Glyph name={glyph}/><strong>{count}</strong><span>{label}</span></div>)}</div>
        <p className="hubMuted">Playbacks count distinct browsers per post, including automatic previews. Public reposts connect viewers to your original posts and help them discover your content. Article views, watch time and earnings are not available here.</p>
       </section>
       <div className="hubCreatorGrid" id="hubMonetization">

@@ -234,3 +234,21 @@
 .hubNoticeBell{display:grid;place-items:center;position:relative;flex:0 0 38px;width:38px;height:38px;color:#edf3f6;border:1px solid transparent;border-radius:50%}
 .hubNoticeBell:hover{background:#26343d;color:var(--hub-lime)}.hubNoticeBell svg{width:23px;height:23px}.hubNoticeBadge{position:absolute;right:0;top:0;min-width:16px;height:16px;padding:0 3px;display:grid;place-items:center;border:1px solid #10171b;background:#d5ff64;color:#111a0b;border-radius:12px;font:800 10px/1 system-ui,sans-serif}
 @media(max-width:760px){.hubNoticeBell{display:none}.accountHub .hubHeaderAccount{margin-left:auto}.accountHub .hubBottomNav a{color:#b4c0ca}.accountHub .hubBottomNav a[aria-current=page]{color:var(--hub-lime)}}
+
+/* Account startup uses the same layout and nav as the ready dashboard. */
+.hubLoading .hubSkeleton{display:block;background:#34423a!important;border-radius:9px;opacity:.75}
+.hubLoading .hubAvatar.hubSkeleton,.hubLoading .hubHeaderAccount.hubSkeleton{border-radius:50%}
+.hubSkeletonHandle{width:110px;height:12px;margin-top:7px}
+.hubLoadingTabs{display:grid;gap:5px}
+.hubLoadingTabs>span{min-height:49px;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;background:#12191e;color:#bac5ce;font-size:13px}
+.hubLoadingGrid>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;background:var(--hub-surface);border:1px solid var(--hub-edge);border-radius:12px;padding:13px 12px;min-height:82px}
+.hubLoadingGrid>div>.hubSkeleton{width:30px;height:20px}
+.hubLoadingGrid>div>small{grid-column:1/-1;font-size:11px}
+.hubLoadingRows{display:grid;gap:12px}
+.hubLoadingRows>div{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.hubLoadingRows>div>.hubSkeleton{height:56px}
+.hubLoadingRows>div>span:last-child{display:grid;gap:10px}
+.hubLoadingRows i{height:12px;width:min(100%,230px)}.hubLoadingRows i:last-child{width:min(60%,140px)}
+.hubLoading .hubPanel>.hubSecondary{margin-left:10px}
+@media(max-width:760px){.hubLoadingTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.hubLoadingTabs>span{justify-content:center;text-align:center;padding:8px 3px;font-size:11px;line-height:1.2;min-height:44px}.hubLoadingTabs>span svg{width:16px;height:16px}.hubLoadingGrid>div{grid-column:span 2}.hubLoadingGrid>div:nth-last-child(-n+2){grid-column:span 3}.hubLoading .hubFrame{padding-bottom:90px}}
+@media(max-width:350px){.hubLoadingGrid>div,.hubLoadingGrid>div:nth-last-child(-n+2){grid-column:auto}.hubLoadingGrid>div:last-child{grid-column:1/-1}.hubLoadingTabs>span svg{display:none}}

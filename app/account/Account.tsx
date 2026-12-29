@@ -2,7 +2,7 @@
 
 import { createClient, isAuthSessionMissingError, type AuthError, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
-import AccountHub from './AccountHub'
+import AccountHub, {AccountLoading} from './AccountHub'
 import Onboarding from './Onboarding'
 import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
@@ -48,16 +48,35 @@ export default function Account() {
   const [editingInterests,setEditingInterests]=useState(false)
   const activePreferences=preferenceRecord?.userId===user?.id?preferenceRecord?.value:undefined
   const getToken=async()=>((await auth?.getSession())?.data.session?.access_token??null)
+  async function preferenceRequest(token:string,signal?:AbortSignal):Promise<Preferences>{
+    const r=await fetch('/preferences?status=1',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal})
+    if(!r.ok)throw Error('Preferences unavailable.')
+    const data=await r.json()
+    const value=data.preferences
+    if(!value||!Array.isArray(value.topics)||!Array.isArray(value.games)||typeof value.completed!=='boolean')throw Error('Preferences unavailable.')
+    return value
+  }
+  // Every endpoint verifies the same bearer independently. Start them together
+  // instead of waiting for one network round trip before launching the next.
+  function accountSnapshot(token:string,signal:AbortSignal){
+    return Promise.allSettled([ageRequest(undefined,signal,token),profileRequest(undefined,undefined,signal,token),preferenceRequest(token,signal)] as const)
+  }
+  function applySnapshot(userId:string,results:Awaited<ReturnType<typeof accountSnapshot>>){
+    const [age,profile,preferences]=results
+    if(age.status==='fulfilled')setAgeRecord({userId,status:age.value})
+    if(age.status==='fulfilled'&&['adult','teen'].includes(age.value)){
+      if(profile.status==='fulfilled')setRecord({userId,profile:profile.value})
+      if(profile.status==='fulfilled'&&profile.value&&preferences.status==='fulfilled')setPreferenceRecord({userId,value:preferences.value})
+    }
+  }
   useEffect(()=>{
     if(mode!=='profile'||!user||!activeProfile||!['teen','adult'].includes(activeAge||'')||busy||preferenceRecord?.userId===user.id)return
     const controller=new AbortController()
     async function load(){
       const token=await getToken()
       if(!token)throw Error()
-      const r=await fetch('/preferences?status=1',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
-      if(!r.ok)throw Error()
-      const result=await r.json()
-      if(!controller.signal.aborted)setPreferenceRecord({userId:user!.id,value:result.preferences})
+      const value=await preferenceRequest(token,controller.signal)
+      if(!controller.signal.aborted)setPreferenceRecord({userId:user!.id,value})
     }
     load().catch(()=>{if(!controller.signal.aborted)setPreferenceRecord({userId:user.id,value:{topics:[],games:[],completed:true}})})
     return()=>controller.abort()
@@ -71,8 +90,8 @@ export default function Account() {
     if(!dest){location.replace('/');return}
   }
 
-  async function ageRequest(date?:string,signal?:AbortSignal){
-    const token=(await auth?.getSession())?.data.session?.access_token
+  async function ageRequest(date?:string,signal?:AbortSignal,bearer?:string){
+    const token=bearer??(await auth?.getSession())?.data.session?.access_token
     if(!token)throw Error('Sign in again.')
     const r=await fetch('/age',{method:date?'POST':'GET',headers:{Authorization:'Bearer '+token,...(date?{'Content-Type':'application/json'}:{})},body:date?JSON.stringify({birthDate:date}):undefined,signal,cache:'no-store'})
     const data=await r.json()
@@ -108,8 +127,8 @@ export default function Account() {
     setAgeScreen('passed')
   }
 
-  async function profileRequest(action?:'claim'|'display'|'edit',fields?:Record<string,string|null>,signal?:AbortSignal) {
-    const token=(await auth?.getSession())?.data.session?.access_token
+  async function profileRequest(action?:'claim'|'display'|'edit',fields?:Record<string,string|null>,signal?:AbortSignal,bearer?:string) {
+    const token=bearer??(await auth?.getSession())?.data.session?.access_token
     if(!token)throw Error('Sign in again to manage your profile.')
     const response=await fetch('/profiles',{method:action?'POST':'GET',headers:{Authorization:'Bearer '+token,...(action?{'Content-Type':'application/json'}:{})},body:action?JSON.stringify({action,...fields}):undefined,signal,cache:'no-store'})
     const data=await response.json()
@@ -156,6 +175,7 @@ export default function Account() {
     const params = new URLSearchParams(location.search)
     setSponsoring(params.get('next') === 'sponsor');setEditingInterests(params.get('interests')==='1')
     let cancelled=false,checking=true
+    let snapshotController:AbortController|undefined
     function remember(signedIn:boolean){
       try{if(signedIn)localStorage.setItem('aempy-member','1');else localStorage.removeItem('aempy-member')}catch{}
     }
@@ -166,7 +186,7 @@ export default function Account() {
     const { data } = client.onAuthStateChange((event, session) => {
       if(cancelled)return
       if(event==='SIGNED_OUT'){
-        clearAccount();fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{})
+        snapshotController?.abort();clearAccount();fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{})
         if(!checking)go('login')
         return
       }
@@ -175,7 +195,7 @@ export default function Account() {
       if(checking||event==='INITIAL_SESSION')return
       if(session){
         setUser(session.user);remember(true)
-        if(event==='TOKEN_REFRESHED'||event==='SIGNED_IN')fetch('/age',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'}).catch(()=>{})
+        if(event==='TOKEN_REFRESHED')fetch('/age',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'}).catch(()=>{})
         if(event==='SIGNED_IN')setMode(old=>old==='change'?old:'profile')
       }
     })
@@ -208,16 +228,29 @@ export default function Account() {
         throw sessionError
       }
       if(!stored.session){signedOut(linkError?'This link could not be verified. Open it in the browser where you requested it or request a new link.':'');return}
-      let verified=await client.getUser()
+      function snapshot(token:string){
+        snapshotController?.abort()
+        const controller=new AbortController();snapshotController=controller
+        const timeout=setTimeout(()=>controller.abort(),8000)
+        return accountSnapshot(token,controller.signal).finally(()=>clearTimeout(timeout))
+      }
+      let token=stored.session.access_token
+      let pending=params.has('reset')?null:snapshot(token)
+      let verified=await client.getUser(token)
       // Recover an expired/rejected access token once using the SDK's
       // refresh-token handling. Never bypass server-side identity checks.
       if(verified.error&&invalidSession(verified.error)&&!isAuthSessionMissingError(verified.error)){
+        snapshotController?.abort()
+        if(pending)await pending
         const refreshed=await client.refreshSession()
         if(refreshed.error){
           if(invalidSession(refreshed.error)){signedOut('Your session ended. Please sign in again.');return}
           throw refreshed.error
         }
-        verified=await client.getUser()
+        if(!refreshed.data.session){signedOut('Your session ended. Please sign in again.');return}
+        token=refreshed.data.session.access_token
+        pending=params.has('reset')?null:snapshot(token)
+        verified=await client.getUser(token)
       }
       if(cancelled)return
       if(verified.error){
@@ -225,6 +258,20 @@ export default function Account() {
         throw verified.error
       }
       if(!verified.data.user){signedOut();return}
+      // Only commit data after Auth has verified this exact token and user.
+      if(pending){
+        const results=await pending
+        if(cancelled)return
+        const current=await client.getSession()
+        if(cancelled)return
+        if(current.error){
+          if(invalidSession(current.error)){signedOut('Your session ended. Please sign in again.');return}
+          throw current.error
+        }
+        if(!current.data.session){signedOut();return}
+        if(current.data.session.user.id!==verified.data.user.id){retrySession(n=>n+1);return}
+        applySnapshot(verified.data.user.id,results)
+      }
       setUser(verified.data.user);remember(true)
       go(params.has('reset')&&!linkError?'change':'profile',linkError?'This link could not be verified. Your existing account is still signed in.':'')
       setBoot('ready')
@@ -232,10 +279,11 @@ export default function Account() {
     start().catch(()=>{
       if(!cancelled){setBoot('unavailable');setMessage('We couldn’t check your session right now. Your saved sign-in has not been cleared.')}
     }).finally(()=>{
+      snapshotController?.abort()
       checking=false
       if(!cancelled)setBusy(false)
     })
-    return()=>{cancelled=true;data.subscription.unsubscribe()}
+    return()=>{cancelled=true;snapshotController?.abort();data.subscription.unsubscribe()}
   }, [sessionAttempt])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -267,12 +315,17 @@ export default function Account() {
         const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search,data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate} } })
         if (error) throw Error(/database error saving new user/i.test(error.message)?'Could not register with that username. It may be taken; choose another and try again.':error.message)
         setBirthDate('')
-        if (data.session) go('profile')
+        if (data.session) {
+          setUser(data.user);go('profile')
+          const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000)
+          try{applySnapshot(data.session.user.id,await accountSnapshot(data.session.access_token,controller.signal))}finally{clearTimeout(timeout)}
+        }
         else go('login','Check your email for a confirmation link. Open it in this browser, then sign in.')
       } else {
-        const { error } = await auth.signInWithPassword(credentials)
+        const { data, error } = await auth.signInWithPassword(credentials)
         if (error) throw error
-        go('profile')
+        setUser(data.user);go('profile')
+        if(data.session){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);try{applySnapshot(data.session.user.id,await accountSnapshot(data.session.access_token,controller.signal))}finally{clearTimeout(timeout)}}
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Please try again.')
@@ -325,7 +378,8 @@ export default function Account() {
   </>
 
   const birthdayField=<label>Date of birth<input type="date" name="birthDate" autoComplete="bday" max={new Date().toISOString().slice(0,10)} required value={birthDate} onChange={e=>setBirthDate(e.target.value)}/></label>
-  if(boot!=='ready')return <div className="authSessionStatus" aria-busy={boot==='checking'}><h1>Your account</h1><p role="status">{boot==='checking'?'Checking your session…':message}</p>{boot==='unavailable'&&<button type="button" onClick={()=>{setBoot('checking');retrySession(n=>n+1)}}>Try again</button>}<a href="/">Back to Home</a></div>
+  if(boot!=='ready')return <AccountLoading status={boot==='checking'?'Checking your session…':message} onRetry={boot==='unavailable'?()=>{setBoot('checking');retrySession(n=>n+1)}:undefined}/>
+
   if(mode==='signup'&&ageScreen!=='passed')return <form method="post" onSubmit={screenSignup}>
     <h1>{ageScreen==='ineligible'?'Account unavailable':'Before you create an account'}</h1>
     {ageScreen==='ineligible'?<p>An Aempy account cannot be created for the date of birth provided. You can browse available content or contact <a href="/help">Help &amp; Safety</a>.</p>:<><p>Enter your date of birth so we can show content and features appropriate for you. Your birthday is private and never appears on your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Continue</button></>}
@@ -334,15 +388,15 @@ export default function Account() {
   if(mode==='profile'&&user) {
     if(activeAge==='ineligible')return <form onSubmit={e=>e.preventDefault()}><h1>Account unavailable</h1><p>Contact <a href="/help">Help &amp; Safety</a> for assistance.</p><button type="button" onClick={signOut}>Sign out</button></form>
     if(activeAge==='required')return <form onSubmit={completeAge}><h1>Confirm your date of birth</h1><p>We need your birthday to personalize content safely. This is private and cannot be changed in your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Save and continue</button><button type="button" onClick={signOut}>Sign out</button></form>
-    if(!activeAge)return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{ageError||'Checking content preferences…'}</p>{ageError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>
-    if(activeProfile&&!activePreferences)return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">Loading your content preferences…</p><button type="button" onClick={signOut}>Sign out</button></form>
+    if(!activeAge)return <AccountLoading status={ageError||'Checking content preferences…'} onRetry={ageError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
+    if(activeProfile&&!activePreferences)return <AccountLoading status='Loading your content preferences…' onSignOut={signOut}/>
     if(activeProfile&&(!activePreferences?.completed||editingInterests))return <Onboarding key={user.id} getToken={getToken} editing={editingInterests} onComplete={finishInterests}/>
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
       <AccountHub key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={getToken} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
     </>
     if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
-    return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{profileError||'Loading your Aempy profile…'}</p>{profileError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>
+    return <AccountLoading status={profileError||'Loading your Aempy profile…'} onRetry={profileError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
   }
 
   return <form key={mode} onSubmit={submit} method="post">
