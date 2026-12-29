@@ -861,6 +861,48 @@ function reset(next='all'){
  selected='All'
  render()
 }
+// Horizontal touch navigation belongs only to Home. Keep the browser's
+// vertical scroll, pinch zoom, edge navigation and embedded player gestures.
+function setupHomeSwipe(){
+ if(!cleanHome)return
+ const surface=document.querySelector('.stream')
+ const tabs=[...homeTabs]
+ let gesture=null,suppressClickUntil=0
+ const blocked=()=>document.fullscreenElement||document.querySelector('dialog[open],.threadBody,.postMore[open],header nav.open')||window.getSelection()?.type==='Range'
+ const excluded='input,textarea,select,summary,iframe,video,audio,[contenteditable],.homeLookup,.discussion,.postMore,.homeMineAction'
+ document.addEventListener('pointerdown',e=>{
+  // A new touch or mouse click must never inherit an earlier swipe.
+  suppressClickUntil=0
+  if(gesture){gesture=null;return}
+  if(e.pointerType!=='touch'||!e.isPrimary||!surface.contains(e.target)||!homeTabs.has(source)||blocked())return
+  if(e.clientX<24||e.clientX>innerWidth-24||e.target.closest(excluded)||(e.target.closest('button')&&!e.target.closest('#sections')))return
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,source,vertical:false}
+ },{passive:true,capture:true})
+ document.addEventListener('pointermove',e=>{
+  if(gesture?.id!==e.pointerId)return
+  const x=Math.abs(e.clientX-gesture.x),y=Math.abs(e.clientY-gesture.y)
+  if(y>18&&y>x)gesture.vertical=true
+ },{passive:true,capture:true})
+ document.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId)gesture=null},{passive:true,capture:true})
+ document.addEventListener('pointerup',e=>{
+  if(gesture?.id!==e.pointerId)return
+  const start=gesture;gesture=null
+  if(start.vertical||source!==start.source||blocked())return
+  const dx=e.clientX-start.x,dy=e.clientY-start.y
+  if(Math.abs(dx)<Math.max(65,Math.min(100,innerWidth*.2))||Math.abs(dx)<Math.abs(dy)*1.6)return
+  // A deliberate swipe starting on a link or feed button must not click it.
+  suppressClickUntil=performance.now()+400
+  const next=tabs[tabs.indexOf(source)+(dx<0?1:-1)]
+  if(!next)return
+  reset(next)
+  window.scrollTo(0,0)
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('videos').animate([{opacity:.55,transform:'translateX('+(dx<0?16:-16)+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:150,easing:'ease-out'})
+ },{passive:true,capture:true})
+ document.addEventListener('click',e=>{
+  if(e.detail&&performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();suppressClickUntil=0}
+ },true)
+}
+setupHomeSwipe()
 const formatField=short=>`<label>Video format<select name="format">
  <option value="wide">Video (16:9)</option>
  <option value="short" ${short?'selected':''}>Short (9:16)</option>

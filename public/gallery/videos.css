@@ -880,3 +880,6 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .cleanHome .homeMineManage{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0 2px;padding:7px 0 0;border-top:1px solid #29353c;font:550 11px/1.4 M;color:#a8b9c5}
 .cleanHome .homeMineManage span{color:inherit}
 .cleanHome .homeMineManage a{font:700 12px M;color:var(--lime);text-decoration:none;padding:5px 0}
+
+/* Allow a horizontal feed swipe without disabling normal vertical scrolling or zoom. */
+.cleanHome .stream{touch-action:pan-y pinch-zoom}

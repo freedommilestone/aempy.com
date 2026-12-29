@@ -20,15 +20,26 @@ def bind(page,guest=False):
   session={'user':{'id':'test-member'},'access_token':'mock-token','expires_at':int(time.time())+3600}
   page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")")
   set_audience(page,BASE,'adult','mock-token')
+def swipe(cdp,x,y,dx,dy,steps=8):
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':0}]})
+ for i in range(1,steps+1) if dx or dy else []:
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+dx*i/steps,'y':y+dy*i/steps,'id':0}]})
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+def touch_on(page,cdp,locator,dx,dy):
+ box=locator.bounding_box()
+ assert box,locator
+ x=max(30,min(360,box['x']+box['width']/2))
+ y=box['y']+box['height']/2
+ swipe(cdp,x,y,dx,dy)
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
- guest=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ guest=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce',has_touch=True,is_mobile=True)
  bind(guest,True)
  guest.goto(BASE+'/?feed=mine',wait_until='domcontentloaded')
  expect(guest.locator('.homeMineEmpty')).to_contain_text('Sign in to see and manage')
  expect(guest.locator('#videos .clip')).to_have_count(0)
  expect(guest.locator('.homeMineAction')).to_have_attribute('href','/account?returnTo=%2F%3Ffeed%3Dmine')
- page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce',has_touch=True,is_mobile=True)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)));bind(page)
  page.goto(BASE+'/',wait_until='domcontentloaded')
  expect(page.locator('#sections button')).to_have_text(['For you','Trending','Following','Your Posts'])
@@ -64,6 +75,44 @@ with sync_playwright() as p:
  page.get_by_role('button',name='For you',exact=True).click()
  expect(page).to_have_url(BASE+'/')
  expect(page.locator('#videos .clip')).to_have_count(15)
+ # Real touchscreen events: move through all tabs in both directions.
+ cdp=page.context.new_cdp_session(page)
+ def selected(name,path):
+  expect(page.locator('#sections button[aria-pressed=true]')).to_have_text(name)
+  expect(page).to_have_url(BASE+path)
+ def from_feed(dx,dy=0):
+  # A link/thumbnail can initiate a swipe without opening the post.
+  swipe(cdp,250 if dx<0 else 130,330,dx,dy)
+ from_feed(-150); selected('Trending','/?feed=trending')
+ from_feed(-150); selected('Following','/?feed=following')
+ from_feed(-150); selected('Your Posts','/?feed=mine')
+ from_feed(-150); selected('Your Posts','/?feed=mine') # End does not wrap.
+ from_feed(150); selected('Following','/?feed=following')
+ from_feed(150); selected('Trending','/?feed=trending')
+ from_feed(150); selected('For you','/')
+ from_feed(150); selected('For you','/') # Start does not wrap.
+ touch_on(page,cdp,page.get_by_role('button',name='Following',exact=True),-145,0)
+ selected('Trending','/?feed=trending')
+ touch_on(page,cdp,page.get_by_role('button',name='Trending',exact=True),145,0)
+ selected('For you','/')
+ from_feed(-35); selected('For you','/') # Short flick.
+ from_feed(-125,180); selected('For you','/') # Diagonal vertical intent.
+ page.evaluate('window.scrollTo(0,0)')
+ swipe(cdp,210,590,0,-310);selected('For you','/')
+ page.wait_for_function('scrollY>0')
+ # Let native inertial scrolling finish before issuing a new tap.
+ page.wait_for_timeout(1200)
+ page.evaluate('window.scrollTo(0,0)')
+ page.wait_for_timeout(150)
+ # A swipe beginning near the viewport edge is reserved for browser navigation.
+ swipe(cdp,10,330,180,0);selected('For you','/')
+ page.wait_for_timeout(700)
+ # Clicking after a swipe still changes tabs (and returning still preserves ownership).
+ touch_on(page,cdp,page.get_by_role('button',name='Your Posts',exact=True),0,0)
+ selected('Your Posts','/?feed=mine')
+ expect(page.locator('#videos .clip')).to_have_count(2)
+ touch_on(page,cdp,page.get_by_role('button',name='For you',exact=True),0,0)
+ selected('For you','/')
  assert not errors,errors
  browser.close()
- print('Home tabs browser passed: four tabs, organic trending, no paid placement, personalized For You, Following, ownership-only Your Posts, direct links, guest gate, search and narrow mobile layout.')
+ print('Home tabs browser passed: four tabs, organic trending, no paid placement, personalized For You, Following, ownership-only Your Posts, direct links, guest gate, search, real touch swipes, vertical scrolling and narrow mobile layout.')
