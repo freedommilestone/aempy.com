@@ -98,6 +98,8 @@ with sync_playwright() as p:
     from PIL import Image
     import io
     image=io.BytesIO();Image.new('RGB',(480,240),'#527961').save(image,format='PNG')
+    avatar=io.BytesIO();Image.new('RGB',(192,192),'#527961').save(avatar,format='JPEG')
+    page.route(BASE+'/profile-avatar/**',lambda route:route.fulfill(body=avatar.getvalue(),content_type='image/jpeg'))
     page.locator('#profilePicture').set_input_files({'name':'test.png','mimeType':'image/png','buffer':image.getvalue()})
     expect(page.locator('.hubPictureEditor img')).to_be_visible()
     page.get_by_role('button',name='Save profile',exact=True).click()
@@ -108,7 +110,10 @@ with sync_playwright() as p:
     for width in [320,390,768,1280]:
         page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(200)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,page.evaluate("[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.className,e.tagName,e.getBoundingClientRect().right])"))
-    page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-profile-editor-mobile.png',full_page=True)
+    page.set_viewport_size({'width':390,'height':844})
+    expect(page.locator('.hubBottomNav .mobileAccountAvatar img')).to_have_attribute('src',identity['profile']['avatarUrl'])
+    expect(page.locator('.hubBottomNav .mobileAccountAvatar img')).to_be_visible()
+    page.screenshot(path='/tmp/aempy-profile-editor-mobile.png',full_page=True)
     page.route(BASE+'/comments',constant({'owner':False,'studio':False,'enabled':False,'share':70,'price':100,'profile':identity['profile'],'entries':[{'name':'Real player','username':'real_player','profileId':'b'*64,'message':'Hi there!','created':1000,'ref':'fake'},{'name':'Legacy name','message':'Old reply','created':1000,'ref':'old'}]}))
     page.route('https://www.youtube.com/**',lambda route:route.abort())
     page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())

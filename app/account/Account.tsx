@@ -248,6 +248,7 @@ export default function Account() {
       const profile=await profileRequest('claim',value)
       if(!profile)throw Error('Profile was not saved. Try again.')
       setRecord({userId:user.id,profile})
+      try{localStorage.setItem('aempy-profile-revision',String(Date.now()))}catch{}
       setMessage('')
     }catch(error){setProfileError(error instanceof Error?error.message:'Could not save your profile.')}
     finally{setBusy(false)}
@@ -258,6 +259,7 @@ export default function Account() {
     const profile=await profileRequest('edit',value)
     if(!profile)throw Error('Profile was not saved.')
     setRecord({userId:user.id,profile})
+    try{localStorage.setItem('aempy-profile-revision',String(Date.now()))}catch{}
   }
 
   const identityFields=<>

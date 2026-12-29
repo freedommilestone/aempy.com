@@ -24,6 +24,7 @@ window.setupPostNavigation=(searchPosts)=>{
  mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/games">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/create">'+create+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+account+'<span>Account</span></a>'
  if(location.pathname==='/notifications')mobile.querySelector('a[href="/notifications"]').setAttribute('aria-current','page')
  document.body.append(mobile)
+ window.dispatchEvent(new Event('aempy-mobile-nav'))
 }
 
 /* Search lives directly under the sticky header, not in the content/related feed.

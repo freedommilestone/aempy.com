@@ -76,11 +76,12 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"Overflow at {width}"
     page.set_viewport_size({"width":390,"height":844})
     expect(page.locator(".hubBottomNav")).to_be_visible()
-    expect(page.locator(".hubBottomNav a[aria-current=page]")).to_have_text("Account")
+    expect(page.locator(".hubBottomNav a[aria-current=page]")).to_have_accessible_name("Account")
     expect(page.locator('.hubBottomNav a').nth(2)).to_have_text('Create')
     expect(page.locator('.hubBottomNav a').nth(3)).to_have_attribute('href','/notifications')
     expect(page.locator('.hubBottomNav .mobileNoticeBadge')).to_have_text('3')
     expect(page.locator('.hubNoticeBell')).to_be_hidden()
+    expect(page.locator('.hubBottomNav .mobileAccountInitial')).to_have_text('G')
     page.locator('.hubBottomNav a[href="/account"]').click()
     expect(page.locator('#mobileAccountDrawer')).to_be_visible()
     expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_be_visible()

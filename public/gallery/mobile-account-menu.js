@@ -1,9 +1,66 @@
 /* Mobile Account opens a right-side navigation drawer; the link remains a
    usable account-page fallback if modal dialogs are unavailable. */
 ;(()=>{
+ const authKey='sb-fyiygeejsylbthfcddgi-auth-token',revisionKey='aempy-profile-revision'
+ function session(){
+  try{
+   const s=JSON.parse(localStorage.getItem(authKey)||'null')
+   if(typeof s?.access_token==='string'&&s.user?.id&&Number.isFinite(s.expires_at)&&s.expires_at>Date.now()/1000)return s
+  }catch{}
+  return null
+ }
+ // Resolve only the current account using the existing private profiles API.
+ // Keep no account identity or photo URL in browser storage.
+ function profileIcon(trigger){
+  const icon=trigger.querySelector('svg')
+  if(!icon)return
+  const picture=document.createElement('span');picture.className='mobileAccountAvatar';picture.setAttribute('aria-hidden','true');picture.hidden=true
+  trigger.insertBefore(picture,icon)
+  let token=null,last=0,request=null,expiry
+  function reset(){
+   picture.hidden=true;picture.replaceChildren();icon.removeAttribute('hidden')
+  }
+  function show(profile){
+   if(typeof profile?.displayName!=='string'||!profile.displayName.trim()){reset();return}
+   const initial=document.createElement('span');initial.className='mobileAccountInitial';initial.textContent=Array.from(profile.displayName.trim())[0].toUpperCase()
+   picture.replaceChildren(initial);picture.hidden=false;icon.setAttribute('hidden','')
+   // Only allow Aempy's own public avatar route for the verified profile.
+   const match=typeof profile.avatarUrl==='string'?profile.avatarUrl.match(/^\/profile-avatar\/([a-f0-9]{64})\?v=\d{1,8}$/):null
+   if(match&&match[1]===profile.publicId){
+    const img=document.createElement('img');img.alt='';img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});img.src=profile.avatarUrl;picture.append(img)
+   }
+  }
+  async function refresh(force=false){
+   const s=session(),next=s?.access_token||null
+   if(next!==token){request?.abort();request=null;token=next;last=0;reset()}
+   clearTimeout(expiry)
+   if(!s){reset();return}
+   expiry=setTimeout(()=>refresh(true),Math.min(2147483647,Math.max(0,s.expires_at*1000-Date.now()+50)))
+   if(document.hidden||getComputedStyle(trigger.closest('nav')).display==='none'||request||!force&&Date.now()-last<120000)return
+   const controller=new AbortController();request=controller;last=Date.now()
+   const timeout=setTimeout(()=>controller.abort(),10000)
+   try{
+    const r=await fetch('/profiles',{headers:{Authorization:'Bearer '+next},cache:'no-store',signal:controller.signal})
+    if(request!==controller||session()?.access_token!==next)return
+    if(!r.ok){reset();return}
+    const data=await r.json()
+    if(request===controller&&session()?.access_token===next)show(data.profile)
+   }catch{if(request===controller&&session()?.access_token===next)reset()}
+   finally{clearTimeout(timeout);if(request===controller)request=null}
+  }
+  window.addEventListener('storage',e=>{if(e.key===revisionKey){request?.abort();request=null;last=0;refresh(true)}else if(e.key===authKey||e.key===null)refresh(true)})
+  window.addEventListener('pagehide',e=>{if(e.persisted){request?.abort();request=null;last=0;reset()}})
+  window.addEventListener('pageshow',e=>refresh(e.persisted===true))
+  window.addEventListener('resize',()=>refresh())
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+  refresh(true)
+ }
  function init(){
   const trigger=document.querySelector('.homeBottomNav a[href="/account"],.postBottomNav a[href="/account"]')
-  if(!trigger||typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return
+  if(!trigger||trigger.dataset.accountMenuReady)return
+  trigger.dataset.accountMenuReady='true'
+  profileIcon(trigger)
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return
   const drawer=document.createElement('dialog')
   drawer.id='mobileAccountDrawer';drawer.className='mobileAccountDrawer';drawer.setAttribute('aria-labelledby','mobileAccountTitle')
   const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
@@ -26,5 +83,7 @@
   drawer.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});window.dispatchEvent(new Event('aempy-account-drawer'))})
   window.addEventListener('pageshow',()=>{if(drawer.open)drawer.close()})
  }
+ // Post detail navigation can mount asynchronously, after DOMContentLoaded.
+ window.addEventListener('aempy-mobile-nav',init)
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
 })()
