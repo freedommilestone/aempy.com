@@ -68,22 +68,7 @@ function track(frame,id,events={}){
   }})
  })
 }
-const picks=[
- ['0d-U2QL2Qvc','Red Dead Redemption 2','Combat & open world free roam','DKGames','Gameplay','red'],
- ['E3Huy2cdih0','Elden Ring','Official gameplay reveal','BANDAI NAMCO Europe','Gameplay','ring'],
- ['FYH9n37B7Yw','Forza Horizon 5','Official announce trailer','Xbox','Trailers','car'],
- ['8X2kIfS6fb8','Cyberpunk 2077','Official E3 2018 trailer','Cyberpunk 2077','Trailers','cyber'],
- ['ot7uXNQskhs','Stardew Valley','Stardew Valley trailer','ConcernedApe','Trailers','farm'],
- ['UAO2urG23S4','Hollow Knight','Release trailer','Team Cherry','Trailers','knight'],
- ['gOE2BVRCUkM','God of War','Be a Warrior — gameplay trailer','PlayStation','Gameplay','god'],
- ['JldMvQMO_5U','Elden Ring','Gameplay preview','BANDAI NAMCO Europe','Gameplay','battle'],
- ['c80dVYcL69E','Counter-Strike 2','Official launch trailer','GameSpot','Trailers',730],
- ['-cSFPIwMEq4','Dota 2','Dota 2 Gamescom trailer','dota2','Trailers',570],
- ['fDLAFIhfFy4','PUBG','Steam Early Access launch trailer','PUBG: BATTLEGROUNDS','Trailers',578080]
-].map(([id,game,title,channel,category,art])=>({id,game,title,channel,category,
- // First inclusion on Aempy, independent of the YouTube upload date.
- created:Date.parse(typeof art==='number'?'2026-12-28T00:09:36-06:00':'2026-12-27T17:02:02-06:00'),
- art:typeof art==='number'?'/gallery/games/'+art+'.jpg':'/gallery/clips/'+art+'.webp'}))
+const picks=window.AEMPY_PICKS||[]
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
 const paths={
  boost:'M13 2L4 14h7l-1 8 10-13h-8z',
@@ -111,7 +96,7 @@ function memberHeaders(){
  return {'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}
 }
 const sets={}
-for(const name of ['videos','following','liked','watched','interests']){
+for(const name of ['videos','following','liked','watched','opened','interests']){
  sets[name]=new Set()
  try{sets[name]=new Set(JSON.parse(localStorage.getItem(storageKey(name))||'[]'))}catch{}
 }
@@ -234,7 +219,8 @@ function editInterests(){
  }
  $('clearHistory').onclick=e=>{
   sets.watched.clear()
-  try{localStorage.removeItem(storageKey('watched'))}catch{}
+  sets.opened.clear()
+  try{localStorage.removeItem(storageKey('watched'));localStorage.removeItem(storageKey('opened'))}catch{}
   e.target.textContent='Viewing history cleared'
   render()
  }
@@ -856,6 +842,7 @@ function watch(v){
   return
  }
  document.title=v.title+' | Aempy'
+ remember('opened',v.id)
  const more=videos().filter(other=>!other.article&&other.id!==v.id).sort((a,b)=>Number(b.channel===v.channel)-Number(a.channel===v.channel))
  main.innerHTML=`<div class="watchBody">
  ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
@@ -967,6 +954,10 @@ async function init(){
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{const v=find(btn.dataset.id);if(v){btn.nextElementSibling.outerHTML=reactionButton(v,"videos")+repostButton(v);btn.outerHTML=reactionButton(v,"liked")}})
+ if(location.pathname==='/'&&new URLSearchParams(location.search).get('share')==='video'&&window.memberToken()){
+  history.replaceState({},'','/')
+  share()
+ }
  if(location.pathname==='/'&&new URLSearchParams(location.search).get('write')==='article'&&window.memberToken()){
   history.replaceState({},'','/')
   writeArticle()

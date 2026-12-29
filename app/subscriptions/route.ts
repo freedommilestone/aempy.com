@@ -10,10 +10,9 @@ const path='community/subscriptions.json'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 const curated=['DKGames','BANDAI NAMCO Europe','Xbox','Cyberpunk 2077','ConcernedApe','Team Cherry','PlayStation','GameSpot','dota2','PUBG: BATTLEGROUNDS']
-async function known(){
+async function channelPosts(){
  const blob=await get('community/videos.json',{access:'private',useCache:false})
- const posts:{channel:string}[]=blob?.stream?await new Response(blob.stream).json():[]
- return new Set([...curated,...posts.map(p=>p.channel)])
+ return (blob?.stream?await new Response(blob.stream).json():[]) as {channel:string,owner?:string,article?:boolean,reports?:string[]}[]
 }
 async function identity(req:Request){
  const bearer=req.headers.get('authorization')
@@ -34,13 +33,21 @@ export async function POST(req:Request){
  const browser=user?'member:'+user:guest
  if(!user)jar.set('aempy_subscriber',guest,{httpOnly:true,secure:true,sameSite:'lax',path:'/subscriptions',maxAge:31536000})
  const legacy=action==='read'&&Array.isArray(input.legacy)?input.legacy.slice(0,2000):[]
- const channels=action!=='read'||legacy.length?await known():new Set<string>()
+ const memberOwner=user?'member:'+hash('aempy-player:user:'+user):''
+ const playerChannel=user?'Player '+memberOwner.slice(7,14):''
+ const checkOwn=!!user&&(input.accountOverview===true||input.profileChannel===playerChannel||name===playerChannel)
+ const posts=action!=='read'||legacy.length||checkOwn?await channelPosts():[]
+ const channels=new Set([...curated,...posts.map(p=>p.channel)])
+ // Only article authors may self-manage their generated channel. Never infer
+ // ownership of similarly named external channels or override assigned managers.
+ const sameName=checkOwn?posts.filter(p=>p.channel===playerChannel):[]
+ const selfChannel=sameName.some(p=>p.article&&p.owner===memberOwner&&(p.reports?.length??0)<3)&&sameName.every(p=>p.article&&p.owner===memberOwner)?playerChannel:''
  if(action!=='read'&&!channels.has(name))return reply(null,404)
  for(let attempt=0;attempt<5;attempt++){
   const blob=await get(path,{access:'private',useCache:false})
   const rows=new Map<string,Row>(blob?.stream?await new Response(blob.stream).json():[])
   let changed=false
-  const manages=(row:Row)=>!!user&&user===row.manager
+  const manages=(row:Row,channel:string)=>!!user&&(user===row.manager||(!row.manager&&channel===selfChannel))
   function follow(channel:string,on:boolean){
    const row=rows.get(channel)||{members:[],visible:false}
    const key=hash(browser+':'+channel)
@@ -53,9 +60,10 @@ export async function POST(req:Request){
   if(action!=='read'){
    const row=rows.get(name)||{members:[],visible:false}
    if(action==='profile'){
-    if(!manages(row)&&!(studio&&!row.manager))return reply(null,403)
+    if(!manages(row,name)&&!(studio&&!row.manager))return reply(null,403)
     const profile=parseProfile(value)
     if(!profile)return reply(null,400)
+    if(name===selfChannel&&!row.manager)row.manager=user
     row.profile=profile
     rows.set(name,row)
     changed=true
@@ -71,7 +79,7 @@ export async function POST(req:Request){
     if(typeof value!=='boolean')return reply(null,400)
     if(action==='follow')follow(name,value)
     else{
-     if(!manages(row)&&!(studio&&!row.manager))return reply(null,403)
+     if(!manages(row,name)&&!(studio&&!row.manager))return reply(null,403)
      row.visible=value
      rows.set(name,row)
      changed=true
@@ -84,11 +92,12 @@ export async function POST(req:Request){
     await put(path,JSON.stringify([...rows]),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
    }catch{await new Promise(resolve=>setTimeout(resolve,120*(attempt+1)));continue}
   }
+  if(selfChannel&&!rows.has(selfChannel))rows.set(selfChannel,{members:[],visible:false})
   return reply({studio,channels:[...rows].map(([channel,row])=>({
    channel,count:row.members.length,visible:row.visible,following:row.members.includes(hash(browser+':'+channel)),
    profile:channel===input.profileChannel?publicProfile(row.profile):undefined,
-   draft:channel===input.profileChannel&&(manages(row)||(studio&&!row.manager))?row.profile:undefined,
-   editable:manages(row)||(studio&&!row.manager),manager:studio?row.manager:undefined
+   draft:channel===input.profileChannel&&(manages(row,channel)||(studio&&!row.manager))?row.profile:undefined,
+   editable:manages(row,channel)||(studio&&!row.manager),managedByMe:manages(row,channel),manager:studio?row.manager:undefined
   }))})
  }
  return reply(null,503)

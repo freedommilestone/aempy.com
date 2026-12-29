@@ -2,6 +2,7 @@
 
 import { createClient, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
+import AccountHub from './AccountHub'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -44,6 +45,7 @@ export default function Account() {
   useEffect(() => {
     if (!auth) {
       setMessage('Account setup is still in progress.')
+      setBusy(false)
       return
     }
     const client = auth
@@ -72,7 +74,9 @@ export default function Account() {
     }
     start().catch(() => go('login','This link could not be verified. Open it in the browser where you requested it or request a new link.'))
       .finally(() => {
-        if (params.has('code') || params.has('error')) history.replaceState(null,'','/account')
+        if (params.has('code') || params.has('error')) {
+          const clean=new URL(location.href); for(const flag of ['code','error','error_code','error_description']) clean.searchParams.delete(flag); history.replaceState(null,'',clean.pathname+clean.search)
+        }
         setBusy(false)
       })
     return () => data.subscription.unsubscribe()
@@ -116,6 +120,23 @@ export default function Account() {
       setBusy(false)
     }
   }
+
+  async function signOut() {
+    if (!auth) return
+    setBusy(true)
+    try {
+      const { error }=await auth.signOut({scope:'local'})
+      if(error)throw error
+      setUser(null);setEmail('');go('login','Signed out on this device.')
+    } catch(error) {
+      go('profile',error instanceof Error?error.message:'Could not sign out.')
+    } finally {setBusy(false)}
+  }
+
+  if(mode==='profile'&&user&&!busy) return <>
+    {message&&<p role="status">{message}</p>}
+    <AccountHub key={user.id} user={user} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+  </>
 
   return <form key={mode} onSubmit={submit} method="post">
     <h1>{titles[mode]}</h1>
