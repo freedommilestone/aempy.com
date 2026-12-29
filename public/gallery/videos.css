@@ -819,3 +819,18 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanWatch .watchActionRow>button{padding:7px 7px;font-size:11px}
  .cleanWatch .watchActionRow>button svg{width:14px;height:14px}
 }
+
+/* Server-rendered public content shares the same surface as the hydrated feed. */
+.seoClip{min-width:0;margin:0 0 18px}
+.seoClip .seoThumb{display:block;border-radius:10px;overflow:hidden;background:#1b252b;aspect-ratio:16/9;color:var(--lime);text-decoration:none}
+.seoThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.seoThumb span{display:grid;place-items:center;height:100%;font:750 16px M}
+.seoClipText{padding:8px 0;color:#aab7c2;font:500 13px/1.4 M}
+.seoClipText strong{font:720 16px/1.3 M;color:#f1f4f5}
+.seoClipText a{overflow-wrap:anywhere}
+.seoWatch .seoDescription{font:500 14px/1.5 M;margin:8px 0;color:#aebac4;white-space:pre-wrap}
+.seoWatch .seoRelated{padding:0 0 10px}
+.seoWatch .seoRelated h2{font:750 17px M}
+.seoWatch .seoRelated .seoClip{display:grid;grid-template-columns:min(40%,170px) 1fr;gap:10px}
+.seoWatch .seoRelated .seoClipText{padding:0}
+@media(max-width:760px){.seoWatch .seoRelated{padding:0 14px}.seoClipText{padding-inline:12px}.seoClip .seoThumb{border-radius:0}}

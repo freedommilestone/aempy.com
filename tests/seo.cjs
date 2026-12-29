@@ -1,0 +1,73 @@
+// Test with mocked public content storage; no writes or production credentials.
+const ts=require('typescript'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+let fail=false
+const fixture=[
+ {id:'DemoVideo01',title:'Guide <script>alert(1)</script> & "tips"',channel:'Demo & channel',game:'Elden Ring',category:'Guides',created:1798412522000,description:'A public walkthrough.',owner:'PRIVATE_OWNER_1',reports:[]},
+ {id:'DemoArt0001',title:'Original indie guide',channel:'Demo & channel',game:'Elden Ring',category:'Articles',created:1798412522000,article:true,description:'Full article text '+('original guide '.repeat(100)),owner:'PRIVATE_OWNER_2',reports:[]},
+ {id:'HiddenPost1',title:'Hidden flagged material',channel:'Hidden channel',game:'Elden Ring',category:'Guides',created:1798412522000,owner:'PRIVATE_OWNER_3',reports:['x','y','z']}
+]
+const cache=new Map()
+function load(file){
+ file=path.resolve(file);if(cache.has(file))return cache.get(file)
+ const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
+ const out={};cache.set(file,out)
+ const dependency=id=>{
+  if(id==='@vercel/blob')return {get:async key=>{if(fail)throw Error('temporary');return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
+  if(id.startsWith('.')){const abs=path.resolve(path.dirname(file),id);if(abs.endsWith('.json'))return require(abs);return load(abs+'.ts')}
+  return require(id)
+ }
+ new Function('require','exports',code)(dependency,out);return out
+}
+const feed=load('lib/gallery-feed.ts'),seo=load('lib/gallery-seo.ts')
+const site='https://www.aempy.com'
+async function test(){
+ let r=await feed.galleryFeed({kind:'home'}),html=await r.text()
+ assert.equal(r.status,200)
+ assert.ok(html.includes('<link rel="canonical" href="'+site+'/">'))
+ assert.ok(html.includes('/watch/DemoVideo01'))
+ assert.ok(html.includes('/articles/DemoArt0001'))
+ assert.ok(html.includes('/channel/@Demo%20%26%20channel'))
+ assert.ok(html.includes('application/ld+json'))
+ for(const x of ['PRIVATE_OWNER','HiddenPost1','Hidden channel','<script>alert(1)</script>'])assert.ok(!html.includes(x),x)
+ assert.ok(html.includes('Guide &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;tips&quot;'))
+ r=await feed.galleryFeed({kind:'watch',id:'DemoVideo01',origin:site});html=await r.text()
+ assert.equal(r.status,200)
+ assert.ok(html.includes('<iframe src="https://www.youtube-nocookie.com/embed/DemoVideo01?autoplay=1'))
+ assert.ok(html.includes('A public walkthrough.'))
+ assert.ok(html.includes('"@type":"VideoObject"'))
+ assert.ok(!html.includes('"uploadDate"')) // Aempy's post date is not the original YouTube publication date.
+ assert.ok(html.includes('og:image'))
+ assert.ok(html.includes('href="'+site+'/watch/DemoVideo01"'))
+ assert.ok(!html.includes('PRIVATE_OWNER'))
+ r=await feed.galleryFeed({kind:'article',id:'DemoArt0001'});html=await r.text()
+ assert.equal(r.status,200)
+ assert.ok(html.includes(fixture[1].description))
+ assert.ok(html.includes('"@type":"Article"'))
+ r=await feed.galleryFeed({kind:'watch',id:'DemoArt0001'})
+ assert.equal(r.status,308);assert.equal(r.headers.get('location'),site+'/articles/DemoArt0001')
+ r=await feed.galleryFeed({kind:'watch',id:'HiddenPost1'});html=await r.text()
+ assert.equal(r.status,404)
+ assert.equal(r.headers.get('x-robots-tag'),'noindex, follow')
+ assert.ok(!html.includes('Hidden flagged material'))
+ r=await feed.galleryFeed({kind:'watch',id:'Unknown0001'});assert.equal(r.status,404)
+ r=await feed.galleryFeed({kind:'channel',id:'Demo & channel'});html=await r.text()
+ assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'));assert.ok(html.includes('/articles/DemoArt0001'))
+ r=await feed.galleryFeed({kind:'channel',id:'No posts'});assert.equal(r.status,404)
+ r=await feed.galleryFeed({kind:'game',id:'1245620'});html=await r.text()
+ assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'))
+ const map=load('app/sitemap.xml/route.ts')
+ r=await map.GET();html=await r.text()
+ assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
+ const robots=load('app/robots.txt/route.ts')
+ assert.ok((await (await robots.GET()).text()).includes('Sitemap: '+site+'/sitemap.xml'))
+ fail=true
+ assert.equal((await feed.galleryFeed({kind:'watch',id:'Unknown0001'})).status,503)
+ assert.equal((await feed.galleryFeed({kind:'watch',id:'E3Huy2cdih0'})).status,200)
+ for(const [url,info] of Object.entries(seo.publicPages)){
+  const output=seo.publicPage('<html><meta name="description" content="old"><title>old</title></html>',url)
+  assert.ok(output.includes(info.title.replaceAll('&','&amp;')))
+  assert.equal((output.match(/name="description"/g)||[]).length,1)
+ }
+ console.log('SEO route tests passed: visible content, canonical links, video/article schema, no private fields, 404/503, sitemap, robots and escaping.')
+}
+test().catch(err=>{console.error(err);process.exit(1)})

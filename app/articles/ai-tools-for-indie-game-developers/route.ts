@@ -1,3 +1,4 @@
+import {publicPage} from "../../../lib/gallery-seo"
 import {withGalleryFooter} from "../../../lib/gallery-footer"
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -9,7 +10,7 @@ export async function GET() {
   const [home, page] = await Promise.all([read("index.html"), read("article.html")]);
   const header = home.slice(home.indexOf("<header>"), home.indexOf("</header>") + 9)
     .replace("location.reload()", "location.href='/'")
-  return new Response(await withGalleryFooter(page.replace("<!--header-->", header)), {
+  return new Response(publicPage(await withGalleryFooter(page.replace("<!--header-->", header)),"/articles/ai-tools-for-indie-game-developers"), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

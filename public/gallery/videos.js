@@ -102,7 +102,7 @@ for(const name of ['videos','following','liked','watched','opened','interests'])
  sets[name]=new Set()
  try{sets[name]=new Set(JSON.parse(localStorage.getItem(storageKey(name))||'[]'))}catch{}
 }
-let posts=[],selected='All',source='all',layout='list'
+let posts=window.AEMPY_INITIAL_POSTS||[],selected='All',source='all',layout='list'
 const feedParam=new URLSearchParams(location.search).get('feed')
 if(location.pathname==='/'&&Object.hasOwn(labels,feedParam))source=feedParam
 const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']]
@@ -942,7 +942,7 @@ function watch(v){
   main.innerHTML='<div class="empty">This post is unavailable. <a href="/">Return to Home</a></div>'
   return
  }
- document.title=v.title+' | Aempy'
+ document.title=v.article?v.title+' | Aempy':v.title+(v.title.toLowerCase().includes(v.game.toLowerCase())?'':' — '+v.game)+' | '+v.channel+' | Aempy'
  remember('opened',v.id)
  main.classList.toggle('articlePost',!!v.article)
  const relevance=o=>Number(o.channel===v.channel)*4+Number(o.game.toLowerCase()===v.game.toLowerCase())*2+Number(!!o.article===!!v.article&&!!o.short===!!v.short)
@@ -950,7 +950,7 @@ function watch(v){
  const manage=(v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'<small>Reported</small>':'<button id="report">Report post</button>')+'<a class="postSafetyLink" href="/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath(v)})+'#contact">Report or request removal</a>'
  const postActions=actions(v,'watch').replace('</div></details>',manage+'</div></details>')
  const channelHref=channelUrl(v.channel)
- main.innerHTML=`<div class="watchPrimary">
+ const detailMarkup=`<div class="watchPrimary">
  <div class="watchBody">
  ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
  <div class="watchMetaGrid">
@@ -968,6 +968,20 @@ function watch(v){
  <div class="postComments" id="postComments" role="region" aria-label="Comments"><div class="discussion" data-thread="${v.id}" data-preview="watch"></div></div>
  </div>
  <aside class="related" id="postRelated"><div class="relatedHead"><h2>Up next</h2><a href="/">Browse all →</a></div><div class="lookup" hidden><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
+ const ssr=main.querySelector('.seoWatch[data-ssr-id]')
+ const oldMedia=ssr?.querySelector('.watchBody .media')
+ if(ssr?.dataset.ssrId===v.id&&oldMedia&&!v.article&&oldMedia.classList.contains('portrait')===!!v.short){
+  const template=document.createElement('template');template.innerHTML=detailMarkup
+  const body=ssr.querySelector('.watchBody'),nextBody=template.content.querySelector('.watchBody')
+  for(const child of [...body.children])if(child!==oldMedia)child.remove()
+  for(const child of [...nextBody.children])if(!child.classList.contains('media'))body.append(child)
+  for(const child of [...ssr.children])if(child!==body)child.remove()
+  ssr.classList.remove('seoWatch');delete ssr.dataset.ssrId
+  ssr.append(template.content.querySelector('.postComments'))
+  for(const child of [...main.children])if(child!==ssr)child.remove()
+  main.append(template.content.querySelector('.related'))
+ }else main.innerHTML=detailMarkup
+ document.documentElement.classList.remove('seoWatchPage')
  searchPosts=()=>{
   $('videoSearch').parentElement.hidden=false
   $('postRelated').scrollIntoView({block:'start'})
@@ -1072,7 +1086,7 @@ async function init(){
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(incoming.length){posts=incoming;if(!watchId)render()}
+  if(Array.isArray(incoming)){posts=incoming;if(!watchId)render()}
  }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
  await Promise.all([sync,boostReady])
  if(watchId){watch(find(watchId));return}

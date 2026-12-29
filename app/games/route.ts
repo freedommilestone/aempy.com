@@ -1,3 +1,4 @@
+import {publicPage,htmlEscape as escapeSeo} from "../../lib/gallery-seo"
 import {withGalleryFooter} from "../../lib/gallery-footer"
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -13,7 +14,10 @@ export async function GET() {
     .replace("location.reload()", "location.href='/'")
     .replace("browse('Search')","document.getElementById('query').focus()")
     .replace(">Discover Games<",' aria-current="page">Discover Games<');
-  return new Response(await withGalleryFooter(page.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify({asOf:catalog.asOf,games}).replaceAll("<","\\u003c"))), {
+  const known=new Set([730,570,578080,413150,1245620])
+  const rows=games.map(g=>'<tr><td><a href="'+(known.has(g.id)?'/game/'+g.id:'https://store.steampowered.com/app/'+g.id+'/')+'">'+escapeSeo(g.name)+'</a></td><td>'+escapeSeo(g.dev)+'</td><td>'+escapeSeo(g.genres.join(', '))+'</td></tr>').join('')
+  const seeded=page.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
+  return new Response(publicPage(await withGalleryFooter(seeded.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify({asOf:catalog.asOf,games}).replaceAll("<","\\u003c"))), "/games"), {
     headers:{"Content-Type":"text/html; charset=utf-8"}
   });
 }

@@ -22,9 +22,10 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "Aempy — Turn Your Ideas Into Animated Worlds",
+  title: "Aempy | Gaming videos and creators",
   description:
-    "A creative AI studio for storytellers. Join the Aempy waitlist.",
+    "Discover gaming content and support creators.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({
