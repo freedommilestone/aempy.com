@@ -11,6 +11,16 @@
   if(thread)url.searchParams.set('comments',thread)
   location.assign('/account?returnTo='+encodeURIComponent(url.pathname+url.search+url.hash))
  }
+ // Direct sponsored links never navigate through a tracking redirect. Only
+ // trusted activations are counted, best-effort, without blocking navigation.
+ function trackSponsor(e){
+  if(!e.isTrusted||(e.type==='auxclick'?e.button!==1:e.button!==0))return
+  const link=e.target.closest?.('a[data-sponsor-id][data-sponsor-post]')
+  if(!link||!link.href.startsWith('https://')||!(/^[0-9a-f]{32}$/).test(link.dataset.sponsorId))return
+  fetch('/comments/click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:link.dataset.sponsorId,post:link.dataset.sponsorPost}),keepalive:true,credentials:'same-origin'}).catch(()=>{})
+ }
+ document.addEventListener('click',trackSponsor)
+ document.addEventListener('auxclick',trackSponsor)
  const money=cents=>'$'+(cents/100).toFixed(2)
  const recordedAmount=entry=>Number.isInteger(entry.amount)&&entry.amount>=100&&entry.amount<=50000?entry.amount:null
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/></svg>'
@@ -133,12 +143,17 @@
    const result=await response.json()
    if(!response.ok){if(response.status===403&&result.error?.includes('eligible adult account')&&!window.memberToken())return window.signInToParticipate(id);if(result.needsProfile)return window.signInToParticipate(id);throw Error(result.error)}
    if(result.url){location.assign(result.url);return}
-   const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable}=result
+   // A server-rendered approved section may still be visible on this detail
+   // page; reload its no-store HTML after a successful withdrawal or hide.
+   if((action==='search-withdraw'||action==='hide')&&document.getElementById('publicSearchComments')){
+    const url=new URL(location.href);url.searchParams.set('comments',id);url.searchParams.delete('paid');location.replace(url.href);return
+   }
+   const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable,liveCheckout}=result
    const payable=enabled&&Number.isInteger(price)&&price>=100
    const toggle=box.querySelector('.threadToggle .threadLabel')
    if(hasFeatured(box)){const data=summarize(entries,price,enabled);previewCache.set(id,{at:Date.now(),data});renderPreview(box,data)}
    else if(toggle)toggle.textContent='Comments ('+entries.length+')'
-   status.textContent=action==='price'?'Price saved.':''
+   status.textContent=action==='price'?'Price saved.':action==='search-withdraw'?'Removed from public search and sponsored display.':''
    body.replaceChildren(status)
    function add(tag,text,cls=''){
     const el=document.createElement(tag)
@@ -196,6 +211,11 @@
      <div class="mediaPreview"></div>
      <button type="button" class="clearMedia" hidden>Remove media</button>
      <div class="hint">One image or video up to 4 MB, or a YouTube link. Captions are optional.</div>
+     ${liveCheckout?`<details class="sponsoredCommentOptions"><summary>Add a sponsored website link (optional)</summary>
+      <label>Public HTTPS website <input type="url" name="sponsorUrl" maxlength="400" placeholder="https://yourwebsite.com"></label>
+      <p class="hint">Use a relevant website and a text-only comment (30+ characters). Your link appears only after Aempy reviews and approves it. No guaranteed approval, ranking, or traffic. You can view estimated outbound clicks here.</p>
+     </details>
+     <label class="searchConsent"><input type="checkbox" name="searchConsent"><span>Allow Aempy to review my comment text, public display name and @username for public search visibility (optional; searchable only if approved). Text-only comments (30+ characters, no links or attachments). External search caches may persist after withdrawal. Sponsored links require this review.</span></label>`:''}
      <button type="submit" class="commentPrimary" ${payable?'':'disabled'}>${payable?'Pay '+money(price)+' & post comment →':'Checkout unavailable'}</button>`
     const file=form.attachment,link=form.youtube,preview=form.querySelector('.mediaPreview'),remove=form.querySelector('.clearMedia')
     function clear(){
@@ -241,7 +261,9 @@
       if(!/^[\w-]{11}$/.test(youtube||'')){status.textContent='Enter a valid YouTube video link.';return}
      }
      if(!message&&!upload&&!youtube){status.textContent='Write a comment or add media first.';return}
-     load(box,'checkout',{message,price,upload,youtube})
+     const sponsorUrl=form.sponsorUrl?.value.trim()||'',searchConsent=form.searchConsent?.checked===true
+     if(sponsorUrl&&!searchConsent||searchConsent&&(message.length<30||upload||youtube)){status.textContent='Search review needs a meaningful text-only comment. Sponsored links also need your search review consent.';return}
+     load(box,'checkout',{message,price,upload,youtube,...(searchConsent?{searchConsent}:{}),...(sponsorUrl?{sponsorUrl}:{})})
     }
     add('div',payable?'Your comment appears under your Aempy display name and @username after Stripe confirms payment.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
    }
@@ -276,6 +298,28 @@
      if(amount!==null){const tag=document.createElement('span');tag.className='paidCommentBadge';tag.textContent=money(amount)+' support';tag.title='Verified payment for this comment';row.append(tag)}
      reply.append(row)
      const message=document.createElement('div');message.className='commentMessage';message.textContent=entry.message;reply.append(message)
+     if(entry.sponsorUrl&&/^[a-f0-9]{32}$/.test(entry.sponsorId||'')){
+      try{
+       const url=new URL(entry.sponsorUrl)
+       if(url.protocol==='https:'&&!url.username&&!url.password){
+        const link=document.createElement('a');link.className='commentSponsorLink';link.href=url.href;link.target='_blank';link.rel='sponsored ugc nofollow noopener noreferrer'
+        link.dataset.sponsorId=entry.sponsorId;link.dataset.sponsorPost=id
+        link.textContent='Sponsored link · '+url.hostname+' ↗';reply.append(link)
+       }
+      }catch{}
+     }
+     if(entry.mine&&entry.sponsorRequested){
+      const clicks=document.createElement('div');clicks.className='hint sponsorClicks'
+      clicks.textContent=Number.isSafeInteger(entry.sponsorClicks)?'Estimated outbound clicks: '+entry.sponsorClicks.toLocaleString()+' (one per network per day, capped; not conversions).':'Sponsored link click count temporarily unavailable.'
+      reply.append(clicks)
+     }
+     if(entry.mine&&entry.searchStatus){
+      const review=document.createElement('div');review.className='commentSearchStatus hint'
+      review.textContent=entry.searchStatus==='approved'?'Public search review approved.':entry.searchStatus==='rejected'?'Not approved for public search visibility.':'Pending public search and link review.'
+      const withdraw=document.createElement('button');withdraw.type='button';withdraw.textContent='Withdraw from public search'
+      withdraw.onclick=()=>{if(confirm('Remove your comment from Aempy’s searchable section and remove any sponsored link? Search engine caches may take time to update.'))load(box,'search-withdraw',{ref:entry.ref})}
+      review.append(document.createElement('br'),withdraw);reply.append(review)
+     }
      if(entry.media?.startsWith('yt:')){
       const frame=document.createElement('iframe')
       frame.title='YouTube video comment'
@@ -284,14 +328,14 @@
       frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(entry.media.slice(3))
       reply.append(frame)
      }else if(entry.media){
-      const src='/comments/media?'+new URLSearchParams({id,receipt:entry.receipt})
+      const src='/comments/media?'+new URLSearchParams({id,ref:entry.ref})
       reply.append(player(/\.(mp4|webm)$/.test(entry.media),src))
      }
      const report=document.createElement('a')
      const postPath=box.closest('.clip')?.querySelector('.title')?.getAttribute('href')||(!/^\/(watch|articles)\//.test(location.pathname)?'/watch/'+id:location.pathname)
-     report.href='/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath,reference:entry.receipt||''})+'#contact'
+     report.href='/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath,reference:entry.ref||''})+'#contact'
      report.className='commentReport';report.textContent='Report or request removal';reply.append(report)
-     if(studio){const hide=document.createElement('button');hide.type='button';hide.textContent='Hide comment';hide.onclick=()=>load(box,'hide',{receipt:entry.receipt});reply.append(hide)}
+     if(studio){const hide=document.createElement('button');hide.type='button';hide.textContent='Hide comment';hide.onclick=()=>load(box,'hide',{ref:entry.ref});reply.append(hide)}
      list.append(reply)
     }
    }
@@ -301,7 +345,8 @@
    const paid=new URLSearchParams(location.search).get('paid')
    if(paid&&new URLSearchParams(location.search).get('comments')===id){
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(paid))),n=>n.toString(16).padStart(2,'0')).join('')
-    if(entries.some(e=>e.receipt===hash)){
+    const ref=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aempy-comment-ref:'+hash))),n=>n.toString(16).padStart(2,'0')).join('')
+    if(entries.some(e=>e.ref===ref)){
      status.textContent='Your comment is live.'
      history.replaceState(null,'',location.pathname)
     }else{

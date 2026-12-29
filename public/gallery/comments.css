@@ -91,3 +91,15 @@
 .cleanWatch .threadBody .commentSupport{background:#232e27;border:0}
 .cleanWatch .threadBody .reply{background:transparent;border:0;border-bottom:1px solid #2c373e;border-radius:0;padding:10px 0}
 .cleanWatch .threadBody .commentList{gap:0}
+
+/* Optional sponsored website and opt-in search review controls. */
+.threadBody .sponsoredCommentOptions{border:1px solid #43523e;border-radius:10px;padding:12px;background:#18231d}
+.threadBody .sponsoredCommentOptions summary{cursor:pointer;color:#dce8db;font:650 13px/1.5 M,Arial,sans-serif}
+.threadBody .sponsoredCommentOptions label{margin-top:10px}
+.threadBody .sponsoredCommentOptions p{margin:8px 0 0;letter-spacing:normal}
+.threadBody .searchConsent{display:flex;align-items:flex-start;gap:10px;color:#b4c1cc;font:520 12px/1.5 M,Arial,sans-serif}
+.threadBody .searchConsent input{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:#d5ff64}
+.threadBody .searchConsent span{color:inherit;flex:1}
+.threadBody .commentSponsorLink{display:block;text-decoration:none;max-width:100%;overflow-wrap:anywhere;min-height:38px;align-content:center;border:1px solid #586b42;border-radius:8px;background:#253320;padding:8px 12px;margin:10px 0;color:#d5ff64;font:650 13px/1.45 M,Arial,sans-serif}
+.threadBody .commentSponsorLink:hover{text-decoration:underline}
+.threadBody .sponsorClicks,.threadBody .commentSearchStatus{margin-top:8px}

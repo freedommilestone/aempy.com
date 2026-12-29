@@ -8,7 +8,7 @@ POSTS=[
  {'id':'Article0001','title':'Indie creator guide','channel':'Example channel','game':'Indie game','category':'Articles','created':1798412522000,'article':True,'description':'A short guide to building games.','minutes':1},
  {'id':'Short000001','title':'Quick gaming clip','channel':'Example channel','game':'Indie game','category':'Highlights','created':1798412522001,'short':True},
 ]
-DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'receipt':'test','amount':500}]}}
+DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'ref':'test','amount':500}]}}
 def handler(value):return lambda route:route.fulfill(json=value)
 def comments(route):
  if route.request.post_data_json.get('action')=='preview':

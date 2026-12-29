@@ -1,3 +1,4 @@
+import {savedCollectionSitemapEntries} from '../../lib/saved-collections'
 import {readCommunities,visibleCommunity} from '../../lib/communities'
 import {contentAllowed} from '../../lib/age'
 import {editorialId,hiddenPost,readVisibility} from '../../lib/post-moderation'
@@ -12,6 +13,7 @@ import {readPublicCatalog,postPath,channelPath,gameMatch,thumb,player,postDescri
 export const dynamic='force-dynamic'
 export async function GET(){
  const [{posts,available},directory,reposts,communities]=await Promise.all([readPublicCatalog(),readDirectory(),readPublicReposts(),readCommunities().catch(()=>null)])
+ const savedCollections=available?await savedCollectionSitemapEntries(posts).catch(()=>({available:false,entries:[]})):{available:false,entries:[]}
  const urls=new Map<string,string>()
  let decisions:Awaited<ReturnType<typeof readVisibility>>
  try{decisions=await readVisibility()}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
@@ -28,7 +30,8 @@ export async function GET(){
  }
  const eligibleReposts=repostedPosts(posts,reposts.shares,'guest')
  const qualifiedTopics=topicCollections(eligibleReposts,directory.games).filter(c=>meaningfulCollection(c.items,true))
- if(qualifiedTopics.length)urls.set('/collections','')
+ if(qualifiedTopics.length||savedCollections.entries.length)urls.set('/collections','')
+ for(const entry of savedCollections.entries)urls.set(entry.path,'<lastmod>'+e(new Date(entry.lastModified).toISOString())+'</lastmod>')
  for(const c of qualifiedTopics)urls.set(c.topic.href,'')
  const players=personalCollections(eligibleReposts,'player'),profiles=personalCollections(eligibleReposts,'profile')
  for(const [id,group] of players)if(meaningfulCollection(group)&&!group.some(r=>r.shares.some(s=>s.profileId)))urls.set(playerCollectionPath(id),'')
@@ -38,7 +41,7 @@ export async function GET(){
   catch{if(process.env.VERCEL_ENV==='production')return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
  }
  // If the private content store is temporarily unreachable, do not tell crawlers that all community URLs disappeared.
- if((!available||!directory.available||!reposts.available)&&process.env.VERCEL_ENV==='production')return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})
+ if((!available||!directory.available||!reposts.available||!savedCollections.available)&&process.env.VERCEL_ENV==='production')return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">'+[...urls].map(([path,video])=>'<url><loc>'+e(canonical(path))+'</loc>'+video+'</url>').join('\n')+'</urlset>'
  return new Response(xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=60, s-maxage=300'}})
 }

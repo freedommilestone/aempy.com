@@ -1,3 +1,4 @@
+import {approvedSearchComments,publicCommentHtml} from "../../../lib/public-comments"
 import {publicPage} from "../../../lib/gallery-seo"
 import {withGalleryFooter} from "../../../lib/gallery-footer"
 import { readFile } from "node:fs/promises";
@@ -12,7 +13,9 @@ export async function GET() {
   const [home, page] = await Promise.all([read("index.html"), read("article.html")]);
   const header = home.slice(home.indexOf("<header>"), home.indexOf("</header>") + 9)
     .replace("location.reload()", "location.href='/'")
-  return new Response(publicPage(await withGalleryFooter(page.replace("<!--header-->", header)),"/articles/ai-tools-for-indie-game-developers"), {
-    headers: { "Content-Type": "text/html; charset=utf-8" },
+  const comments=await approvedSearchComments({id:editorialId,created:0},true)
+  const markup=page.replace("<!--public-comments-->",()=>publicCommentHtml(editorialId,"/articles/"+editorialId,comments))
+  return new Response(publicPage(await withGalleryFooter(markup.replace("<!--header-->", header)),"/articles/ai-tools-for-indie-game-developers"), {
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control":"private, no-store" },
   });
 }

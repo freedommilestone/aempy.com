@@ -1,16 +1,17 @@
 """Mocked viewer/creator comment experience. No real checkout or mutation."""
-import os,json
+import os,json,time
+from age_browser_helper import set_audience
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 VIDEO={'id':'Video000001','title':'Video from creator','channel':'Creator','game':'Indie game','category':'Guides','created':1798412522000}
 DATA={'videos':[VIDEO],'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{VIDEO['id']+'-'+str(VIDEO['created']):{'liked':200,'videos':10,'myLike':False,'mySave':False}}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}}}
 COMMENTS=[
- {'name':'Latest person','username':'latest','message':'Latest message','created':3000,'receipt':'one','amount':100},
- {'name':'Top supporter','username':'supporter','message':'Top support message','created':2000,'receipt':'two','amount':500},
- {'name':'Legacy person','message':'Legacy comment','created':1000,'receipt':'three'}
+ {'name':'Latest person','username':'latest','message':'Latest message','created':3000,'ref':'one','amount':100},
+ {'name':'Top supporter','username':'supporter','message':'Top support message','created':2000,'ref':'two','amount':500},
+ {'name':'Legacy person','message':'Legacy comment','created':1000,'ref':'three'}
 ]
-state={'enabled':True,'price':100,'owner':False,'profile':None,'entries':COMMENTS,'studio':False,'share':70,'creditsPreview':False}
-checkout=[];previews=[]
+state={'enabled':True,'price':100,'owner':False,'profile':None,'entries':COMMENTS,'studio':False,'share':70,'creditsPreview':False,'liveCheckout':True}
+checkout=[];previews=[];clicks=[]
 def handler(value):return lambda route:route.fulfill(json=value)
 def comments(route):
  body=route.request.post_data_json
@@ -22,6 +23,11 @@ def comments(route):
  elif body['action']=='checkout':
   checkout.append(body)
   route.fulfill(status=409,json={'error':'Mock checkout blocked; no charge'})
+ elif body['action']=='search-withdraw':
+  for entry in state['entries']:
+   if entry['ref']==body['ref']:
+    for key in ('sponsorUrl','sponsorId','searchStatus'):entry.pop(key,None)
+  route.fulfill(json=state)
  else:
   route.fulfill(json=state)
 with sync_playwright() as p:
@@ -30,8 +36,16 @@ with sync_playwright() as p:
  browser=p.chromium.launch(**kwargs)
  page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ session={'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':int(time.time())+3600}
+ page.add_init_script("try{if(location.hostname==='127.0.0.1'||location.hostname==='localhost')localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")}catch{}")
+ set_audience(page,BASE,'adult')
+ page.route(BASE+'/age',handler({'status':'adult'}))
+ page.route(BASE+'/preferences*',handler({'preferences':{'completed':True},'signals':{}}))
  for endpoint,value in DATA.items():page.route(BASE+'/'+endpoint+'*',handler(value))
  page.route(BASE+'/comments',comments)
+ def track(route):
+  clicks.append(route.request.post_data_json);route.fulfill(status=204)
+ page.route(BASE+'/comments/click',track)
  page.route('https://www.youtube.com/**',lambda route:route.abort())
  page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
  page.route('https://i.ytimg.com/**',lambda route:route.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#253d54"/></svg>',content_type='image/svg+xml'))
@@ -65,7 +79,7 @@ with sync_playwright() as p:
  expect(clip.locator('.threadPreview')).not_to_be_visible()
  expect(clip.locator('.reply').first).to_contain_text('Latest message')
  expect(clip.locator('.paidCommentBadge')).to_have_count(2)
- expect(clip.get_by_role('button',name='Sign in to comment')).to_be_visible()
+ expect(clip.get_by_role('button',name='Complete your profile →')).to_be_visible()
  clip.get_by_role('button',name='Top support',exact=True).click()
  expect(clip.locator('.reply').first).to_contain_text('Top supporter @supporter')
  expect(clip.locator('.reply').first).to_contain_text('$5.00 support')
@@ -80,8 +94,7 @@ with sync_playwright() as p:
  expect(clip.locator('.threadPreview')).to_be_visible()
  expect(clip.locator('.featuredAmount')).to_have_text('$5.00')
  state['profile']={'username':'tester','displayName':'Test Player'}
- session={'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':9999999999}
- page.add_init_script("try {localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+");}catch{}")
+ COMMENTS[0].update({'mine':True,'sponsorRequested':True,'sponsorClicks':7,'searchStatus':'approved','sponsorUrl':'https://studio-site.com/guide','sponsorId':'a'*32})
  page.goto(BASE+'/watch/Video000001?comments=Video000001',wait_until='domcontentloaded')
  expect(page.locator('.commentIdentity')).to_contain_text('@tester')
  page.get_by_role('textbox',name='Write your comment').fill('My example comment')
@@ -89,6 +102,30 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Pay $1.00 & post comment →').click()
  expect(page.get_by_text('Mock checkout blocked; no charge')).to_be_visible()
  assert checkout[-1]['price']==100 and checkout[-1]['message']=='My example comment'
+ # Advertiser checkout: opt-in, exact URL, no real payment.
+ page.get_by_text('Add a sponsored website link (optional)').click()
+ page.get_by_role('textbox',name='Write your comment').fill('We created an independent studio guide to this excellent game and its mechanics.')
+ page.get_by_role('textbox',name='Public HTTPS website').fill('https://studio-site.com/guide')
+ expect(page.locator('[name=searchConsent]')).not_to_be_checked()
+ page.get_by_role('button',name='Pay $1.00 & post comment →').click()
+ expect(page.get_by_text('Search review needs a meaningful text-only comment. Sponsored links also need your search review consent.')).to_be_visible()
+ page.locator('[name=searchConsent]').check()
+ page.get_by_role('button',name='Pay $1.00 & post comment →').click()
+ expect(page.get_by_text('Mock checkout blocked; no charge')).to_be_visible()
+ assert checkout[-1]['searchConsent'] is True and checkout[-1]['sponsorUrl']=='https://studio-site.com/guide'
+ sponsor=page.locator('.commentSponsorLink')
+ expect(sponsor).to_have_attribute('rel','sponsored ugc nofollow noopener noreferrer')
+ expect(sponsor).to_have_attribute('href','https://studio-site.com/guide')
+ expect(page.locator('.sponsorClicks')).to_contain_text('Estimated outbound clicks: 7')
+ # Intercept only navigation, not our trusted click event. No external visit.
+ page.evaluate("document.addEventListener('click',e=>{if(e.target.closest('.commentSponsorLink'))e.preventDefault()})")
+ with page.expect_request(BASE+'/comments/click'):
+  sponsor.click()
+ assert clicks[-1]=={'id':'a'*32,'post':'Video000001'}
+ page.once('dialog',lambda d:d.accept())
+ page.get_by_role('button',name='Withdraw from public search').click()
+ expect(sponsor).to_have_count(0)
+ expect(page.locator('.sponsorClicks')).to_contain_text('Estimated outbound clicks: 7')
  state['enabled']=False
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('.commentSupport')).to_contain_text('Paid comments not open yet')

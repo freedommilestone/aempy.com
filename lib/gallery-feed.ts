@@ -7,6 +7,7 @@ import {withGalleryFooter} from './gallery-footer'
 import {seoHtml,canonical,htmlResponse,htmlEscape as e,jsonScript,siteTitle,siteDescription} from './gallery-seo'
 import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescription,postTitle,postSchema,cards,watchFallback,thumb} from './gallery-posts'
 import {gameHub} from './game-hub'
+import {approvedSearchComments,publicCommentHtml} from './public-comments'
 import {readPublicReposts,repostedPosts,topicForPost,profileCollection,profileCollectionPath,topicById} from './repost-discovery'
 function collectionBadge(d:{count:number;href:string;name:string}){return '<a class="repostDiscoveryLink" href="'+e(d.href)+'">'+d.count+' '+(d.count===1?'public repost':'public reposts')+' · Explore '+e(d.name)+' →</a>'}
 type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string;audience?:Audience;feed?:string;legacyPlayer?:boolean}
@@ -33,6 +34,8 @@ export async function galleryFeed(page:Page){
    if(!topic&&!post.ai&&!post.mediaTitleId&&item){const directory=await readDirectory();topic=topicForPost(post,directory.games)}
    if(topic)discovery={count:item?.shares.length||0,href:topic.href,name:topic.name}
    extra=watchFallback(full,posts,page.origin||canonical(''))
+   const approvedComments=await approvedSearchComments(full)
+   if(approvedComments.length)extra=extra.replace('<div class="seoRelated">',()=>publicCommentHtml(full.id,postPath(full),approvedComments)+'<div class="seoRelated">')
    if(discovery?.count)extra=extra.replace('<div class="watchTextArea">','<div class="watchTextArea">'+collectionBadge(discovery))
   }else if(catalog.posts.some(p=>p.id===page.id)){status=403;noindex=true;schema=undefined;title='Age-restricted content | Aempy';description='This post is restricted.';extra='<div class="empty seoWatch"><h1>Age-restricted content</h1><p>'+ (audience==='teen'?'This post is not available with your current content preferences.':'Sign in and confirm your age to access this post if eligible.')+'</p><a href="/account?returnTo='+encodeURIComponent(url)+'">Account settings</a> · <a href="/">Return to Home</a></div>'
   }else{status=available?404:503;noindex=true;schema=undefined;title='Post unavailable | Aempy';description='This post is unavailable. Discover other gaming videos and articles on Aempy.';extra='<div class="empty seoWatch"><h1>Post unavailable</h1><a href="/">Return to Home</a></div>'}

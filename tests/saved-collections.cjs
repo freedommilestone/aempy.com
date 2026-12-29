@@ -1,0 +1,91 @@
+// Tests against a deterministic private Blob fixture; no live API calls, accounts, or mutations.
+const assert=require('node:assert/strict'),ts=require('typescript'),fs=require('fs'),path=require('path'),{createHash}=require('node:crypto')
+const db=new Map(),modules=new Map()
+const ids=['Saved000001','Saved000002','Saved000003','Saved000004','Saved000005']
+const posts=ids.map((id,i)=>({id,title:'Review '+i,channel:i%2?'Second creator':'First creator',game:'Elden Ring',category:'Guides',created:1798501000000+i,reports:[],owner:'RAW_OWNER_PRIVATE',description:'Genuine guide '+i}))
+const key=p=>p.id+'-'+p.created
+const ownerId='private-member-id',otherId='other-private-id'
+const privateSaver=createHash('sha256').update('aempy-player:user:'+ownerId).digest('hex').slice(0,20)
+const otherSaver=createHash('sha256').update('aempy-player:user:'+otherId).digest('hex').slice(0,20)
+db.set('community/videos.json',JSON.stringify(posts))
+db.set('community/reposts.json',JSON.stringify({shares:[],following:{},reactions:{[key(posts[0])]:{videos:[privateSaver]},[key(posts[1])]:{videos:[otherSaver]},[key(posts[3])]:{videos:[privateSaver]}}}))
+const blob={get:async k=>db.has(k)?{stream:db.get(k),blob:{etag:'v1'}}:null,put:async(k,v)=>db.set(k,v)}
+function load(file){
+ file=path.resolve(file);if(modules.has(file))return modules.get(file)
+ const out={};modules.set(file,out)
+ new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
+  if(name==='@vercel/blob')return blob
+  if(name==='server-only')return {}
+  if(name.endsWith('/public-profile'))return {decorateProfiles:async x=>x,profileIdFromPost:()=>undefined}
+  if(name.endsWith('/member'))return {verifiedMember:async req=>req.headers.get('authorization')==='Bearer member'?{id:ownerId}:req.headers.get('authorization')==='Bearer other'?{id:otherId}:null}
+  if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer member'||req.headers.get('authorization')==='Bearer other'?'adult':'guest'}
+  if(name.startsWith('.')){const a=path.resolve(path.dirname(file),name);return a.endsWith('.json')?require(a):load(a+'.ts')}
+  return require(name)
+ },out);return out
+}
+const collections=load('lib/saved-collections.ts'),catalog=load('lib/gallery-posts.ts'),mod=load('lib/post-moderation.ts'),pages=load('lib/saved-collections-page.ts'),directory=load('lib/repost-page.ts'),api=load('app/collections/saved-api/route.ts')
+const sitemap=load('app/sitemap.xml/route.ts')
+const statePath='community/saved-collections-v1.json'
+const makeReq=(body,token='member',origin='https://www.aempy.com')=>new Request('https://www.aempy.com/collections/saved-api',{method:'POST',headers:{'Content-Type':'application/json',origin,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
+const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,token,origin));assert.equal(res.headers.get('cache-control'),'private, no-store');return {status:res.status,...await res.json()}}
+;(async()=>{
+ for(const p of posts.slice(0,3))assert.ok(await mod.reviewReportedPost(p.id,'age-teen','Reviewed fixture'))
+ let {posts:publicPosts}=await catalog.readPublicCatalog()
+ assert.ok(publicPosts.find(p=>p.id===ids[0]).ageSuitable)
+ assert.equal((await call({action:'mine'},null)).status,401)
+ assert.equal((await call({action:'mine'},'member','https://evil.test')).status,403)
+ let mine=await call({action:'mine',postId:ids[2],key:key(posts[2])})
+ assert.equal(mine.status,200);assert.ok(mine.saves.some(p=>p.id===ids[0]));assert.ok(mine.saves.some(p=>p.id===ids[3]));assert.ok(!mine.saves.some(p=>p.id===ids[1]));assert.equal(mine.candidate.id,ids[2])
+ for(const privateValue of [privateSaver,otherSaver,ownerId,otherId,'RAW_OWNER_PRIVATE'])assert.ok(!JSON.stringify(mine).includes(privateValue))
+ const name='Best <MMORPG> guides',description='Original, detailed guides from multiple creators.'
+ const create=await call({action:'create',name,description,status:'approved',owner:otherId})
+ assert.equal(create.status,200);const id=create.collection.id,href=collections.savedCollectionPath(id)
+ assert.equal(create.collection.status,'private')
+ assert.equal((await call({action:'mine'},'other')).collections.length,0)
+ assert.equal((await call({action:'add',id,postId:ids[0],key:key(posts[0])},'other')).status,404)
+ assert.equal((await pages.savedCollectionPage(id)).status,404)
+ assert.equal((await call({action:'publish',id,accept:true})).status,400)
+ assert.equal((await call({action:'add',id,postId:ids[0],key:ids[0]+'-1'})).status,404)
+ for(const p of posts.slice(0,4))assert.equal((await call({action:'add',id,postId:p.id,key:key(p)})).status,200)
+ assert.equal((await call({action:'publish',id,accept:true})).status,400,'adult-only selection cannot publish')
+ assert.equal((await call({action:'remove',id,postId:ids[3],key:key(posts[3])})).status,200)
+ const duplicate=await call({action:'add',id,postId:ids[0],key:key(posts[0])})
+ assert.equal(duplicate.collection.items.length,3)
+ assert.equal((await call({action:'publish',id,accept:false})).status,400)
+ const pending=(await call({action:'publish',id,accept:true})).collection
+ assert.equal(pending.status,'pending');assert.equal((await pages.savedCollectionPage(id)).status,404)
+ const denied=await collections.moderateSavedCollection(id,pending.updated-1,'approve');assert.equal(denied.status,409)
+ assert.equal((await collections.moderateSavedCollection(id,pending.updated,'approve')).status,200)
+ const approved=(await call({action:'mine'})).collections.find(c=>c.id===id)
+ assert.equal(approved.status,'approved');assert.equal(approved.href,href)
+ let res=await pages.savedCollectionPage(id);let html=await res.text();assert.equal(res.status,200);assert.equal(res.headers.get('x-robots-tag'),null)
+ assert.ok(html.includes('Best &lt;MMORPG&gt; guides'));assert.ok(html.includes('/watch/'+ids[0]));assert.ok(html.includes('/watch/'+ids[2]));assert.ok(!html.includes('<MMORPG>'))
+ for(const forbidden of [privateSaver,otherSaver,ownerId,otherId,'RAW_OWNER_PRIVATE',collections.collectionOwner(ownerId),ids[3]])assert.ok(!html.includes(forbidden),forbidden)
+ assert.ok(html.includes('CollectionPage')&&html.includes('rel="canonical"'))
+ const map=await collections.savedCollectionSitemapEntries(publicPosts);assert.ok(map.entries.some(e=>e.path===href))
+ const xml=await(await sitemap.GET()).text();assert.ok(xml.includes('https://www.aempy.com'+href+'</loc><lastmod>'));assert.ok(xml.includes('https://www.aempy.com/collections</loc>'));assert.ok(!xml.includes('/collections/manage'));assert.ok(!xml.includes(ownerId))
+ res=await directory.collectionsPage('guest');html=await res.text();assert.equal(res.headers.get('x-robots-tag'),null);assert.ok(html.includes(href)&&html.includes('Public saved collections'))
+ res=await pages.manageSavedCollectionsPage();html=await res.text();assert.equal(res.headers.get('x-robots-tag'),'noindex, follow');assert.ok(!html.includes('Best &lt;MMORPG&gt; guides'))
+ fs.writeFileSync('/tmp/aempy-saved-manage.html',html)
+ const edited=(await call({action:'edit',id,name:'Changed name',description})).collection
+ assert.equal(edited.status,'private');assert.equal((await pages.savedCollectionPage(id)).status,404)
+ const pub=(await call({action:'publish',id,accept:true})).collection
+ assert.equal((await collections.moderateSavedCollection(id,pub.updated,'approve')).status,200)
+ // Catalog changes: hidden post immediately excluded, thin collection noindexed and out of sitemap.
+ assert.ok(await mod.reviewReportedPost(ids[1],'hide','Safety report'))
+ publicPosts=(await catalog.readPublicCatalog()).posts
+ res=await pages.savedCollectionPage(id);html=await res.text();assert.equal(res.headers.get('x-robots-tag'),'noindex, follow');assert.ok(!html.includes('/watch/'+ids[1]))
+ assert.equal((await collections.savedCollectionSitemapEntries(publicPosts)).entries.length,0)
+ assert.ok(!(await(await sitemap.GET()).text()).includes(href+'</loc>'))
+ assert.equal((await call({action:'private',id})).collection.status,'private');assert.equal((await pages.savedCollectionPage(id)).status,404)
+ assert.equal((await call({action:'delete',id})).deleted,true)
+ assert.equal((await call({action:'mine'})).collections.length,0)
+ assert.ok(JSON.parse(db.get('community/reposts.json')).reactions[key(posts[0])].videos.includes(privateSaver),'private saves unchanged')
+ assert.equal(JSON.parse(db.get(statePath)).collections.length,0)
+ // Teen account can create private but cannot publish. Guest can't create.
+ const testState={collections:[]},testOwner=collections.collectionOwner(ownerId)
+ assert.equal((await collections.savedCollectionAction(testState,testOwner,'guest',{action:'create',name,description},publicPosts)).status,403)
+ const teen=await collections.savedCollectionAction(testState,testOwner,'teen',{action:'create',name,description},publicPosts)
+ assert.equal(teen.status,200);assert.equal((await collections.savedCollectionAction(testState,testOwner,'teen',{action:'publish',id:teen.data.collection.id,accept:true},publicPosts)).status,403)
+ console.log('Saved collections passed: auth/CSRF and ownership, private saves isolated, explicit opt-in and adult approval, direct canonical links, XSS, noindex, sitemap, editing/revocation, moderation, exact-version and age gates.')
+})().catch(e=>{console.error(e);process.exit(1)})

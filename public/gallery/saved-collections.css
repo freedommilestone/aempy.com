@@ -1,0 +1,15 @@
+.savedNotice,.savedPanel{padding:14px;background:#151e25;border:1px solid #34434d;border-radius:10px;margin:12px 0;font:600 14px/1.5 M,system-ui,sans-serif}
+.savedNotice strong{color:var(--lime)}.savedNotice p,.savedPanel p,#savedStatus{font:500 13px/1.55 M,system-ui,sans-serif;letter-spacing:normal;color:#bac7cf;margin:5px 0}
+.savedPanel h2,.savedPanel h3{font:800 18px/1.3 M,system-ui,sans-serif;margin:5px 0 10px;color:#edf3f5}
+.savedPanel h3{font-size:15px;margin:14px 0 5px}
+.savedForm{display:grid;gap:10px;align-items:start;margin:12px 0}
+.savedForm label,.savedPanel>label,.savedFromLibrary label{font:650 13px M,system-ui,sans-serif;color:#dce6ec;display:grid;gap:6px}
+.savedPanel input:not([type=checkbox]),.savedPanel textarea,.savedPanel select{background:#0f161b;color:#eef3f5;width:100%;max-width:100%;min-height:44px;height:auto;padding:9px 10px;border:1px solid #485b68;border-radius:8px;font:550 16px/1.35 M,system-ui,sans-serif;letter-spacing:normal;box-sizing:border-box}
+.savedPanel textarea{resize:vertical}.savedPanel button{justify-self:start}.savedPanel button:disabled{opacity:.5;cursor:not-allowed}
+.savedVisibility{display:inline-block;background:#24332a;border-radius:6px;padding:7px 10px}.savedActions,.savedFromLibrary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.savedFromLibrary h3,.savedFromLibrary label,.savedFromLibrary p{width:100%}
+.savedForm .savedConsent{display:flex;align-items:flex-start;gap:10px}.savedConsent input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--lime)}
+.savedItems{display:grid;gap:7px}.savedItems>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px;background:#10171d;border:1px solid #2a3943;border-radius:8px;overflow-wrap:anywhere}
+.savedItems>div>div{min-width:0}.savedItems a{font:700 14px/1.3 M;color:#dce6ec;text-decoration:none}.savedItems small{display:block;color:#a9b9c4;font-size:12px}
+.savedItems button{flex:none}.savedPanel [hidden],#savedWorkspace[hidden],#savedGate[hidden]{display:none!important}
+@media(max-width:540px){.savedPanel{padding:11px}.savedItems>div{gap:6px}.savedItems button{padding:6px 8px}}

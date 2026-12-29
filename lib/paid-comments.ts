@@ -2,7 +2,8 @@ import {recordCommentNotice} from './comment-notices'
 import {articleAuthor} from './member'
 import {normalizedUsername,validDisplayName,validPublicId} from './profile'
 import {get,put} from '@vercel/blob'
-import {createHash} from 'node:crypto'
+import {createHash,randomBytes} from 'node:crypto'
+import {safeSponsorUrl} from './sponsor-url'
 import {cookies} from 'next/headers'
 import {hasStudioSession} from './studio-auth'
 import Stripe from 'stripe'
@@ -10,7 +11,8 @@ import {hiddenPost,readVisibility} from './post-moderation'
 
 export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
-type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number, confirmedAt?:number}
+export const commentReference=(receipt:string)=>digest('aempy-comment-ref:'+receipt)
+export type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number, confirmedAt?:number,live?:true,searchConsent?:boolean,searchReview?:{at:number;version:string;status:'approved'|'rejected'},sponsorUrl?:string,sponsorId?:string}
 type Thread={price:number, entries:Entry[]}
 export async function subject(id:string,req?:Request,allowHidden=false){
  const article=id==='ai-tools-for-indie-game-developers'
@@ -34,10 +36,10 @@ export async function read(key:string){
  const thread:Thread=blob?.stream?await new Response(blob.stream).json():{price:0,entries:[]}
  return {thread,etag:blob?.blob.etag}
 }
-export async function update(key:string,change:(t:Thread)=>void){
+export async function update(key:string,change:(t:Thread)=>void|false){
  for(let n=0;n<4;n++){
   const {thread,etag}=await read(key)
-  change(thread)
+  if(change(thread)===false)return
   try{
    await put('comments/'+key+'.json',JSON.stringify(thread),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
    return
@@ -70,12 +72,15 @@ export async function publish(s:Stripe.Checkout.Session){
  if(!item||item.key!==m.thread)return
  const receipt=digest(s.id)
  const firstConfirmation=Date.now()
+ const live=s.livemode===true
+ const searchConsent=live&&m.searchConsent==='yes'
+ const sponsorUrl=searchConsent?safeSponsorUrl(m.sponsorUrl):null
  let noticeAt=firstConfirmation
  await update(item.key,t=>{
   const existing=t.entries.find(e=>e.receipt===receipt)
   if(existing){noticeAt=existing.confirmedAt||existing.created;return}
   noticeAt=firstConfirmation
-  t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),...(validPublicId(m.profileId)?{profileId:m.profileId}:{}),message:m.message||'',media:m.media,created:s.created*1000,confirmedAt:firstConfirmation})
+  t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),...(validPublicId(m.profileId)?{profileId:m.profileId}:{}),message:m.message||'',media:m.media,created:s.created*1000,confirmedAt:firstConfirmation,...(live?{live:true as const}:{}),...(searchConsent?{searchConsent:true}:{}),...(sponsorUrl?{sponsorUrl,sponsorId:randomBytes(16).toString('hex')}:{})})
  })
  if(s.livemode===true)await recordCommentNotice(item.key,receipt,noticeAt,m.profileId)
 }

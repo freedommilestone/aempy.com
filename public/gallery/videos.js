@@ -561,11 +561,12 @@ function actions(v,compact=false){
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
  const report=`<a class="reportPostLink" href="/report/${v.id}">Report post</a>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
+ const collection=`<a class="addCollectionLink" rel="nofollow" href="/collections/manage?post=${encodeURIComponent(v.id)}&amp;key=${encodeURIComponent(videoKey(v))}">Add to collection</a>`
  const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
- if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${boost}${report}</div></details></div>`
- if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}${report}</div></details>`
- if(compact)return `${buttons}${share}${menu(repostButton(v)+boost+report)}`
- return `${buttons}${repostButton(v)}${boost}${share}${report}`
+ if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${collection}${boost}${report}</div></details></div>`
+ if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${collection}${share}${boost}${report}</div></details>`
+ if(compact)return `${buttons}${share}${menu(repostButton(v)+collection+boost+report)}`
+ return `${buttons}${repostButton(v)}${collection}${boost}${share}${report}`
 }
 function postPath(v){return (v.article?'/articles/':'/watch/')+v.id}
 function articlePreview(v){
@@ -1218,6 +1219,7 @@ function watch(v){
  </div>
  <aside class="related" id="postRelated"><div class="relatedHead"><h2>Up next</h2><a href="/">Browse all →</a></div><div class="lookup" hidden><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
  const ssr=main.querySelector('.seoWatch[data-ssr-id]')
+ const publicComments=ssr?.dataset.ssrId===v.id?ssr.querySelector('.publicSearchComments'):null
  const oldMedia=ssr?.querySelector('.watchBody .media')
  if(ssr?.dataset.ssrId===v.id&&oldMedia&&!v.article&&oldMedia.classList.contains('portrait')===!!v.short){
   const template=document.createElement('template');template.innerHTML=detailMarkup
@@ -1230,6 +1232,7 @@ function watch(v){
   for(const child of [...main.children])if(child!==ssr)child.remove()
   main.append(template.content.querySelector('.related'))
  }else main.innerHTML=detailMarkup
+ if(publicComments)main.querySelector('.watchPrimary')?.append(publicComments)
  document.documentElement.classList.remove('seoWatchPage')
  const searchPanel=window.mountPostSearch($('videoSearch').parentElement,{label:'Search other posts',emptyHint:'Find videos, Shorts and articles by title, creator or game.',resultPath:postPath})
  let limit=5

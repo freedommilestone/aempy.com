@@ -1,6 +1,8 @@
 ;(()=>{
  window.setupPostNavigation?.()
  document.querySelector('.postBottomNav a[href="/games"]')?.setAttribute('aria-current','page')
+ const search=document.getElementById('savedCollectionSearch'),grid=document.getElementById('savedCollectionGrid'),none=document.getElementById('savedCollectionNoMatches')
+ if(search&&grid&&none)search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let count=0;for(const row of grid.children){row.hidden=!row.textContent.toLowerCase().includes(q);if(!row.hidden)count++}none.hidden=!!count})
  const follow=document.getElementById('collectionFollow'),status=document.getElementById('collectionStatus')
  if(!follow)return
  const id=follow.dataset.player

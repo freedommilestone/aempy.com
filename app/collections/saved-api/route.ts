@@ -1,0 +1,30 @@
+import {verifiedMember} from '../../../lib/member'
+import {contentAllowed} from '../../../lib/age'
+import {repostKey} from '../../../lib/repost-discovery'
+import {memberAudience} from '../../../lib/age-session'
+import {readPublicCatalog,type PublicPost} from '../../../lib/gallery-posts'
+import {collectionOwner,readPrivateSaves,savedCollectionAction,updateSavedCollections} from '../../../lib/saved-collections'
+export const dynamic='force-dynamic'
+const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}})
+export async function POST(req:Request){
+ if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'Unauthorized request.'},403)
+ if(Number(req.headers.get('content-length'))>12000)return reply({error:'Request too large.'},413)
+ try{
+  const raw=await req.text();if(raw.length>12000)return reply({error:'Request too large.'},413)
+  const x=JSON.parse(raw);if(!x||typeof x!=='object'||Array.isArray(x))return reply({error:'Invalid request.'},400)
+  const [user,audience,catalog]=await Promise.all([verifiedMember(req),memberAudience(req),readPublicCatalog()])
+  if(!user)return reply({error:'Sign in to manage your collections.'},401)
+  if(audience==='guest'&&!['mine','private','delete','remove'].includes(x.action))return reply({error:'Complete age confirmation first.'},403)
+  // Privacy actions must work even if the content catalog is unavailable.
+  if(!catalog.available&&!['mine','private','delete','remove'].includes(x.action))return reply({error:'Post catalog unavailable. Try again.'},503)
+  const posts:PublicPost[]=catalog.available&&audience!=='guest'?catalog.posts:[]
+  const r=await updateSavedCollections(s=>savedCollectionAction(s,collectionOwner(user.id),audience,x,posts))
+  if(x.action==='mine'&&r.status===200){
+   const saves=catalog.available&&audience!=='guest'?await readPrivateSaves(user.id,posts,audience).catch(()=>null):null
+   const candidate=posts.find(p=>x.postId===p.id&&x.key===repostKey(p))
+   const safeCandidate=candidate?contentAllowed(candidate,audience):false
+   return reply({...r.data as object,saves,candidate:safeCandidate&&candidate?{id:candidate.id,key:x.key,title:candidate.title,channel:candidate.channelLabel||candidate.channel}:null})
+  }
+  return reply(r.data,r.status)
+ }catch{return reply({error:'Collections temporarily unavailable. Try again.'},503)}
+}

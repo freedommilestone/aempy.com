@@ -10,7 +10,7 @@ POSTS=[
  {'id':'Other000001','channel':'Another channel','title':'Other content','game':'Indie game','category':'Gameplay','created':1798412522003}
 ]
 DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'viewers':{'Video000001':24},'boosts':{'active':[],'plans':{}}}
-TOP={'name':'Example supporter','username':'supporter','message':'Thanks for the guide!','amount':500,'created':100,'receipt':'mock'}
+TOP={'name':'Example supporter','username':'supporter','message':'Thanks for the guide!','amount':500,'created':100,'ref':'mock'}
 def comments(route):
  body=route.request.post_data_json
  entries=[TOP] if body['id']=='Video000001' else []

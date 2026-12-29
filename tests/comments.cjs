@@ -7,20 +7,20 @@ function load(path){
  new Function('require','exports',code)(id=>mock[id]||require(id),out)
  return out
 }
-let admin=false,checkout,verified,member=true,hasProfile=true
-mock['../../lib/age-session']=mock['../../../lib/age-session']={readAudience:()=> 'adult',adultMember:async()=>member}
+let admin=false,checkout,verified,member=true,hasProfile=true,activeUser='test-user',audience='adult',stripeDown=false
+mock['../../lib/age-session']=mock['../../../lib/age-session']={readAudience:()=>audience,adultMember:async()=>member}
 mock['../../../lib/studio-auth']=mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>admin}
 mock['next/headers']={cookies:()=>new Map()}
-mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null,verifiedProfile:async()=>member?{user:{id:'test-user'},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
+mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null,verifiedProfile:async()=>member?{user:{id:activeUser},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
 mock['./profile']=load('lib/profile.ts')
-mock['../../lib/public-profile']={profileIdFromUser:()=> 'a'.repeat(64)}
+mock['../../lib/public-profile']={profileIdFromUser:uid=> (uid==='test-user'?'a':'b').repeat(64)}
 mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
 mock['@vercel/blob']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
  put:(path,v)=>storage.set(path,v)
 }
 mock.stripe={default:class{
- accounts={retrieve:async()=>({id:'acct_test',capabilities:{transfers:'active'},payouts_enabled:true})}
+ accounts={retrieve:async()=>{if(stripeDown)throw Error('Stripe unavailable');return {id:'acct_test',capabilities:{transfers:'active'},payouts_enabled:true}}}
  checkout={sessions:{create:async input=>{checkout=input;return {url:'test'}},retrieve:async()=>verified}}
  webhooks={constructEvent:(_,signature)=>{if(signature!=='valid')throw Error();return {type:'checkout.session.completed',livemode:verified?.livemode===true,data:{object:verified}}}}
 }}
@@ -28,11 +28,17 @@ mock['./curated-posts.json']=require('../lib/curated-posts.json')
 mock['./post-moderation']=load('lib/post-moderation.ts')
 mock['./notification-events']=load('lib/notification-events.ts')
 mock['./comment-notices']=load('lib/comment-notices.ts')
+mock['./sponsor-url']=mock['../../lib/sponsor-url']=mock['../../../lib/sponsor-url']=load('lib/sponsor-url.ts')
+mock['../../lib/comment-sponsors']=mock['../../../lib/comment-sponsors']=load('lib/comment-sponsors.ts')
+mock['../../lib/comment-search-policy']=mock['../../../lib/comment-search-policy']=load('lib/comment-search-policy.ts')
+mock['../../../lib/post-moderation']=mock['./post-moderation']
+mock['../../../lib/age']=load('lib/age.ts')
+mock['../../../lib/gallery-posts']={readPublicCatalog:async()=>({moderationAvailable:true,posts:[{id:'E3Huy2cdih0',art:'/fixture.jpg'}]})}
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
-const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts')
+const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts'),click=load('app/comments/click/route.ts')
 const id='E3Huy2cdih0'
-const send=(action,price=101)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({id,action,price,name:'Imposter',username:'fake_handle',message:'Good game'})}))
+const send=(action,price=101,extra={})=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({id,action,price,name:'Imposter',username:'fake_handle',message:'Good game',...extra})}))
 const notify=signature=>hook.POST(new Request('https://example.org',{method:'POST',headers:{'stripe-signature':signature}}))
 async function test(){
  process.env.STRIPE_SECRET_KEY='sk_test_mock'
@@ -123,14 +129,15 @@ async function test(){
   assert.ok(checkout.metadata.media.endsWith('.'+ext))
   verified={...verified,id:'cs_'+ext,metadata:checkout.metadata}
   const receipt=require('crypto').createHash('sha256').update(verified.id).digest('hex')
-  const get=()=>media.GET(new Request('https://example.org/comments/media?id='+id+'&receipt='+receipt,{headers:{range:'bytes=0-3'}}))
+  const ref=lib.commentReference(receipt)
+  const get=()=>media.GET(new Request('https://example.org/comments/media?id='+id+'&ref='+ref,{headers:{range:'bytes=0-3'}}))
   assert.equal((await get()).status,404)
   await notify('valid')
   const response=await get()
   assert.equal(response.status,206)
   assert.equal((await response.arrayBuffer()).byteLength,4)
   admin=true
-  await route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({id,action:'hide',receipt})}))
+  await route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({id,action:'hide',ref})}))
   assert.equal((await get()).status,404)
  }
  // A fixture representing a verified live Stripe session, not a real payment.
@@ -141,6 +148,67 @@ async function test(){
  assert.equal(alerts.length,1)
  const liveEntry=(await lib.read(id)).thread.entries.find(e=>e.receipt===require('crypto').createHash('sha256').update(verified.id).digest('hex'))
  assert.equal(alerts[0].at,liveEntry.confirmedAt)
- console.log('Paid comment route tests passed')
+
+ // Sponsored link validation and actual (mock) live confirmation. Never charge.
+ process.env.STUDIO_SESSION_SECRET='test-click-secret'
+ admin=false
+ storage.set('comment-payouts/live/studio-'+id+'.json','{"id":"acct_test"}')
+ const good={message:'Our independent game studio created a useful guide to the world and its mechanics.',searchConsent:true,sponsorUrl:'https://studio-site.com/guide?q=one'}
+ const safe=mock['./sponsor-url'].safeSponsorUrl
+ for(const url of ['javascript:alert(1)','http://studio-site.com','https://127.0.0.1','https://[::1]/','https://192.168.0.1','https://localhost','https://host.internal','https://studio-site.com:8080','https://foo@studio-site.com','https://foo.com\\@evil.com','https://www.aempy.com','https://studio-site.com/a b','https://studio-site.com/'+('x'.repeat(400))])assert.equal(safe(url),null,url)
+ assert.equal(safe(good.sponsorUrl),good.sponsorUrl)
+ assert.equal((await send('checkout',101,{...good,sponsorUrl:'javascript:alert(1)'})).status,400)
+ assert.equal((await send('checkout',101,{...good,searchConsent:false})).status,400)
+ assert.equal((await send('checkout',101,{...good,message:'Too short'})).status,400)
+ assert.equal((await send('checkout',101,{...good,message:'Our useful guide is found at https://other-domain.com'})).status,400)
+ process.env.STRIPE_SECRET_KEY='sk_test_mock'
+ assert.equal((await send('checkout',101,good)).status,400)
+ process.env.STRIPE_SECRET_KEY='sk_live_mock'
+ assert.equal((await send('checkout',101,good)).status,200)
+ assert.equal(checkout.metadata.searchConsent,'yes')
+ assert.equal(checkout.metadata.sponsorUrl,good.sponsorUrl)
+ verified={metadata:checkout.metadata,mode:'payment',currency:'usd',payment_status:'paid',amount_total:101,id:'cs_sponsor_fixture',created:Math.floor(Date.now()/1000),livemode:true}
+ await notify('valid');await notify('valid')
+ const raw=(await lib.read(id)).thread.entries.find(e=>e.receipt===require('crypto').createHash('sha256').update(verified.id).digest('hex'))
+ assert.equal(raw.live,true);assert.equal(raw.searchConsent,true);assert.equal(raw.sponsorUrl,good.sponsorUrl);assert.match(raw.sponsorId,/^[0-9a-f]{32}$/)
+ const ref=lib.commentReference(raw.receipt)
+ const ownEntry=async()=>((await(await send('read')).json()).entries.find(e=>e.ref===ref))
+ let projected=await ownEntry()
+ assert.equal(projected.receipt,undefined);assert.equal(projected.confirmedAt,undefined);assert.equal(projected.searchReview,undefined)
+ assert.equal(projected.searchStatus,'pending');assert.equal(projected.sponsorUrl,undefined);assert.equal(projected.sponsorClicks,0)
+ const track=(ip='192.0.2.1',headers={},body={post:id,id:raw.sponsorId})=>click.POST(new Request('https://example.org/comments/click',{method:'POST',headers:{'origin':'https://example.org','sec-fetch-site':'same-origin','content-type':'application/json','x-vercel-forwarded-for':ip,...headers},body:JSON.stringify(body)}))
+ assert.equal((await track()).status,404,'pending sponsor not trackable')
+ const policy=mock['../../lib/comment-search-policy']
+ await lib.update(id,t=>{const e=t.entries.find(e=>e.receipt===raw.receipt);e.searchReview={status:'approved',version:policy.searchVersion(e),at:Date.now()}})
+ projected=await ownEntry()
+ assert.equal(projected.searchStatus,'approved');assert.equal(projected.sponsorUrl,good.sponsorUrl)
+ assert.equal((await track('192.0.2.1',{'origin':'https://evil.example'})).status,403)
+ assert.equal((await track('192.0.2.1',{}, {post:id,id:'f'.repeat(32)})).status,404)
+ audience='guest';assert.equal((await track()).status,404,'adult-only post never counted for guests');audience='adult'
+ assert.equal((await track()).status,204);assert.equal((await track()).status,204)
+ assert.equal((await track('192.0.2.2')).status,204)
+ assert.equal((await ownEntry()).sponsorClicks,2)
+ const clicks=storage.get('comment-sponsor-clicks/'+raw.sponsorId+'.json')
+ assert.ok(!clicks.includes('192.0.2.1')&&!clicks.includes('192.0.2.2')&&!clicks.includes(activeUser))
+ activeUser='another-user'
+ projected=await ownEntry();assert.equal(projected.sponsorClicks,undefined);assert.equal(projected.searchStatus,undefined);assert.equal(projected.mine,undefined)
+ assert.equal((await send('search-withdraw',101,{ref})).status,404)
+ activeUser='test-user'
+ stripeDown=true
+ assert.equal((await send('search-withdraw',101,{ref})).status,200)
+ stripeDown=false
+ projected=await ownEntry();assert.equal(projected.sponsorUrl,undefined);assert.equal(projected.searchStatus,undefined);assert.equal(projected.sponsorClicks,2)
+ assert.equal((await track('192.0.2.3')).status,404)
+ admin=true
+ assert.equal((await send('hide',101,{ref})).status,200)
+ assert.equal(await ownEntry(),undefined)
+ // Network dedup state rotates by UTC day and never grows beyond its cap.
+ const tracker=mock['../../lib/comment-sponsors'],networkId='d'.repeat(32),day=new Date('2026-12-29T12:00:00Z'),nextDay=new Date('2026-12-30T12:00:00Z')
+ storage.set('comment-sponsor-clicks/'+networkId+'.json',JSON.stringify({day:'2026-12-29',count:500,seen:Array.from({length:500},(_,i)=>i.toString(16).padStart(64,'0'))}))
+ assert.equal(await tracker.recordSponsorClick(networkId,'192.0.2.1',day),false)
+ assert.equal(await tracker.recordSponsorClick(networkId,'192.0.2.1',nextDay),true)
+ assert.equal(await tracker.recordSponsorClick(networkId,'192.0.2.1',nextDay),false)
+ const rotated=(await tracker.readSponsorClicks(networkId)).row;assert.equal(rotated.count,501);assert.equal(rotated.seen.length,1)
+ console.log('Paid comment route tests passed: secure sponsored URLs, live consent, approval-only links, private receipt projection, click deduplication, age gate, owner metrics, withdrawal and hide')
 }
 test()

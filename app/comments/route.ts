@@ -2,13 +2,32 @@ import {readAudience,adultMember} from '../../lib/age-session'
 import {hasStudioSession} from '../../lib/studio-auth'
 import {creditsPreviewEnabled} from '../../lib/credits-preview'
 import {profileIdFromUser} from '../../lib/public-profile'
-import {verifiedProfile} from '../../lib/member'
+import {verifiedProfile,verifiedMember} from '../../lib/member'
 import {put,del} from '@vercel/blob'
 import {randomUUID} from 'node:crypto'
-import {subject,read,update,payment,destination,uploadFormat} from '../../lib/paid-comments'
+import {subject,read,update,payment,destination,uploadFormat,commentReference,type Entry} from '../../lib/paid-comments'
+import {safeSponsorUrl,validSponsorId} from '../../lib/sponsor-url'
+import {readSponsorClicks} from '../../lib/comment-sponsors'
+import {isApprovedSearchComment,eligibleSearchComment,searchableCommentStatus} from '../../lib/comment-search-policy'
 export const dynamic='force-dynamic'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
 const fail=(error:string,status=400)=>reply({error},status)
+// Public thread JSON is a projection, not raw payment storage. A separate
+// opaque comment reference works for reports/media/payment confirmation.
+async function publicEntry(e:Entry,viewer:string|undefined,studio:boolean){
+ const mine=!!viewer&&e.profileId===viewer,approved=isApprovedSearchComment(e)
+ const url=approved&&validSponsorId(e.sponsorId)?safeSponsorUrl(e.sponsorUrl):null
+ let count:number|undefined
+ if(mine&&e.live===true&&validSponsorId(e.sponsorId)){
+  try{count=(await readSponsorClicks(e.sponsorId)).row.count}catch{/* Do not block thread reads */}
+ }
+ return {ref:commentReference(e.receipt),name:e.name,username:e.username,profileId:e.profileId,message:e.message,created:e.created,amount:e.amount,
+  ...(e.media?{media:e.media.startsWith('yt:')?e.media:'attachment.'+e.media.split('.').pop()}:{}),
+  ...(url?{sponsorUrl:url,sponsorId:e.sponsorId}:{}),
+  ...(mine||studio?{searchStatus:e.searchConsent===true?searchableCommentStatus(e):undefined}:{}),
+  ...(mine?{mine:true,...(e.sponsorId?{sponsorRequested:true,sponsorClicks:count}: {})}: {})
+ }
+}
 export async function POST(req:Request){
  const multipart=req.headers.get('content-type')?.startsWith('multipart/form-data;')
  if(Number(req.headers.get('content-length'))>4300000)return fail('Maximum upload size is 4 MB.',413)
@@ -16,7 +35,7 @@ export async function POST(req:Request){
  try{
   const form=multipart?await req.formData():null
   const input=form?JSON.parse(String(form.get('payload'))):await req.json()
-  const {id,action,price,message,receipt,youtube}=input
+  const {id,action,price,message,ref,youtube,sponsorUrl:rawSponsor,searchConsent:rawConsent}=input
   const studioAccess=await hasStudioSession()
   if(!studioAccess){
    const adult=action==='preview'||action==='read'?readAudience(req)==='adult':await adultMember(req)
@@ -28,7 +47,13 @@ export async function POST(req:Request){
   let identity:Awaited<ReturnType<typeof verifiedProfile>>=null
   let profileUnavailable=false
   if(action!=='preview'&&(req.headers.has('authorization')||action==='checkout')){
-   try{identity=await verifiedProfile(req)}catch{if(action==='checkout')return fail('Could not verify your Aempy profile.',503);profileUnavailable=true}
+   try{identity=await verifiedProfile(req)}catch{
+    if(action==='checkout')return fail('Could not verify your Aempy profile.',503)
+    profileUnavailable=true
+    // Privacy withdrawal must not require a working profile table. Verify the
+    // account itself, without choosing an identity from submitted fields.
+    if(action==='search-withdraw'){const user=await verifiedMember(req);if(user)identity={user,profile:null}}
+   }
   }
   if(action==='checkout'&&!identity)return fail('Sign in to comment.',401)
   if(action==='checkout'&&!identity?.profile)return reply({error:'Complete your Aempy profile before commenting.',needsProfile:true},409)
@@ -72,17 +97,35 @@ export async function POST(req:Request){
    await update(key,t=>{t.price=price})
   }else if(action==='hide'){
    if(!studio)return fail('Studio access required.',403)
-   await update(key,t=>{const entry=t.entries.find(e=>e.receipt===receipt);if(entry){entry.name='';entry.message='';delete entry.username;delete entry.profileId;delete entry.media}})
+   await update(key,t=>{const entry=t.entries.find(e=>commentReference(e.receipt)===ref);if(entry){entry.name='';entry.message='';delete entry.username;delete entry.profileId;delete entry.media;delete entry.searchConsent;delete entry.searchReview;delete entry.sponsorUrl;delete entry.sponsorId}})
+  }else if(action==='search-withdraw'){
+   if(!identity)return fail('Sign in to manage this comment.',401)
+   const profileId=profileIdFromUser(identity.user.id)
+   let found=false
+   await update(key,t=>{const entry=t.entries.find(e=>commentReference(e.receipt)===ref&&e.profileId===profileId&&!!e.name);found=!!entry;if(!entry)return false;delete entry.searchConsent;delete entry.searchReview;delete entry.sponsorUrl})
+   if(!found)return fail('Comment unavailable.',404)
   }else if(action!=='read'&&action!=='checkout')return fail('Invalid action.')
   const {thread}=await read(key)
-  const account=config?await destination(config.stripe,payee):null
+  // A successful privacy withdrawal/hide stays successful even when Stripe
+  // is offline. Checkout itself still fails closed without verified payouts.
+  const account=config?await destination(config.stripe,payee).catch(()=>null):null
   const enabled=!!config&&account?.capabilities?.transfers==='active'&&account.payouts_enabled
   const share=config?.share
-  if(action!=='checkout')return reply({owner,studio,share,enabled,profile:identity?.profile??null,profileUnavailable,creditsPreview:creditsPreviewEnabled(),price:thread.price,entries:thread.entries.filter(e=>e.message||e.media)})
+  if(action!=='checkout'){
+   const viewer=identity?profileIdFromUser(identity.user.id):undefined
+   const entries=await Promise.all(thread.entries.filter(e=>e.message||e.media).map(e=>publicEntry(e,viewer,studio)))
+   return reply({owner,studio,share,enabled,liveCheckout:process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true,profile:identity?.profile??null,profileUnavailable,creditsPreview:creditsPreviewEnabled(),price:thread.price,entries})
+  }
   if(!config||!account||!enabled||!thread.price)return fail('Paid comments are not open yet.',409)
   if(price!==thread.price)return fail('The price changed. Reopen comments to review it.',409)
   if(typeof message!=='string'||(!message.trim()&&!upload&&!youtube)||message.length>400)return fail('Enter a comment or attachment.')
+  const consent=rawConsent===true
+  const sponsorUrl=rawSponsor===undefined||rawSponsor===''?null:safeSponsorUrl(rawSponsor)
+  if(rawSponsor!==undefined&&rawSponsor!==''&&!sponsorUrl)return fail('Enter a valid public HTTPS website link.')
+  if(sponsorUrl&&!process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_'))return fail('Sponsored links are not available in test checkout.')
   const profile=identity!.profile!
+  if(sponsorUrl&&!consent)return fail('Sponsored links require your consent to public search review.')
+  if(consent&&!eligibleSearchComment({live:true,searchConsent:true,name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),created:Date.now(),media:upload||youtube?'attachment':''}))return fail('Search review requires a meaningful text-only comment (30+ characters), without other links, email addresses, or media. Uncheck review to submit an ordinary comment.')
   let media=''
   if(youtube){
    if(upload||typeof youtube!=='string'||!/^[-\w]{11}$/.test(youtube))return fail('Invalid YouTube video.')
@@ -100,7 +143,7 @@ export async function POST(req:Request){
    mode:'payment',payment_method_types:['card'],success_url:base+'&paid={CHECKOUT_SESSION_ID}',cancel_url:base,
    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:'Post: '+id}}}],
    payment_intent_data:{transfer_data:{destination:account.id,amount:Math.round(thread.price*config.share/100)}},
-   metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price)}
+   metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price),...(consent?{searchConsent:'yes'}:{}),...(sponsorUrl?{sponsorUrl}:{})}
   }).catch(async error=>{
    if(upload)await del('comment-media/'+media)
    throw error

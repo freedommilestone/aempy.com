@@ -29,3 +29,7 @@
 .repostExplanation{margin-top:22px;padding:16px;border:1px solid #34434d;border-radius:10px;background:#151e25}
 .repostExplanation h2{margin-bottom:6px}
 @media(max-width:740px){.repostCollectionPage .repostCollectionMain{padding:14px 12px 90px}.repostCollectionGrid,.repostTopicGrid{grid-template-columns:minmax(0,1fr)}.repostCover,.repostTopicArt{flex-basis:95px;width:95px}.repostCardText .repostCardTitle,.repostTopicText strong{font-size:14px}.repostCollectionHeading h1{font-size:29px}.repostPrimary,.repostSecondary{font-size:12px}}
+
+.repostLookup{display:grid;font:650 13px M;color:#dce6ec;gap:6px;margin:10px 0}
+.repostLookup input{height:44px;width:min(100%,440px);padding:9px 12px;font:550 16px M;background:#10171d;border:1px solid #485b68;border-radius:8px;letter-spacing:normal;color:#edf3f5}
+#savedCollectionGrid [hidden],#savedCollectionNoMatches[hidden]{display:none!important}

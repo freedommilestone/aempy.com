@@ -109,7 +109,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(200)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,page.evaluate("[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.className,e.tagName,e.getBoundingClientRect().right])"))
     page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-profile-editor-mobile.png',full_page=True)
-    page.route(BASE+'/comments',constant({'owner':False,'studio':False,'enabled':False,'share':70,'price':100,'profile':identity['profile'],'entries':[{'name':'Real player','username':'real_player','profileId':'b'*64,'message':'Hi there!','created':1000,'receipt':'fake'},{'name':'Legacy name','message':'Old reply','created':1000,'receipt':'old'}]}))
+    page.route(BASE+'/comments',constant({'owner':False,'studio':False,'enabled':False,'share':70,'price':100,'profile':identity['profile'],'entries':[{'name':'Real player','username':'real_player','profileId':'b'*64,'message':'Hi there!','created':1000,'ref':'fake'},{'name':'Legacy name','message':'Old reply','created':1000,'ref':'old'}]}))
     page.route('https://www.youtube.com/**',lambda route:route.abort())
     page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
     page.goto(BASE+'/watch/E3Huy2cdih0?comments=E3Huy2cdih0',wait_until='domcontentloaded')

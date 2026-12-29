@@ -17,7 +17,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(**kwargs)
  page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- for endpoint,value in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Commenter','username':'example','message':'A public comment','receipt':'mock-reference','created':1798412522000,'amount':500}]}}.items():
+ for endpoint,value in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Commenter','username':'example','message':'A public comment','ref':'mock-reference','created':1798412522000,'amount':500}]}}.items():
   page.route(BASE+'/'+endpoint+'*',handler(value))
  page.route(BASE+'/support/requests*',support)
  page.route('https://www.youtube.com/**',lambda route:route.abort())

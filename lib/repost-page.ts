@@ -7,6 +7,7 @@ import {getPublicProfile} from './public-profile'
 import {readPublicReposts,repostedPosts,topicCollections,topicById,meaningfulCollection,playerCollection,profileCollection,validPlayer,validRepostProfile,playerCollectionPath,profileCollectionPath,type RepostPost,type RepostCollection} from './repost-discovery'
 import {canonical,htmlEscape as e,seoHtml,publicPages} from './gallery-seo'
 import {withGalleryFooter} from './gallery-footer'
+import {readSavedCollections,publicSavedCollections,savedCollectionPath} from './saved-collections'
 
 const plural=(n:number,word:string)=>n+' '+word+(n===1?'':'s')
 const titleCard=(r:RepostPost,playerId?:string)=>{
@@ -32,14 +33,17 @@ async function data(audience:Audience){
  return {available,items:repostedPosts(catalog.posts,reposts.shares,audience),guest:repostedPosts(catalog.posts,reposts.shares,'guest'),games:directory.games,posts:catalog.posts.filter(p=>contentAllowed(p,audience))}
 }
 const heading=(name:string,subtitle:string,back=true)=> (back?'<a class="repostBack" href="/collections">← Collections</a>':'')+'<div class="repostCollectionHeading"><div><div class="repostEyebrow">COLLECTIONS</div><h1>'+e(name)+'<span>.</span></h1><p>'+e(subtitle)+'</p></div><a class="repostPrimary" href="/create">＋ Create post</a></div>'
-const explanation='<div class="repostExplanation"><h2>Reposts support original creators</h2><p>Public reposts collect links to the original post. Views and any eligible paid comments stay on the original post, not a copy. Collections are based on actual public reposts, not paid boosts or private saved posts.</p></div>'
+const explanation='<div class="repostExplanation"><h2>Reposts support original creators</h2><p>Public reposts collect links to the original post. Views and any eligible paid comments stay on the original post, not a copy. Repost shelves are based on actual public reposts. Named saved collections contain only explicitly selected posts and are reviewed before going public. Ordinary saves stay private.</p></div>'
 export async function collectionsPage(audience:Audience){
- const d=await data(audience),topics=topicCollections(d.items,d.games)
- const guestTopics=topicCollections(d.guest,d.games).filter(c=>meaningfulCollection(c.items,true))
+ const [d,saved]=await Promise.all([data(audience),readSavedCollections().catch(()=>null)])
+ const topics=topicCollections(d.items,d.games),guestTopics=topicCollections(d.guest,d.games).filter(c=>meaningfulCollection(c.items,true))
+ const curated=saved&&d.available?publicSavedCollections(saved.state.collections,d.posts):[]
  const info=publicPages['/collections'],list=topics.map(topicCard).join('')
- const content=heading('Collections','Find games, anime, movies and AI originals that people have reposted. Every card opens the creator’s original post.',false)+(topics.length?'<div class="repostListHeading"><h2>Browse by topic</h2><span>'+e(plural(topics.length,'topic'))+'</span></div><div class="repostTopicGrid">'+list+'</div>':empty(d.available,'Repost a favorite to help other people discover the original creator.'))+explanation
- const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical('/collections'),mainEntity:{'@type':'ItemList',numberOfItems:topics.length,itemListElement:topics.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.topic.name,url:canonical(c.topic.href)}))}}
- return shell(content,{path:'/collections',...info,noindex:!d.available||!guestTopics.length,schema})
+ const curatedCards=curated.map(c=>'<a class="repostTopic" href="'+e(savedCollectionPath(c.id))+'"><span class="repostTopicArt">'+(c.items[0].article?'<span>ARTICLE</span>':'<img alt="" src="'+e(thumb(c.items[0]))+'" loading="lazy">')+'</span><span class="repostTopicText"><strong>'+e(c.name)+'</strong><small>'+e(c.description)+' · '+e(plural(c.items.length,'post'))+'</small></span><span aria-hidden="true">›</span></a>').join('')
+ const content=heading('Collections','Find games, anime, movies and AI originals through selected posts and reposts. Every card opens the original creator’s content.',false)+'<div class="repostTopicActions"><a class="repostPrimary" href="/collections/manage">＋ My saved collections</a></div><div class="repostListHeading"><h2>Public saved collections</h2><span>'+e(plural(curated.length,'collection'))+'</span></div>'+(curated.length?'<label class="repostLookup">Search public collections <input id="savedCollectionSearch" type="search" placeholder="Search by name or topic"></label><p id="savedCollectionNoMatches" hidden>No matching collections.</p><div class="repostTopicGrid" id="savedCollectionGrid">'+curatedCards+'</div>':'<p class="repostEmpty">Create your own private collection or submit an eligible selection for public review.</p>')+(topics.length?'<div class="repostListHeading"><h2>Browse reposts by topic</h2><span>'+e(plural(topics.length,'topic'))+'</span></div><div class="repostTopicGrid">'+list+'</div>':empty(d.available,'Repost a favorite to help other people discover the original creator.'))+explanation
+ const links=[...topics.map(c=>({name:c.topic.name,url:canonical(c.topic.href)})),...curated.map(c=>({name:c.name,url:canonical(savedCollectionPath(c.id))}))]
+ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical('/collections'),mainEntity:{'@type':'ItemList',numberOfItems:links.length,itemListElement:links.map((c,i)=>({'@type':'ListItem',position:i+1,...c}))}}
+ return shell(content,{path:'/collections',...info,noindex:!d.available||!saved||!guestTopics.length&&!curated.length,schema})
 }
 export async function topicPage(kind:string,id:string,audience:Audience){
  const d=await data(audience),topic=topicById(kind,id,d.games)

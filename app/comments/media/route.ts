@@ -1,7 +1,7 @@
 import {readAudience} from '../../../lib/age-session'
 import {hasStudioSession} from '../../../lib/studio-auth'
 import {get} from '@vercel/blob'
-import {formats,read,subject,validUpload} from '../../../lib/paid-comments'
+import {formats,read,subject,validUpload,commentReference} from '../../../lib/paid-comments'
 
 export async function GET(req:Request){
  if(readAudience(req)!=='adult'&&!await hasStudioSession())return new Response(null,{status:403})
@@ -10,7 +10,7 @@ export async function GET(req:Request){
  const missing=()=>new Response(null,{status:404})
  if(!item)return missing()
  const {thread}=await read(item.key)
- const file=thread.entries.find(e=>e.receipt===query.get('receipt'))?.media
+ const file=thread.entries.find(e=>commentReference(e.receipt)===query.get('ref'))?.media
  if(!file||!validUpload(file))return missing()
  const blob=await get('comment-media/'+file,{access:'private',useCache:false})
  if(!blob?.stream)return missing()
