@@ -15,9 +15,9 @@ function postAge(date){
 setInterval(()=>{
  document.querySelectorAll('.audience time').forEach(el=>{el.textContent=postAge(new Date(el.dateTime))})
 },60000)
-function audience(v,dateOnly=false){
+function audience(v,dateOnly=false,showZero=false){
  const date=new Date(v.created)
- return `<div class="audience">${dateOnly?"":viewCount(v)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div>`
+ return `<div class="audience">${dateOnly?"":viewCount(v,showZero)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div>`
 }
 function refreshCounts(){
  document.querySelectorAll('[data-viewers]').forEach(el=>{
@@ -411,7 +411,7 @@ function profile(items){
  <div class="identity">${avatar(first)}<div class="channelName"><small class="channelEyebrow">CHANNEL</small><h1>${esc(channel)}</h1>
  <div class="channelStats"><span id="channelCount" title="Subscribers on Aempy"></span><span>${items.length} post${items.length===1?'':'s'}</span><span>${games.length} game${games.length===1?'':'s'}</span></div></div>
  <div class="channelActions">${follow(first)}<button id="copyChannel">${icon('link')} Share</button></div></div>
- <details id="channelAboutDetails" open hidden><summary>About this channel</summary><div id="channelAbout"></div></details>
+ <details id="channelAboutDetails" ${matchMedia('(max-width:760px)').matches?'':'open'} hidden><summary>About this channel</summary><div id="channelAbout"></div></details>
  <details id="channelManagement" hidden><summary>Channel settings</summary><div id="subscriberSettings"></div></details></div>`
  settings()
  $('copyChannel').onclick=async e=>{
@@ -520,7 +520,7 @@ function actions(v,compact=false){
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
  const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
- if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}</div></details>`
+ if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}</div></details>`
  if(compact)return `${buttons}${share}${menu(repostButton(v)+boost)}`
  return `${buttons}${repostButton(v)}${boost}${share}`
 }
@@ -618,11 +618,12 @@ function setupCleanHome(){
 }
 setupCleanHome()
 function channelItem(v){
- const type=v.article?'Article':v.short?'Short':'Video'
- const meta=`<div class="channelClipMeta"><small>${type} · ${esc(v.game)}</small><a class="title" href="${postPath(v)}">${esc(v.title)}</a>${audience(v,!!v.article)}</div>`
+ const meta=`<div class="channelClipMeta"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
+ ${actions(v,'support')}
+ <div class="channelPostFacts">${v.short?'<span class="channelType">Short</span>':''}${audience(v,!!v.article,true)}</div></div>`
  return `<div class="clip channelClip${v.article?' channelArticle':''}">
  ${v.article?meta+articlePreview(v):`<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>`+meta}
- <div class="postActions"><div class="tools">${actions(v,true)}</div><div class="discussion" data-thread="${v.id}"></div></div></div>`
+ <div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
 }
 function homePostMeta(v){
  const date=new Date(v.created)
