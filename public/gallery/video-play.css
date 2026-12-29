@@ -1,0 +1,22 @@
+/* Aempy-owned thumbnail control. The entire thumbnail remains a link.
+   Native YouTube iframe playback controls remain untouched. */
+.thumb,.seoThumb{position:relative}
+.aempyPlayMark{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ display:grid;place-items:center;box-sizing:border-box;width:64px;height:46px;
+ border:1px solid #e7f0e344;border-radius:15px;
+ background:linear-gradient(160deg,#20282bf2,#10181bee);
+ color:#d5ff64;box-shadow:0 4px 14px #0009;pointer-events:none;
+ transition:background .15s ease,color .15s ease,border-color .15s ease
+}
+.aempyPlayMark svg{display:block;width:27px;height:27px;fill:currentColor;stroke:none;transform:translateX(-1px)}
+:where(.thumb,.seoThumb):focus-visible{outline:3px solid #d5ff64;outline-offset:3px}
+:where(.thumb,.seoThumb):focus-visible .aempyPlayMark,:where(.thumb,.seoThumb):active .aempyPlayMark{background:#d5ff64;color:#11180b;border-color:#d5ff64}
+@media(hover:hover) and (pointer:fine){
+ :where(.thumb,.seoThumb):hover .aempyPlayMark{background:#d5ff64;color:#11180b;border-color:#d5ff64}
+}
+/* Related items and grid cards get a proportionally smaller mark. */
+.suggestion .aempyPlayMark,.seoRelated .aempyPlayMark,.grid .aempyPlayMark{width:40px;height:29px;border-radius:9px}
+.suggestion .aempyPlayMark svg,.seoRelated .aempyPlayMark svg,.grid .aempyPlayMark svg{width:18px;height:18px}
+@media(max-width:350px){.aempyPlayMark{width:60px;height:44px}.aempyPlayMark svg{width:25px;height:25px}}
+@media(prefers-reduced-motion:reduce){.aempyPlayMark{transition:none}}

@@ -47,6 +47,13 @@ with sync_playwright() as p:
  expect(meta.locator('[data-viewers]')).to_have_text('24 views')
  expect(meta.locator('time')).to_have_attribute('datetime',__import__('re').compile('^20'))
  expect(page.locator('.homeClip [data-viewers="Short000001"]')).to_have_text('0 views')
+ mark=page.locator('.homeClip .thumb .aempyPlayMark').first
+ expect(mark).to_be_visible()
+ expect(mark).to_have_attribute('aria-hidden','true')
+ expect(mark.locator('svg path')).to_have_count(1)
+ assert mark.evaluate('e=>{const r=e.getBoundingClientRect(),t=e.closest(".thumb").getBoundingClientRect();return Math.abs(r.x+r.width/2-(t.x+t.width/2))<1&&Math.abs(r.y+r.height/2-(t.y+t.height/2))<1&&r.width>=60&&r.height>=44}'), 'brand play control must be centered'
+ expect(page.locator('.homeArticle .aempyPlayMark')).to_have_count(0)
+ expect(page.locator('.homeClip .thumb').first).to_have_attribute('aria-label',__import__('re').compile('^Play '))
  expect(page.locator('.homeArticle [data-viewers]')).to_have_count(0)
  assert page.locator('.homeClip .threadToggle').first.evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight'), 'primary support action should remain visible beneath a wide video'
  page.screenshot(path='/tmp/aempy-clean-home-desktop.png',full_page=False)
@@ -121,6 +128,9 @@ with sync_playwright() as p:
  first=page.locator('.homeClip .media:not(.portrait)').first
  assert first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1'), 'video must be full device width'
  expect(page.locator('.homeClip .threadToggle').first).to_contain_text('View comments')
+ expect(page.locator('.homeClip .thumb .aempyPlayMark').first).to_be_visible()
+ first_mark=page.locator('.homeClip .thumb .aempyPlayMark').first
+ assert first_mark.evaluate('e=>{const r=e.getBoundingClientRect(), t=e.closest(".thumb").getBoundingClientRect();return Math.abs(r.x+r.width/2-(t.x+t.width/2))<1 && Math.abs(r.y+r.height/2-(t.y+t.height/2))<1}')
  page.screenshot(path='/tmp/aempy-clean-home-mobile.png',full_page=False)
  page.locator('.homeBottomNav .homeMobileCreate').click()
  expect(page.get_by_role('heading',name='Create a post')).to_be_visible()

@@ -26,6 +26,8 @@ async function test(){
  assert.equal(r.status,200)
  assert.ok(html.includes('<link rel="canonical" href="'+site+'/">'))
  assert.ok(html.includes('/watch/DemoVideo01'))
+ assert.ok(html.includes('class="aempyPlayMark" aria-hidden="true"'))
+ assert.ok(html.includes('aria-label="Play Guide &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;tips&quot;"'))
  assert.ok(html.includes('/articles/DemoArt0001'))
  assert.ok(html.includes('/channel/@Demo%20%26%20channel'))
  assert.ok(html.includes('application/ld+json'))

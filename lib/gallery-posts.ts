@@ -53,8 +53,9 @@ export function postSchema(post:PublicPost){
  {'@context':'https://schema.org','@type':'WebPage',...common,datePublished:date,mainEntity:{'@type':'VideoObject',name:post.title,description:postDescription(post),thumbnailUrl:thumb(post),embedUrl:player(post),url,...(post.ai?{publisher:person,creditText:'Creator-disclosed '+aiUses[post.ai.aiUse]+'; YouTube source '+post.ai.sourceChannel,...(post.ai.seriesId?{isPartOf:{'@type':'CreativeWorkSeries',name:post.ai.seriesTitle,url:canonical('/series/'+post.ai.seriesId)}}:{})}:{creator:person})}}
  // The Aempy posting date is not the original YouTube upload date. Do not fabricate uploadDate or duration.
 }
+const videoPlayMark='<span class="aempyPlayMark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.5 5.3a1.4 1.4 0 0 1 2.1-1.2l11.3 6.7a1.4 1.4 0 0 1 0 2.4L9.6 19.9a1.4 1.4 0 0 1-2.1-1.2z"/></svg></span>'
 export function cards(posts:PublicPost[],max=30){
- return posts.slice(0,max).map(p=>'<div class="seoClip"><a class="seoThumb" href="'+e(postPath(p))+'">'+(p.article?'<span>Article</span>':'<img src="'+e(thumb(p))+'" alt="" loading="lazy" width="480" height="270">')+'</a><div class="seoClipText"><a href="'+e(postPath(p))+'"><strong>'+e(p.title)+'</strong></a><div><a href="'+e(channelPath(p.channel))+'">'+e(p.channelLabel||p.channel)+'</a> · '+e(p.game)+'</div></div></div>').join('')
+ return posts.slice(0,max).map(p=>'<div class="seoClip"><a class="seoThumb" href="'+e(postPath(p))+'" aria-label="'+e((p.article?'Read ':'Play ')+p.title)+'">'+(p.article?'<span>Article</span>':'<img src="'+e(thumb(p))+'" alt="" loading="lazy" width="480" height="270">'+videoPlayMark)+'</a><div class="seoClipText"><a href="'+e(postPath(p))+'"><strong>'+e(p.title)+'</strong></a><div><a href="'+e(channelPath(p.channel))+'">'+e(p.channelLabel||p.channel)+'</a> · '+e(p.game)+'</div></div></div>').join('')
 }
 export function watchFallback(post:PublicPost,related:PublicPost[],origin:string){
  const date=new Date(post.created).toISOString(),link=postPath(post),poster=postDescription(post)

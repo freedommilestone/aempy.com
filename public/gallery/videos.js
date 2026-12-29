@@ -473,7 +473,7 @@ function person(v,extra=false){
  return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<div><strong>'+esc(channelLabel(v))+'</strong>'+badge(v.channel)+'</div></a>'+(extra?follow(v):'')+'</div>'
 }
 function thumbnail(v){
- return `<a class="thumb" href="${postPath(v)}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></a>`
+ return `<a class="thumb" href="${postPath(v)}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span class="aempyPlayMark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.5 5.3a1.4 1.4 0 0 1 2.1-1.2l11.3 6.7a1.4 1.4 0 0 1 0 2.4L9.6 19.9a1.4 1.4 0 0 1-2.1-1.2z"/></svg></span><em>${v.category}</em></a>`
 }
 function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(channelLabel(v))}</strong>${badge(v.channel)}<small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
 const videoKey=v=>v.art?v.id:v.id+'-'+v.created

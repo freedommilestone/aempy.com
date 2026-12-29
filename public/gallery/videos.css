@@ -56,8 +56,6 @@ h1{font-size:28px;transform:none;font-weight:780;overflow-wrap:anywhere}
 .title{font-size:18px;font-weight:660;margin:14px 0;text-align:left;overflow-wrap:anywhere}
 .thumb,.media iframe{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border:0;border-radius:15px;background:#151b22}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.thumb span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid #ffffff80;background:#06090cac;color:white;border-radius:50%;width:58px;height:58px;padding-left:4px;font-size:23px}
-.thumb:hover span{background:var(--lime);color:#101417}
 .thumb em{position:absolute;bottom:12px;left:12px;background:#05090ccf;border-radius:6px;padding:6px 10px;font:600 12px M}
 .tools button{padding:15px 0;gap:7px;font-size:13px}
 .tools button:not([aria-pressed=true]):not(:hover){color:#b5bfcb}
@@ -112,7 +110,6 @@ h1{font-size:23px}
 .author{gap:5px}
 .author strong{font-size:14px}
 small{font-size:12px}
-.thumb span{width:46px;height:46px;font-size:19px}
 .grid .clip{padding:9px}
 .grid .tools button{font-size:0}
 .grid .tools button:last-child{font-size:11px}
@@ -181,7 +178,7 @@ main.watchPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,26%
 .related .lookup{padding:0 0 15px}
 .suggestion{display:grid;grid-template-columns:44% minmax(0,1fr);gap:12px;margin-bottom:18px;overflow-wrap:anywhere}
 .suggestion .thumb{border-radius:8px}
-.suggestion .thumb span,.suggestion .thumb em{display:none}
+.suggestion .thumb em{display:none}
 .suggestion a{color:var(--muted);display:block}
 .suggestion strong{display:block;color:#faf7f2;font-size:15px;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .suggestion .audience{margin:5px 0;font-size:12px}
@@ -824,7 +821,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .seoClip{min-width:0;margin:0 0 18px}
 .seoClip .seoThumb{display:block;border-radius:10px;overflow:hidden;background:#1b252b;aspect-ratio:16/9;color:var(--lime);text-decoration:none}
 .seoThumb img{width:100%;height:100%;object-fit:cover;display:block}
-.seoThumb span{display:grid;place-items:center;height:100%;font:750 16px M}
+.seoThumb span:not(.aempyPlayMark){display:grid;place-items:center;height:100%;font:750 16px M}
 .seoClipText{padding:8px 0;color:#aab7c2;font:500 13px/1.4 M}
 .seoClipText strong{font:720 16px/1.3 M;color:#f1f4f5}
 .seoClipText a{overflow-wrap:anywhere}
