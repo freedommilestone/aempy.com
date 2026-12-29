@@ -4,3 +4,5 @@
 @media(max-width:620px){.hubNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.accountHub .hubNav button{white-space:normal;padding:9px 6px;font-size:12px;line-height:1.3;min-height:44px}.hubTabs{flex-wrap:wrap}.accountHub .hubTabs button{padding:9px 10px}}
 
 .hubHeroLinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:620px){.hubHeroLinks{justify-content:flex-start}.accountHub .hubHeroLinks a{font-size:12px;padding:10px 12px}}
+
+.accountHub .hubNameForm{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:0;margin:0;max-width:100%}.accountHub .hubNameForm input{padding:10px 12px;background:#0e1419;border:1px solid #45525d;border-radius:8px;width:180px;max-width:100%}.accountHub .hubNameForm button[type=submit]{display:inline-block;padding:9px 13px;background:#d5ff64;color:#12180a;border:0;border-radius:8px}.accountHub .hubNameForm button:disabled{opacity:.5}

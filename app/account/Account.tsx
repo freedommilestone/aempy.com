@@ -3,6 +3,7 @@
 import { createClient, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
 import AccountHub from './AccountHub'
+import {parseIdentity,validDisplayName,type PublicIdentity} from '../../lib/profile'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -27,15 +28,41 @@ export default function Account() {
   const [busy, setBusy] = useState(true)
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
+  const [username,setUsername]=useState('')
+  const [displayName,setDisplayName]=useState('')
+  const [record,setRecord]=useState<{userId:string;profile:PublicIdentity|null}|null>(null)
+  const [profileError,setProfileError]=useState('')
+  const [profileAttempt,retryProfile]=useState(0)
+  const activeProfile=record?.userId===user?.id?record?.profile:undefined
+
+  async function profileRequest(action?:'claim'|'display',fields?:Record<string,string>,signal?:AbortSignal) {
+    const token=(await auth?.getSession())?.data.session?.access_token
+    if(!token)throw Error('Sign in again to manage your profile.')
+    const response=await fetch('/profiles',{method:action?'POST':'GET',headers:{Authorization:'Bearer '+token,...(action?{'Content-Type':'application/json'}:{})},body:action?JSON.stringify({action,...fields}):undefined,signal,cache:'no-store'})
+    const data=await response.json()
+    if(!response.ok)throw Error(data.error||'Could not load your profile.')
+    return data.profile?parseIdentity(data.profile):null
+  }
+
+  useEffect(()=>{
+    if(mode!=='profile'||!user||busy||record?.userId===user.id)return
+    const controller=new AbortController()
+    setProfileError('')
+    profileRequest(undefined,undefined,controller.signal).then(profile=>{
+      if(!controller.signal.aborted)setRecord({userId:user.id,profile})
+    }).catch(error=>{if(!controller.signal.aborted)setProfileError(error.message||'Profile service temporarily unavailable.')})
+    return()=>controller.abort()
+  },[mode,user?.id,busy,profileAttempt,record?.userId])
+
 
   useEffect(() => {
-    if (mode !== 'profile' || !user) return
+    if (mode !== 'profile' || !user || !activeProfile || busy) return
     const path = new URLSearchParams(location.search).get('returnTo')
     if (path?.startsWith('/') && !path.startsWith('//')) {
       const target = new URL(path, location.origin)
       if (target.origin === location.origin && target.pathname !== '/account') location.replace(target.href)
     }
-  }, [mode, user])
+  }, [mode, user, activeProfile, busy])
 
   function go(next: Mode, text = '') {
     setMode(next)
@@ -53,7 +80,7 @@ export default function Account() {
     setSponsoring(params.get('next') === 'sponsor')
     const { data } = client.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
-      if (event === 'SIGNED_OUT') go('login')
+      if (event === 'SIGNED_OUT') { setRecord(null);go('login') }
       if (event === 'SIGNED_IN') setMode(old => old === 'change' ? old : 'profile')
       try {
         if (session) localStorage.setItem('aempy-member', '1')
@@ -105,8 +132,10 @@ export default function Account() {
         if (error) throw error
         go('profile','Password updated.')
       } else if (mode === 'signup') {
-        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search } })
-        if (error) throw error
+        const identity=parseIdentity({username,displayName})
+        if(!identity)throw Error('Choose a valid username (3–20 letters, numbers or underscores) and display name (1–40 characters).')
+        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search,data:{aempy_username:identity.username,aempy_display_name:identity.displayName} } })
+        if (error) throw Error(/database error saving new user/i.test(error.message)?'Could not register with that username. It may be taken; choose another and try again.':error.message)
         if (data.session) go('profile')
         else go('login','Check your email for a confirmation link. Open it in this browser, then sign in.')
       } else {
@@ -127,23 +156,56 @@ export default function Account() {
     try {
       const { error }=await auth.signOut({scope:'local'})
       if(error)throw error
-      setUser(null);setEmail('');go('login','Signed out on this device.')
+      setUser(null);setRecord(null);setEmail('');go('login','Signed out on this device.')
     } catch(error) {
       go('profile',error instanceof Error?error.message:'Could not sign out.')
     } finally {setBusy(false)}
   }
 
-  if(mode==='profile'&&user&&!busy) return <>
-    {message&&<p role="status">{message}</p>}
-    <AccountHub key={user.id} user={user} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+  async function claimProfile(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if(!user||busy)return
+    const value=parseIdentity({username,displayName})
+    if(!value){setProfileError('Choose a valid username and display name.');return}
+    setBusy(true);setProfileError('')
+    try{
+      const profile=await profileRequest('claim',value)
+      if(!profile)throw Error('Profile was not saved. Try again.')
+      setRecord({userId:user.id,profile})
+      setMessage('')
+    }catch(error){setProfileError(error instanceof Error?error.message:'Could not save your profile.')}
+    finally{setBusy(false)}
+  }
+
+  async function updateDisplayName(value:string) {
+    if(!user||!validDisplayName(value))throw Error('Enter a display name of 1–40 characters.')
+    const profile=await profileRequest('display',{displayName:value})
+    if(!profile)throw Error('Profile was not saved.')
+    setRecord({userId:user.id,profile})
+  }
+
+  const identityFields=<>
+    <label>Display name<input name="displayName" autoComplete="nickname" required maxLength={40} placeholder="e.g. Game Explorer" value={displayName} onChange={e=>setDisplayName(e.target.value)}/></label>
+    <label>Username<div className="handleField"><span>@</span><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" placeholder="game_explorer" value={username} onChange={e=>setUsername(e.target.value)}/></div></label>
+    <p className="identityHint">Choose a unique username using 3–20 letters, numbers or underscores. Your display name and @username are public on comments; your email is private.</p>
   </>
+
+  if(mode==='profile'&&user) {
+    if(activeProfile) return <>
+      {message&&<p role="status">{message}</p>}
+      <AccountHub key={user.id} user={user} identity={activeProfile} onDisplayName={updateDisplayName} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+    </>
+    if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
+    return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{profileError||'Loading your Aempy profile…'}</p>{profileError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>
+  }
 
   return <form key={mode} onSubmit={submit} method="post">
     <h1>{titles[mode]}</h1>
-    {mode === 'profile' ? <><p>{user?.email}</p><a href="/games/sponsor">{sponsoring ? "Continue to your ad →" : "Manage game ads →"}</a><details><summary>Channel management</summary><p>Share this account ID with Aempy Studio to request channel access.</p><code style={{overflowWrap:"anywhere"}}>{user?.id}</code></details></> : <>
+    <>
+      {mode === 'signup' && identityFields}
       {mode !== 'change' && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
       {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least 8 characters'} /></label>}
-    </>}
+    </>
     {message && <p role="status">{message}</p>}
     <button disabled={busy} type="submit">{mode === 'profile' ? 'Sign out' : mode === 'forgot' ? 'Send reset link' : titles[mode]}</button>
     {mode === 'login' && <button disabled={busy} type="button" onClick={() => go('forgot')}>Forgot password?</button>}

@@ -1,5 +1,5 @@
 import {creditsPreviewEnabled} from '../../lib/credits-preview'
-import {verifiedMember} from '../../lib/member'
+import {verifiedProfile} from '../../lib/member'
 import {put,del} from '@vercel/blob'
 import {randomUUID} from 'node:crypto'
 import {subject,read,update,payment,destination,uploadFormat} from '../../lib/paid-comments'
@@ -13,8 +13,17 @@ export async function POST(req:Request){
  try{
   const form=multipart?await req.formData():null
   const input=form?JSON.parse(String(form.get('payload'))):await req.json()
-  const {id,action,price,name,message,receipt,youtube}=input
-  if(action==='checkout'&&!await verifiedMember(req))return fail('Sign in to comment.',401)
+  const {id,action,price,message,receipt,youtube}=input
+  // The signed-in profile is authoritative; a client cannot choose a different
+  // name or username for a checkout. On read, preserve access to old comments
+  // even if the account profile service is temporarily unavailable.
+  let identity:Awaited<ReturnType<typeof verifiedProfile>>=null
+  let profileUnavailable=false
+  if(req.headers.has('authorization')||action==='checkout'){
+   try{identity=await verifiedProfile(req)}catch{if(action==='checkout')return fail('Could not verify your Aempy profile.',503);profileUnavailable=true}
+  }
+  if(action==='checkout'&&!identity)return fail('Sign in to comment.',401)
+  if(action==='checkout'&&!identity?.profile)return reply({error:'Complete your Aempy profile before commenting.',needsProfile:true},409)
   const upload=form?.get('upload')
   if(form&&(action!=='checkout'||!(upload instanceof File)))return fail('Invalid upload.')
   const item=typeof id==='string'&&await subject(id,req)
@@ -35,16 +44,17 @@ export async function POST(req:Request){
    await update(key,t=>{t.price=price})
   }else if(action==='hide'){
    if(!studio)return fail('Studio access required.',403)
-   await update(key,t=>{const entry=t.entries.find(e=>e.receipt===receipt);if(entry){entry.name='';entry.message='';delete entry.media}})
+   await update(key,t=>{const entry=t.entries.find(e=>e.receipt===receipt);if(entry){entry.name='';entry.message='';delete entry.username;delete entry.media}})
   }else if(action!=='read'&&action!=='checkout')return fail('Invalid action.')
   const {thread}=await read(key)
   const account=config?await destination(config.stripe,payee):null
   const enabled=!!config&&account?.capabilities?.transfers==='active'&&account.payouts_enabled
   const share=config?.share
-  if(action!=='checkout')return reply({owner,studio,share,enabled,creditsPreview:creditsPreviewEnabled(),price:thread.price,entries:thread.entries.filter(e=>e.message||e.media)})
+  if(action!=='checkout')return reply({owner,studio,share,enabled,profile:identity?.profile??null,profileUnavailable,creditsPreview:creditsPreviewEnabled(),price:thread.price,entries:thread.entries.filter(e=>e.message||e.media)})
   if(!config||!account||!enabled||!thread.price)return fail('Paid comments are not open yet.',409)
   if(price!==thread.price)return fail('The price changed. Reopen comments to review it.',409)
-  if(typeof name!=='string'||!name.trim()||name.length>32||typeof message!=='string'||(!message.trim()&&!upload&&!youtube)||message.length>400)return fail('Enter a display name and a comment.')
+  if(typeof message!=='string'||(!message.trim()&&!upload&&!youtube)||message.length>400)return fail('Enter a comment or attachment.')
+  const profile=identity!.profile!
   let media=''
   if(youtube){
    if(upload||typeof youtube!=='string'||!/^[-\w]{11}$/.test(youtube))return fail('Invalid YouTube video.')
@@ -62,7 +72,7 @@ export async function POST(req:Request){
    mode:'payment',payment_method_types:['card'],success_url:base+'&paid={CHECKOUT_SESSION_ID}',cancel_url:base,
    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:'Post: '+id}}}],
    payment_intent_data:{transfer_data:{destination:account.id,amount:Math.round(thread.price*config.share/100)}},
-   metadata:{product:'aempy-comment',thread:key,id,name:name.trim(),message:message.trim(),media,price:String(thread.price)}
+   metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,message:message.trim(),media,price:String(thread.price)}
   }).catch(async error=>{
    if(upload)await del('comment-media/'+media)
    throw error

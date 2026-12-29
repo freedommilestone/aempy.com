@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
+import {validDisplayName,type PublicIdentity} from '../../lib/profile'
 import picks from '../../public/gallery/picks.json'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
@@ -23,8 +24,22 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
  return <div className="hubEmpty"><strong>{title}</strong><p>{description}</p><a className="hubSecondary" href={href}>{cta} →</a></div>
 }
 
-export default function AccountHub({user,getToken,onSignOut,onPassword,sponsoring}:{user:User;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
+export default function AccountHub({user,identity,onDisplayName,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:PublicIdentity;onDisplayName:(name:string)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const [tab,setTab]=useState<Tab>('viewer')
+ const [editingName,setEditingName]=useState(false)
+ const [draftName,setDraftName]=useState(identity.displayName)
+ const [nameBusy,setNameBusy]=useState(false)
+ const [nameStatus,setNameStatus]=useState('')
+ async function saveName(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault()
+    const value=validDisplayName(draftName)
+    if(!value){setNameStatus('Enter a display name of 1–40 characters.');return}
+    setNameBusy(true);setNameStatus('')
+    try{await onDisplayName(value);setEditingName(false);setNameStatus('Display name updated.')}
+    catch(error){setNameStatus(error instanceof Error?error.message:'Could not save display name.')}
+    finally{setNameBusy(false)}
+ }
+
  const [library,setLibrary]=useState<LibraryTab>('saved')
  const [data,setData]=useState<Data>(emptyData)
  const [history,setHistory]=useState<History>(emptyHistory)
@@ -97,7 +112,7 @@ export default function AccountHub({user,getToken,onSignOut,onPassword,sponsorin
   setHistory(old=>({...old,opened:[],watched:[]}));setStatus('Viewing history cleared on this device.')
  }
  return <div className="accountHub">
-  <section className="hubHero"><div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">A</span><div><p className="hubEyebrow">YOUR AEMPY</p><h1>{name}</h1><p>{user.email}</p></div></div><div className="hubHeroLinks"><a className="hubSecondary" href="/">Browse feed →</a><a className="hubSecondary" href="/credits">Try credits · Demo →</a></div></section>
+  <section className="hubHero"><div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{identity.displayName.charAt(0).toUpperCase()}</span><div><p className="hubEyebrow">YOUR AEMPY</p><h1>{identity.displayName}</h1><p>@{identity.username}</p></div></div><div className="hubHeroLinks"><a className="hubSecondary" href="/">Browse feed →</a><a className="hubSecondary" href="/credits">Try credits · Demo →</a></div></section>
   <nav className="hubNav" aria-label="Account sections">{([['viewer','My library'],['creator','Creator dashboard'],['settings','Account settings']] as [Tab,string][]).map(([key,label])=><button key={key} type="button" onClick={()=>chooseTab(key)} aria-pressed={tab===key}>{label}</button>)}</nav>
   {status&&<div className="hubStatus" role="status">{status} <button type="button" onClick={()=>refresh(n=>n+1)}>Refresh</button></div>}
   {loading&&<p className="hubMuted" role="status">Loading account activity…</p>}
@@ -120,6 +135,6 @@ export default function AccountHub({user,getToken,onSignOut,onPassword,sponsorin
    <section className="hubPanel"><div className="hubTitle"><div><h2>Channel content</h2><p>See your posts and what audiences react to.</p></div><a className="hubTextButton" href="/?write=article">New article</a></div>{creator.length?<div className="hubCards">{creator.slice(0,12).map(p=><PostCard key={p.id} post={p} detail={data.timeline?fmt(data.timeline.totals?.[postKey(p)]?.liked??0)+' likes':undefined}/>)}</div>:<Empty title={data.posts?'No channel posts yet':'Channel content unavailable'} description="Start with a gaming guide, review, or story. Your account-owned posts will appear here." href="/?write=article" cta="Write an article"/>}</section>
    {browserPosts.length>0&&<section className="hubPanel"><h2>Shared from this browser</h2><p>These videos belong to this browser's publishing session, not your verified account channel. They aren't included in your channel totals.</p><div className="hubCards">{browserPosts.slice(0,12).map(p=><PostCard key={p.id} post={p}/>)}</div></section>}
    </div>}
-   {tab==='settings'&&<div className="hubContent"><section className="hubPanel"><h2>Account settings</h2><p>Your email and account identifier are private. Only opt-in details appear on a managed public channel.</p><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><div className="hubSetting"><span>Channel access</span><small>Share your account ID with Aempy Studio only if requesting management of an external channel.</small></div><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits">No-money demo →</a></div><div className="hubSetting"><span>Viewing history on this device</span><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div><button type="button" className="hubSignOut" onClick={onSignOut}>Sign out</button></section></div>}
+   {tab==='settings'&&<div className="hubContent"><section className="hubPanel"><h2>Account settings</h2><p>Your email and account identifier are private. Only opt-in details appear on a managed public channel.</p><div className="hubSetting"><span>Public username</span><strong>@{identity.username}</strong></div><div className="hubSetting"><span>Public display name</span>{editingName?<form className="hubNameForm" onSubmit={saveName}><input aria-label="New display name" maxLength={40} required value={draftName} onChange={e=>setDraftName(e.target.value)}/><button className="hubSecondary" type="submit" disabled={nameBusy}>Save</button><button className="hubTextButton" type="button" onClick={()=>setEditingName(false)}>Cancel</button></form>:<><strong>{identity.displayName}</strong><button type="button" className="hubTextButton" onClick={()=>{setDraftName(identity.displayName);setEditingName(true);setNameStatus('')}}>Edit</button></>}</div>{nameStatus&&<p role="status">{nameStatus}</p>}<div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><div className="hubSetting"><span>Channel access</span><small>Share your account ID with Aempy Studio only if requesting management of an external channel.</small></div><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits">No-money demo →</a></div><div className="hubSetting"><span>Viewing history on this device</span><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div><button type="button" className="hubSignOut" onClick={onSignOut}>Sign out</button></section></div>}
  </div>
 }

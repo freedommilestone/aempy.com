@@ -21,3 +21,4 @@
 .threadBody .reply iframe{aspect-ratio:16/9}
 .threadBody .mediaPreview:empty{display:none}
 .threadBody .reply,.threadBody form{min-width:0;grid-template-columns:minmax(0,1fr)}
+.commentIdentity{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;padding:9px 0;font-size:14px;overflow-wrap:anywhere}.commentIdentity strong{color:inherit}.commentIdentity span{color:#a2afbc;font-size:13px}

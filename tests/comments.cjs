@@ -7,10 +7,11 @@ function load(path){
  new Function('require','exports',code)(id=>mock[id]||require(id),out)
  return out
 }
-let admin=false,checkout,verified,member=true
+let admin=false,checkout,verified,member=true,hasProfile=true
 mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>admin}
 mock['next/headers']={cookies:()=>new Map()}
-mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null}
+mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null,verifiedProfile:async()=>member?{user:{id:'test-user'},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
+mock['./profile']=load('lib/profile.ts')
 mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
 mock['@vercel/blob']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
@@ -25,7 +26,7 @@ const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts')
 const id='E3Huy2cdih0'
-const send=(action,price=101)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({id,action,price,name:'Player',message:'Good game'})}))
+const send=(action,price=101)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({id,action,price,name:'Imposter',username:'fake_handle',message:'Good game'})}))
 const notify=signature=>hook.POST(new Request('https://example.org',{method:'POST',headers:{'stripe-signature':signature}}))
 async function test(){
  process.env.STRIPE_SECRET_KEY='sk_test_mock'
@@ -37,6 +38,12 @@ async function test(){
  member=false
  assert.equal((await send('checkout')).status,401)
  member=true
+ hasProfile=false
+ const missing=await send('checkout')
+ assert.equal(missing.status,409)
+ assert.equal((await missing.json()).needsProfile,true)
+ hasProfile=true
+ assert.deepEqual((await(await send('read')).json()).profile,{username:'real_player',displayName:'Real Player'})
  process.env.STRIPE_COMMENT_WEBHOOK_SECRET='mock'
  assert.equal((await send('price')).status,403)
  admin=true
@@ -48,6 +55,8 @@ async function test(){
  assert.equal((await send('checkout',100)).status,409)
  assert.equal((await send('checkout')).status,200)
  assert.equal(checkout.payment_intent_data.transfer_data.amount,71)
+ assert.equal(checkout.metadata.name,'Real Player')
+ assert.equal(checkout.metadata.username,'real_player')
  verified={metadata:checkout.metadata,mode:'payment',currency:'usd',payment_status:'unpaid',amount_total:101,id:'cs_test',created:123}
  assert.equal((await notify('invalid')).status,400)
  await notify('valid')
@@ -59,6 +68,9 @@ async function test(){
  await notify('valid')
  await notify('valid')
  assert.equal((await lib.read(id)).thread.entries.length,1)
+ const entry=(await lib.read(id)).thread.entries[0]
+ assert.equal(entry.name,'Real Player')
+ assert.equal(entry.username,'real_player')
  const media=load('app/comments/media/route.ts')
  const post=(body)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org'},body}))
  const upload=bytes=>{

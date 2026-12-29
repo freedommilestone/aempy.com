@@ -1,4 +1,5 @@
 import {articleAuthor} from './member'
+import {normalizedUsername,validDisplayName} from './profile'
 import {get,put} from '@vercel/blob'
 import {createHash} from 'node:crypto'
 import {cookies} from 'next/headers'
@@ -7,7 +8,7 @@ import Stripe from 'stripe'
 
 export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
-type Entry={media?:string,receipt:string, name:string, message:string, created:number}
+type Entry={media?:string,receipt:string, name:string, username?:string, message:string, created:number}
 type Thread={price:number, entries:Entry[]}
 export async function subject(id:string,req?:Request){
  const article=id==='ai-tools-for-indie-game-developers'
@@ -60,11 +61,12 @@ export async function destination(stripe:Stripe,payee:string,create=false){
 export async function publish(s:Stripe.Checkout.Session){
  const m=s.metadata
  if(!m||m.product!=='aempy-comment'||s.mode!=='payment'||s.payment_status!=='paid'||s.currency!=='usd'||s.amount_total!==Number(m.price)||Number(m.price)<100||!m.name||(!m.message&&!validUpload(m.media)&&!/^yt:[\w-]{11}$/.test(m.media)))return
+ if(m.username&&(!normalizedUsername(m.username)||normalizedUsername(m.username)!==m.username||!validDisplayName(m.name)))return
  const item=await subject(m.id)
  if(!item||item.key!==m.thread)return
  const receipt=digest(s.id)
  await update(item.key,t=>{
-  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,name:m.name,message:m.message||'',media:m.media,created:s.created*1000})
+  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,name:m.name,...(m.username?{username:m.username}:{}),message:m.message||'',media:m.media,created:s.created*1000})
  })
 }
 

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite')
+const db=new PGlite()
+await db.exec(`create role anon; create role authenticated; create schema auth;
+create table auth.users(id uuid primary key, raw_user_meta_data jsonb);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`)
+await db.exec(readFileSync(new URL('../supabase/migrations/20261229033900_aempy_profiles.sql',import.meta.url),'utf8'))
+const a='11111111-1111-1111-1111-111111111111',b='22222222-2222-2222-2222-222222222222',c='33333333-3333-3333-3333-333333333333'
+const signup=(id,handle,name)=>db.query('insert into auth.users(id,raw_user_meta_data) values ($1,$2::jsonb)',[id,JSON.stringify({aempy_username:handle,aempy_display_name:name})])
+await signup(a,'GameFan','Game Fan')
+assert.equal((await db.query('select username from public.aempy_profiles')).rows[0].username,'gamefan')
+await assert.rejects(()=>signup(b,'GAMEFAN','Another Fan'),e=>e.code==='23505')
+assert.equal((await db.query('select count(*)::int as n from auth.users')).rows[0].n,1)
+await assert.rejects(()=>signup(b,'admin','Staff'),e=>e.code==='23514')
+await assert.rejects(()=>signup(b,'game_fan',null))
+await db.query('insert into auth.users(id,raw_user_meta_data) values ($1,$2),($3,$2)',[b,{},c])
+await db.exec('set role authenticated')
+await db.query("select set_config('request.jwt.claim.sub',$1,false)",[b])
+assert.deepEqual((await db.query('select username from public.aempy_profiles')).rows,[])
+await assert.rejects(()=>db.query('insert into public.aempy_profiles(user_id,username,display_name) values ($1,$2,$3)',[c,'steal_profile','No']),e=>e.code==='42501')
+await assert.rejects(()=>db.query('insert into public.aempy_profiles(user_id,username,display_name) values ($1,$2,$3)',[b,'gamefan','No']),e=>e.code==='23505')
+await db.query('insert into public.aempy_profiles(user_id,username,display_name) values ($1,$2,$3)',[b,'second_fan','Second Fan'])
+assert.deepEqual((await db.query('select username from public.aempy_profiles')).rows,[{username:'second_fan'}])
+await assert.rejects(()=>db.query('update public.aempy_profiles set username=$1 where user_id=$2',['new_identity',b]),e=>e.code==='42501')
+await db.query('update public.aempy_profiles set display_name=$1 where user_id=$2',['Second Fan Updated',b])
+await db.query('update public.aempy_profiles set display_name=$1 where user_id=$2',['Imposter',a])
+assert.deepEqual((await db.query('select username,display_name from public.aempy_profiles')).rows,[{username:'second_fan',display_name:'Second Fan Updated'}])
+await db.exec('reset role; set role anon')
+await assert.rejects(()=>db.query('select * from public.aempy_profiles'),e=>e.code==='42501')
+await db.exec('reset role')
+assert.equal((await db.query('select display_name from public.aempy_profiles where user_id=$1',[a])).rows[0].display_name,'Game Fan')
+await db.query('delete from auth.users where id=$1',[a])
+assert.equal((await db.query('select count(*)::int as n from public.aempy_profiles')).rows[0].n,1)
+await db.close()
+console.log('Profile migration passed: signup reservation, case-insensitive uniqueness, legacy onboarding, RLS, handle immutability, deletion integrity.')

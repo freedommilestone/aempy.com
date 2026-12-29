@@ -43,9 +43,9 @@
    const response=await fetch('/comments',{method:'POST',headers,body:upload?data:payload})
    if(response.status===401&&action==='checkout')return window.signInToParticipate(id)
    const result=await response.json()
-   if(!response.ok)throw Error(result.error)
+   if(!response.ok){if(result.needsProfile)return window.signInToParticipate(id);throw Error(result.error)}
    if(result.url){location.assign(result.url);return}
-   const {entries,price,owner,enabled,share,studio,creditsPreview}=result
+   const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable}=result
    status.textContent=action==='price'?'Price saved.':''
    body.replaceChildren(status)
    function add(tag,text,cls=''){
@@ -70,10 +70,16 @@
    }
    if(!window.memberToken()){
     add('button','Sign in to comment').onclick=()=>window.signInToParticipate(id)
+   }else if(!profile){
+    add('div',profileUnavailable?'Your profile is temporarily unavailable. Try again shortly.':'Choose your unique @username and display name to comment.','hint')
+    add('button',profileUnavailable?'Retry':'Complete your profile →').onclick=()=>profileUnavailable?load(box):window.signInToParticipate(id)
    }else{
+    const identity=add('div','', 'commentIdentity')
+    const name=document.createElement('strong');name.textContent=profile.displayName
+    const handle=document.createElement('span');handle.textContent=' @'+profile.username
+    identity.append(name,handle)
     const form=add('form','','commentComposer')
-    form.innerHTML=`<label>Public display name<input name="alias" maxlength="32" required></label>
-     <label>Public comment<textarea rows="3" name="message" placeholder="Write a comment or add media…" maxlength="400"></textarea></label>
+    form.innerHTML=`<label>Public comment<textarea rows="3" name="message" placeholder="Write a comment or add media…" maxlength="400"></textarea></label>
      <div class="attachments">
       <button type="button" data-pick="image">＋ Image</button>
       <button type="button" data-pick="video">＋ Video</button>
@@ -129,14 +135,14 @@
       if(!/^[\w-]{11}$/.test(youtube||'')){status.textContent='Enter a valid YouTube video link.';return}
      }
      if(!message&&!upload&&!youtube){status.textContent='Write a comment or add media first.';return}
-     load(box,'checkout',{name:form.alias.value,message,price,upload,youtube})
+     load(box,'checkout',{message,price,upload,youtube})
     }
-    add('div',price&&enabled?'One payment publishes one comment after Stripe confirms payment. Names are unverified.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
+    add('div',price&&enabled?'Your comment appears under your Aempy display name and @username after Stripe confirms payment.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
    }
    for(const entry of entries){
     const reply=add('div',entry.message,'reply')
     const title=document.createElement('strong')
-    title.textContent=entry.name+' · '+new Date(entry.created).toLocaleDateString()
+    title.textContent=entry.name+(entry.username?' @'+entry.username:'')+' · '+new Date(entry.created).toLocaleDateString()
     reply.prepend(title)
     if(entry.media?.startsWith('yt:')){
      const frame=document.createElement('iframe')
