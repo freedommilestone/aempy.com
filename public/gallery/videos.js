@@ -125,32 +125,21 @@ if(!watchId&&legacy&&/^[\w-]{11}$/.test(legacy)){location.replace('/watch/'+lega
 const channel=location.pathname.startsWith('/channel/')?decodeURIComponent(location.pathname.split('/')[2]).slice(1):''
 const channelUrl=name=>'/channel/@'+encodeURIComponent(name)
 const homePath=channel?channelUrl(channel):'/'
-let fetching=true
+let fetching=true,channelSearch
 if(channel){
  layout='grid'
  const stream=document.querySelector('.stream')
  stream.insertAdjacentHTML('afterbegin','<a class="backHome channelBack" href="/">← Back to Home</a><div id="profile" aria-live="polite"></div>')
  stream.querySelector('.composer').remove()
  const lookup=document.querySelector('.lookup')
- lookup.classList.add('channelSearch')
- lookup.hidden=true
- $('videoSearch').placeholder='Search this channel'
- $('videoSearch').setAttribute('aria-label','Search this channel')
  const bar=stream.querySelector('.bar')
  const heading=$('heading')
  heading.outerHTML='<h2 id="heading">Posts</h2>'
  const layouts=$('layouts')
  bar.append($('categories'))
- bar.after(lookup)
- // Share the same navigation as an individual post, and reveal search on demand.
- window.setupPostNavigation(()=>{
-  lookup.hidden=!lookup.hidden
-  document.querySelector('header .search').setAttribute('aria-expanded',String(!lookup.hidden))
-  if(!lookup.hidden){lookup.scrollIntoView({block:'nearest'});$('videoSearch').focus()}
-  else{$('videoSearch').value='';render()}
- })
+ window.setupPostNavigation()
  document.body.classList.add('cleanChannel')
- document.querySelector('header .search').setAttribute('aria-expanded','false')
+ channelSearch=window.mountPostSearch(lookup,{label:'Search this channel',emptyHint:'Find a post by title or game.',resultPath:postPath})
  layouts.classList.add('channelLayouts')
 }
 const localReactions={liked:new Set(sets.liked),videos:new Set(sets.videos)}
@@ -771,6 +760,7 @@ function render(){
  const paid=source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
  $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
+ if(channel)channelSearch.update(filtered)
  measurePromotion(paid)
  window.mountThreads()
  refreshPlayback()
@@ -939,8 +929,7 @@ async function change(body,button){
 }
 function watch(v){
  const main=document.querySelector('main')
- let searchPosts
- window.setupPostNavigation(()=>searchPosts?searchPosts():location.assign('/?search=1'))
+ window.setupPostNavigation()
  document.body.classList.add('cleanWatch')
  if(!v){
   main.innerHTML='<div class="empty">This post is unavailable. <a href="/">Return to Home</a></div>'
@@ -986,11 +975,7 @@ function watch(v){
   main.append(template.content.querySelector('.related'))
  }else main.innerHTML=detailMarkup
  document.documentElement.classList.remove('seoWatchPage')
- searchPosts=()=>{
-  $('videoSearch').parentElement.hidden=false
-  $('postRelated').scrollIntoView({block:'start'})
-  $('videoSearch').focus({preventScroll:true})
- }
+ const searchPanel=window.mountPostSearch($('videoSearch').parentElement,{label:'Search other posts',emptyHint:'Find videos, Shorts and articles by title, creator or game.',resultPath:postPath})
  let limit=5
  const showMore=main.querySelector('.showRelated')
  function suggestions(){
@@ -998,6 +983,7 @@ function watch(v){
   const matches=more.filter(o=>[o.title,o.channel,o.game,o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
   $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(o.channel)} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
   showMore.hidden=matches.length<=limit
+  searchPanel.update(matches)
  }
  $('videoSearch').oninput=()=>{limit=5;suggestions()}
  showMore.onclick=()=>{limit+=5;suggestions()}

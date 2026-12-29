@@ -24,3 +24,74 @@ window.setupPostNavigation=(searchPosts)=>{
  mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/games">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/?create=1">'+create+'<span>Create</span></a><a href="/account">'+account+'<span>Account</span></a>'
  document.body.append(mobile)
 }
+
+/* Search lives directly under the sticky header, not in the content/related feed.
+   Existing page-specific filtering still works; quick links let people navigate
+   without scrolling past a video or losing their place. */
+window.mountPostSearch=(lookup,{label,emptyHint,resultPath})=>{
+ const header=document.querySelector('header'),search=header.querySelector('.search'),menu=header.querySelector('.menu')
+ const input=lookup.querySelector('input')
+ lookup.className='postSearchPanel'
+ lookup.id='postSearchPanel'
+ lookup.hidden=true
+ lookup.setAttribute('role','search')
+ lookup.setAttribute('aria-label',label)
+ const heading=document.createElement('div')
+ heading.className='postSearchHead'
+ const title=document.createElement('label')
+ title.htmlFor=input.id;title.textContent=label
+ const close=document.createElement('button')
+ close.type='button';close.className='postSearchClose';close.setAttribute('aria-label','Close search');close.textContent='×'
+ heading.append(title,close)
+ const results=document.createElement('div')
+ results.className='postSearchResults'
+ const notice=document.createElement('p')
+ notice.className='postSearchHint';notice.setAttribute('role','status')
+ const list=document.createElement('div')
+ list.className='postSearchLinks'
+ const more=document.createElement('button')
+ more.type='button';more.className='postSearchMore';more.textContent='Show more matches';more.hidden=true
+ results.append(notice,list,more)
+ lookup.prepend(heading);lookup.append(results)
+ header.append(lookup)
+ search.setAttribute('aria-controls',lookup.id)
+ search.setAttribute('aria-expanded','false')
+ input.placeholder=label
+ input.setAttribute('aria-label',label)
+ input.setAttribute('autocomplete','off')
+ let matches=[],limit=20,lastQuery=''
+ function update(items=matches){
+  matches=items
+  if(lookup.hidden)return
+  const q=input.value.trim()
+  if(q!==lastQuery){limit=20;lastQuery=q}
+  list.replaceChildren();more.hidden=true
+  if(!q){notice.textContent=emptyHint;return}
+  notice.textContent=matches.length?matches.length+' matching '+(matches.length===1?'post':'posts')+(matches.length>limit?' · '+limit+' shown':''):'No matching posts.'
+  more.hidden=matches.length<=limit
+  for(const item of matches.slice(0,limit)){
+   const link=document.createElement('a');link.href=resultPath(item)
+   const name=document.createElement('strong');name.textContent=item.title
+   const detail=document.createElement('small');detail.textContent=[item.channel,item.article?'Article':item.short?'Short':'Video'].filter(Boolean).join(' · ')
+   link.append(name,detail);list.append(link)
+  }
+ }
+ function hide(restoreFocus=false){
+  if(lookup.hidden)return
+  lookup.hidden=true;search.setAttribute('aria-expanded','false')
+  if(input.value){input.value='';input.dispatchEvent(new Event('input'))}
+  if(restoreFocus)search.focus({preventScroll:true})
+ }
+ function show(){
+  header.querySelector('nav').classList.remove('open');menu.setAttribute('aria-expanded','false')
+  lookup.hidden=false;search.setAttribute('aria-expanded','true')
+  update();input.focus({preventScroll:true})
+ }
+ more.onclick=()=>{limit+=20;update()}
+ search.onclick=()=>lookup.hidden?show():hide(true)
+ close.onclick=()=>hide(true)
+ menu.addEventListener('click',()=>hide())
+ document.addEventListener('click',e=>{if(!lookup.hidden&&!lookup.contains(e.target)&&!search.contains(e.target))hide()})
+ document.addEventListener('keydown',e=>{if(!lookup.hidden&&e.key==='Escape'){e.preventDefault();hide(true)}})
+ return {update,hide}
+}
