@@ -578,32 +578,21 @@ function setupCleanHome(){
  const primary=document.createElement('div')
  primary.className='homePrimary'
  primary.append($('sections'))
- const more=document.createElement('label')
- more.className='homeMore'
- more.innerHTML='<span class="visuallyHidden">More feeds</span><select id="moreFeeds" aria-label="More feeds"><option value="">More feeds</option></select>'
- more.firstElementChild?.setAttribute('aria-hidden','true')
  const scope=document.createElement('span');scope.id='homeScope';scope.hidden=true
  primary.append(scope)
  feed.append(primary)
- const controls=document.createElement('div')
- controls.className='homeControls'
  heading.classList.add('visuallyHidden')
  feed.prepend(heading)
- controls.append($('categories'))
- const settings=document.createElement('details')
- settings.className='feedOptions'
- settings.innerHTML='<summary>Options</summary><div class="feedOptionsBody"></div>'
- const options=settings.querySelector('div')
- const layoutLabel=document.createElement('span');layoutLabel.textContent='Layout'
- const feedLabel=document.createElement('span');feedLabel.textContent='Feed scope'
- options.append(feedLabel,more,layoutLabel,layouts)
- const toggle=document.createElement('button');toggle.type='button';toggle.id='autoplayToggle'
- toggle.textContent='Autoplay on';toggle.setAttribute('aria-pressed','true')
- options.append(toggle)
+ $('categories').remove()
+ // Keep optional viewing preferences in the existing site menu, not in the feed.
+ const preferences=document.createElement('div')
+ preferences.className='secondaryNav homePreferences'
+ const layoutLabel=document.createElement('span');layoutLabel.textContent='Viewing preferences'
  const tune=document.createElement('button');tune.type='button';tune.dataset.interests='true';tune.textContent='Personalize feed'
- options.append(tune)
- controls.append(settings)
- feed.append(controls,socialBar)
+ preferences.append(layoutLabel,layouts,tune)
+ nav.append(preferences)
+ preferences.addEventListener('click',e=>{if(e.target.closest('[data-interests]')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})
+ feed.append(socialBar)
  const lookup=document.querySelector('#right .lookup')
  lookup.classList.add('homeLookup');lookup.hidden=true
  lookup.querySelector('input').placeholder='Search games, creators or posts'
@@ -616,8 +605,6 @@ function setupCleanHome(){
  mobile.querySelector('button').onclick=showCreate
  document.body.append(mobile)
  document.querySelector('.composer').hidden=true
- more.querySelector('select').onchange=e=>{if(e.target.value){settings.open=false;reset(e.target.value);scrollTo(0,0)}}
- options.addEventListener('click',e=>{if(e.target.closest('[data-interests]'))settings.open=false})
 }
 setupCleanHome()
 function item(v,paid){
@@ -632,12 +619,6 @@ function setupFeedPlayback(){
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const positions=new Map()
  let current,pending,timer,animation
- let autoplay=true
- try{autoplay=localStorage.getItem(storageKey('home-autoplay'))!=='off'}catch{}
- const autoplayButton=$('autoplayToggle')
- function syncAutoplay(){if(autoplayButton){autoplayButton.textContent=autoplay?'Autoplay on':'Autoplay off';autoplayButton.setAttribute('aria-pressed',String(autoplay))}}
- if(autoplayButton)autoplayButton.onclick=()=>{autoplay=!autoplay;try{localStorage.setItem(storageKey('home-autoplay'),autoplay?'on':'off')}catch{};syncAutoplay();if(autoplay)schedule();else stop()}
- syncAutoplay()
  function stop(){
   clearTimeout(timer)
   pending=null
@@ -691,7 +672,7 @@ function setupFeedPlayback(){
  function update(){
   animation=0
   if(document.fullscreenElement)return
-  if(!autoplay||document.hidden||motion.matches||navigator.connection?.saveData||document.querySelector('dialog[open]'))return stop()
+  if(document.hidden||motion.matches||navigator.connection?.saveData||document.querySelector('dialog[open]'))return stop()
   let best=null,distance=Infinity
   for(const slot of $('videos').querySelectorAll('.clip .media')){
    const r=slot.getBoundingClientRect()
@@ -731,19 +712,11 @@ function render(){
  $('heading').textContent=player?handle(player)+' · Reposts':game?(source==='all'?'All posts':labels[source]):channel?'Posts':labels[source]
  $('sections').innerHTML=Object.entries(labels).filter(([k])=>!cleanHome||k==='all'||k==='following').map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&!player&&k===source)+'">'+(cleanHome?'':icon(k))+label+'</button>').join('')
  if(cleanHome){
-  const more=$('moreFeeds')
-  more.replaceChildren(new Option('More feeds',''),...Object.entries(labels).filter(([k])=>k!=='all'&&k!=='following').map(([k,label])=>new Option(label,k)))
-  more.value=source==='all'||source==='following'?'':source
-  const scope=$('homeScope');scope.hidden=!more.value;scope.textContent=more.value?labels[source]:''
+  const scope=$('homeScope');scope.hidden=source==='all'||source==='following';scope.textContent=scope.hidden?'':labels[source]
  }else updatePeople()
  $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
- if(cleanHome){
-  const select=document.createElement('select');select.setAttribute('aria-label','Content filter')
-  select.replaceChildren(...['All','Videos','Shorts','Articles',...topics].map(t=>new Option(t==='All'?'All content':t,t)))
-  select.value=selected;select.onchange=()=>{selected=select.value;render();$('categories').querySelector('select')?.focus({preventScroll:true})}
-  $('categories').replaceChildren(select)
- }else $('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const matchesType=v=>selected==='All'||selected===v.category||cleanHome&&(selected==='Shorts'&&v.short||selected==='Videos'&&!v.short&&!v.article)
+ if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
+ const matchesType=v=>cleanHome||selected==='All'||selected===v.category
  const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
@@ -997,7 +970,7 @@ function watch(v){
 panel.addEventListener('close',()=>content.replaceChildren())
 $('videoSearch').oninput=render
 document.addEventListener('click',async e=>{
- if(cleanHome||watchId){document.querySelectorAll('.postMore[open], .feedOptions[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
+ if(cleanHome||watchId){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset

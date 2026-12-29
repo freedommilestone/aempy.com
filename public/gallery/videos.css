@@ -330,19 +330,14 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .cleanHome #sections [aria-pressed=true]{background:#222d22;color:var(--lime)}
 .cleanHome #homeScope{font-weight:650;color:var(--lime);font-size:12px;padding:5px 8px;border:1px solid #475a36;border-radius:8px}
 .cleanHome #homeScope[hidden]{display:none}
-.cleanHome .homeControls{display:flex;align-items:center;gap:9px}
-.cleanHome #categories{padding:0;border:0;display:block}
-.cleanHome .homeControls select,.cleanHome .homeMore select{font:600 13px M;color:#ccd6df;width:auto;max-width:138px;min-width:0;background:#171f25;border:1px solid #34424b;border-radius:8px;padding:9px 7px;height:39px;cursor:pointer}
-.cleanHome .feedOptions{position:relative;font-size:13px}
-.cleanHome .feedOptions summary{list-style:none;cursor:pointer;border:1px solid #34424b;height:39px;display:flex;align-items:center;border-radius:8px;background:#171f25;padding:0 10px;color:#ccd6df;font-weight:640}
-.cleanHome .feedOptions summary::-webkit-details-marker,.cleanHome .postMore summary::-webkit-details-marker{display:none}
-.cleanHome .feedOptions[open] summary{color:var(--lime);border-color:#71874e}
-.cleanHome .feedOptionsBody{position:absolute;top:calc(100% + 7px);right:0;z-index:6;display:grid;gap:10px;min-width:190px;padding:14px;background:#151e24;border:1px solid #35454c;border-radius:12px;box-shadow:0 8px 30px #0008}
-.cleanHome .feedOptionsBody>span{font:600 12px M;color:#aebbc7}
-.cleanHome .feedOptionsBody select{width:100%;max-width:none}
-.cleanHome #layouts{justify-content:space-around}
-.cleanHome .feedOptionsBody>button{display:block;padding:9px 8px;text-align:left;font-size:13px;font-weight:640;border-radius:7px;color:#c6d2dc;background:#20292e}
-.cleanHome #autoplayToggle[aria-pressed=true]{color:var(--lime)}
+/* Viewing preferences are available from the existing menu only. */
+.cleanHome header nav.open .homePreferences{display:grid;gap:10px;border-top:1px solid #34424b;padding-top:13px}
+.cleanHome .homePreferences>span{font:600 12px M;color:#aebbc7}
+.cleanHome .homePreferences #layouts{display:flex;justify-content:space-around}
+.cleanHome .homePreferences #layouts button{padding:9px 16px}
+.cleanHome .homePreferences #layouts svg{width:18px;height:18px}
+.cleanHome .homePreferences>button{display:block;padding:9px 8px;text-align:left;font-size:13px;font-weight:640;border-radius:7px;color:#c6d2dc;background:#20292e}
+.cleanHome .postMore summary::-webkit-details-marker{display:none}
 .cleanHome .homeLookup{width:100%;padding:0!important}
 .cleanHome .homeLookup[hidden]{display:none!important}
 .cleanHome .homeLookup input{width:100%;height:43px;border-radius:10px}
@@ -397,8 +392,6 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanHome main{width:min(100%,760px);padding:0 12px calc(91px + env(safe-area-inset-bottom));margin:auto;max-width:none}
  .cleanHome .homeFeedHeader{padding:12px 0 11px;margin-bottom:12px;gap:8px}
  .cleanHome #sections button{font-size:15px;padding:10px 9px}
- .cleanHome .homeControls{gap:6px}
- .cleanHome .homeControls select,.cleanHome .feedOptions summary{font-size:12px;height:36px;padding:7px 5px}
  .cleanHome #videos.list{gap:12px}
  .cleanHome .clip{padding:13px 12px 0;border-radius:13px}
  .cleanHome .clip .title{font-size:16px;margin-top:9px}
@@ -422,7 +415,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanHome .grid .postActions{flex-wrap:wrap}
  .cleanHome .grid .postActions .tools{flex-wrap:wrap;gap:5px}
 }
-@media(max-width:390px){.cleanHome .homeFeedHeader{justify-content:space-between}.cleanHome #sections button{font-size:14px;padding:9px 7px}.cleanHome .homeControls select{max-width:100px}.cleanHome .clip .postActions .tools>button,.cleanHome .postMore summary,.cleanHome .postMore summary small,.cleanHome .postActions .threadToggle{font-size:10px}.cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:16px;height:16px}.cleanHome .postActions .tools{gap:6px}.cleanHome .postActions{gap:7px}}
+@media(max-width:390px){.cleanHome .homeFeedHeader{justify-content:space-between}.cleanHome #sections button{font-size:14px;padding:9px 7px}.cleanHome .clip .postActions .tools>button,.cleanHome .postMore summary,.cleanHome .postMore summary small,.cleanHome .postActions .threadToggle{font-size:10px}.cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:16px;height:16px}.cleanHome .postActions .tools{gap:6px}.cleanHome .postActions{gap:7px}}
 
 /* Focused post detail: the media/reading surface comes first, discovery is secondary. */
 .cleanPost main.watchPage{display:grid;grid-template-columns:minmax(0,760px) minmax(260px,320px);grid-template-areas:"top top" "body related" "comments related";gap:16px 26px;width:min(100%,1160px);max-width:none;padding:12px 18px 60px;margin:auto;align-items:start;align-content:start}

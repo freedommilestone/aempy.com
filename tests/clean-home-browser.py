@@ -35,31 +35,30 @@ with sync_playwright() as p:
  expect(page.locator('#videos .clip')).to_have_count(3)
  page.get_by_role('button',name='Search',exact=True).click()
  expect(page.locator('#videos .clip')).to_have_count(13)
- page.get_by_role('combobox',name='Content filter').select_option('Shorts')
- expect(page.locator('#videos .clip')).to_have_count(1)
+ # The default feed includes every content type without filter or Options controls.
+ expect(page.get_by_role('combobox',name='Content filter')).to_have_count(0)
+ expect(page.get_by_text('Options',exact=True)).to_have_count(0)
  expect(page.get_by_text('Quick gaming clip',exact=True)).to_be_visible()
- page.get_by_role('combobox',name='Content filter').select_option('Articles')
- expect(page.locator('#videos .clip')).to_have_count(1)
  expect(page.get_by_text('Indie creator guide',exact=True)).to_be_visible()
- page.get_by_role('button',name='Following',exact=True).click()
+ page.locator('#sections').get_by_role('button',name='Following',exact=True).click()
  expect(page.locator('#videos .clip')).to_have_count(1)
  expect(page.get_by_text('Xbox',exact=True)).to_be_visible()
  page.get_by_role('button',name='For you',exact=True).click()
  expect(page.locator('#videos .clip')).to_have_count(13)
- page.locator('.feedOptions summary').click()
- expect(page.get_by_role('combobox',name='More feeds')).to_be_visible()
- page.get_by_role('combobox',name='More feeds').select_option('picks')
+ # Existing deep links still work; optional preferences live in the header menu.
+ page.goto(BASE+'/?feed=picks',wait_until='domcontentloaded')
  expect(page.locator('#videos .clip')).to_have_count(11)
  expect(page.locator('#homeScope')).to_have_text('Aempy picks')
  page.get_by_role('button',name='For you',exact=True).click()
- page.locator('.feedOptions summary').click()
- page.get_by_role('button',name='Autoplay on').click()
- expect(page.get_by_role('button',name='Autoplay off')).to_be_visible()
+ expect(page.locator('#videos .clip')).to_have_count(13)
+ expect(page.locator('#autoplayToggle')).to_have_count(0)
+ page.get_by_role('button',name='Menu',exact=True).click()
+ expect(page.locator('#autoplayToggle')).to_have_count(0)
  page.get_by_role('button',name='grid view').click()
  expect(page.locator('#videos')).to_have_class('grid')
  page.get_by_role('button',name='list view').click()
  expect(page.locator('#videos')).to_have_class('list')
- page.locator('.feedOptions summary').click()
+ page.get_by_role('button',name='Menu',exact=True).click()
  page.locator('.homeCreate').click()
  expect(page.get_by_role('heading',name='Create a post')).to_be_visible()
  expect(page.get_by_role('button',name='Share a video or Short',exact=False)).to_be_visible()
@@ -86,5 +85,34 @@ with sync_playwright() as p:
  expect(page.locator('.postBottomNav')).to_be_visible()
  assert page.locator('.homeBottomNav').count()==0
  assert not errors,errors
+ # Autoplay remains enabled even for a legacy browser that previously turned it off.
+ auto=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='no-preference')
+ auto.on('pageerror',lambda e:errors.append(str(e)))
+ auto.add_init_script("localStorage.setItem('aempy-home-autoplay','off');window.playEvents=[]")
+ for route,value in DATA.items():auto.route(BASE+'/'+route+'*',handler(value))
+ auto.route('https://www.youtube-nocookie.com/**',lambda route:route.fulfill(body='<html></html>',content_type='text/html'))
+ auto.route('https://www.youtube.com/iframe_api',lambda route:route.fulfill(content_type='text/javascript',body="""
+ (function(){
+   window.YT={Player:class{
+     constructor(frame,{events}){this.frame=frame;this.events=events;setTimeout(()=>events.onReady({target:this}),0)}
+     mute(){this.muted=true}
+     playVideo(){window.playEvents.push({id:this.frame.parentNode.id,muted:this.muted});this.events.onStateChange({target:this,data:1})}
+     getCurrentTime(){return 0}
+     getPlayerState(){return 1}
+     destroy(){}
+   }};
+   window.onYouTubeIframeAPIReady();
+ })()
+ """))
+ auto.goto(BASE+'/',wait_until='domcontentloaded')
+ expect(auto.locator('#videos .clip')).to_have_count(13)
+ auto.wait_for_function('playEvents.length>=1',timeout=15000)
+ assert auto.evaluate('playEvents.every(e=>e.muted)')
+ expect(auto.locator('.feedPlayer')).to_have_count(1)
+ initial=auto.evaluate('playEvents.at(-1).id')
+ auto.locator('.clip .media').last.scroll_into_view_if_needed()
+ auto.wait_for_function('(initial)=>playEvents.some(e=>e.id!==initial)',arg=initial,timeout=15000)
+ expect(auto.locator('.feedPlayer')).to_have_count(1)
+ assert not errors,errors
  browser.close()
-print('Clean home browser tests passed: desktop/mobile layout, search, feeds, filters, autoplay preference, create and post actions, detail navigation.')
+print('Clean home browser tests passed: desktop/mobile layout, search, mixed feed, always-on muted autoplay, create and post actions, detail navigation.')
