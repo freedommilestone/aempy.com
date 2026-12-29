@@ -33,6 +33,7 @@ with sync_playwright() as p:
     for endpoint,value in DATA.items(): page.route(BASE+"/"+endpoint,handler_for(value))
     page.goto(BASE+"/account",wait_until="domcontentloaded")
     expect(page.get_by_role("heading",name="Your gaming library")).to_be_visible(timeout=25000)
+    expect(page.get_by_role("link",name="Try credits · Demo →")).to_have_attribute("href","/credits")
     expect(page.get_by_text(PICK["title"],exact=True)).to_be_visible(timeout=15000)
     page.get_by_role("button",name="Liked",exact=True).click()
     expect(page.get_by_text(ARTICLE["title"],exact=True)).to_be_visible()

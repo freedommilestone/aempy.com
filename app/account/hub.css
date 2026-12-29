@@ -2,3 +2,5 @@
 
 .hubHero h1{font-family:inherit}.hubThumbnail{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#263826,#16212a);display:grid;place-items:center}.accountHub .hubThumbnail span{font-size:11px;color:#b8d4a0;letter-spacing:1px}.hubThumbnail img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}.hubChannelActions>.hubTextButton{text-align:center}.hubPanel>.hubTextButton{display:block;width:fit-content}
 @media(max-width:620px){.hubNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.accountHub .hubNav button{white-space:normal;padding:9px 6px;font-size:12px;line-height:1.3;min-height:44px}.hubTabs{flex-wrap:wrap}.accountHub .hubTabs button{padding:9px 10px}}
+
+.hubHeroLinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:620px){.hubHeroLinks{justify-content:flex-start}.accountHub .hubHeroLinks a{font-size:12px;padding:10px 12px}}

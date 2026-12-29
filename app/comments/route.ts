@@ -1,3 +1,4 @@
+import {creditsPreviewEnabled} from '../../lib/credits-preview'
 import {verifiedMember} from '../../lib/member'
 import {put,del} from '@vercel/blob'
 import {randomUUID} from 'node:crypto'
@@ -40,7 +41,7 @@ export async function POST(req:Request){
   const account=config?await destination(config.stripe,payee):null
   const enabled=!!config&&account?.capabilities?.transfers==='active'&&account.payouts_enabled
   const share=config?.share
-  if(action!=='checkout')return reply({owner,studio,share,enabled,price:thread.price,entries:thread.entries.filter(e=>e.message||e.media)})
+  if(action!=='checkout')return reply({owner,studio,share,enabled,creditsPreview:creditsPreviewEnabled(),price:thread.price,entries:thread.entries.filter(e=>e.message||e.media)})
   if(!config||!account||!enabled||!thread.price)return fail('Paid comments are not open yet.',409)
   if(price!==thread.price)return fail('The price changed. Reopen comments to review it.',409)
   if(typeof name!=='string'||!name.trim()||name.length>32||typeof message!=='string'||(!message.trim()&&!upload&&!youtube)||message.length>400)return fail('Enter a display name and a comment.')
