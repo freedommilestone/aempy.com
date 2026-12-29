@@ -1,3 +1,4 @@
+import {withGalleryFooter} from "../../lib/gallery-footer"
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -9,7 +10,7 @@ export async function GET() {
   const header = home.slice(home.indexOf("<header>"), home.indexOf("</header>") + 9)
     .replace("location.reload()", "location.href='/'")
     .replace('onclick="newsletter()">Newsletter', 'aria-current="page" onclick="newsletter()">Newsletter');
-  return new Response(page.replace("<!--header-->", header), {
+  return new Response(await withGalleryFooter(page.replace("<!--header-->", header)), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

@@ -1,0 +1,84 @@
+/* Public information pages use Aempy's established dark, lime-accented design. */
+.infoPage{background:#0c1014;color:#f2f5f8;font:550 15px/1.6 M,Arial,sans-serif}
+.infoPage .infoMain{height:auto;overflow:visible;position:static;max-width:1080px;padding:18px 20px 64px;margin:auto;display:block;min-height:65vh}
+.infoPage .infoMain section{position:static;text-shadow:none}
+.infoPage .infoHero{border:1px solid #31413b;border-radius:22px;padding:clamp(26px,5vw,60px);background:radial-gradient(ellipse at 94% 10%,#314433 0,transparent 54%),linear-gradient(135deg,#182220,#11191e 72%);margin:12px 0 17px}
+.infoPage .infoEyebrow{font:750 11px/1.5 M;letter-spacing:.1em;color:var(--lime);margin-bottom:10px}
+.infoPage .infoHero h1{transform:none;font:820 clamp(37px,6vw,64px)/1.06 M;letter-spacing:-.055em;margin:0 0 16px;color:#f2f5f8}
+.infoPage .infoHero h1 span{color:var(--lime)}
+.infoPage .infoMain p{font:500 15px/1.65 M;color:#bdc9d3;letter-spacing:normal;margin:0 0 13px}
+.infoPage .infoHero p{font-size:clamp(15px,2vw,18px);max-width:650px;color:#d2dce2;margin-bottom:22px}
+.infoPage .infoActions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:15px}
+.infoPage .infoPrimary,.infoPage .infoSecondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:11px 15px;border-radius:10px;text-decoration:none;font:750 14px/1.3 M;white-space:normal;text-align:center}
+.infoPage .infoPrimary{background:var(--lime);color:#10170a;border:1px solid var(--lime)}
+.infoPage .infoPrimary span{color:inherit}
+.infoPage .infoPrimary:hover{background:#edffb0}
+.infoPage .infoSecondary{border:1px solid #495860;color:#e4ecf3;background:#141d23}
+.infoPage .infoSecondary:hover{border-color:var(--lime);color:var(--lime)}
+.infoPage .infoStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:32px}
+.infoPage .infoStrip>div{padding:13px 16px;background:#131b20;border:1px solid #29343d;border-radius:11px;min-width:0}
+.infoPage .infoStrip strong,.infoPage .infoStrip span{display:block;overflow-wrap:anywhere}
+.infoPage .infoStrip strong{color:#e6edf3;font:750 14px M;margin-bottom:4px}
+.infoPage .infoStrip span{color:#adbbc7;font:500 12px M}
+.infoPage .infoSection{margin:42px 0 0;scroll-margin-top:80px}
+.infoPage .sectionTop{margin-bottom:18px;max-width:700px}
+.infoPage .sectionTop h2,.infoPage .infoFinal h2{font:780 clamp(24px,3.5vw,34px)/1.2 M;letter-spacing:-.035em;margin:5px 0 9px}
+.infoPage .adFormatGrid,.infoPage .stepGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.infoPage .infoCard{display:flex;flex-direction:column;min-width:0;background:#131b21;border:1px solid #2e3a43;border-radius:15px;padding:19px;overflow-wrap:anywhere}
+.infoPage .infoCard h3,.infoPage .moneyFlow h3{font:750 20px/1.25 M;letter-spacing:-.025em;margin:2px 0 10px;color:#f0f5f8}
+.infoPage .infoCard p{font-size:14px}
+.infoPage .infoCard ul{padding-left:17px;margin:0 0 15px;font:500 13px/1.65 M;color:#bbc9d4}
+.infoPage .infoCard li+li{margin-top:5px}
+.infoPage .infoLink{display:inline-flex;align-self:flex-start;min-height:40px;align-items:center;color:var(--lime);font:700 14px/1.4 M;text-decoration:none;margin-top:12px}
+.infoPage .infoCard .infoLink{margin-top:auto}
+.infoPage .infoLink:hover{text-decoration:underline}
+.infoPage .infoMain .availability{font:600 12px/1.55 M;color:#a9c4b6;background:#1b2924;border:1px solid #35483f;border-radius:7px;padding:8px;margin:0 0 10px}
+.infoPage .formatPreview{min-height:146px;background:#19262c;border:1px solid #3a4a4b;border-radius:10px;padding:10px;margin-bottom:18px;display:flex;flex-direction:column;gap:6px;justify-content:center;overflow:hidden}
+.infoPage .exampleTop{display:flex;justify-content:space-between;align-items:center;gap:5px;font:650 10px/1.35 M;color:#adbdc7;min-width:0}
+.infoPage .exampleTop span{color:#aebfb8;font-size:10px}
+.infoPage .exampleTop strong{background:#283b27;border:1px solid #506746;border-radius:5px;color:var(--lime);padding:3px 5px;font:700 10px M;white-space:nowrap}
+.infoPage .exampleName{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font:600 12px M;color:#e0e8ee}
+.infoPage .exampleName b,.infoPage .formatPreview>b{font:700 12px M;color:#e0e8ee}
+.infoPage .exampleAvatar{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#405648;color:#def1d6;font:700 11px M}
+.infoPage .formatPreview small{font:500 10px M;color:#b6c4cd}
+.infoPage .commentExample{background:#19271f}
+.infoPage .commentExample p{font:500 12px/1.4 M;color:#c9d6ce;margin:0}
+.infoPage .exampleMedia{height:70px;border-radius:7px;background:linear-gradient(135deg,#324c47,#162533);display:grid;place-items:center;color:#cddfce}
+.infoPage .exampleMedia svg{width:30px;height:30px}
+.infoPage .gameExample{background:linear-gradient(140deg,#304635,#172429)}
+.infoPage .exampleGameIcon svg{width:35px;height:35px;color:#d5ff64}
+.infoPage .priceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.infoPage .pricePlan{display:grid;gap:8px;padding:18px;background:#172127;border:1px solid #34434c;border-radius:11px}
+.infoPage .pricePlan span{color:#bbc9d4;font:650 13px M}
+.infoPage .pricePlan strong{color:#e7f9bc;font:800 32px/1.1 M;letter-spacing:-.045em}
+.infoPage .infoMain .infoFine{margin:12px 0;color:#9eafbd;font-size:12px}
+.infoPage .stepNumber{display:grid;place-items:center;width:38px;height:38px;border:1px solid #41543e;border-radius:10px;background:#253327;color:var(--lime);font:750 15px M;margin-bottom:13px}
+.infoPage .moneyFlow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#172520;border:1px solid #465944;border-radius:14px;padding:20px;margin:14px 0}
+.infoPage .moneyNumbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.infoPage .moneyNumbers>div{padding:10px;border-left:1px solid #435248}
+.infoPage .moneyNumbers strong{display:block;font:800 28px M;color:var(--lime)}
+.infoPage .moneyNumbers small{display:block;font:550 12px/1.4 M;color:#c7d5cd}
+.infoPage .moneyFlow p{margin:0;font-size:13px}
+.infoPage .adSummary{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:15px}
+.infoPage .adSummary p{margin:0}
+.infoPage .faqSection details{border:1px solid #303b44;background:#131b21;border-radius:10px;margin:9px 0;padding:12px 15px}
+.infoPage .faqSection summary{cursor:pointer;color:#e1e8ed;font:700 14px/1.5 M}
+.infoPage .faqSection details p{margin:12px 0 0;font-size:14px}
+.infoPage .infoFinal{background:#192a24;border:1px solid #3f5543;border-radius:17px;padding:26px;margin-top:42px}
+@media(max-width:760px){
+ .infoPage .infoMain{padding:8px 12px 24px}
+ .infoPage .infoHero{padding:24px 18px;border-radius:16px}
+ .infoPage .desktopBreak{display:none}
+ .infoPage .infoHero h1{font-size:39px}
+ .infoPage .infoStrip{grid-template-columns:1fr;gap:7px}
+ .infoPage .infoStrip>div{padding:12px 14px}
+ .infoPage .adFormatGrid,.infoPage .stepGrid,.infoPage .moneyFlow{grid-template-columns:1fr}
+ .infoPage .infoSection{margin-top:34px}
+ .infoPage .infoCard{padding:16px}
+ .infoPage .pricePlan{padding:12px 8px}
+ .infoPage .pricePlan strong{font-size:26px}
+ .infoPage .pricePlan span{font-size:11px}
+ .infoPage .adSummary{flex-direction:column;align-items:flex-start}
+ .infoPage .infoFinal{padding:20px 17px}
+ .infoPage .infoActions a{flex:1 1 140px}
+}

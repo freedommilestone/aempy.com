@@ -1,3 +1,4 @@
+import {withGalleryFooter} from "../../lib/gallery-footer"
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import catalog from "./catalog.json";
@@ -12,7 +13,7 @@ export async function GET() {
     .replace("location.reload()", "location.href='/'")
     .replace("browse('Search')","document.getElementById('query').focus()")
     .replace(">Discover Games<",' aria-current="page">Discover Games<');
-  return new Response(page.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify({asOf:catalog.asOf,games}).replaceAll("<","\\u003c")), {
+  return new Response(await withGalleryFooter(page.replace("<!--header-->",header).replace("<!--games-->",()=>JSON.stringify({asOf:catalog.asOf,games}).replaceAll("<","\\u003c"))), {
     headers:{"Content-Type":"text/html; charset=utf-8"}
   });
 }

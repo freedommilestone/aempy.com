@@ -1,3 +1,4 @@
+import {withGalleryFooter} from "../lib/gallery-footer"
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 export const dynamic='force-static';
@@ -7,5 +8,5 @@ export async function GET(){
  const header=spotlight.slice(spotlight.indexOf('<header>'),spotlight.indexOf('</header>')+9)
    .replace('href="/"','href="/" aria-current="page"')
    .replace("browse('Search')","document.getElementById('videoSearch').focus()");
- return new Response(page.replace('<!--header-->',header).replace('<!--curated-picks-->', '<script>window.AEMPY_PICKS='+JSON.stringify(JSON.parse(picks)).replaceAll('<','\\u003c')+';</script>'),{headers:{'Content-Type':'text/html; charset=utf-8'}});
+ return new Response(await withGalleryFooter(page.replace('<!--header-->',header).replace('<!--curated-picks-->', '<script>window.AEMPY_PICKS='+JSON.stringify(JSON.parse(picks)).replaceAll('<','\\u003c')+';</script>')),{headers:{'Content-Type':'text/html; charset=utf-8'}});
 }

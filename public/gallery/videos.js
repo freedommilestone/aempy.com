@@ -631,9 +631,9 @@ function homePostMeta(v){
  <div class="homeMetaGrid">
  <a class="homeAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a>
  <a class="title homePostTitle" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
- <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}${v.art?'<span class="curatedTag" title="Aempy editorial pick">Curated</span>':''}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}</div>
+ <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
+ <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div></div>
  ${actions(v,'support')}
- <div class="audience homePostFacts"><span class="homeGame" title="${esc(v.game)}">${esc(v.game)}</span>${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div>
  </div></div>`
 }
 function item(v,paid){
