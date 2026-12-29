@@ -24,7 +24,7 @@
  function summarize(entries,price,enabled){
   const top=[...entries].filter(e=>e.name&&recordedAmount(e)!==null).sort((a,b)=>recordedAmount(b)-recordedAmount(a)||b.created-a.created)[0]
   const text=top?[...top.message]:[]
-  return {count:entries.length,price,enabled,top:top?{name:top.name,username:top.username,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media}:null}
+  return {count:entries.length,price,enabled,top:top?{name:top.name,username:top.username,profileId:top.profileId,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media}:null}
  }
  function renderPreview(box,data){
   if(!hasFeatured(box)||!box.isConnected)return
@@ -55,7 +55,7 @@
   headline.append(kicker,amount)
   const byline=document.createElement('div');byline.className='featuredByline'
   const name=document.createElement('strong');name.textContent=top.name
-  byline.append(name)
+  if(/^[a-f0-9]{64}$/.test(top.profileId||'')){const link=document.createElement('a');link.href='/profile/'+top.profileId;link.append(name);byline.append(link)}else byline.append(name)
   if(top.username){const handle=document.createElement('span');handle.textContent=' @'+top.username;byline.append(handle)}
   const message=document.createElement('p');message.className='featuredMessage';message.textContent=top.message||'Media comment'
   preview.append(headline,byline,message)
@@ -266,7 +266,11 @@
      const title=document.createElement('strong')
      title.textContent=entry.name+(entry.username?' @'+entry.username:'')
      const date=document.createElement('small');date.textContent=new Date(entry.created).toLocaleDateString()
-     identity.append(title,date);row.append(avatar,identity)
+     if(/^[a-f0-9]{64}$/.test(entry.profileId||'')){
+      const link=document.createElement('a');link.href='/profile/'+entry.profileId;link.title='View public account and identity history';link.append(title);identity.append(link,date)
+      const image=document.createElement('img');image.src='/profile-avatar/'+entry.profileId;image.alt='';image.loading='lazy';image.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';image.onload=()=>avatar.replaceChildren(image)
+     }else identity.append(title,date)
+     row.append(avatar,identity)
      const amount=recordedAmount(entry)
      if(amount!==null){const tag=document.createElement('span');tag.className='paidCommentBadge';tag.textContent=money(amount)+' support';tag.title='Verified payment for this comment';row.append(tag)}
      reply.append(row)

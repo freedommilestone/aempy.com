@@ -12,6 +12,7 @@ mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>a
 mock['next/headers']={cookies:()=>new Map()}
 mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null,verifiedProfile:async()=>member?{user:{id:'test-user'},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
 mock['./profile']=load('lib/profile.ts')
+mock['../../lib/public-profile']={profileIdFromUser:()=> 'a'.repeat(64)}
 mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
 mock['@vercel/blob']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,

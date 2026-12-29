@@ -1,4 +1,5 @@
 import {creditsPreviewEnabled} from '../../lib/credits-preview'
+import {profileIdFromUser} from '../../lib/public-profile'
 import {verifiedProfile} from '../../lib/member'
 import {put,del} from '@vercel/blob'
 import {randomUUID} from 'node:crypto'
@@ -48,7 +49,7 @@ export async function POST(req:Request){
    }
    const text=top?[...top.message]:[]
    return reply({count:entries.length,price:validPrice?thread.price:0,enabled,top:top?{
-    name:top.name,username:top.username,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media
+    name:top.name,username:top.username,profileId:top.profileId,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media
    }:null})
   }
   if(action==='connect'){
@@ -64,7 +65,7 @@ export async function POST(req:Request){
    await update(key,t=>{t.price=price})
   }else if(action==='hide'){
    if(!studio)return fail('Studio access required.',403)
-   await update(key,t=>{const entry=t.entries.find(e=>e.receipt===receipt);if(entry){entry.name='';entry.message='';delete entry.username;delete entry.media}})
+   await update(key,t=>{const entry=t.entries.find(e=>e.receipt===receipt);if(entry){entry.name='';entry.message='';delete entry.username;delete entry.profileId;delete entry.media}})
   }else if(action!=='read'&&action!=='checkout')return fail('Invalid action.')
   const {thread}=await read(key)
   const account=config?await destination(config.stripe,payee):null
@@ -92,7 +93,7 @@ export async function POST(req:Request){
    mode:'payment',payment_method_types:['card'],success_url:base+'&paid={CHECKOUT_SESSION_ID}',cancel_url:base,
    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:'Post: '+id}}}],
    payment_intent_data:{transfer_data:{destination:account.id,amount:Math.round(thread.price*config.share/100)}},
-   metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,message:message.trim(),media,price:String(thread.price)}
+   metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price)}
   }).catch(async error=>{
    if(upload)await del('comment-media/'+media)
    throw error

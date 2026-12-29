@@ -3,7 +3,7 @@
 import { createClient, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
 import AccountHub from './AccountHub'
-import {parseIdentity,validDisplayName,type PublicIdentity} from '../../lib/profile'
+import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -30,18 +30,18 @@ export default function Account() {
   const [email, setEmail] = useState('')
   const [username,setUsername]=useState('')
   const [displayName,setDisplayName]=useState('')
-  const [record,setRecord]=useState<{userId:string;profile:PublicIdentity|null}|null>(null)
+  const [record,setRecord]=useState<{userId:string;profile:ProfileDetails|null}|null>(null)
   const [profileError,setProfileError]=useState('')
   const [profileAttempt,retryProfile]=useState(0)
   const activeProfile=record?.userId===user?.id?record?.profile:undefined
 
-  async function profileRequest(action?:'claim'|'display',fields?:Record<string,string>,signal?:AbortSignal) {
+  async function profileRequest(action?:'claim'|'display'|'edit',fields?:Record<string,string|null>,signal?:AbortSignal) {
     const token=(await auth?.getSession())?.data.session?.access_token
     if(!token)throw Error('Sign in again to manage your profile.')
     const response=await fetch('/profiles',{method:action?'POST':'GET',headers:{Authorization:'Bearer '+token,...(action?{'Content-Type':'application/json'}:{})},body:action?JSON.stringify({action,...fields}):undefined,signal,cache:'no-store'})
     const data=await response.json()
     if(!response.ok)throw Error(data.error||'Could not load your profile.')
-    return data.profile?parseIdentity(data.profile):null
+    return data.profile&&parseIdentity(data.profile)?data.profile as ProfileDetails:null
   }
 
   useEffect(()=>{
@@ -177,9 +177,9 @@ export default function Account() {
     finally{setBusy(false)}
   }
 
-  async function updateDisplayName(value:string) {
-    if(!user||!validDisplayName(value))throw Error('Enter a display name of 1–40 characters.')
-    const profile=await profileRequest('display',{displayName:value})
+  async function updateProfile(value:Record<string,string|null>) {
+    if(!user)throw Error('Sign in first.')
+    const profile=await profileRequest('edit',value)
     if(!profile)throw Error('Profile was not saved.')
     setRecord({userId:user.id,profile})
   }
@@ -193,7 +193,7 @@ export default function Account() {
   if(mode==='profile'&&user) {
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
-      <AccountHub key={user.id} user={user} identity={activeProfile} onDisplayName={updateDisplayName} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+      <AccountHub key={user.id} user={user} identity={activeProfile} onProfile={updateProfile} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
     </>
     if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
     return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{profileError||'Loading your Aempy profile…'}</p>{profileError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>

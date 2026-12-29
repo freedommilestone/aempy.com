@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import {validDisplayName,type PublicIdentity} from '../../lib/profile'
+import {parseIdentity,validChannelName,type ProfileDetails} from '../../lib/profile'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
 
@@ -38,28 +38,49 @@ const sectionLabels:Record<Tab,string>={viewer:'My library',creator:'Creator das
 function PostCard({post,detail}:{post:Post;detail?:string}) {
  return <a className="hubPost" href={postHref(post)}>
    {post.article?<div className="hubArticle"><span>ARTICLE</span><strong>{post.description?.slice(0,120)||post.title}</strong></div>:<div className="hubThumbnail"><Glyph name="watched"/><img src={post.art||`https://i.ytimg.com/vi/${post.id}/hqdefault.jpg`} alt="" loading="lazy" onError={event=>{event.currentTarget.style.display='none'}} /></div>}
-   <div className="hubPostInfo"><strong>{post.title}</strong><span>{post.channel}{detail?' · '+detail:''}</span><small>{post.article?'Article':post.short?'Short':post.category} · {post.game}</small></div>
+   <div className="hubPostInfo"><strong>{post.title}</strong><span>{post.channelLabel||post.channel}{detail?' · '+detail:''}</span><small>{post.article?'Article':post.short?'Short':post.category} · {post.game}</small></div>
  </a>
 }
 function Empty({title,description,href='/',cta='Explore Home'}:{title:string;description:string;href?:string;cta?:string}){
  return <div className="hubEmpty"><strong>{title}</strong><p>{description}</p><a className="hubSecondary" href={href}>{cta} →</a></div>
 }
 
-export default function AccountHub({user,identity,onDisplayName,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:PublicIdentity;onDisplayName:(name:string)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
+export default function AccountHub({user,identity,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const [tab,setTab]=useState<Tab>('viewer')
- const [editingName,setEditingName]=useState(false)
  const [draftName,setDraftName]=useState(identity.displayName)
+ const [draftHandle,setDraftHandle]=useState(identity.username)
+ const [draftChannel,setDraftChannel]=useState(identity.channelName||identity.channelKey||'')
+ const [avatar,setAvatar]=useState<string|null|undefined>(undefined)
  const [nameBusy,setNameBusy]=useState(false)
  const [nameStatus,setNameStatus]=useState('')
- async function saveName(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault()
-    const value=validDisplayName(draftName)
-    if(!value){setNameStatus('Enter a display name of 1–40 characters.');return}
-    setNameBusy(true);setNameStatus('')
-    try{await onDisplayName(value);setEditingName(false);setNameStatus('Display name updated.')}
-    catch(error){setNameStatus(error instanceof Error?error.message:'Could not save display name.')}
-    finally{setNameBusy(false)}
+ const [pictureBusy,setPictureBusy]=useState(false)
+ async function choosePicture(file:File|undefined){
+  if(!file)return
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8000000){setNameStatus('Choose a JPG, PNG or WebP image under 8 MB.');return}
+  setPictureBusy(true);setNameStatus('')
+  try{
+   const bitmap=await createImageBitmap(file)
+   const canvas=document.createElement('canvas');canvas.width=192;canvas.height=192
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not open image.')
+   const side=Math.min(bitmap.width,bitmap.height);ctx.fillStyle='#e5ede8';ctx.fillRect(0,0,192,192);ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,192,192);bitmap.close()
+   const raw=canvas.toDataURL('image/jpeg',.84).split(',')[1]
+   if(!raw||raw.length>80000)throw Error('Image is too large.')
+   setAvatar(raw)
+  }catch{setNameStatus('Could not read that picture. Choose a different image.')}
+  finally{setPictureBusy(false)}
  }
+ async function saveName(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault()
+  const labels=parseIdentity({username:draftHandle,displayName:draftName}),channelName=validChannelName(draftChannel)
+  if(!labels||!channelName){setNameStatus('Enter a valid username, display name and channel name.');return}
+  setNameBusy(true);setNameStatus('')
+  try{await onProfile({...labels,channelName,...(avatar!==undefined?{avatar}:{})});setAvatar(undefined);setNameStatus('Profile saved. Change history is updated automatically.')}
+  catch(error){setNameStatus(error instanceof Error?error.message:'Could not save profile.')}
+  finally{setNameBusy(false)}
+ }
+ const avatarSrc=avatar===undefined?identity.avatarUrl:avatar?'data:image/jpeg;base64,'+avatar:undefined
+ const avatarNode=(src:string|undefined,label:string)=>src?<img src={src} alt="" className="hubProfileImage"/>:label.charAt(0).toUpperCase()
+ useEffect(()=>{setDraftName(identity.displayName);setDraftHandle(identity.username);setDraftChannel(identity.channelName||identity.channelKey||'')},[identity.displayName,identity.username,identity.channelName,identity.channelKey])
 
  const [library,setLibrary]=useState<LibraryTab>('saved')
  const [data,setData]=useState<Data>(emptyData)
@@ -90,7 +111,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aempy-player:user:'+user.id))
    const name='Player '+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('').slice(0,7)
    if(controller.signal.aborted)return
-   setPlayer(name)
+   setPlayer(name);setDraftChannel(old=>old||name)
    const token=await tokenRef.current()
    if(!token)throw Error('Refresh your sign-in to load account activity.')
    const results=await Promise.allSettled([
@@ -120,6 +141,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
  const opened=byHistory(posts,history.opened)
  const watched=byHistory(posts,history.watched)
  const followed=(data.channels||[]).filter(c=>c.following)
+ const channelLabels=new Map(posts.filter(p=>p.channelLabel).map(p=>[p.channel,p.channelLabel!]))
  const managed=(data.channels||[]).filter(c=>c.managedByMe)
  const creator=creatorPosts(posts,managed,player).sort((a,b)=>b.created-a.created)
  const browserPosts=posts.filter(p=>p.mine&&!p.article&&!p.ai&&!managed.some(c=>c.channel===p.channel)).sort((a,b)=>b.created-a.created)
@@ -144,12 +166,12 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/games">Discover Games</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
-    <button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{identity.displayName.charAt(0).toUpperCase()}</button>
+    <button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
    </div>
   </header>
   <div className="hubFrame">
    <section className="hubHero" aria-label="Your account profile">
-    <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{identity.displayName.charAt(0).toUpperCase()}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p></div></div>
+    <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>About this account →</a>}</div></div>
     <div className="hubHeroLinks"><a className="hubSecondary" href="/?feed=following"><Glyph name="following"/> Following feed</a><button className="hubSecondary" type="button" onClick={()=>chooseTab('creator')}><Glyph name="creator"/> Creator tools</button></div>
    </section>
    <div className="hubWorkspace">
@@ -176,7 +198,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
        <div className="hubTitle"><div><h2>{libraryLabels[library]}</h2><p>{library==='saved'?'Your watchlist of posts to return to.':library==='liked'?'Posts you have liked.':library==='opened'?'Posts you opened directly on this device.':library==='watched'?'Videos that started playing on this device, including feed previews.':'Channels and players you follow.'}</p></div><span className="hubCount">{allCount}</span></div>
        {library==='following'&&<a className="hubSecondary hubFollowingLink" href="/?feed=following"><Glyph name="following"/> Open following feed</a>}
        {(library==='opened'||library==='watched')&&<div className="hubNote"><span>{library==='opened'?'History is stored on this device.':'Playback starts are not watch time or completion.'}</span><button type="button" className="hubTextButton" onClick={clearHistory}>Clear history</button></div>}
-       {library==='following'?<div className="hubFollowing">{followed.length||data.timeline?.following.length?<>{followed.slice(0,limit).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{c.channel}</strong><span>View channel <Glyph name="arrow"/></span></a>)}{(data.timeline?.following||[]).slice(0,limit).map(id=><a className="hubFollow" key={id} href={'/?player='+encodeURIComponent(id)}><span className="hubMiniAvatar">P</span><strong>Player {id.slice(0,7)}</strong><span>View timeline <Glyph name="arrow"/></span></a>)}</>:<Empty title={data.channels?'No followed channels yet':'Following data unavailable'} description="Find creators and players you enjoy. Follow them to build your personal feed."/>}{followed.length>limit||(data.timeline?.following.length||0)>limit?<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>:null}</div>:
+       {library==='following'?<div className="hubFollowing">{followed.length||data.timeline?.following.length?<>{followed.slice(0,limit).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>View channel <Glyph name="arrow"/></span></a>)}{(data.timeline?.following||[]).slice(0,limit).map(id=><a className="hubFollow" key={id} href={'/?player='+encodeURIComponent(id)}><span className="hubMiniAvatar">P</span><strong>Player {id.slice(0,7)}</strong><span>View timeline <Glyph name="arrow"/></span></a>)}</>:<Empty title={data.channels?'No followed channels yet':'Following data unavailable'} description="Find creators and players you enjoy. Follow them to build your personal feed."/>}{followed.length>limit||(data.timeline?.following.length||0)>limit?<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>:null}</div>:
         list.length?<><div className="hubCards">{list.slice(0,limit).map(p=><PostCard key={p.id} post={p}/>)}</div>{list.length>limit&&<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>}</>:<Empty title={loading?'Loading your collection…':!data.timeline&&(library==='saved'||library==='liked')?'Activity unavailable':'Nothing here yet'} description={library==='saved'?'Save posts you want to return to.':library==='liked'?'Like posts to build a collection of favorites.':'Open or play gaming posts to start a history.'}/>}
        <p className="hubMuted hubCollectionNote">Likes and saves sync when signed in. Viewing history stays on this device.</p>
       </section>
@@ -186,11 +208,11 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
       <section className="hubWelcome"><div><p className="hubEyebrow">CREATOR DASHBOARD</p><h2>Build your channel</h2><p>Manage your channel, understand your audience and prepare to earn from supporters.</p></div><a className="hubPrimary" href="/create"><Glyph name="create"/> Create a post</a></section>
       <nav className="hubJumpLinks" aria-label="Creator sections"><a href="#hubPerformance">Performance</a><a href="#hubMonetization">Monetization</a><a href="#hubChannelContent">Your content</a></nav>
       <section className="hubPanel hubChannel">
-       <span className="hubAvatar hubChannelAvatar">{(primary?.channel||'A').charAt(0).toUpperCase()}</span>
-       <div className="hubChannelInfo"><p className="hubEyebrow">CHANNEL PROFILE</p><h2>{primary?.channel||name}</h2><p>{primary?.profile?.bio||(!channelExists?'Publish your first account-owned article or AI entertainment video to establish your channel.':'Add a compelling bio to tell viewers why they should subscribe.')}</p><small>{primary?fmt(primary.count)+' Aempy subscribers':channelExists?'Channel exists · subscriber data unavailable':'Not published yet'}</small></div>
+       <span className="hubAvatar hubChannelAvatar">{avatarNode(primary?.channel===player||!primary?identity.avatarUrl:undefined,identity.channelName||primary?.channel||'A')}</span>
+       <div className="hubChannelInfo"><p className="hubEyebrow">CHANNEL PROFILE</p><h2>{primary?.channel===player||!primary?identity.channelName||name:primary.channel}</h2><p>{primary?.profile?.bio||(!channelExists?'Publish your first account-owned article or AI entertainment video to establish your channel.':'Add a compelling bio to tell viewers why they should subscribe.')}</p><small>{primary?fmt(primary.count)+' Aempy subscribers':channelExists?'Channel exists · subscriber data unavailable':'Not published yet'}</small></div>
        <div className="hubChannelActions">{channelExists?<a className="hubSecondary" href={channelHref(primary?.channel||player)}>View / edit channel <Glyph name="arrow"/></a>:<a className="hubSecondary" href="/create?type=article">Create your channel post <Glyph name="arrow"/></a>}<a className="hubTextButton" href="/create?type=video">Share a video</a></div>
       </section>
-      {managed.length>1&&<section className="hubPanel"><h2>Managed channels</h2><div className="hubFollowing">{managed.map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{c.channel}</strong><span>{fmt(c.count)} subscribers →</span></a>)}</div></section>}
+      {managed.length>1&&<section className="hubPanel"><h2>Managed channels</h2><div className="hubFollowing">{managed.map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>{fmt(c.count)} subscribers →</span></a>)}</div></section>}
       <section className="hubPanel hubPerformance" id="hubPerformance">
        <div className="hubTitle"><div><h2>Channel performance</h2><p>Totals for your account-owned and verified managed content.</p></div></div>
        <div className="hubStats">{([['Channel posts',data.posts?fmt(metrics.posts):'—','viewer'],['Video playbacks',data.posts?fmt(metrics.views):'—','watched'],['Likes received',data.posts?fmt(metrics.likes):'—','liked'],['Saves received',data.posts?fmt(metrics.saves):'—','saved']] as [string,string,keyof typeof glyphs][]).map(([label,count,glyph])=><div className="hubStat" key={label}><Glyph name={glyph}/><strong>{count}</strong><span>{label}</span></div>)}</div>
@@ -214,10 +236,16 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
      </div>}
      {tab==='settings'&&<div className="hubContent">
       <section className="hubWelcome"><div><p className="hubEyebrow">ACCOUNT CONTROL</p><h2>Account settings</h2><p>Manage your identity, security, preferences and privacy.</p></div></section>
-      <section className="hubPanel"><h2>Public profile</h2><p>Your username and display name are shown on public comments.</p>
-       <div className="hubSetting"><span>Public username</span><strong>@{identity.username}</strong></div>
-       <div className="hubSetting"><span>Public display name</span>{editingName?<form className="hubNameForm" onSubmit={saveName}><input aria-label="New display name" maxLength={40} required value={draftName} onChange={e=>setDraftName(e.target.value)}/><button className="hubSecondary" type="submit" disabled={nameBusy}>Save</button><button className="hubTextButton" type="button" onClick={()=>setEditingName(false)}>Cancel</button></form>:<><strong>{identity.displayName}</strong><button type="button" className="hubTextButton" onClick={()=>{setDraftName(identity.displayName);setEditingName(true);setNameStatus('')}}>Edit</button></>}</div>
-       {nameStatus&&<p role="status">{nameStatus}</p>}
+      <section className="hubPanel"><h2>Public profile</h2><p>Update your public identity. Changes are recorded automatically. Existing content, followers and earnings stay attached to your account.</p>
+       <form className="hubProfileForm" onSubmit={saveName}>
+        <div className="hubPictureEditor"><span className="hubAvatar">{avatarNode(avatarSrc,draftName||identity.displayName)}</span><div><label htmlFor="profilePicture">Profile picture</label><input id="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>choosePicture(e.target.files?.[0])}/><button type="button" className="hubTextButton" onClick={()=>setAvatar(null)}>Remove picture</button></div></div>
+        <label>Username <input aria-label="Username" required maxLength={20} value={draftHandle} onChange={e=>setDraftHandle(e.target.value)} autoCapitalize="none" spellCheck={false}/><small>Unique, 3–20 letters, numbers or underscores. Past handles remain reserved to you.</small></label>
+        <label>Display name <input aria-label="Display name" required maxLength={40} value={draftName} onChange={e=>setDraftName(e.target.value)}/></label>
+        <label>Channel name <input aria-label="Channel name" required maxLength={60} value={draftChannel} onChange={e=>setDraftChannel(e.target.value)}/><small>Your original channel name on Aempy, not third-party channels you manage.</small></label>
+        <button className="hubPrimary" type="submit" disabled={nameBusy||pictureBusy}>{pictureBusy?'Preparing image…':nameBusy?'Saving…':'Save profile'}</button>
+        {nameStatus&&<p role="status">{nameStatus}</p>}
+       </form>
+       <div className="hubProfileHistory"><h3>Public change history</h3><p>{identity.trackingSince?'Recorded since '+new Date(identity.trackingSince).toLocaleDateString('en-US',{timeZone:'UTC'}):'Change history will appear once tracking is available.'}</p>{identity.history&&Object.entries({username:'Username',displayName:'Display name',channelName:'Channel name',avatar:'Profile picture'}).map(([key,label])=>{const dates=identity.history![key as keyof NonNullable<ProfileDetails['history']>];return <div className="hubSetting" key={key}><span>{label}</span><strong>{dates.length} {dates.length===1?'change':'changes'}{dates.length?' · '+new Date(dates.at(-1)!).toLocaleDateString('en-US',{timeZone:'UTC'}):''}</strong></div>})}{identity.publicId&&<a className="hubSecondary" href={"/profile/"+identity.publicId}>View public change history →</a>}</div>
       </section>
       <section className="hubPanel"><h2>Sign-in &amp; security</h2><p>These details are private.</p><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; channel access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external channel.</p></details></section>
       <section className="hubPanel"><h2>Activity &amp; preferences</h2><div className="hubSetting"><span>Viewing history on this device</span><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div></section>

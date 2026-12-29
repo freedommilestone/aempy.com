@@ -1,0 +1,33 @@
+// Public projection integration with fake data only. Never connects to Supabase.
+const ts=require('typescript'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto')
+const cache=new Map(),uid='11111111-1111-1111-1111-111111111111',hash=v=>createHash('sha256').update(v).digest('hex'),owner=hash('aempy-player:user:'+uid),id=hash('aempy-public-profile:'+owner),channel='Player '+owner.slice(0,7)
+const row={public_id:id,channel_key:channel,username:'test_creator',display_name:'New Name',channel_name:'New Channel',created_at:'2026-12-28T12:00:00Z',tracking_since:'2026-12-29T12:00:00Z',username_changes:['2026-12-29T12:05:00Z'],display_name_changes:[],channel_name_changes:['2026-12-29T12:05:00Z','2026-12-29T12:07:00Z'],avatar_changes:[],has_avatar:false}
+const post={id:'MockVideo01',article:true,title:'Original work',channel,owner:'member:'+owner,game:'Elden Ring',category:'Articles',created:1798412522000,reports:[]}
+const fake={createClient:()=>({from(name){assert.equal(name,'aempy_public_profiles');return {select(){return this},eq(key,value){assert.equal(key,'public_id');return {maybeSingle:async()=>({data:value===id?row:null})}},in(key,values){assert.equal(key,'public_id');return Promise.resolve({data:values.includes(id)?[row]:[]})}}}})}
+process.env.NEXT_PUBLIC_SUPABASE_URL='https://test.invalid';process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='test-only'
+function load(file){
+ file=path.resolve(file);if(cache.has(file))return cache.get(file)
+ const out={};cache.set(file,out)
+ new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
+  if(name==='@supabase/supabase-js')return fake
+  if(name==='@vercel/blob')return {get:async key=>key==='community/videos.json'?{stream:JSON.stringify([post])}:null}
+  if(name==='next/headers')return {cookies:async()=>({get:()=>undefined})}
+  if(name.startsWith('.')){const target=path.resolve(path.dirname(file),name);return target.endsWith('.json')?require(target):load(target+'.ts')}
+  return require(name)
+ },out);return out
+}
+;(async()=>{
+ const model=load('lib/public-profile.ts'),catalog=load('lib/gallery-posts.ts'),profile=load('app/profile/[id]/route.ts'),feed=load('lib/gallery-feed.ts')
+ assert.equal(model.profileIdFromUser(uid),id)
+ assert.equal(model.profileIdFromPost({...post,article:false}),undefined)
+ assert.equal(model.profileIdFromPost({...post,channel:'External Channel'}),undefined)
+ const [p]=(await catalog.readPublicCatalog()).community
+ assert.equal(p.channel,channel);assert.equal(p.channelLabel,'New Channel');assert.equal(p.profileId,id);assert.ok(!('owner' in p))
+ const response=await profile.GET(new Request('https://www.aempy.com/profile/'+id),{params:Promise.resolve({id})}),html=await response.text()
+ assert.equal(response.status,200);assert.ok(html.includes('New Name'));assert.ok(html.includes('New Channel'));assert.ok(html.includes('2 changes'));assert.ok(html.includes('Dec 29, 2026'));assert.ok(html.includes('/channel/@'+encodeURIComponent(channel)));assert.ok(!html.includes(uid));assert.ok(!html.includes(owner));assert.ok(html.includes('noindex'))
+ fs.writeFileSync('/tmp/aempy-public-profile-fixture.html',html)
+ assert.equal((await profile.GET(new Request('https://www.aempy.com/profile/not-real'),{params:Promise.resolve({id:'not-real'})})).status,404)
+ const watch=await (await feed.galleryFeed({kind:'article',id:post.id})).text()
+ assert.ok(watch.includes('New Channel'));assert.ok(watch.includes('/profile/'+id));assert.ok(!watch.includes(owner))
+ console.log('Public profile passed: stable channel link, current label, trustworthy public dates, no owner IDs, safe unavailable state.')
+})().catch(e=>{console.error(e);process.exitCode=1})

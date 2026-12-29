@@ -1,3 +1,4 @@
+import {decorateProfiles,profileIdFromPost} from '../../lib/public-profile'
 import {articleAuthor} from '../../lib/member'
 import {get,put} from '@vercel/blob';
 import {createHash,randomUUID} from 'node:crypto';
@@ -21,10 +22,10 @@ function hash(value:string){return createHash('sha256').update(value).digest('he
 async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string,includeCurated=false,decisions?:Awaited<ReturnType<typeof readVisibility>>){
  const moderation=decisions??await readVisibility();
  const owns=(p:Clip)=>p.owner===((p.article||p.ai)?member:owner);
- const result=posts.filter(p=>!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
-  id:p.id,article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,category:p.category,game:p.game,created:p.created,
+ const result=await decorateProfiles(posts.filter(p=>!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
+  id:p.id,article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),category:p.category,game:p.game,created:p.created,
   mine:owns(p),canDelete:owns(p)||admin,reported:false,...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
- }));
+ })));
  return Response.json(includeCurated?[...result,...curated.filter(p=>!hiddenPost(p.id,0,moderation))]:result,{headers:{'Cache-Control':'private, no-store'}});
 }
 const error=(message:string,status=400)=>Response.json({message},{status});

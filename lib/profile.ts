@@ -19,3 +19,14 @@ export function parseIdentity(value:unknown):PublicIdentity|null {
  const displayName=validDisplayName(data.displayName)
  return username&&displayName?{username,displayName}:null
 }
+
+export type ProfileDetails=PublicIdentity&{publicId?:string;channelKey?:string;channelName?:string;avatarUrl?:string;createdAt?:string;trackingSince?:string;history?:{username:string[];displayName:string[];channelName:string[];avatar:string[]}}
+export function validPublicId(value:unknown):value is string{return typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)}
+export function validChannelName(value:unknown){
+ if(typeof value!=='string')return null
+ const name=value.trim()
+ return name&&Array.from(name).length<=60&&!/[\p{Cc}\p{Cf}]/u.test(name)&&!reserved.has(name.toLowerCase())?name:null
+}
+export function validAvatar(value:unknown){
+ return typeof value==='string'&&value.length>=24&&value.length<=80000&&/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value)?value:null
+}

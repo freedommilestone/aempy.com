@@ -1,0 +1,15 @@
+.cleanPost main.identityPage{display:block;position:relative;height:auto;overflow:visible;width:100%;max-width:780px;margin:26px auto 80px;padding:0 18px;color:#eaf0f4;font:550 15px/1.5 M,Arial,sans-serif}
+.identityPage section{position:relative;left:auto;top:auto;text-shadow:none;z-index:auto}
+.identityPage p,.identityPage h1,.identityPage h2,.identityPage small{letter-spacing:normal;transform:none}
+.identityPage p{font:500 14px/1.5 M,Arial,sans-serif;color:#b1c1cc;margin:6px 0}
+.identityPage a{color:var(--lime);text-decoration:none;font-weight:650}
+.identityBack{display:inline-block;margin-bottom:16px;font-size:13px}
+.identityHero,.identityTransparency{padding:24px;background:#151e25;border:1px solid #34434d;border-radius:16px;margin-bottom:16px}
+.identityHero{display:flex;gap:20px;align-items:center;overflow-wrap:anywhere;background:linear-gradient(125deg,#26352c,#18252b 65%)}
+.identityHero>div{min-width:0}
+.identityAvatar{width:94px;height:94px;border-radius:50%;object-fit:cover;flex:none;background:#354b37;color:var(--lime);display:grid;place-items:center;font-size:38px;font-weight:700}
+.identityHero .identityEyebrow{font-size:11px;letter-spacing:.1em;color:#a7bd99;font-weight:750}
+.identityHero h1{font:800 30px/1.2 M,Arial,sans-serif;margin:4px 0}.identityHero small{font-size:12px;color:#a8b8c3}
+.identityTransparency>h2{font:760 22px/1.3 M,Arial,sans-serif;margin:0 0 8px}.identityTransparency>p{margin-bottom:18px}
+.identityHistoryRow{padding:16px 0;border-top:1px solid #33434d;display:flex;justify-content:space-between;gap:16px;align-items:start}.identityHistoryRow h2{font:720 15px/1.4 M,Arial,sans-serif;margin:0 0 5px}.identityHistoryRow p{margin:0;color:#b2c1cc;font-size:13px}.identityHistoryRow summary{cursor:pointer;color:var(--lime);font-weight:650;font-size:13px}.identityHistoryRow ol{padding-left:20px;line-height:1.7;font-size:13px;max-height:240px;overflow:auto}
+@media(max-width:480px){.cleanPost main.identityPage{margin:18px auto 85px;padding:0 12px}.identityHero,.identityTransparency{padding:16px}.identityAvatar{width:68px;height:68px}.identityHero h1{font-size:24px}.identityHistoryRow{flex-direction:column;gap:7px}}

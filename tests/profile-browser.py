@@ -45,7 +45,12 @@ with sync_playwright() as p:
             if data['action']=='claim':
                 assert data['username']=='game_explorer'
                 identity['profile']={'username':data['username'],'displayName':data['displayName']}
-            elif data['action']=='display':identity['profile']['displayName']=data['displayName']
+            elif data['action']=='edit':
+                assert data['username']=='new_explorer'
+                assert data['displayName']=='Explorer Updated'
+                assert data['channelName']=='Explorer Studio'
+                assert data['avatar'].startswith('/9j/')
+                identity['profile']={'username':data['username'],'displayName':data['displayName'],'channelName':data['channelName'],'publicId':'a'*64,'channelKey':'Player 1234567','avatarUrl':'/profile-avatar/'+'a'*64+'?v=1','trackingSince':'2026-12-29T00:00:00Z','history':{k:['2026-12-29T00:00:00Z'] for k in ['username','displayName','channelName','avatar']}}
             else:raise AssertionError(data)
         route.fulfill(json=identity)
     page.route(BASE+'/profiles',profile_mock)
@@ -57,17 +62,32 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=15000)
     expect(page.get_by_text('@game_explorer',exact=True)).to_be_visible()
     page.get_by_role('button',name='Account settings').click()
-    page.get_by_role('button',name='Edit',exact=True).click()
-    page.get_by_label('New display name').fill('Explorer Updated')
-    page.get_by_role('button',name='Save',exact=True).click()
+    page.get_by_label('Display name',exact=True).fill('Explorer Updated')
+    page.get_by_label('Username',exact=True).fill('new_explorer')
+    page.get_by_label('Channel name',exact=True).fill('Explorer Studio')
+    import base64
+    from PIL import Image
+    import io
+    image=io.BytesIO();Image.new('RGB',(480,240),'#527961').save(image,format='PNG')
+    page.locator('#profilePicture').set_input_files({'name':'test.png','mimeType':'image/png','buffer':image.getvalue()})
+    expect(page.locator('.hubPictureEditor img')).to_be_visible()
+    page.get_by_role('button',name='Save profile',exact=True).click()
     expect(page.get_by_role('heading',name='Explorer Updated')).to_be_visible()
-    page.route(BASE+'/comments',constant({'owner':False,'studio':False,'enabled':False,'share':70,'price':100,'profile':identity['profile'],'entries':[{'name':'Real player','username':'real_player','message':'Hi there!','created':1000,'receipt':'fake'},{'name':'Legacy name','message':'Old reply','created':1000,'receipt':'old'}]}))
+    expect(page.get_by_text('Profile saved.',exact=False)).to_be_visible()
+    expect(page.get_by_role('link',name='View public change history')).to_have_attribute('href','/profile/'+'a'*64)
+    expect(page.locator('.hubProfileHistory')).to_contain_text('1 change')
+    for width in [320,390,768,1280]:
+        page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(200)
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,page.evaluate("[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.className,e.tagName,e.getBoundingClientRect().right])"))
+    page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-profile-editor-mobile.png',full_page=True)
+    page.route(BASE+'/comments',constant({'owner':False,'studio':False,'enabled':False,'share':70,'price':100,'profile':identity['profile'],'entries':[{'name':'Real player','username':'real_player','profileId':'b'*64,'message':'Hi there!','created':1000,'receipt':'fake'},{'name':'Legacy name','message':'Old reply','created':1000,'receipt':'old'}]}))
     page.route('https://www.youtube.com/**',lambda route:route.abort())
     page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
     page.goto(BASE+'/watch/E3Huy2cdih0?comments=E3Huy2cdih0',wait_until='domcontentloaded')
-    expect(page.locator('.commentIdentity')).to_contain_text('@game_explorer',timeout=20000)
+    expect(page.locator('.commentIdentity')).to_contain_text('@new_explorer',timeout=20000)
     expect(page.locator('.reply').first).to_contain_text('Real player @real_player')
+    expect(page.locator('.reply').first.get_by_role('link',name='Real player @real_player')).to_have_attribute('href','/profile/'+'b'*64)
     expect(page.locator('.reply').nth(1)).to_contain_text('Legacy name')
     assert page.locator('input[name=alias]').count()==0
     browser.close()
-print('Mocked signup, existing-account profile claim, display-name editing, and comment identity rendering passed.')
+print('Mocked signup, existing-account profile claim, all-field editing and picture upload, and comment identity rendering passed.')

@@ -429,11 +429,11 @@ function profile(items){
   return
  }
  const games=[...new Set(items.map(v=>v.game))]
- const key=JSON.stringify([first.id,items.length,games.length])
+ const key=JSON.stringify([first.id,items.length,games.length,first.channelLabel,first.channelAvatar,first.profileId])
  if(box.dataset.key===key){settings();return}
  box.dataset.key=key
  box.innerHTML=`<div class="channelProfileCard"><div class="channelAccent"></div>
- <div class="identity">${avatar(first)}<div class="channelName"><small class="channelEyebrow">CHANNEL</small><h1>${esc(channel)}</h1>
+ <div class="identity">${avatar(first)}<div class="channelName"><small class="channelEyebrow">CHANNEL</small><h1>${esc(channelLabel(first))}</h1>${first.profileId?'<a class="publicIdentityLink" href="/profile/'+esc(first.profileId)+'">About this account →</a>':''}
  <div class="channelStats"><span id="channelCount" title="Subscribers on Aempy"></span><span>${items.length} post${items.length===1?'':'s'}</span><span>${games.length} game${games.length===1?'':'s'}</span></div></div>
  <div class="channelActions">${follow(first)}<button id="copyChannel">${icon('link')} Share</button></div></div>
  <details id="channelAboutDetails" ${matchMedia('(max-width:760px)').matches?'':'open'} hidden><summary>About this channel</summary><div id="channelAbout"></div></details>
@@ -448,18 +448,19 @@ function profile(items){
 }
 const videos=()=>[...posts,...[...picks.slice(1),picks[0]].filter(v=>v&&!posts.some(p=>p.id===v.id))]
 const find=id=>videos().find(v=>v.id===id)
-const avatar=v=>'<span class="avatar" style="--h:'+((v.channel.charCodeAt(0)*17+v.channel.length*53)%360)+'">'+esc(v.channel.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span>'
+const channelLabel=v=>v.channelLabel||v.channel
+const avatar=v=>v.channelAvatar?'<span class="avatar"><img src="'+esc(v.channelAvatar)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>':'<span class="avatar" style="--h:'+((v.channel.charCodeAt(0)*17+v.channel.length*53)%360)+'">'+esc(channelLabel(v).split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span>'
 function follow(v){
  const on=sets.following.has(v.channel)
  return '<button class="follow" data-toggle="following" data-id="'+v.id+'" aria-pressed="'+on+'">'+(on?'Following':'+ Follow')+'</button>'
 }
 function person(v,extra=false){
- return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<div><strong>'+esc(v.channel)+'</strong>'+badge(v.channel)+'</div></a>'+(extra?follow(v):'')+'</div>'
+ return '<div class="person"><a href="'+channelUrl(v.channel)+'">'+avatar(v)+'<div><strong>'+esc(channelLabel(v))+'</strong>'+badge(v.channel)+'</div></a>'+(extra?follow(v):'')+'</div>'
 }
 function thumbnail(v){
  return `<a class="thumb" href="${postPath(v)}" aria-label="Play ${esc(v.title)}"><img loading="lazy" src="${v.art||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}" alt=""><span>▶</span><em>${v.category}</em></a>`
 }
-function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(v.channel)}</strong>${badge(v.channel)}<small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
+function author(v){return ` <div class="author"><a href="${channelUrl(v.channel)}">${avatar(v)}<div><strong>${esc(channelLabel(v))}</strong>${badge(v.channel)}<small>${esc(v.game)}${v.art?' · Aempy pick':''}${v.flags?' · Reports: '+v.flags:''}</small></div></a>${follow(v)}</div>`}
 const videoKey=v=>v.art?v.id:v.id+'-'+v.created
 let boosts={active:[],plans:{},enabled:false}
 const rotation=Math.random()
@@ -473,7 +474,7 @@ const boostRequest=async fields=>{
 async function sponsorPost(v){
  await boostReady
  const offers=Object.entries(boosts.plans)
- show(`<h2>Boost this post</h2><p>${esc(v.title)} · ${esc(v.channel)}</p>
+ show(`<h2>Boost this post</h2><p>${esc(v.title)} · ${esc(channelLabel(v))}</p>
  <p>Anyone can sponsor a post on For you. The original channel keeps credit. Your promotion is labeled Sponsored.</p>
  <div id="boostOffers">${offers.map(([n,cents])=>`<button data-pack="${n}" aria-pressed="false"><strong>${Number(n).toLocaleString()} impressions</strong><small>$${(10*cents/n).toFixed(2)} per 1,000</small><b>$${cents/100}</b></button>`).join('')}</div>
  <p>One impression counts when at least half the post is visible for two seconds. Each browser counts once per campaign per UTC day. Delivery depends on traffic. Impressions never expire and don’t guarantee video plays. Removed posts stop receiving impressions.</p>
@@ -655,16 +656,16 @@ function homePostMeta(v){
  const channelHref=channelUrl(v.channel)
  return `<div class="homePostMeta">${attribution(v)}
  <div class="homeMetaGrid">
- <a class="homeAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a>
+ <a class="homeAvatarLink" href="${channelHref}" aria-label="Open ${esc(channelLabel(v))} channel">${avatar(v)}</a>
  <a class="title homePostTitle" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
- <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
+ <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel)}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
  <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div></div>
  ${actions(v,'support')}
  </div></div>`
 }
 function gameItem(v){
  const creator=channelUrl(v.channel)
- const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(v.channel)}</a>${v.article?'<small>Article</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
+ const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(channelLabel(v))} channel">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(channelLabel(v))}</a>${v.article?'<small>Article</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}">${thumbnail(v)}</div>`
  return `<div class="clip gameClip${v.article?' gameArticle':''}">${media}${meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
 }
@@ -780,7 +781,7 @@ function renderGameHub(){
  const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Guides','Guides'],['Articles','Articles']]
  $('categories').innerHTML=kinds.map(([key,label])=>'<button type="button" data-type="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')
  const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Articles'&&v.article
- const filtered=items.filter(v=>match(v)&&[v.title,v.channel,v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.created-a.created)
+ const filtered=items.filter(v=>match(v)&&[v.title,v.channel,channelLabel(v),v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.created-a.created)
  if(gameFresh){$('gamePostCount').textContent=items.length+' '+(items.length===1?'post':'posts')+' on Aempy'}
  else if(gameLoadFailed)$('gamePostCount').textContent=items.length?'Showing available posts':'Posts temporarily unavailable'
  $('gameResultCount').textContent=filtered.length?filtered.length+' '+(filtered.length===1?'post':'posts'):''
@@ -810,7 +811,7 @@ function render(){
  if(channel)$('categories').innerHTML=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Articles','Articles']].map(([type,label])=>'<button data-type="'+type+'" aria-pressed="'+(selected===type)+'">'+label+'</button>').join('')
  else if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
  const matchesType=v=>cleanHome||selected==='All'||(channel?(selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Articles'&&v.article):selected===v.category)
- const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
+ const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,channelLabel(v),v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
   filtered.sort((a,b)=>when(b)-when(a))
@@ -979,7 +980,7 @@ function watch(v){
  <div class="watchMetaGrid">
  <h1>${esc(v.title)}</h1>
  <div class="watchMetaLine">${audience(v,v.article,true)}<span class="watchGame">${esc(v.game)}</span></div>
- <div class="watchCreatorRow"><a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a><div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}</div>${follow(v)}</div>
+ <div class="watchCreatorRow"><a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(channelLabel(v))} channel">${avatar(v)}</a><div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel)}${v.profileId?'<a class="publicIdentityLink" href="/profile/'+esc(v.profileId)+'">About account</a>':''}</div>${follow(v)}</div>
  ${postActions}
  </div>
  <div class="watchTextArea">
@@ -1012,7 +1013,7 @@ function watch(v){
  function suggestions(){
   const q=$('videoSearch').value.toLowerCase().trim()
   const matches=more.filter(o=>[o.title,o.channel,o.game,o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
-  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(o.channel)} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
+  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(channelLabel(o))} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(channelLabel(o))}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
   showMore.hidden=matches.length<=limit
   searchPanel.update(matches)
  }

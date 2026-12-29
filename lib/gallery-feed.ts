@@ -28,8 +28,9 @@ export async function galleryFeed(page:Page){
   const name=page.id!
   mainClass='channelPage'
   url=channelPath(name);initial=posts.filter(p=>p.channel===name)
-  title=name+' gaming videos and posts | Aempy'
-  description='Discover videos, articles and gaming content from '+name+' on Aempy.'
+  const label=initial.find(p=>p.profileId&&p.channelLabel)?.channelLabel||name
+  title=label+' videos and posts | Aempy'
+  description='Discover videos, articles and gaming content from '+label+' on Aempy.'
   schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,url:canonical(url),description}
   if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Channel unavailable | Aempy'}
  }else if(page.kind==='game'){

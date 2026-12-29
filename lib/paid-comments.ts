@@ -1,5 +1,5 @@
 import {articleAuthor} from './member'
-import {normalizedUsername,validDisplayName} from './profile'
+import {normalizedUsername,validDisplayName,validPublicId} from './profile'
 import {get,put} from '@vercel/blob'
 import {createHash} from 'node:crypto'
 import {cookies} from 'next/headers'
@@ -9,7 +9,7 @@ import {hiddenPost,readVisibility} from './post-moderation'
 
 export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
-type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, message:string, created:number}
+type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number}
 type Thread={price:number, entries:Entry[]}
 export async function subject(id:string,req?:Request,allowHidden=false){
  const article=id==='ai-tools-for-indie-game-developers'
@@ -69,7 +69,7 @@ export async function publish(s:Stripe.Checkout.Session){
  if(!item||item.key!==m.thread)return
  const receipt=digest(s.id)
  await update(item.key,t=>{
-  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),message:m.message||'',media:m.media,created:s.created*1000})
+  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),...(validPublicId(m.profileId)?{profileId:m.profileId}:{}),message:m.message||'',media:m.media,created:s.created*1000})
  })
 }
 

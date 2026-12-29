@@ -9,6 +9,7 @@ const mock={
  '../../lib/studio-auth':{hasStudioSession:async()=>admin},
  '../../lib/paid-comments':{picks:new Set(['E3Huy2cdih0'])}
 }
+mock['../../lib/public-profile']={decorateProfiles:async posts=>posts,profileIdFromPost:()=>undefined}
 mock['../../lib/post-moderation']={readVisibility:async()=>({}),hiddenPost:(_id,legacy)=>legacy>=3}
 mock['../../lib/curated-posts.json']=require('../lib/curated-posts.json')
 const entertainment={}
