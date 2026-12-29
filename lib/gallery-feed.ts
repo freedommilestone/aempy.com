@@ -1,3 +1,4 @@
+import {popularGamePages,gameById} from './discover-catalog'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import {withGalleryFooter} from './gallery-footer'
@@ -8,6 +9,7 @@ export async function galleryFeed(page:Page){
  const read=(file:string)=>readFile(path.join(process.cwd(),'public/gallery',file),'utf8')
  const [spotlight,template,picks,catalog]=await Promise.all([read('index.html'),read('videos.html'),read('picks.json'),readPublicCatalog()])
  const {posts,community,available}=catalog
+ let currentGame:ReturnType<typeof gameById>
  let status=200, noindex=false, title=siteTitle,description=siteDescription,url='/',image:string|undefined,schema:unknown={'@context':'https://schema.org','@type':'WebSite',name:'Aempy',url:canonical('/')},initial=posts,extra='',mainClass=''
  if(page.kind==='watch'||page.kind==='article'){
   const post=posts.find(p=>p.id===page.id)
@@ -29,12 +31,13 @@ export async function galleryFeed(page:Page){
   schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,url:canonical(url),description}
   if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Channel unavailable | Aempy'}
  }else if(page.kind==='game'){
-  const game=gamePages.find(g=>String(g.id)===page.id)
+  const game=gameById(page.id||'')
   if(!game)return new Response('Game unavailable',{status:404})
-  mainClass='gamePage';url='/game/'+game.id;initial=posts.filter(p=>gameMatch(p,game))
+  currentGame=game;mainClass='gamePage';url='/game/'+game.id;initial=posts.filter(p=>gameMatch(p,game))
   title=game.name+' gameplay, videos and guides | Aempy';description='Watch '+game.name+' gameplay, guides, trailers and highlights from gaming creators on Aempy.'
-  image=canonical('/gallery/games/'+game.id+'.jpg')
+  image=game.art?.startsWith('/')?canonical(game.art):game.art||undefined
   schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,url:canonical(url),description}
+  if(!initial.length&&!popularGamePages.some(g=>g.id===game.id))noindex=true
  }
  const seedById=new Map(community.slice(0,30).map(p=>[p.id,p]))
  for(const p of initial.slice(0,30))if(!p.art)seedById.set(p.id,p)
@@ -48,9 +51,9 @@ export async function galleryFeed(page:Page){
  // The same public fallback is available to every visitor, not just crawlers.
  let html=template.replace('<!--header-->',()=>header).replace('<main>',()=>'<main'+(mainClass?' class="'+mainClass+'"':'')+'>'+extra)
   .replace('<div id="videos"></div>',()=>'<div id="videos">'+cards(initial)+'</div>')
-  .replace('<div id="games"></div>',()=>'<div id="games">'+gamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
+  .replace('<div id="games"></div>',()=>'<div id="games">'+popularGamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
   .replace('id="heading">For you','id="heading">'+e(page.kind==='channel'?(status===200?page.id:'Channel unavailable'):page.kind==='game'?gamePages.find(g=>String(g.id)===page.id)?.name+' videos':page.kind==='home'?'Gaming videos and creators':'For you'))
-  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_PICKS='+jsonScript(JSON.parse(picks))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';</script>')
+  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_PICKS='+jsonScript(JSON.parse(picks))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_GAME='+jsonScript(currentGame||null)+';</script>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
  html=seoHtml(await withGalleryFooter(html),{path:url,title,description,image,schema,noindex,type:page.kind==='article'?'article':page.kind==='watch'?'video.other':'website'})
  return htmlResponse(html,status,noindex)

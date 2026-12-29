@@ -106,12 +106,16 @@ let posts=window.AEMPY_INITIAL_POSTS||[],selected='All',source='all',layout='lis
 const feedParam=new URLSearchParams(location.search).get('feed')
 if(location.pathname==='/'&&Object.hasOwn(labels,feedParam))source=feedParam
 const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']]
-const game=location.pathname.startsWith('/game/')&&popular.find(([id])=>String(id)===location.pathname.split('/')[2])
-const aliases={730:['cs2','counterstrike2'],570:['dota2'],578080:['pubg','pubgbattlegrounds','playerunknownsbattlegrounds'],413150:['stardewvalley'],1245620:['eldenring']}
-const matchesGame=v=>aliases[game[0]].includes(v.game.toLowerCase().replace(/[^a-z0-9]/g,''))
+const gameInfo=window.AEMPY_GAME
+const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
+const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+const matchesGame=v=>gameInfo.aliases.includes(normalizedGame(v.game))
 if(game){
  const [id,name,genre]=game
- document.querySelector('.stream').insertAdjacentHTML('afterbegin',`<div class="gameBanner"><img alt="" src="/gallery/games/${id}.jpg"><div><small>${genre}</small><h1>${name}</h1><a href="/games?q=${encodeURIComponent(name)}">View game stats →</a></div></div>`)
+ const img=gameInfo.art?'<img alt="" src="'+esc(gameInfo.art)+'">':''
+ const twitch=gameInfo.twitch?'<a class="gameTwitchLink" href="'+esc(gameInfo.twitch)+'" target="_blank" rel="noopener">Live on Twitch ↗</a>':''
+ const source=gameInfo.tracked?'<a href="/games?q='+encodeURIComponent(name)+'&view=charts">View Steam stats →</a>':'<a href="'+esc(gameInfo.official)+'" target="_blank" rel="noopener">Game information ↗</a>'
+ document.querySelector('.stream').insertAdjacentHTML('afterbegin',`<div class="gameBanner">${img}<div><small>${esc(genre)}</small><h1>${esc(name)}</h1>${source}${twitch}</div></div>`)
  $('videoSearch').placeholder='Search '+name+' videos'
  document.querySelector('.composer').childNodes[1].textContent='Share a '+name+' video…'
 }
@@ -885,7 +889,7 @@ function share(){
  <form id="shareForm">
  <label>Video link<input type="url" placeholder="https://youtu.be/…" required maxlength="600" name="url"></label>
  ${formatField(false)}
- <label>Game<input required name="game" ${game?'readonly value="'+game[1]+'"':''} maxlength="65" placeholder="Game title"></label>
+ <label>Game<input required name="game" ${game?'readonly value="'+esc(game[1])+'"':''} maxlength="65" placeholder="Game title"></label>
  <label>Category<select name="category">${topics.map(t=>'<option>'+t+'</option>').join('')}</select></label>
  ${detailFields}
  <small>Share gaming content you have permission to post. You can remove your post from this browser.</small>

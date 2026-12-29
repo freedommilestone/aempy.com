@@ -28,7 +28,7 @@ export function htmlResponse(html:string,status=200,privatePage=false){
 }
 export const publicPages:Record<string,{title:string;description:string;image?:string}>={
  '/':{title:siteTitle,description:siteDescription},
- '/games':{title:'Discover games and Steam player trends | Aempy',description:'Explore indie and popular games, compare Steam player trends, genres and reviews, and discover games made using AI tools.'},
+ '/games':{title:'Discover games and Steam player trends | Aempy',description:'Explore MMORPGs, popular Twitch games, indie games and Steam charts. Discover games across PC, console and independent launchers on Aempy.'},
  '/creator-spotlight':{title:'Creator spotlight | Gaming and indie game creators | Aempy',description:'Discover gaming creators, indie games and AI tools, and learn more about the people building them.'},
  '/newsletter':{title:'The Creator Briefing | Gaming and AI newsletter | Aempy',description:'Explore Aempy’s Creator Briefing on indie games, AI tools and creator stories.'},
  '/advertise':{title:'Advertise on Aempy | Reach gaming creators and viewers',description:'Learn how paid comments, sponsored post boosts and game promotions help advertisers reach the gaming community.'},

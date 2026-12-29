@@ -4,17 +4,12 @@ import {canonical,htmlEscape as e,summary} from './gallery-seo'
 
 export type PublicPost={id:string;title:string;channel:string;game:string;category:string;created:number;article?:boolean;short?:boolean;description?:string;tags?:string[];art?:string;minutes?:number}
 type StoredPost=PublicPost&{owner:string;reports:string[]}
-export const gamePages=[
- {id:730,name:'Counter-Strike 2',genre:'FPS',aliases:['cs2','counterstrike2']},
- {id:570,name:'Dota 2',genre:'Strategy',aliases:['dota2']},
- {id:578080,name:'PUBG',genre:'Battle royale',aliases:['pubg','pubgbattlegrounds','playerunknownsbattlegrounds']},
- {id:413150,name:'Stardew Valley',genre:'Simulation',aliases:['stardewvalley']},
- {id:1245620,name:'Elden Ring',genre:'RPG',aliases:['eldenring']}
-]
+import {discoverGames,normalizeGame,DiscoverGame} from './discover-catalog'
+export const gamePages=discoverGames
 export const curatedPosts:PublicPost[]=curated
 export const postPath=(p:PublicPost)=>(p.article?'/articles/':'/watch/')+p.id
 export const channelPath=(name:string)=>'/channel/@'+encodeURIComponent(name)
-export const gameMatch=(p:PublicPost,game:typeof gamePages[number])=>game.aliases.includes(p.game.toLowerCase().replace(/[^a-z0-9]/g,''))
+export const gameMatch=(p:PublicPost,game:DiscoverGame)=>game.aliases.includes(normalizeGame(p.game))
 export const thumb=(p:PublicPost)=>p.article?canonical('/og.png'):p.art?canonical(p.art):'https://i.ytimg.com/vi/'+p.id+'/hqdefault.jpg'
 export const player=(p:PublicPost)=>'https://www.youtube-nocookie.com/embed/'+p.id
 export const postDescription=(p:PublicPost)=>summary(p.description?.trim()|| (p.article?p.title+' by '+p.channel+' on Aempy.':'Watch '+p.title+' by '+p.channel+' — '+p.game+' '+p.category.toLowerCase()+' on Aempy.'),200)

@@ -31,7 +31,8 @@ with sync_playwright() as p:
   elif route=='/game/1245620':
    expect(page.locator('a[href="/watch/'+POST+'"]').first).to_be_visible()
   elif route=='/games':
-   expect(page.locator('#rows a[href="/game/1245620"]')).to_be_visible()
+   expect(page.locator('#rows a[href="/game/1245620"]')).to_be_attached()
+   expect(page.locator('#discoverCards a[href="/game/world-of-warcraft"]')).to_be_visible()
  # HTTP response, not just DOM rendering.
  response=context.request.get(BASE+'/sitemap.xml')
  assert response.ok and '<video:video>' in response.text()

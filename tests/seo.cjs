@@ -55,9 +55,16 @@ async function test(){
  r=await feed.galleryFeed({kind:'channel',id:'No posts'});assert.equal(r.status,404)
  r=await feed.galleryFeed({kind:'game',id:'1245620'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'))
+ const catalog=load('lib/discover-catalog.ts'),games=catalog.discoverGames
+ assert.equal(games.length,206);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
+ assert.equal(games.filter(g=>g.top).length,37);assert.equal(games.filter(g=>g.genre==='MMORPG').length,26)
+ assert.equal(catalog.gameById('world-of-warcraft').tracked,false)
+ r=await feed.galleryFeed({kind:'game',id:'world-of-warcraft'});assert.equal(r.status,200);assert.ok(r.headers.get('x-robots-tag').includes('noindex'))
+ fixture.push({id:'WowVideo001',title:'Raid walkthrough',channel:'MMO guide',game:'WoW',category:'Guides',created:1798412522000,owner:'private',reports:[]})
+ r=await feed.galleryFeed({kind:'game',id:'world-of-warcraft'});html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);assert.ok(html.includes('/watch/WowVideo001'))
  const map=load('app/sitemap.xml/route.ts')
  r=await map.GET();html=await r.text()
- assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
+ assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
  const robots=load('app/robots.txt/route.ts')
  assert.ok((await (await robots.GET()).text()).includes('Sitemap: '+site+'/sitemap.xml'))
  fail=true

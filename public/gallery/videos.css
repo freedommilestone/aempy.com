@@ -834,3 +834,5 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .seoWatch .seoRelated .seoClip{display:grid;grid-template-columns:min(40%,170px) 1fr;gap:10px}
 .seoWatch .seoRelated .seoClipText{padding:0}
 @media(max-width:760px){.seoWatch .seoRelated{padding:0 14px}.seoClipText{padding-inline:12px}.seoClip .seoThumb{border-radius:0}}
+
+.gameBanner .gameTwitchLink{display:inline-block;margin:0 0 0 16px;color:#bdcbd4;font-size:12px}

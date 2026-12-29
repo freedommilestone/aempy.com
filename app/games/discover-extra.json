@@ -1,0 +1,620 @@
+{
+  "asOf": "2026-12-27",
+  "source": "https://twitchmetrics.herokuapp.com/games/viewership",
+  "top": [
+    "grand-theft-auto-vi",
+    730,
+    "world-of-warcraft",
+    "league-of-legends",
+    2694490,
+    3240220,
+    "fortnite",
+    570,
+    "valorant",
+    "rob-run",
+    "minecraft",
+    2357570,
+    2767030,
+    "tibia",
+    "world-of-tanks",
+    381210,
+    "teamfight-tactics",
+    "escape-from-tarkov",
+    1422450,
+    "rocket-league",
+    1172470,
+    "ea-sports-fc-27",
+    252490,
+    "aion-2",
+    359550,
+    "call-of-duty-warzone",
+    "call-of-duty-modern-warfare-4",
+    "chess",
+    578080,
+    "hearthstone",
+    1364780,
+    2399830,
+    1245620,
+    582660,
+    1343370,
+    1808500,
+    "zelda-ocarina-of-time"
+  ],
+  "games": [
+    {
+      "id": "world-of-warcraft",
+      "name": "World of Warcraft",
+      "genre": "MMORPG",
+      "twitch": "World of Warcraft",
+      "official": "https://worldofwarcraft.blizzard.com/",
+      "free": false,
+      "aliases": [
+        "WoW"
+      ]
+    },
+    {
+      "id": "world-of-warcraft-classic",
+      "name": "World of Warcraft Classic",
+      "genre": "MMORPG",
+      "twitch": "World of Warcraft",
+      "official": "https://worldofwarcraft.blizzard.com/",
+      "free": false,
+      "aliases": [
+        "WoW Classic",
+        "Classic WoW"
+      ]
+    },
+    {
+      "id": 39210,
+      "name": "Final Fantasy XIV Online",
+      "genre": "MMORPG",
+      "twitch": "Final Fantasy XIV Online",
+      "official": null,
+      "free": false,
+      "aliases": [
+        "FFXIV",
+        "Final Fantasy XIV",
+        "FF14"
+      ]
+    },
+    {
+      "id": 306130,
+      "name": "The Elder Scrolls Online",
+      "genre": "MMORPG",
+      "twitch": "The Elder Scrolls Online",
+      "official": null,
+      "free": false,
+      "aliases": [
+        "ESO"
+      ]
+    },
+    {
+      "id": 1284210,
+      "name": "Guild Wars 2",
+      "genre": "MMORPG",
+      "twitch": "Guild Wars 2",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "GW2"
+      ]
+    },
+    {
+      "id": 582660,
+      "name": "Black Desert",
+      "genre": "MMORPG",
+      "twitch": "Black Desert",
+      "official": null,
+      "free": null,
+      "aliases": [
+        "Black Desert Online",
+        "BDO"
+      ]
+    },
+    {
+      "id": 1599340,
+      "name": "Lost Ark",
+      "genre": "MMORPG",
+      "twitch": "Lost Ark",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 2429640,
+      "name": "Throne and Liberty",
+      "genre": "MMORPG",
+      "twitch": "Throne and Liberty",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 1343370,
+      "name": "Old School RuneScape",
+      "genre": "MMORPG",
+      "twitch": "Old School RuneScape",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "OSRS",
+        "Old School Runescape"
+      ]
+    },
+    {
+      "id": 1343400,
+      "name": "RuneScape",
+      "genre": "MMORPG",
+      "twitch": "RuneScape",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "RS3",
+        "RuneScape 3"
+      ]
+    },
+    {
+      "id": 761890,
+      "name": "Albion Online",
+      "genre": "MMORPG",
+      "twitch": "Albion Online",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 8500,
+      "name": "EVE Online",
+      "genre": "MMORPG",
+      "twitch": "EVE Online",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 1286830,
+      "name": "Star Wars: The Old Republic",
+      "genre": "MMORPG",
+      "twitch": "Star Wars: The Old Republic",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "SWTOR"
+      ]
+    },
+    {
+      "id": 216150,
+      "name": "MapleStory",
+      "genre": "MMORPG",
+      "twitch": "MapleStory",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "Maple Story"
+      ]
+    },
+    {
+      "id": 212200,
+      "name": "Mabinogi",
+      "genre": "MMORPG",
+      "twitch": "Mabinogi",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 109600,
+      "name": "Neverwinter",
+      "genre": "MMORPG",
+      "twitch": "Neverwinter",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 9900,
+      "name": "Star Trek Online",
+      "genre": "MMORPG",
+      "twitch": "Star Trek Online",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "STO"
+      ]
+    },
+    {
+      "id": 24200,
+      "name": "DC Universe Online",
+      "genre": "MMORPG",
+      "twitch": "DC Universe Online",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "DCUO"
+      ]
+    },
+    {
+      "id": 2064650,
+      "name": "Tower of Fantasy",
+      "genre": "MMORPG",
+      "twitch": "Tower of Fantasy",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": 206480,
+      "name": "Dungeons & Dragons Online",
+      "genre": "MMORPG",
+      "twitch": "Dungeons & Dragons Online",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "DDO"
+      ]
+    },
+    {
+      "id": 429790,
+      "name": "AdventureQuest 3D",
+      "genre": "MMORPG",
+      "twitch": "AdventureQuest 3D",
+      "official": null,
+      "free": true,
+      "aliases": [
+        "AQ3D"
+      ]
+    },
+    {
+      "id": 215080,
+      "name": "WAKFU",
+      "genre": "MMORPG",
+      "twitch": "WAKFU",
+      "official": null,
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "tibia",
+      "name": "Tibia",
+      "genre": "MMORPG",
+      "twitch": "Tibia",
+      "official": "https://www.tibia.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "aion-2",
+      "name": "AION 2",
+      "genre": "MMORPG",
+      "twitch": "AION 2",
+      "official": "https://aion2.plaync.com/",
+      "free": null,
+      "aliases": [
+        "AION2"
+      ]
+    },
+    {
+      "id": "dofus",
+      "name": "DOFUS",
+      "genre": "MMORPG",
+      "twitch": "DOFUS",
+      "official": "https://www.dofus.com/",
+      "free": null,
+      "aliases": []
+    },
+    {
+      "id": "flyff-universe",
+      "name": "Flyff Universe",
+      "genre": "MMORPG",
+      "twitch": "Flyff Universe",
+      "official": "https://universe.flyff.com/",
+      "free": true,
+      "aliases": [
+        "Flyff"
+      ]
+    },
+    {
+      "id": "grand-theft-auto-vi",
+      "name": "Grand Theft Auto VI",
+      "genre": "Action",
+      "twitch": "Grand Theft Auto VI",
+      "official": "https://www.rockstargames.com/VI",
+      "free": null,
+      "aliases": [
+        "GTA VI",
+        "GTA 6",
+        "Grand Theft Auto 6"
+      ]
+    },
+    {
+      "id": "league-of-legends",
+      "name": "League of Legends",
+      "genre": "MOBA",
+      "twitch": "League of Legends",
+      "official": "https://www.leagueoflegends.com/",
+      "free": true,
+      "aliases": [
+        "LoL"
+      ]
+    },
+    {
+      "id": "valorant",
+      "name": "VALORANT",
+      "genre": "Shooter",
+      "twitch": "VALORANT",
+      "official": "https://playvalorant.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "fortnite",
+      "name": "Fortnite",
+      "genre": "Battle royale",
+      "twitch": "Fortnite",
+      "official": "https://www.fortnite.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft",
+      "genre": "Sandbox",
+      "twitch": "Minecraft",
+      "official": "https://www.minecraft.net/",
+      "free": false,
+      "aliases": [
+        "Minecraft Java Edition",
+        "Minecraft Bedrock Edition"
+      ]
+    },
+    {
+      "id": "rob-run",
+      "name": "ROB RUN",
+      "genre": "Action",
+      "twitch": "ROB RUN",
+      "official": null,
+      "free": null,
+      "aliases": []
+    },
+    {
+      "id": "world-of-tanks",
+      "name": "World of Tanks",
+      "genre": "Action",
+      "twitch": "World of Tanks",
+      "official": "https://worldoftanks.com/",
+      "free": true,
+      "aliases": [
+        "WoT"
+      ]
+    },
+    {
+      "id": "teamfight-tactics",
+      "name": "Teamfight Tactics",
+      "genre": "Strategy",
+      "twitch": "Teamfight Tactics",
+      "official": "https://teamfighttactics.leagueoflegends.com/",
+      "free": true,
+      "aliases": [
+        "TFT"
+      ]
+    },
+    {
+      "id": "escape-from-tarkov",
+      "name": "Escape from Tarkov",
+      "genre": "Shooter",
+      "twitch": "Escape from Tarkov",
+      "official": "https://www.escapefromtarkov.com/",
+      "free": null,
+      "aliases": [
+        "EFT"
+      ]
+    },
+    {
+      "id": "rocket-league",
+      "name": "Rocket League",
+      "genre": "Sports",
+      "twitch": "Rocket League",
+      "official": "https://www.rocketleague.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "ea-sports-fc-27",
+      "name": "EA Sports FC 27",
+      "genre": "Sports",
+      "twitch": "EA Sports FC 27",
+      "official": null,
+      "free": null,
+      "aliases": [
+        "FC 27"
+      ]
+    },
+    {
+      "id": "call-of-duty-warzone",
+      "name": "Call of Duty: Warzone",
+      "genre": "Shooter",
+      "twitch": "Call of Duty: Warzone",
+      "official": "https://www.callofduty.com/warzone",
+      "free": true,
+      "aliases": [
+        "Warzone"
+      ]
+    },
+    {
+      "id": "call-of-duty-modern-warfare-4",
+      "name": "Call of Duty: Modern Warfare 4",
+      "genre": "Shooter",
+      "twitch": "Call of Duty: Modern Warfare 4",
+      "official": null,
+      "free": null,
+      "aliases": [
+        "MW4"
+      ]
+    },
+    {
+      "id": "hearthstone",
+      "name": "Hearthstone",
+      "genre": "Strategy",
+      "twitch": "Hearthstone",
+      "official": "https://hearthstone.blizzard.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "chess",
+      "name": "Chess",
+      "genre": "Strategy",
+      "twitch": "Chess",
+      "official": "https://www.chess.com/",
+      "free": null,
+      "aliases": []
+    },
+    {
+      "id": 2399830,
+      "name": "ARK: Survival Ascended",
+      "genre": "Survival",
+      "twitch": "ARK: Survival Ascended",
+      "official": null,
+      "free": false,
+      "aliases": [
+        "ARK Survival Ascended"
+      ]
+    },
+    {
+      "id": 1808500,
+      "name": "ARC Raiders",
+      "genre": "Shooter",
+      "twitch": "ARC Raiders",
+      "official": null,
+      "free": null,
+      "aliases": [
+        "Arc Raiders"
+      ]
+    },
+    {
+      "id": "zelda-ocarina-of-time",
+      "name": "The Legend of Zelda: Ocarina of Time",
+      "genre": "Adventure",
+      "twitch": "The Legend of Zelda: Ocarina of Time",
+      "official": "https://zelda.nintendo.com/",
+      "free": null,
+      "aliases": [
+        "Ocarina of Time",
+        "Zelda OOT"
+      ]
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "genre": "Sandbox",
+      "twitch": "ROBLOX",
+      "official": "https://www.roblox.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "genshin-impact",
+      "name": "Genshin Impact",
+      "genre": "RPG",
+      "twitch": "Genshin Impact",
+      "official": "https://genshin.hoyoverse.com/",
+      "free": true,
+      "aliases": []
+    },
+    {
+      "id": "honkai-star-rail",
+      "name": "Honkai: Star Rail",
+      "genre": "RPG",
+      "twitch": "Honkai: Star Rail",
+      "official": "https://hsr.hoyoverse.com/",
+      "free": true,
+      "aliases": [
+        "Honkai Star Rail"
+      ]
+    },
+    {
+      "id": "zenless-zone-zero",
+      "name": "Zenless Zone Zero",
+      "genre": "RPG",
+      "twitch": "Zenless Zone Zero",
+      "official": "https://zenless.hoyoverse.com/",
+      "free": true,
+      "aliases": [
+        "ZZZ"
+      ]
+    },
+    {
+      "id": "wuthering-waves",
+      "name": "Wuthering Waves",
+      "genre": "RPG",
+      "twitch": "Wuthering Waves",
+      "official": "https://wutheringwaves.kurogames.com/",
+      "free": true,
+      "aliases": [
+        "WuWa"
+      ]
+    },
+    {
+      "id": "pokemon-tcg-pocket",
+      "name": "Pokémon TCG Pocket",
+      "genre": "Strategy",
+      "twitch": "Pokémon Trading Card Game Pocket",
+      "official": "https://tcgpocket.pokemon.com/",
+      "free": true,
+      "aliases": [
+        "Pokemon TCG Pocket"
+      ]
+    },
+    {
+      "id": "diablo-iv",
+      "name": "Diablo IV",
+      "genre": "RPG",
+      "twitch": "Diablo IV",
+      "official": "https://diablo4.blizzard.com/",
+      "free": false,
+      "aliases": [
+        "Diablo 4"
+      ]
+    },
+    {
+      "id": "super-smash-bros-ultimate",
+      "name": "Super Smash Bros. Ultimate",
+      "genre": "Fighting",
+      "twitch": "Super Smash Bros. Ultimate",
+      "official": "https://www.smashbros.com/",
+      "free": false,
+      "aliases": [
+        "Smash Ultimate"
+      ]
+    },
+    {
+      "id": "mario-kart-world",
+      "name": "Mario Kart World",
+      "genre": "Racing",
+      "twitch": "Mario Kart World",
+      "official": null,
+      "free": false,
+      "aliases": []
+    },
+    {
+      "id": "splatoon-3",
+      "name": "Splatoon 3",
+      "genre": "Shooter",
+      "twitch": "Splatoon 3",
+      "official": null,
+      "free": false,
+      "aliases": []
+    },
+    {
+      "id": "animal-crossing-new-horizons",
+      "name": "Animal Crossing: New Horizons",
+      "genre": "Simulation",
+      "twitch": "Animal Crossing: New Horizons",
+      "official": null,
+      "free": false,
+      "aliases": [
+        "ACNH"
+      ]
+    }
+  ]
+}

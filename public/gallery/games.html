@@ -7,11 +7,28 @@
 <link rel="stylesheet" href="/gallery/style.css">
 <link rel="stylesheet" href="/gallery/games.css">
 <link rel="stylesheet" href="/gallery/sponsors.css">
+<link rel="stylesheet" href="/gallery/post-navigation.css">
+<link rel="stylesheet" href="/gallery/discover.css">
 <!--header-->
-<main>
-<div class="heading"><h1>Discover Games<span>.</span></h1></div>
-<div class="sponsorStrip"><div><strong>Promote a game</strong><small>Sponsored placements from $2 for 250 impressions</small></div><a href="/games/sponsor">＋ Create ad</a></div>
+<main class="discoverMain">
+<div class="discoverHeading"><div><h1>Discover games<span>.</span></h1><p>Find your next game, watch gameplay and support its creators.</p></div><button type="button" id="openCharts">Steam charts &amp; stats ↗</button></div>
+<div class="discoverSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="discoverQuery" type="search" placeholder="Search any game, genre or studio" aria-label="Search all games"></div>
+<nav class="discoverTabs" aria-label="Game categories">
+<button data-discover-mode="all" aria-pressed="true">All games</button>
+<button data-discover-mode="twitch" aria-pressed="false">Popular on Twitch</button>
+<button data-discover-mode="mmorpg" aria-pressed="false">MMORPGs</button>
+<button data-discover-mode="indie" aria-pressed="false">Indie</button>
+<button data-discover-mode="free" aria-pressed="false">Free to play</button>
+<button data-discover-mode="saved" aria-pressed="false">Watchlist</button>
+</nav>
 <div id="gameSponsors" role="region" aria-label="Sponsored games"></div>
+<div class="discoverListHeading"><div><h2 id="discoverTitle">Explore games</h2><p id="discoverInfo">Steam, independent launchers and console games.</p></div><div id="discoverCount" aria-live="polite"></div></div>
+<div id="discoverCards" class="discoverCards"><!--discover-cards--></div>
+<p id="discoverEmpty" hidden>No games match your search.</p>
+<button id="discoverMore" type="button" class="discoverMore">Show more games</button>
+<div class="discoverSources"><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · 30-day snapshot, Dec 27, 2026</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
+<div class="sponsorStrip"><div><strong>Promote a game</strong><small>Sponsored placements from $2 for 250 impressions</small></div><a href="/games/sponsor">Create ad</a></div>
+<details id="aiTools" class="discoverExpandable"><summary>Discover games made with AI tools</summary>
 <div class="aiShelf" role="region" aria-labelledby="aiTitle">
 <div class="aiHead"><h2 id="aiTitle">New games made with AI tools</h2><button aria-controls="aiGames" aria-expanded="false" id="allAI">View all 6</button></div>
 <div class="aiSource">How developers used AI, according to their Steam disclosures</div>
@@ -58,6 +75,8 @@
 <span>The developer used ElevenLabs for sound effects and Suno for radio songs, then edited and mixed the tracks.</span>
 <b>View on Steam ↗</b>
 </a></div></div>
+</details>
+<details id="steamTools" class="discoverExpandable"><summary>Steam charts and detailed filters</summary>
 <div class="heading"><h2>Daily charts</h2><div id="stamp"></div></div>
 <div id="leaders"></div>
 <div class="bar">
@@ -78,11 +97,15 @@
 <div id="empty" hidden>No matching games. <button id="reset">Show all games</button></div>
 <div class="note"><div id="total" aria-live="polite"></div>Steam concurrent players · Changes compare sampled counts · <a href="https://steamcharts.com/" target="_blank" rel="noopener">Steam Charts ↗</a></div>
 <div class="sources">US Steam prices · <a href="https://steamspy.com/">SteamSpy</a> estimates · Catalog and review snapshot <time id="asOf"></time>. Other platform listings are curated and partial.</div>
+</details>
 </main>
 <!--site-footer-->
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
+<script id="discoverSnapshot" type="application/json"><!--discover-data--></script>
 <script id="snapshot" type="application/json"><!--games--></script>
 <script src="/gallery/app.js"></script>
 <script src="/gallery/games.js"></script>
+<script src="/gallery/post-navigation.js"></script>
+<script src="/gallery/discover.js"></script>
 <script src="/gallery/sponsors.js"></script>
 </html>

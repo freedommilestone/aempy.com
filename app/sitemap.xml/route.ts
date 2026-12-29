@@ -1,11 +1,12 @@
+import {popularGamePages} from '../../lib/discover-catalog'
 import {canonical,htmlEscape as e,publicPages,summary} from '../../lib/gallery-seo'
-import {readPublicCatalog,postPath,channelPath,gamePages,thumb,player,postDescription} from '../../lib/gallery-posts'
+import {readPublicCatalog,postPath,channelPath,gamePages,gameMatch,thumb,player,postDescription} from '../../lib/gallery-posts'
 export const dynamic='force-dynamic'
 export async function GET(){
  const {posts,available}=await readPublicCatalog()
  const urls=new Map<string,string>()
  for(const path of Object.keys(publicPages))urls.set(path,'')
- for(const g of gamePages)urls.set('/game/'+g.id,'')
+ for(const g of gamePages)if(popularGamePages.some(p=>p.id===g.id)||posts.some(p=>gameMatch(p,g)))urls.set('/game/'+g.id,'')
  for(const p of posts){
   urls.set(channelPath(p.channel),'')
   const video=p.article?'':'<video:video><video:thumbnail_loc>'+e(thumb(p))+'</video:thumbnail_loc><video:title>'+e(summary(p.title,100))+'</video:title><video:description>'+e(postDescription(p))+'</video:description><video:player_loc>'+e(player(p))+'</video:player_loc></video:video>'

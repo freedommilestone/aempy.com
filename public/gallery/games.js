@@ -129,8 +129,8 @@ function render(){
  $('rows').innerHTML=list.map((g,i)=>'<tr data-game="'+g.id+'"><td>'+star(g)+'</td><td>'+(i+1)+'</td><td><button class="game">'+image(g)+'<div>'+esc(g.name)+(g.badge?' ✦':'')+'<small>'+esc(g.genres.filter(x=>x!=='Free To Play').slice(0,2).join(' · '))+'</small></div></button></td>'+keys.map(k=>'<td>'+value(g,k)+'</td>').join('')+'</tr>').join('')
  $('total').textContent=list.length+' of '+data.length+' games'
  $('empty').hidden=list.length!==0
- $('empty').firstChild.textContent=mode==='saved'&&!saved.size?'Star a game to add it to your watchlist. ':'No matching games. '
- $('savedCount').textContent=saved.size
+ $('empty').firstChild.textContent=mode==='saved'&&!data.filter(g=>saved.has(g.id)).length?'Star a game to add it to your watchlist. ':'No matching games. '
+ $('savedCount').textContent=data.filter(g=>saved.has(g.id)).length
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
  document.querySelectorAll('[data-key]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.key!==key?'none':direction===1?'ascending':'descending'))
 }
@@ -279,6 +279,14 @@ function detail(g){
  plot(24)
  panel.scrollTop=0
 }
+window.addEventListener('aempy-discover-watch-updated',()=>{
+ const next=new Set(storage('aempy-watch',[]))
+ for(const g of data){
+  if(saved.has(g.id)&&!next.has(g.id)&&!discoveries[g.id]?.badge)delete discoveries[g.id]
+  if(!saved.has(g.id)&&next.has(g.id)&&g.players!=null&&g.players<25000&&!discoveries[g.id])discoveries[g.id]={time:g.time,players:g.players}
+ }
+ saved=next;save('aempy-discoveries',discoveries);render()
+})
 const filters=['query','genre','price','platform','play']
 function reset(){for(const id of filters)$(id).value='';setMode('all')}
 function setMode(next){
@@ -304,7 +312,7 @@ document.addEventListener('click',e=>{
    if(g.players!=null&&g.players<25000&&!discoveries[id])discoveries[id]={time:g.time,players:g.players}
   }
   save('aempy-discoveries',discoveries)
-  save('aempy-watch',[...saved])
+  save('aempy-watch',[...saved]);window.dispatchEvent(new Event('aempy-watch-updated'))
   el.setAttribute('aria-pressed',saved.has(id))
   el.textContent=saved.has(id)?'★':'☆'
  }else if(d.key){
@@ -345,10 +353,13 @@ async function refresh(endpoint){
   load(games)
  }catch{}
 }
-for(const endpoint of ['community','prices','activity']){
+let started=false
+function beginStats(){if(started)return;started=true;for(const endpoint of ['community','prices','activity']){
  refresh(endpoint)
- setInterval(()=>refresh(endpoint),endpoint==='community'?120000:3600000)
-}
+ setInterval(()=>{if($('steamTools').open)refresh(endpoint)},endpoint==='community'?120000:3600000)
+}}
+$('steamTools').addEventListener('toggle',()=>{if($('steamTools').open)beginStats()})
+if($('steamTools').open)beginStats()
 })()
 
 document.getElementById('allAI').addEventListener('click', function () {
