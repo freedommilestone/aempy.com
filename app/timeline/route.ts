@@ -3,8 +3,13 @@ import {cookies} from 'next/headers'
 import {randomUUID,createHash} from 'node:crypto'
 import {verifiedMember} from '../../lib/member'
 import {subject} from '../../lib/paid-comments'
+import {profileIdFromUser} from '../../lib/public-profile'
+import {readAudience} from '../../lib/age-session'
+import {contentAllowed} from '../../lib/age'
+import {readPublicCatalog} from '../../lib/gallery-posts'
+import {repostKey} from '../../lib/repost-discovery'
 
-type Repost={player:string,id:string,key:string,time:number}
+type Repost={player:string,id:string,key:string,time:number,profileId?:string}
 type State={reactions?:Record<string,{liked:string[],videos:string[]}>,shares:Repost[],following:Record<string,string[]>}
 const path='community/reposts.json'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
@@ -15,11 +20,11 @@ export async function POST(req:Request){
  const {action,id,value}=body
  if(action!=='read'&&typeof value!=='boolean')return reply(null,400)
  const token=req.headers.get('authorization')
- let identity:string
+ let identity:string,accountId:string|undefined
  if(token||['liked','videos','repost'].includes(action)){
   const user=await verifiedMember(req)
   if(!user)return reply(null,401)
-  identity='user:'+user.id
+  identity='user:'+user.id;accountId=user.id
  }else{
   const jar=await cookies()
   const key=jar.get('aempy_player')?.value||randomUUID()
@@ -32,6 +37,12 @@ export async function POST(req:Request){
  const video=reaction||(action==='repost'&&value)?await subject(id,req):null
  if(reaction&&!video)return reply(null,404)
  if(action==='repost'&&value&&(!video||video.owner))return reply(null,403)
+ if(action==='repost'&&value&&video){
+  const catalog=await readPublicCatalog()
+  if(!catalog.available)return reply(null,503)
+  if(!catalog.posts.some(p=>p.id===id&&repostKey(p)===video.key&&contentAllowed(p,readAudience(req))))return reply(null,403)
+ }
+ const linkedProfile=action==='repost'&&value&&body.publishProfile===true&&readAudience(req)==='adult'&&accountId?profileIdFromUser(accountId):undefined
  for(let attempt=0;attempt<5;attempt++){
   const blob=await get(path,{access:'private',useCache:false})
   const state:State=blob?.stream?await new Response(blob.stream).json():{shares:[],following:{}}
@@ -53,8 +64,16 @@ export async function POST(req:Request){
   }
   if(action==='repost'){
    const existing=state.shares.find(s=>s.player===me&&s.id===id)
-   state.shares=state.shares.filter(s=>s!==existing)
-   if(video)state.shares.unshift(existing?.key===video.key?existing:{player:me,id,key:video.key,time:Date.now()})
+   state.shares=state.shares.filter(s=>s.player!==me||s.id!==id)
+   if(video){
+    // Preserve a legacy pseudonymous repost on duplicate/idempotent requests.
+    // Only a fresh repost with explicit consent can appear on the public profile.
+    if(existing?.key===video.key)state.shares.unshift(existing)
+    else{
+     if(state.shares.filter(s=>s.player===me).length>=500||state.shares.length>=20000)return reply(null,429)
+     state.shares.unshift({player:me,id,key:video.key,time:Date.now(),...(linkedProfile?{profileId:linkedProfile}:{})})
+    }
+   }
   }
   if(action!=='read'){
    try{
@@ -66,7 +85,7 @@ export async function POST(req:Request){
    liked:row.liked.length,videos:row.videos.length,
    myLike:row.liked.includes(me),mySave:row.videos.includes(me)
   }]))
-  return reply({me,following:[...following],shares:state.shares,totals})
+  return reply({me,following:[...following],shares:state.shares.map(({player,id,key,time})=>({player,id,key,time})),totals})
  }
  return reply(null,503)
 }

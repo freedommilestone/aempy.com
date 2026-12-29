@@ -7,13 +7,16 @@ import {withGalleryFooter} from './gallery-footer'
 import {seoHtml,canonical,htmlResponse,htmlEscape as e,jsonScript,siteTitle,siteDescription} from './gallery-seo'
 import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescription,postTitle,postSchema,cards,watchFallback,thumb} from './gallery-posts'
 import {gameHub} from './game-hub'
-type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string;audience?:Audience;feed?:string}
+import {readPublicReposts,repostedPosts,topicForPost,profileCollection,profileCollectionPath,topicById} from './repost-discovery'
+function collectionBadge(d:{count:number;href:string;name:string}){return '<a class="repostDiscoveryLink" href="'+e(d.href)+'">'+d.count+' '+(d.count===1?'public repost':'public reposts')+' · Explore '+e(d.name)+' →</a>'}
+type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string;audience?:Audience;feed?:string;legacyPlayer?:boolean}
 export async function galleryFeed(page:Page){
  const read=(file:string)=>readFile(path.join(process.cwd(),'public/gallery',file),'utf8')
  const [spotlight,template,catalog]=await Promise.all([read('index.html'),read(page.kind==='game'?'game-hub.html':'videos.html'),readPublicCatalog()])
  const audience=page.audience||'guest'
  const posts=catalog.posts.filter(p=>contentAllowed(p,audience)),community=catalog.community.filter(p=>contentAllowed(p,audience)),available=catalog.available
  let currentGame:DiscoverGame|undefined
+ let discovery: {count:number;href:string;name:string}|null=null,collectionLink=''
  let gameSections:ReturnType<typeof gameHub>|undefined,status=200, noindex=false, title=siteTitle,description=siteDescription,url='/',image:string|undefined,schema:unknown={'@context':'https://schema.org','@type':'WebSite',name:'Aempy',url:canonical('/')},initial=posts,extra='',mainClass=''
  if(page.kind==='watch'||page.kind==='article'){
   const post=posts.find(p=>p.id===page.id)
@@ -24,7 +27,13 @@ export async function galleryFeed(page:Page){
    if((page.kind==='article')!==!!post.article)return Response.redirect(canonical(postPath(post)),308)
    const full=await detailsFor(post)
    title=postTitle(full);description=postDescription(full);image=thumb(full);schema=postSchema(full)
+   const reposts=await readPublicReposts()
+   const item=repostedPosts([post],reposts.shares,audience)[0]
+   let topic=topicForPost(post)
+   if(!topic&&!post.ai&&!post.mediaTitleId&&item){const directory=await readDirectory();topic=topicForPost(post,directory.games)}
+   if(topic)discovery={count:item?.shares.length||0,href:topic.href,name:topic.name}
    extra=watchFallback(full,posts,page.origin||canonical(''))
+   if(discovery?.count)extra=extra.replace('<div class="watchTextArea">','<div class="watchTextArea">'+collectionBadge(discovery))
   }else if(catalog.posts.some(p=>p.id===page.id)){status=403;noindex=true;schema=undefined;title='Age-restricted content | Aempy';description='This post is restricted.';extra='<div class="empty seoWatch"><h1>Age-restricted content</h1><p>'+ (audience==='teen'?'This post is not available with your current content preferences.':'Sign in and confirm your age to access this post if eligible.')+'</p><a href="/account?returnTo='+encodeURIComponent(url)+'">Account settings</a> · <a href="/">Return to Home</a></div>'
   }else{status=available?404:503;noindex=true;schema=undefined;title='Post unavailable | Aempy';description='This post is unavailable. Discover other gaming videos and articles on Aempy.';extra='<div class="empty seoWatch"><h1>Post unavailable</h1><a href="/">Return to Home</a></div>'}
  }else if(page.kind==='channel'){
@@ -35,6 +44,11 @@ export async function galleryFeed(page:Page){
   title=label+' videos and posts | Aempy'
   description='Discover videos, articles and gaming content from '+label+' on Aempy.'
   schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,url:canonical(url),description}
+  const profileId=initial.find(p=>p.profileId)?.profileId
+  if(profileId){
+   const reposts=await readPublicReposts(),count=profileCollection(repostedPosts(posts,reposts.shares,audience),profileId).length
+   if(count)collectionLink='<a class="repostDiscoveryLink" href="'+e(profileCollectionPath(profileId))+'">Public repost collection · '+count+' '+(count===1?'post':'posts')+' →</a>'
+  }
   if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Channel unavailable | Aempy'}
  }else if(page.kind==='game'){
   const directory=await readDirectory()
@@ -50,6 +64,10 @@ export async function galleryFeed(page:Page){
   schema={'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical(url),description,mainEntity:entity}
   if(!initial.length&&!popularGamePages.some(g=>g.id===game.id)&&!detailedGame(game))noindex=true
   gameSections=gameHub(game,directory.games,initial,available)
+  if(initial.length){
+   const reposts=await readPublicReposts(),count=repostedPosts(initial,reposts.shares,audience).length,topic=topicById('game',String(game.id),directory.games)
+   if(count&&topic)collectionLink='<a class="repostDiscoveryLink" href="'+e(topic.href)+'">Explore '+e(topic.name)+' reposts · '+count+' '+(count===1?'post':'posts')+' →</a>'
+  }
 
  }
  const seedById=new Map(community.slice(0,30).map(p=>[p.id,p]))
@@ -57,6 +75,7 @@ export async function galleryFeed(page:Page){
  const selectedPost=community.find(p=>p.id===page.id)
  if(selectedPost)seedById.set(selectedPost.id,selectedPost)
  const seed=[...seedById.values()].slice(0,61).map(p=>({...p,description:p.id===page.id?p.description:p.description?.slice(0,240)}))
+ if(page.kind==='home'&&page.legacyPlayer)noindex=true
  if(page.kind==='home'&&page.feed==='mine'){initial=[];noindex=true}
  if(page.kind==='home'&&page.feed==='trending')initial=[...initial].sort((a,b)=>b.created-a.created)
  if(page.kind==='home'&&audience!=='adult')extra='<div class="ageFeedNotice"><strong>Age-appropriate feed</strong><span>'+(audience==='teen'?'Only content eligible for your age is shown.':'Sign in and confirm your birthday for eligible access to more content.')+'</span><a href="/account">Account →</a></div>'
@@ -69,10 +88,10 @@ export async function galleryFeed(page:Page){
   .replace('<!--game-header-->',()=>gameSections?.header||'')
   .replace('<!--game-about-->',()=>gameSections?.about||'')
   .replace('<!--game-similar-->',()=>gameSections?.similar||'')
-  .replace('<div id="videos"></div>',()=>'<div id="videos">'+(page.kind==='home'&&page.feed==='mine'?'<div class="empty"><p>Your posts appear here after sign-in.</p><a href="/account?returnTo=%2F%3Ffeed%3Dmine">Your account →</a></div>':gameSections&&!initial.length?gameSections.empty:cards(initial))+'</div>')
+  .replace('<div id="videos"></div>',()=>collectionLink+'<div id="videos">'+(page.kind==='home'&&page.feed==='mine'?'<div class="empty"><p>Your posts appear here after sign-in.</p><a href="/account?returnTo=%2F%3Ffeed%3Dmine">Your account →</a></div>':gameSections&&!initial.length?gameSections.empty:cards(initial))+'</div>')
   .replace('<div id="games"></div>',()=>'<div id="games">'+popularGamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
   .replace('id="heading">For you','id="heading">'+e(page.kind==='channel'?(status===200?page.id:'Channel unavailable'):page.kind==='game'?currentGame?.name+' videos':page.kind==='home'?'Gaming videos and creators':'For you'))
-  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available}:null)+';</script>')
+  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available}:null)+';</script>')
  if(page.kind==='game')html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage"><header>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
  html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/trending-rank.js"></script><script src="/gallery/videos.js">')

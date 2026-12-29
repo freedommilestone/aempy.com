@@ -204,7 +204,7 @@ const byVideo=new Map()
 const sharesFor=v=>byVideo.get(v.art?v.id:v.id+'-'+v.created)||[]
 const mine=v=>sharesFor(v).find(s=>s.player===social.me)
 const viaFriend=v=>sharesFor(v).find(s=>social.following.includes(s.player))
-const playerLink=id=>`<a href="/?player=${id}">${id===social.me?'You':handle(id)}</a>`
+const playerLink=id=>`<a href="/collections/player/${id}">${id===social.me?'You':handle(id)}</a>`
 function playerFollow(id,reposter=false){
  const on=social.following.includes(id)
  const text=on?(reposter?'Following reposter':'Following'):(reposter?'Follow reposter':'+ Follow player')
@@ -222,10 +222,10 @@ function repostButton(v){
  if(!social.me&&window.memberToken())return ''
  if(v.mine)return sharesFor(v).length?`<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`:''
  const on=!!mine(v)
- return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
+ return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public collection'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
 }
 async function timeline(action='read',id,value,signal){
- const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value}),signal})
+ const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
  if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return}
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
  social=await response.json()
@@ -279,8 +279,8 @@ function socialHeading(){
  const bar=$('socialBar')
  if(!bar)return
  bar.hidden=!!channel||!!game
- if(player)bar.innerHTML=player===social.me?'Your public reposts':playerFollow(player)
- else if(source==='reposts')bar.innerHTML=social.me?`<a href="/?player=${social.me}">Your public timeline ↗</a>`:'Your reposts'
+ if(player)bar.innerHTML=(player===social.me?'Your public reposts':playerFollow(player))+' <a class="repostDiscoveryLink" href="/collections/player/'+esc(player)+'">Public collection →</a>'
+ else if(source==='reposts')bar.innerHTML=social.me?`<a href="/collections/player/${social.me}">Your public collection ↗</a>`:'Your reposts'
  else bar.innerHTML=''
 }
 
@@ -1171,6 +1171,13 @@ async function change(body,button){
  }catch(e){message.textContent=e.message}
  finally{button.disabled=false}
 }
+function watchRepostBadge(v){
+ const context=window.AEMPY_REPOST_DISCOVERY
+ const count=social.me?new Set(sharesFor(v).map(s=>s.player)).size:context?.count||0
+ if(!count)return ''
+ const href=context?.href||'/collections'
+ return '<a class="repostDiscoveryLink" href="'+esc(href)+'">'+count+' '+(count===1?'public repost':'public reposts')+' · Explore '+esc(context?.name||'collections')+' →</a>'
+}
 function watch(v){
  const main=document.querySelector('main')
  window.setupPostNavigation()
@@ -1200,6 +1207,7 @@ function watch(v){
  </div>
  <div class="watchTextArea">
  <div id="message" role="status"></div>
+ <div id="watchRepostDiscovery">${watchRepostBadge(v)}</div>
  ${aiDisclosure(v)}
  <div id="videoDetails" hidden></div>
  ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
@@ -1267,12 +1275,12 @@ document.addEventListener('click',async e=>{
  if(d.repost||d.player){
   const isRepost=!!d.repost
   const on=btn.getAttribute('aria-pressed')==='true'
-  if(isRepost&&!on&&!confirm('Repost this post publicly as '+handle(social.me)+'? It will appear on your timeline and can be shown to others.'))return
+  if(isRepost&&!on&&!confirm(window.AEMPY_AUDIENCE==='adult'?'Repost publicly? This will appear in your public collection and may be linked to your Aempy profile and channel. Search engines may discover the collection; the original creator keeps credit.':'Repost publicly as '+handle(social.me)+'? It will appear in your public collection and may be discovered by search engines. The original creator keeps credit.'))return
   btn.disabled=true
   try{
    await timeline(isRepost?'repost':'follow',d.repost||d.player,!on)
    if(watchId){
-    if(isRepost)btn.outerHTML=repostButton(find(d.repost))
+    if(isRepost){const v=find(d.repost);btn.outerHTML=repostButton(v);if($('watchRepostDiscovery'))$('watchRepostDiscovery').innerHTML=watchRepostBadge(v)}
    }else render()
   }catch(error){alert(error.message)}
   finally{btn.disabled=false}

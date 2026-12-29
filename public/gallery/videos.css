@@ -900,3 +900,5 @@ html.homeFeedPage{overscroll-behavior-y:contain}
 @media(max-width:760px){.cleanHome header #homeRefresh{width:34px}.cleanHome header .search{margin-left:auto}#homeNewPosts,#homePullStatus{top:calc(64px + env(safe-area-inset-top))}}
 
 .cleanHome header #homeRefresh{margin-left:auto}.cleanHome header .search{margin-left:0}
+
+.repostDiscoveryLink{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;margin:8px 0;color:var(--lime)!important;background:#222e25;border:1px solid #465b3d;border-radius:8px;font:650 12px/1.4 M;text-decoration:none;overflow-wrap:anywhere;max-width:100%}.repostDiscoveryLink:hover,.repostDiscoveryLink:focus-visible{border-color:var(--lime);color:#ecffd0!important}.cleanWatch .watchRepostDiscovery:empty{display:none}

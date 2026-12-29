@@ -13,7 +13,7 @@ SESSION = {"access_token":"mock-access-token","refresh_token":"mock-refresh-toke
 ARTICLE = {"id":"Article0001","title":"My Elden Ring guide","channel":NAME,"game":"Elden Ring","category":"Articles","created":100,"article":True,"mine":True,"description":"Learn how to defeat the boss."}
 VIDEO = {"id":"Video000001","title":"Browser-only shared clip","channel":"External channel","game":"Elden Ring","category":"Gameplay","created":200,"mine":True}
 PICK = json.loads((Path(__file__).parent.parent / "lib/curated-posts.json").read_text())[1]
-DATA = {"profiles":{"profile":{"username":"game_explorer","displayName":"Game Explorer"}},"videos?catalog=1":[ARTICLE,VIDEO,PICK],"timeline":{"me":"testplayer","following":["abcdefgh123456789012"],"shares":[],"totals":{ARTICLE["id"]+"-100":{"liked":5,"videos":2,"myLike":True,"mySave":False},PICK["id"]:{"liked":3,"videos":4,"myLike":False,"mySave":True}}},"subscriptions":{"studio":False,"channels":[{"channel":NAME,"count":12,"following":False,"managedByMe":True,"profile":{"bio":"Guides and builds","links":["https://example.test"]}},{"channel":"Xbox","count":5,"following":True}]},"viewers":{VIDEO["id"]:100}}
+DATA = {"profiles":{"profile":{"username":"game_explorer","displayName":"Game Explorer"}},"videos?catalog=1":[ARTICLE,VIDEO,PICK],"timeline":{"me":"ffffffffffffffffffff","following":["abcdefgh123456789012"],"shares":[{"id":ARTICLE["id"],"key":ARTICLE["id"]+"-100","player":"a"*20,"time":101},{"id":ARTICLE["id"],"key":ARTICLE["id"]+"-100","player":"b"*20,"time":102},{"id":ARTICLE["id"],"key":ARTICLE["id"]+"-100","player":"a"*20,"time":103},{"id":ARTICLE["id"],"key":ARTICLE["id"]+"-99","player":"c"*20,"time":100},{"id":VIDEO["id"],"key":VIDEO["id"]+"-200","player":"a"*20,"time":200},{"id":PICK["id"],"key":PICK["id"],"player":"ffffffffffffffffffff","time":300}],"totals":{ARTICLE["id"]+"-100":{"liked":5,"videos":2,"myLike":True,"mySave":False},PICK["id"]:{"liked":3,"videos":4,"myLike":False,"mySave":True}}},"subscriptions":{"studio":False,"channels":[{"channel":NAME,"count":12,"following":False,"managedByMe":True,"profile":{"bio":"Guides and builds","links":["https://example.test"]}},{"channel":"Xbox","count":5,"following":True}]},"viewers":{VIDEO["id"]:100}}
 def handler_for(value):
     def handler(route): route.fulfill(json=value)
     return handler
@@ -46,6 +46,7 @@ with sync_playwright() as p:
     expect(page.get_by_text("@game_explorer",exact=True)).to_be_visible()
     expect(page.get_by_role("link",name="Try credits · Demo →")).to_have_attribute("href","/credits")
     expect(page.get_by_text(PICK["title"],exact=True)).to_be_visible(timeout=15000)
+    expect(page.get_by_role("link",name="View public collection →")).to_have_attribute("href","/collections/player/ffffffffffffffffffff")
     page.get_by_role("button",name="Liked",exact=True).click()
     expect(page.get_by_text(ARTICLE["title"],exact=True)).to_be_visible()
     page.get_by_role("button",name="Recently opened",exact=True).click()
@@ -58,7 +59,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading",name="Build your channel")).to_be_visible()
     expect(page.get_by_role("navigation",name="Creator sections").get_by_role("link",name="Monetization")).to_have_attribute("href","#hubMonetization")
     expect(page.get_by_role("heading",name="Channel performance")).to_be_visible()
-    expect(page.locator(".hubStats .hubStat")).to_have_count(4)
+    expect(page.locator(".hubStats .hubStat")).to_have_count(5)
+    expect(page.locator(".hubStats .hubStat",has_text="Reposts received").locator("strong")).to_have_text("2")
     expect(page.locator(".hubEarnStatus")).to_contain_text("Not available in this dashboard yet")
     expect(page.get_by_role("link",name="Manage paid comments")).to_have_attribute("href","/articles/Article0001")
     expect(page.get_by_role("progressbar",name="Creator checklist progress")).to_have_attribute("aria-valuenow","3")

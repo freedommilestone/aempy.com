@@ -40,3 +40,15 @@ export async function decorateProfiles<T extends {channel:string;profileId?:stri
   return posts.map(p=>{const profile=p.profileId?profiles.get(p.profileId):null;return profile&&profile.channelKey===p.channel?{...p,channelLabel:profile.channelName,channelAvatar:profile.avatarUrl}:p})
  }catch{return posts}
 }
+
+export async function existingPublicProfileIds(ids:string[]){
+ const client=publicProfileClient()
+ if(!client||!ids.length)return new Set<string>()
+ const found=new Set<string>(),unique=[...new Set(ids.filter(validPublicId))]
+ for(let i=0;i<unique.length;i+=50){
+  const {data,error}=await client.from('aempy_public_profiles').select('public_id').in('public_id',unique.slice(i,i+50))
+  if(error)throw error
+  for(const row of data||[])if(validPublicId(row.public_id))found.add(row.public_id)
+ }
+ return found
+}

@@ -1,5 +1,6 @@
 """Mocked replay of actual repost attribution and independent follow controls."""
 import os
+from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 ME='11111111111111111111'
@@ -35,6 +36,7 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route(BASE+'/videos*',handler(POSTS))
  page.route(BASE+'/timeline',timeline)
+ page.route(BASE+'/collections/player/'+REPOSTER,lambda r:r.fulfill(content_type='text/html',body=Path('/tmp/aempy-repost-player.html').read_text()))
  page.route(BASE+'/subscriptions',subscriptions)
  page.route(BASE+'/viewers',handler({}))
  page.route(BASE+'/boosts',handler({'active':[],'plans':{}}))
@@ -56,7 +58,7 @@ with sync_playwright() as p:
  page.locator('#sections [data-section="following"]').click()
  expect(clip.locator('.repostAttribution')).to_contain_text('Reposted by Player abcdef0')
  expect(clip.locator('.repostOthers')).to_have_text('+ 1 more')
- expect(clip.locator('.repostBy a')).to_have_attribute('href','/?player='+REPOSTER)
+ expect(clip.locator('.repostBy a')).to_have_attribute('href','/collections/player/'+REPOSTER)
  expect(clip.locator('.reposterFollow')).to_have_count(0)
  for width in (320,390,768,1024):
   page.set_viewport_size({'width':width,'height':844})
@@ -65,10 +67,11 @@ with sync_playwright() as p:
  clip.locator('.homePostMeta').scroll_into_view_if_needed()
  page.screenshot(path='/tmp/aempy-repost-mobile.png',full_page=False)
  clip.locator('.repostBy a').click()
- expect(page.locator('#heading')).to_contain_text('Player abcdef0 · Reposts')
- expect(page.locator('#videos .clip')).to_have_count(1)
- page.locator('#socialBar .playerFollow').click()
- expect(page.locator('#socialBar .playerFollow')).to_have_text('Following')
+ expect(page.locator('h1')).to_have_text('Player abcdef0.')
+ expect(page.locator('.repostCollectionCard')).to_have_count(1)
+ expect(page.locator('.repostCardTitle')).to_have_attribute('href','/watch/Video000001')
+ page.locator('#collectionFollow').click()
+ expect(page.locator('#collectionFollow')).to_have_text('Following player')
  assert requests[-1]['action']=='follow' and requests[-1]['id']==REPOSTER
  assert not errors,errors
  browser.close()
