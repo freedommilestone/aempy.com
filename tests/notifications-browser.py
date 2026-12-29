@@ -40,8 +40,9 @@ with sync_playwright() as p:
  expect(page.locator('#noticeList .noticeRow')).to_have_count(3)
  expect(page.locator('#noticeCount')).to_have_text('2')
  expect(page.locator('.noticeBell')).to_be_hidden()
- expect(page.locator('.postBottomNav .mobileNoticeBadge')).to_have_text('2')
- expect(page.locator('.postBottomNav a[href="/account"]')).to_have_attribute('aria-label','Account, 2 unread notifications')
+ expect(page.locator('.postBottomNav a[href="/notifications"] .mobileNoticeBadge')).to_have_text('2')
+ expect(page.locator('.postBottomNav a[href="/notifications"]')).to_have_attribute('aria-current','page')
+ expect(page.locator('.postBottomNav a[href="/notifications"]')).to_have_attribute('aria-label','Notifications, 2 unread')
  expect(page.locator('header .menu')).to_be_hidden()
  expect(page.locator('header .search')).to_be_visible()
  for width in (320,390,768,1366):
@@ -74,7 +75,7 @@ with sync_playwright() as p:
  items[0]['unread']=True
  page.goto(BASE+'/',wait_until='domcontentloaded')
  expect(page.locator('header .noticeBell')).to_have_attribute('href','/notifications')
- expect(page.locator('.homeBottomNav .mobileNoticeBadge')).to_have_text('1')
+ expect(page.locator('.homeBottomNav a[href="/notifications"] .mobileNoticeBadge')).to_have_text('1')
  expect(page.locator('header .noticeBell')).to_be_hidden()
  expect(page.locator('#homeRefresh')).to_be_hidden()
  expect(page.locator('header .menu')).to_be_hidden()

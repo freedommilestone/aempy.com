@@ -14,7 +14,6 @@
  }
  window.setupPostNavigation?.()
  document.querySelector('a[href="/communities"]')?.setAttribute('aria-current','page')
- document.querySelector('.postBottomNav a[href="/communities"]')?.setAttribute('aria-current','page')
  const card=c=>'<article class="communityCard"><a class="communityCardLink" href="/communities/'+esc(c.slug)+'"><div class="communityCardArt"><span aria-hidden="true">◎</span><span class="communityBadge">'+esc(c.category)+'</span></div><div class="communityCardText"><h2>'+esc(c.name)+'</h2><p>'+esc(c.description)+'</p><div class="communityMeta"><span>'+esc(c.role||'Community')+'</span><span>'+esc(price(c))+'</span>'+(c.archived?'<span>Archived</span>':c.review==='hidden'?'<span>Restricted</span>':'')+'</div></div></a></article>'
  if(page==='directory'){
   const filter=()=>{

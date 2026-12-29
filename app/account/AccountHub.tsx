@@ -6,7 +6,8 @@ import type {Audience} from '../../lib/age'
 import {parseIdentity,validChannelName,type ProfileDetails} from '../../lib/profile'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
-import NotificationBell from './NotificationBell'
+import NotificationBell, {useNotificationUnread} from './NotificationBell'
+import '../../public/gallery/mobile-navigation.css'
 
 type Timeline = { me:string; following:string[]; totals:Record<string,Reaction>; shares:{player:string;id:string;key:string;time:number}[] }
 type Data = { posts:Post[]|null; timeline:Timeline|null; channels:Channel[]|null; views:Record<string,number>|null }
@@ -19,6 +20,8 @@ const glyphs={
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
  discover:'M3 9l2-3h14l2 3 1 9-3 2-4-4H9l-4 4-3-2 1-9zM7 10v4M5 12h4m5 0h1m2 0h1',
  create:'M12 5v14M5 12h14',
+ bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+ communities:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3',
  account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2',
  viewer:'M4 5h16v14H4zM4 9h16M8 5v4M16 5v4',
  creator:'M4 20h16M6 16v-4m6 4V5m6 11V9',
@@ -49,6 +52,16 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
 
 export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const [tab,setTab]=useState<Tab>('viewer')
+ const unread=useNotificationUnread({userId:user.id,getToken})
+ const accountDrawer=useRef<HTMLDialogElement>(null)
+ const accountTrigger=useRef<HTMLAnchorElement>(null)
+ const [drawerOpen,setDrawerOpen]=useState(false)
+ function openAccountDrawer(e:React.MouseEvent<HTMLAnchorElement>){
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!accountDrawer.current?.showModal)return
+  e.preventDefault();accountDrawer.current.showModal();setDrawerOpen(true)
+ }
+ function closeAccountDrawer(){accountDrawer.current?.close()}
+
  const [draftName,setDraftName]=useState(identity.displayName)
  const [draftHandle,setDraftHandle]=useState(identity.username)
  const [draftChannel,setDraftChannel]=useState(identity.channelName||identity.channelKey||'')
@@ -173,7 +186,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/games">Discover Games</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
-    <NotificationBell userId={user.id} getToken={getToken}/><button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
+    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
    </div>
   </header>
   <div className="hubFrame">
@@ -265,6 +278,18 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    </div>
    <footer className="hubFooter"><a href="/why-aempy">Why Aempy</a><a href="/how-it-works">How it works</a><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/games"><Glyph name="discover"/><span>Discover</span></a><a href="/communities" aria-label="Communities"><Glyph name="following"/><span>Groups</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/games"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a><a href="/account" aria-current="page" ref={accountTrigger} aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}><Glyph name="account"/><span>Account</span></a></nav>
+  <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);accountTrigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
+   <div className="mobileAccountPanel">
+    <div className="mobileAccountHead"><h2 id="mobileAccountTitle">Account</h2><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
+    <nav aria-label="Account menu">
+     <a href="/account" aria-current="page" onClick={e=>{e.preventDefault();closeAccountDrawer()}}><Glyph name="account"/><span>My account</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/communities"><Glyph name="communities"/><span>Communities</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/collections"><Glyph name="saved"/><span>Collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/credits"><Glyph name="wallet"/><span>Aempy Credits</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/help"><Glyph name="help"/><span>Help &amp; safety</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+    </nav>
+   </div>
+  </dialog>
  </div>
 }

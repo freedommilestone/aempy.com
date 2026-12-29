@@ -5,7 +5,6 @@ window.setupPostNavigation=(searchPosts)=>{
  const glyph=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
  const home=glyph('M3 10 12 3l9 7v11h-6v-7H9v7H3z')
  const discover=glyph('M3 9l2-3h14l2 3 1 9-3 2-4-4H9l-4 4-3-2 1-9zM7 10v4M5 12h4m5 0h1m2 0h1')
- const communities=glyph('M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3')
  const create=glyph('M12 5v14M5 12h14')
  const account=glyph('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2')
  nav.innerHTML='<a href="/">Home</a><a href="/games">Discover Games</a><a href="/communities">Communities</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
@@ -22,7 +21,8 @@ window.setupPostNavigation=(searchPosts)=>{
  document.addEventListener('click',e=>{if(!header.contains(e.target)){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})
  const mobile=document.createElement('nav')
  mobile.className='postBottomNav';mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/games">'+discover+'<span>Discover</span></a><a href="/communities" aria-label="Communities">'+communities+'<span>Groups</span></a><a class="postMobileCreate" href="/create">'+create+'<span>Create</span></a><a href="/account">'+account+'<span>Account</span></a>'
+ mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/games">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/create">'+create+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+account+'<span>Account</span></a>'
+ if(location.pathname==='/notifications')mobile.querySelector('a[href="/notifications"]').setAttribute('aria-current','page')
  document.body.append(mobile)
 }
 

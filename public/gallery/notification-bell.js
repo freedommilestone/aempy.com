@@ -8,14 +8,14 @@
   if(location.pathname==='/notifications')bell.setAttribute('aria-current','page')
   header.insertBefore(bell,header.querySelector('.menu')||null)
   const badge=bell.querySelector('.noticeBadge')
-  const account=document.querySelector('.homeBottomNav a[href="/account"],.postBottomNav a[href="/account"]')
-  const mobileBadge=account?document.createElement('span'):null
-  if(account&&mobileBadge){mobileBadge.className='mobileNoticeBadge';mobileBadge.hidden=true;mobileBadge.setAttribute('aria-hidden','true');account.append(mobileBadge)}
+  const mobileBell=document.querySelector('.homeBottomNav a[href="/notifications"],.postBottomNav a[href="/notifications"]')
+  const mobileBadge=mobileBell?document.createElement('span'):null
+  if(mobileBell&&mobileBadge){mobileBadge.className='mobileNoticeBadge';mobileBadge.hidden=true;mobileBadge.setAttribute('aria-hidden','true');mobileBell.append(mobileBadge)}
   const update=n=>{
    const t=token();bell.hidden=!t;n=t&&Number.isFinite(n)?Math.max(0,n):0
    const label=n>99?'99+':String(n);badge.hidden=!n;badge.textContent=label
    bell.setAttribute('aria-label',n?'Notifications, '+n+' unread':'Notifications')
-   if(account&&mobileBadge){mobileBadge.hidden=!n;mobileBadge.textContent=label;account.setAttribute('aria-label',n?'Account, '+n+' unread notifications':'Account')}
+   if(mobileBell&&mobileBadge){mobileBadge.hidden=!n;mobileBadge.textContent=label;mobileBell.setAttribute('aria-label',n?'Notifications, '+n+' unread':'Notifications')}
   }
   let busy=false,last=0,previousToken=token()
   async function refresh(force=false){

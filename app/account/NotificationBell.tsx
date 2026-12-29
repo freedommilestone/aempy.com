@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
-export default function NotificationBell({userId,getToken}:{userId:string;getToken:()=>Promise<string|null>}){
+export function useNotificationUnread({userId,getToken}:{userId:string;getToken:()=>Promise<string|null>}){
  const [unread,setUnread]=useState(0)
  const tokenRef=useRef(getToken);tokenRef.current=getToken
  useEffect(()=>{
@@ -21,5 +21,8 @@ export default function NotificationBell({userId,getToken}:{userId:string;getTok
   document.addEventListener('visibilitychange',onVisible);window.addEventListener('pageshow',onVisible)
   return()=>{active=false;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);window.removeEventListener('pageshow',onVisible)}
  },[userId])
+ return unread
+}
+export default function NotificationBell({unread}:{unread:number}){
  return <a className="hubNoticeBell" href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>{unread>0&&<span className="hubNoticeBadge">{unread>99?'99+':unread}</span>}</a>
 }

@@ -107,6 +107,15 @@ with sync_playwright() as p:
  assert meta.locator('.homePostTitle').evaluate('(e)=>e.getBoundingClientRect().top < e.closest(".homeMetaGrid").querySelector(".homeChannelIdentity").getBoundingClientRect().top'),'title should come first'
  expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/games')
  expect(page.locator('.homeBottomNav a',has_text='Account')).to_have_attribute('href','/account')
+ assert page.locator('.homeBottomNav a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['/','/games','/create','/notifications','/account']
+ page.locator('.homeBottomNav a[href="/account"]').click()
+ expect(page.locator('#mobileAccountDrawer')).to_be_visible()
+ expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_be_visible()
+ assert page.locator('#mobileAccountDrawer').evaluate('e=>Math.abs(e.getBoundingClientRect().right-innerWidth)<1')
+ page.screenshot(path='/tmp/aempy-mobile-account-drawer.png')
+ page.keyboard.press('Escape')
+ expect(page.locator('#mobileAccountDrawer')).to_be_hidden()
+ expect(page.locator('.homeBottomNav a[href="/account"]')).to_be_focused()
  page.evaluate('window.scrollTo(0,0)')
  first=page.locator('.homeClip .media:not(.portrait)').first
  assert first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1'), 'video must be full device width'
