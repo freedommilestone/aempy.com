@@ -77,6 +77,7 @@ const paths={
  boost:'M13 2L4 14h7l-1 8 10-13h-8z',
  reposts:'M3 10V7a2 2 0 0 1 2-2h14l-3-3m3 3-3 3M21 14v3a2 2 0 0 1-2 2H5l3-3m-3 3 3 3',
  all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
+ trending:'M3 18l6-6 4 4 7-9M14 7h6v6',
  following:'M14 21v-2a6 6 0 0 0-12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M15 11l2 2 5-5',
  community:'M16 21v-2a6 6 0 0 0-6-6H8a6 6 0 0 0-6 6v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 4 0 7M18 14q4 1 4 7',
  saved:'M5 3h14v18l-7-5-7 5z',
@@ -87,7 +88,8 @@ const paths={
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
 }
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
-const labels={all:'For you',following:'Following',community:'Community',saved:'Saved',liked:'Liked posts',mine:'My posts',reposts:'Reposts'}
+const labels={all:'For you',trending:'Trending',following:'Following',mine:'Your Posts',community:'Community',saved:'Saved',liked:'Liked posts',reposts:'Reposts'}
+const homeTabs=new Set(['all','trending','following','mine'])
 function session(){
  try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'))}catch{return null}
 }
@@ -115,7 +117,7 @@ async function loadInterestPreferences(){
   if(cleanHome&&source==='all'&&!document.querySelector('.threadBody'))render()
  }catch{}
 }
-let posts=window.AEMPY_INITIAL_POSTS||[],selected='All',source='all',layout='list'
+let posts=window.AEMPY_INITIAL_POSTS||[],selected='All',source='all',layout='list',postLoadState='loading'
 const feedParam=new URLSearchParams(location.search).get('feed')
 if(location.pathname==='/'&&Object.hasOwn(labels,feedParam))source=feedParam
 const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']]
@@ -193,7 +195,7 @@ function counter(n){
  if(!n)return ''
  return `<span class="actionCount" title="${n.toLocaleString()}">${compactCount.format(n)}</span>`
 }
-let social={me:'',following:[],shares:[]}
+let social={me:'',following:[],shares:[]},trendReady=false
 const target=new URLSearchParams(location.search).get('player')
 const player=location.pathname==='/'&&/^[a-f0-9]{20}$/.test(target||'')?target:''
 const cleanHome=location.pathname==='/'&&!player
@@ -631,10 +633,11 @@ function setupCleanHome(){
  bar.replaceWith(feed)
  const primary=document.createElement('div')
  primary.className='homePrimary'
- primary.append($('sections'))
+ const sections=$('sections');sections.setAttribute('role','navigation');sections.setAttribute('aria-label','Home feed');primary.append(sections)
  const scope=document.createElement('span');scope.id='homeScope';scope.hidden=true
  primary.append(scope)
  feed.append(primary)
+ const note=document.createElement('p');note.id='homeFeedNote';note.hidden=true;note.setAttribute('role','status');feed.append(note)
  heading.classList.add('visuallyHidden')
  feed.prepend(heading)
  $('categories').remove()
@@ -674,7 +677,7 @@ function homePostMeta(v){
  <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel)}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
  <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div></div>
  ${actions(v,'support')}
- </div></div>`
+ </div>${source==='mine'&&v.mine?'<div class="homeMineManage"><span>'+ (v.article||v.ai?'Account-owned':'Shared from this browser')+'</span><a href="'+postPath(v)+'">Manage post →</a></div>':''}</div>`
 }
 function gameItem(v){
  const creator=channelUrl(v.channel)
@@ -816,23 +819,36 @@ function render(){
  if(channel)profile(items)
  socialHeading()
  $('heading').textContent=player?handle(player)+' · Reposts':game?(source==='all'?'All posts':labels[source]):channel?'Posts':labels[source]
- $('sections').innerHTML=Object.entries(labels).filter(([k])=>!cleanHome||k==='all'||k==='following').map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&!player&&k===source)+'">'+(cleanHome?'':icon(k))+label+'</button>').join('')
+ $('sections').innerHTML=Object.entries(labels).filter(([k])=>cleanHome?homeTabs.has(k):k!=='trending').map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&!player&&k===source)+'">'+(cleanHome?'':icon(k))+label+'</button>').join('')
  if(cleanHome){
-  const scope=$('homeScope');scope.hidden=source==='all'||source==='following';scope.textContent=scope.hidden?'':labels[source]
+  const scope=$('homeScope');scope.hidden=homeTabs.has(source);scope.textContent=scope.hidden?'':labels[source]
  }else updatePeople()
  if(!cleanHome)$('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
  if(channel)$('categories').innerHTML=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Articles','Articles']].map(([type,label])=>'<button data-type="'+type+'" aria-pressed="'+(selected===type)+'">'+label+'</button>').join('')
  else if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
  const matchesType=v=>cleanHome||selected==='All'||(channel?(selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Articles'&&v.article):selected===v.category)
- const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,channelLabel(v),v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
+ const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,channelLabel(v),v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,trending:true,community:!v.art,mine:!!v.mine&&(!cleanHome||!!member),saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
   filtered.sort((a,b)=>when(b)-when(a))
  }else if(channel)filtered.sort((a,b)=>b.created-a.created)
  else if(!game&&!channel&&source==='all')rank(filtered)
+ else if(cleanHome&&source==='mine')filtered.sort((a,b)=>b.created-a.created)
+ let trend=null
+ if(cleanHome&&source==='trending'){
+  trend=window.aempyRankTrending?window.aempyRankTrending(filtered,{counts,totals:social.totals,shares:byVideo,viewsAvailable:loaded,reactionsAvailable:!!social.totals}):{items:[...filtered].sort((a,b)=>b.created-a.created),available:false,hasActivity:false,complete:false}
+  filtered.splice(0,filtered.length,...trend.items)
+ }
+ if(cleanHome){
+  const note=$('homeFeedNote')
+  note.hidden=source!=='trending'&&source!=='mine'
+  note.title=source==='trending'?'Uses distinct browser playbacks (including autoplay), likes, saves, recent reposts and post recency.':''
+  note.textContent=source==='trending'?(!trendReady?'Loading engagement…':!trend.available?'Engagement data unavailable. Showing newest posts.':!trend.hasActivity?(trend.complete?'No recorded engagement yet. Showing newest posts.':'No activity in available metrics. Showing newest posts.'):'Ranked by engagement and recency'+(trend.complete?'.':' · Some metrics unavailable.')+' Paid boosts are excluded.'):source==='mine'?'Your account-owned posts and videos shared from this browser.':''
+ }
  const paid=source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
- $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
+ const ownEmpty=cleanHome&&source==='mine'?(!member?'<div class="homeMineEmpty"><h2>Your posts</h2><p>Sign in to see and manage the content you have published.</p><a class="homeMineAction" href="/account?returnTo=%2F%3Ffeed%3Dmine">Sign in</a></div>':postLoadState==='loading'?'<div class="homeMineEmpty"><h2>Loading your posts…</h2><p>Finding content associated with your account.</p></div>':postLoadState==='unavailable'?'<div class="homeMineEmpty"><h2>Posts unavailable</h2><p>We could not load your posts. Try again shortly.</p><a class="homeMineAction" href="/?feed=mine">Refresh</a></div>':q&&items.some(v=>v.mine)?'<div class="homeMineEmpty"><h2>No matching posts</h2><button class="homeMineAction" data-section="mine">Show all your posts</button></div>':window.AEMPY_AUDIENCE==='adult'?'<div class="homeMineEmpty"><h2>No posts yet</h2><p>Share a video, Short or article to start building your channel.</p><a class="homeMineAction" href="/create">Create your first post →</a></div>':'<div class="homeMineEmpty"><h2>No eligible posts</h2><p>Publishing is available to eligible adult accounts.</p><a class="homeMineAction" href="/account">Your account →</a></div>'):null
+ $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||ownEmpty||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
  if(channel)channelSearch.update(filtered)
  measurePromotion(paid)
  window.mountThreads()
@@ -841,6 +857,7 @@ function render(){
 function reset(next='all'){
  $('videoSearch').value=''
  source=next
+ if(cleanHome){const url=new URL(location.href);if(next==='all')url.searchParams.delete('feed');else url.searchParams.set('feed',next);history.replaceState({},'',url.pathname+url.search+url.hash)}
  selected='All'
  render()
 }
@@ -1125,9 +1142,12 @@ async function init(){
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(Array.isArray(incoming)){posts=incoming;if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
- }catch{if(game){gameLoadFailed=true;render()}else $('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+  if(Array.isArray(incoming)){posts=incoming;postLoadState='ready';if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
+ }catch{postLoadState='unavailable';if(game){gameLoadFailed=true;render()}else $('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
  await Promise.all([sync,boostReady,loadInterestPreferences()])
+ // Counts may arrive after initial posts; rerank once at data completion,
+ // never jump the feed on each autoplay or individual reaction.
+ ready.then(()=>{trendReady=true;if(cleanHome&&source==='trending'&&!document.querySelector('.threadBody'))render()})
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{

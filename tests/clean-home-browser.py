@@ -1,6 +1,7 @@
 """Mocked feed navigation test. Run against a locally started Aempy server.
 No real views, follows, comments, boosted posts or sign-ins are created."""
-import os
+import os,json,time
+from age_browser_helper import set_audience
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 POSTS=[
@@ -9,11 +10,17 @@ POSTS=[
 ]
 DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[{'channel':'Xbox','count':4,'following':True,'visible':True}]},'viewers':{'FYH9n37B7Yw':24},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[]}}
 def handler(value):return lambda route:route.fulfill(json=value)
+def adult(page):
+ session={'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':int(time.time())+3600}
+ page.add_init_script("try{if(location.hostname==='127.0.0.1'||location.hostname==='localhost')localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")}catch{}")
+ set_audience(page,BASE,'adult')
+ page.route(BASE+'/age',handler({'status':'adult'}))
+ page.route(BASE+'/preferences*',handler({'preferences':{'completed':True,'topics':[],'games':[]},'signals':{}}))
 with sync_playwright() as p:
  kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
  if os.environ.get('CHROMIUM_PATH'):kwargs['executable_path']=os.environ['CHROMIUM_PATH']
  browser=p.chromium.launch(**kwargs)
- page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce')
+ page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce');adult(page)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  for route,value in DATA.items():page.route(BASE+'/'+route+'*',handler(value))
  page.route('https://www.youtube.com/**',lambda route:route.abort())
@@ -23,7 +30,7 @@ with sync_playwright() as p:
  expect(page.locator('#videos .clip')).to_have_count(13,timeout=15000)
  expect(page.locator('#rail')).not_to_be_visible()
  expect(page.locator('#right')).not_to_be_visible()
- expect(page.locator('#sections button')).to_have_count(2)
+ expect(page.locator('#sections button')).to_have_count(4)
  expect(page.locator('.homeBottomNav')).not_to_be_visible()
  expect(page.locator('.composer')).not_to_be_visible()
  expect(page.locator('.homeCreate')).to_be_visible()
@@ -114,9 +121,9 @@ with sync_playwright() as p:
  expect(page.locator('#socialBar')).not_to_contain_text('Tune your feed')
  assert not errors,errors
  # Autoplay remains enabled even for a legacy browser that previously turned it off.
- auto=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='no-preference')
+ auto=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='no-preference');adult(auto)
  auto.on('pageerror',lambda e:errors.append(str(e)))
- auto.add_init_script("localStorage.setItem('aempy-home-autoplay','off');window.playEvents=[]")
+ auto.add_init_script("try{localStorage.setItem('aempy-home-autoplay','off')}catch{};window.playEvents=[]")
  for route,value in DATA.items():auto.route(BASE+'/'+route+'*',handler(value))
  auto.route('https://www.youtube-nocookie.com/**',lambda route:route.fulfill(body='<html></html>',content_type='text/html'))
  auto.route('https://www.youtube.com/iframe_api',lambda route:route.fulfill(content_type='text/javascript',body="""
