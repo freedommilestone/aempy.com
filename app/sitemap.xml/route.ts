@@ -1,3 +1,4 @@
+import {editorialId,hiddenPost,readVisibility} from '../../lib/post-moderation'
 import {readDirectory,detailedGame} from '../../lib/game-directory'
 import {popularGamePages} from '../../lib/discover-catalog'
 import {canonical,htmlEscape as e,publicPages,summary} from '../../lib/gallery-seo'
@@ -6,7 +7,9 @@ export const dynamic='force-dynamic'
 export async function GET(){
  const [{posts,available},directory]=await Promise.all([readPublicCatalog(),readDirectory()])
  const urls=new Map<string,string>()
- for(const path of Object.keys(publicPages))urls.set(path,'')
+ let decisions:Awaited<ReturnType<typeof readVisibility>>
+ try{decisions=await readVisibility()}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
+ for(const path of Object.keys(publicPages))if(path!=='/articles/'+editorialId||!hiddenPost(editorialId,0,decisions))urls.set(path,'')
  for(const g of directory.games)if(detailedGame(g)||popularGamePages.some(p=>p.id===g.id)||posts.some(p=>gameMatch(p,g)))urls.set('/game/'+g.id,'')
  for(const p of posts){
   urls.set(channelPath(p.channel),'')

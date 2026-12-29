@@ -8,7 +8,7 @@ import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescript
 type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string}
 export async function galleryFeed(page:Page){
  const read=(file:string)=>readFile(path.join(process.cwd(),'public/gallery',file),'utf8')
- const [spotlight,template,picks,catalog]=await Promise.all([read('index.html'),read('videos.html'),read('picks.json'),readPublicCatalog()])
+ const [spotlight,template,catalog]=await Promise.all([read('index.html'),read('videos.html'),readPublicCatalog()])
  const {posts,community,available}=catalog
  let currentGame:DiscoverGame|undefined
  let gameIntro='',status=200, noindex=false, title=siteTitle,description=siteDescription,url='/',image:string|undefined,schema:unknown={'@context':'https://schema.org','@type':'WebSite',name:'Aempy',url:canonical('/')},initial=posts,extra='',mainClass=''
@@ -74,7 +74,7 @@ export async function galleryFeed(page:Page){
   .replace('<div id="videos"></div>',()=>'<div id="videos">'+cards(initial)+'</div>')
   .replace('<div id="games"></div>',()=>'<div id="games">'+popularGamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
   .replace('id="heading">For you','id="heading">'+e(page.kind==='channel'?(status===200?page.id:'Channel unavailable'):page.kind==='game'?currentGame?.name+' videos':page.kind==='home'?'Gaming videos and creators':'For you'))
-  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_PICKS='+jsonScript(JSON.parse(picks))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame)}:null)+';</script>')
+  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame)}:null)+';</script>')
  if(page.kind==='game')html=html.replace('<header>','<body class="directoryGame"><header>').replace('<h1 id="heading">','<h2 id="heading">').replace('videos</h1>','videos</h2>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
  html=seoHtml(await withGalleryFooter(html),{path:url,title,description,image,schema,noindex,type:page.kind==='article'?'article':page.kind==='watch'?'video.other':'website'})

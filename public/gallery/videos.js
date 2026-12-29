@@ -511,12 +511,13 @@ function reactionButton(v,name){
 function actions(v,compact=false){
  const buttons=['liked','videos'].map(name=>reactionButton(v,name)).join('')
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
+ const report=`<a class="reportPostLink" href="/report/${v.id}">Report post</a>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
  const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
- if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${boost}</div></details></div>`
- if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}</div></details>`
- if(compact)return `${buttons}${share}${menu(repostButton(v)+boost)}`
- return `${buttons}${repostButton(v)}${boost}${share}`
+ if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${boost}${report}</div></details></div>`
+ if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}${report}</div></details>`
+ if(compact)return `${buttons}${share}${menu(repostButton(v)+boost+report)}`
+ return `${buttons}${repostButton(v)}${boost}${share}${report}`
 }
 function postPath(v){return (v.article?'/articles/':'/watch/')+v.id}
 function articlePreview(v){
@@ -905,7 +906,7 @@ function watch(v){
  main.classList.toggle('articlePost',!!v.article)
  const relevance=o=>Number(o.channel===v.channel)*4+Number(o.game.toLowerCase()===v.game.toLowerCase())*2+Number(!!o.article===!!v.article&&!!o.short===!!v.short)
  const more=videos().filter(o=>o.id!==v.id).sort((a,b)=>relevance(b)-relevance(a))
- const manage=(v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'<small>Reported</small>':'<button id="report">Report post</button>')+'<a class="postSafetyLink" href="/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath(v)})+'#contact">Report or request removal</a>'
+ const manage=(v.art?'':v.canDelete?'<button id="remove">Remove post</button>':'')+'<a class="postSafetyLink" href="/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath(v)})+'#contact">Report or request removal</a>'
  const postActions=actions(v,'watch').replace('</div></details>',manage+'</div></details>')
  const channelHref=channelUrl(v.channel)
  const detailMarkup=`<div class="watchPrimary">
@@ -967,8 +968,8 @@ function watch(v){
   track(main.querySelector('iframe'),v.id)
  }
  window.openReturnedThread()
- for(const action of ['report','remove'])if($(action))$(action).onclick=e=>{
-  if(confirm(action==='report'?'Report this post for review?':'Remove this post from Aempy?'))change({id:v.id,action},e.currentTarget)
+ for(const action of ['remove'])if($(action))$(action).onclick=e=>{
+  if(confirm('Remove this post from Aempy?'))change({id:v.id,action},e.currentTarget)
  }
 }
 panel.addEventListener('close',()=>content.replaceChildren())

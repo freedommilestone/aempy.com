@@ -3,9 +3,11 @@ import {withGalleryFooter} from "../../../lib/gallery-footer"
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export const dynamic = "force-static";
+import {editorialId,hiddenPost,readVisibility} from "../../../lib/post-moderation"
+export const dynamic = "force-dynamic";
 
 export async function GET() {
+  try{if(hiddenPost(editorialId,0,await readVisibility()))return new Response("Post unavailable.",{status:404,headers:{"X-Robots-Tag":"noindex, follow","Cache-Control":"no-store"}})}catch{return new Response("Post temporarily unavailable.",{status:503,headers:{"Cache-Control":"no-store"}})}
   const read = (file: string) => readFile(path.join(process.cwd(), "public/gallery", file), "utf8");
   const [home, page] = await Promise.all([read("index.html"), read("article.html")]);
   const header = home.slice(home.indexOf("<header>"), home.indexOf("</header>") + 9)

@@ -1,5 +1,6 @@
 import {get} from '@vercel/blob'
-import curated from '../public/gallery/picks.json'
+import {hiddenPost,readVisibility} from './post-moderation'
+import curated from './curated-posts.json'
 import {canonical,htmlEscape as e,summary} from './gallery-seo'
 
 export type PublicPost={id:string;title:string;channel:string;game:string;category:string;created:number;article?:boolean;short?:boolean;description?:string;tags?:string[];art?:string;minutes?:number}
@@ -16,19 +17,21 @@ export const postDescription=(p:PublicPost)=>summary(p.description?.trim()|| (p.
 export const postTitle=(p:PublicPost)=>p.article?p.title+' | Aempy':p.title+(p.title.toLowerCase().includes(p.game.toLowerCase())?'':' — '+p.game)+' | '+p.channel+' | Aempy'
 
 export async function readPublicCatalog(){
+ let moderation:Awaited<ReturnType<typeof readVisibility>>
+ try{moderation=await readVisibility()}catch{return {posts:[],community:[],available:false,moderationAvailable:false}}
  let posts:PublicPost[]=[]
  let available=true
  try{
   // Only public fields are copied. Owner identifiers, report lists, and payment data never enter HTML or sitemaps.
   const result=await get('community/videos.json',{access:'private',useCache:false})
   const stored:StoredPost[]=result?.stream?await new Response(result.stream).json():[]
-  posts=stored.filter(p=>Array.isArray(p.reports)&&p.reports.length<3&&/^[\w-]{11}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string'&&typeof p.game==='string'&&typeof p.category==='string'&&Number.isFinite(p.created)).map(p=>({
+  posts=stored.filter(p=>Array.isArray(p.reports)&&!hiddenPost(p.id,p.reports.length,moderation)&&/^[\w-]{11}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string'&&typeof p.game==='string'&&typeof p.category==='string'&&Number.isFinite(p.created)).map(p=>({
    id:p.id,title:p.title,channel:p.channel,game:p.game,category:p.category,created:p.created,article:p.article===true,short:p.short===true,
    description:typeof p.description==='string'?p.description:'',tags:Array.isArray(p.tags)?p.tags.filter(t=>typeof t==='string'):[],minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined
   }))
  }catch{available=false}
  const ids=new Set(posts.map(p=>p.id))
- return {posts:[...posts,...curatedPosts.filter(p=>!ids.has(p.id))],community:posts,available}
+ return {posts:[...posts,...curatedPosts.filter(p=>!ids.has(p.id)&&!hiddenPost(p.id,0,moderation))],community:posts,available,moderationAvailable:true}
 }
 export async function detailsFor(post:PublicPost){
  if(!post.art)return post
@@ -52,5 +55,5 @@ export function cards(posts:PublicPost[],max=30){
 export function watchFallback(post:PublicPost,related:PublicPost[],origin:string){
  const date=new Date(post.created).toISOString(),link=postPath(post),poster=postDescription(post)
  const media=post.article?'':'<div class="media'+(post.short?' portrait':'')+'"><iframe src="'+e(player(post)+'?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(origin))+'" title="'+e(post.title)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
- return '<div class="watchPrimary seoWatch" data-ssr-id="'+e(post.id)+'"><div class="watchBody">'+media+'<div class="watchMetaGrid"><h1>'+e(post.title)+'</h1><div class="watchMetaLine"><time datetime="'+e(date)+'">'+e(date.slice(0,10))+'</time> · '+e(post.game)+'</div><div class="watchCreatorRow"><a href="'+e(channelPath(post.channel))+'">'+e(post.channel)+'</a></div></div><div class="watchTextArea"><p class="'+(post.article?'articleText':'seoDescription')+'">'+e(post.description||poster)+'</p></div></div><div class="seoRelated"><h2>More posts</h2>'+cards(related.filter(p=>postPath(p)!==link),8)+'</div></div>'
+ return '<div class="watchPrimary seoWatch" data-ssr-id="'+e(post.id)+'"><div class="watchBody">'+media+'<div class="watchMetaGrid"><h1>'+e(post.title)+'</h1><div class="watchMetaLine"><time datetime="'+e(date)+'">'+e(date.slice(0,10))+'</time> · '+e(post.game)+'</div><div class="watchCreatorRow"><a href="'+e(channelPath(post.channel))+'">'+e(post.channel)+'</a></div></div><div class="watchTextArea"><p class="'+(post.article?'articleText':'seoDescription')+'">'+e(post.description||poster)+'</p><a href="/report/'+e(post.id)+'">Report post</a></div></div><div class="seoRelated"><h2>More posts</h2>'+cards(related.filter(p=>postPath(p)!==link),8)+'</div></div>'
 }

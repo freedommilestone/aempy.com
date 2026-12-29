@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { randomUUID, createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { hasStudioSession } from '../../lib/studio-auth'
+import {hiddenPost,readVisibility} from '../../lib/post-moderation'
 
 type Row={members:string[], visible:boolean, manager?:string,profile?:ChannelProfile}
 const path='community/subscriptions.json'
@@ -12,7 +13,7 @@ const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 const curated=['DKGames','BANDAI NAMCO Europe','Xbox','Cyberpunk 2077','ConcernedApe','Team Cherry','PlayStation','GameSpot','dota2','PUBG: BATTLEGROUNDS']
 async function channelPosts(){
  const blob=await get('community/videos.json',{access:'private',useCache:false})
- return (blob?.stream?await new Response(blob.stream).json():[]) as {channel:string,owner?:string,article?:boolean,reports?:string[]}[]
+ return (blob?.stream?await new Response(blob.stream).json():[]) as {id:string,channel:string,owner?:string,article?:boolean,reports?:string[]}[]
 }
 async function identity(req:Request){
  const bearer=req.headers.get('authorization')
@@ -37,11 +38,13 @@ export async function POST(req:Request){
  const playerChannel=user?'Player '+memberOwner.slice(7,14):''
  const checkOwn=!!user&&(input.accountOverview===true||input.profileChannel===playerChannel||name===playerChannel)
  const posts=action!=='read'||legacy.length||checkOwn?await channelPosts():[]
- const channels=new Set([...curated,...posts.map(p=>p.channel)])
+ const decisions=posts.length?await readVisibility():{}
+ const visiblePosts=posts.filter(p=>!hiddenPost(p.id,p.reports?.length??0,decisions))
+ const channels=new Set([...curated,...visiblePosts.map(p=>p.channel)])
  // Only article authors may self-manage their generated channel. Never infer
  // ownership of similarly named external channels or override assigned managers.
  const sameName=checkOwn?posts.filter(p=>p.channel===playerChannel):[]
- const selfChannel=sameName.some(p=>p.article&&p.owner===memberOwner&&(p.reports?.length??0)<3)&&sameName.every(p=>p.article&&p.owner===memberOwner)?playerChannel:''
+ const selfChannel=sameName.some(p=>p.article&&p.owner===memberOwner&&!hiddenPost(p.id,p.reports?.length??0,decisions))&&sameName.every(p=>p.article&&p.owner===memberOwner)?playerChannel:''
  if(action!=='read'&&!channels.has(name))return reply(null,404)
  for(let attempt=0;attempt<5;attempt++){
   const blob=await get(path,{access:'private',useCache:false})

@@ -22,6 +22,8 @@ mock.stripe={default:class{
  checkout={sessions:{create:async input=>{checkout=input;return {url:'test'}},retrieve:async()=>verified}}
  webhooks={constructEvent:(_,signature)=>{if(signature!=='valid')throw Error();return {type:'checkout.session.completed',livemode:false,data:{object:verified}}}}
 }}
+mock['./curated-posts.json']=require('../lib/curated-posts.json')
+mock['./post-moderation']=load('lib/post-moderation.ts')
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts')

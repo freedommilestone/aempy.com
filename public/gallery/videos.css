@@ -855,3 +855,5 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .directoryGame .directoryFacts .directorySource a{color:var(--lime);font-size:11px}
 .directoryGame .gameDirectoryActions .directoryCreate{background:var(--lime);color:#11190a;border-color:var(--lime)}
 @media(max-width:760px){.directoryGame .gameBanner{border-radius:10px}.directoryGame .gameBanner>div{padding:20px 14px}.directoryGame .directoryFacts{padding:13px}.directoryGame .directoryFacts dl{gap:6px}.directoryGame .directoryFacts dd{font-size:12px}.directoryGame .gameDirectoryActions a{font-size:11px;min-height:38px}}
+
+.reportPostLink{display:inline-flex;align-items:center;min-height:38px;padding:8px;color:#d4dee6;font:650 13px M;text-decoration:none;border-radius:7px}.reportPostLink:hover,.reportPostLink:focus-visible{background:#29363b;color:var(--lime);text-decoration:none}

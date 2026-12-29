@@ -9,6 +9,7 @@ const mock={
 const helper={}
 new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/channel-profile.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(helper)
 mock['../../lib/channel-profile']=helper
+mock['../../lib/post-moderation']={readVisibility:async()=>({}),hiddenPost:(_id,legacy)=>legacy>=3}
 const code=ts.transpileModule(require('fs').readFileSync('app/subscriptions/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)

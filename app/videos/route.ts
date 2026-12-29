@@ -5,6 +5,8 @@ import {cookies} from 'next/headers';
 import {hasStudioSession} from '../../lib/studio-auth';
 
 import {picks} from '../../lib/paid-comments';
+import {hiddenPost,readVisibility} from '../../lib/post-moderation';
+import curated from '../../lib/curated-posts.json';
 export const dynamic='force-dynamic';
 const path='community/videos.json';
 const types=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers'];
@@ -15,25 +17,27 @@ async function read(){
  return {posts,etag:result?.blob.etag};
 }
 function hash(value:string){return createHash('sha256').update(value).digest('hex')}
-function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string){
+async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string,includeCurated=false,decisions?:Awaited<ReturnType<typeof readVisibility>>){
+ const moderation=decisions??await readVisibility();
  const owns=(p:Clip)=>p.owner===(p.article?member:owner);
- return Response.json(posts.filter(p=>admin||owns(p)||p.reports.length<3).map(p=>({
+ const result=posts.filter(p=>!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
   id:p.id,article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,category:p.category,game:p.game,created:p.created,
-  mine:owns(p),canDelete:owns(p)||admin,reported:p.reports.includes(owner),flags:admin?p.reports.length:undefined
- })),{headers:{'Cache-Control':'private, no-store'}});
+  mine:owns(p),canDelete:owns(p)||admin,reported:false
+ }));
+ return Response.json(includeCurated?[...result,...curated.filter(p=>!hiddenPost(p.id,0,moderation))]:result,{headers:{'Cache-Control':'private, no-store'}});
 }
 const error=(message:string,status=400)=>Response.json({message},{status});
 export async function GET(req:Request){
  try{
   const pick=new URL(req.url).searchParams.get('pick')
   if(pick){
-   if(!picks.has(pick))return error('Unknown pick.',404)
+   if(!picks.has(pick)||hiddenPost(pick,0,await readVisibility()))return error('Unknown pick.',404)
    const blob=await get('editorial/'+pick+'.json',{access:'private',useCache:false})
    const details=blob?.stream?await new Response(blob.stream).json():{}
    return Response.json({...details,editable:await hasStudioSession()},{headers:{'Cache-Control':'private, no-store'}})
   }
   const key=(await cookies()).get('aempy_clips')?.value||'';
-  return publicList((await read()).posts,hash(key),await hasStudioSession(),(await articleAuthor(req))?.owner,new URL(req.url).searchParams.get('article')||'');
+  return await publicList((await read()).posts,hash(key),await hasStudioSession(),(await articleAuthor(req))?.owner,new URL(req.url).searchParams.get('article')||'',new URL(req.url).searchParams.get('catalog')==='1');
  }catch{return error('Community videos are temporarily unavailable.',503)}
 }
 async function metadata(id:string){
@@ -58,6 +62,7 @@ export async function POST(req:Request){
  if(input?.action==='article')input.id=randomUUID().replaceAll('-','').slice(0,11)
  if(!input||typeof input.id!=='string'||!/^[a-zA-Z0-9_-]{11}$/.test(input.id)||!['article','editArticle','post','remove','report','edit','editPick'].includes(input.action))return error('Invalid video.');
  const {id,action,category}=input;
+ if(action==='report')return error('Use the Report post form so the moderation team receives a reason.',400);
  const description=input.description??'', rawTags=input.tags??''
  if(typeof description!=='string'||description.length>(writing?20000:5000)||typeof rawTags!=='string'||rawTags.length>600)return error('Use up to 5,000 characters and 600 characters of tags.')
  const tags=[...new Set<string>(rawTags.split(',').map((t:string)=>t.trim().replace(/^#+/,'').trim()).filter(Boolean))]
@@ -73,6 +78,9 @@ export async function POST(req:Request){
  if(action==='post'&&(!types.includes(category)||!game||game.length>65||/https?:|www\.|[<>]/i.test(game)))return error('Enter the game name and a category.');
  const title=typeof input.title==='string'?input.title.trim():''
  if(writing&&(!title||title.length>150||!details.description||!game||game.length>65||/[<>]/.test(game)))return error('Enter a title, game and article text.')
+ let moderation:Awaited<ReturnType<typeof readVisibility>>;
+ try{moderation=await readVisibility()}catch{return error('Community videos are temporarily unavailable.',503)}
+ if(action==='post'&&hiddenPost(id,0,moderation))return error('Post unavailable.',403);
  const jar=await cookies();
  const key=jar.get('aempy_clips')?.value||randomUUID();
  jar.set('aempy_clips',key,{httpOnly:true,sameSite:'lax',secure:new URL(req.url).protocol==='https:',path:'/',maxAge:31536000});
@@ -106,9 +114,9 @@ export async function POST(req:Request){
    }else if(action==='remove'){
     if(!admin&&!mine)return error('Only the publisher can remove this post.',403);
     posts.splice(posts.indexOf(item),1);
-   }else if(!item.reports.includes(owner)&&item.reports.length<3)item.reports.push(owner);
+   }else return error('Invalid action.');
    await put(path,JSON.stringify(posts),{access:'private',allowOverwrite:!!etag,ifMatch:etag,addRandomSuffix:false,contentType:'application/json'});
-   return publicList(posts,owner,admin,author?.owner,id);
+   return await publicList(posts,owner,admin,author?.owner,id,false,moderation);
   }catch{if(attempt===2)return error('Could not save. Please retry.',503)}
  }
  return error('Please retry.',503);

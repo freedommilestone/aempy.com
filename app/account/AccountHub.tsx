@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import {validDisplayName,type PublicIdentity} from '../../lib/profile'
-import picks from '../../public/gallery/picks.json'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
 
@@ -95,7 +94,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
    const token=await tokenRef.current()
    if(!token)throw Error('Refresh your sign-in to load account activity.')
    const results=await Promise.allSettled([
-    request('/videos',token),
+    request('/videos?catalog=1',token),
     request('/timeline',token,{action:'read'}),
     request('/subscriptions',token,{action:'read',accountOverview:true,profileChannel:name}),
     request('/viewers',token),
@@ -115,7 +114,7 @@ export default function AccountHub({user,identity,onDisplayName,getToken,onSignO
   if(next!=='settings')try{localStorage.setItem('aempy-'+user.id+'-hub-mode',next)}catch{}
  }
  function chooseLibrary(next:LibraryTab){setLibrary(next);setLimit(8)}
- const posts=catalog(data.posts||[],picks)
+ const posts=catalog(data.posts||[],[])
  const likes=selection(posts,data.timeline?.totals??null,history,'liked')
  const saved=selection(posts,data.timeline?.totals??null,history,'videos')
  const opened=byHistory(posts,history.opened)

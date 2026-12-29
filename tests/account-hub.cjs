@@ -1,7 +1,7 @@
 const ts=require('typescript'),assert=require('node:assert/strict'),fs=require('node:fs')
 const code=ts.transpileModule(fs.readFileSync('lib/account-hub.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const model={};new Function('exports',code)(model)
-const picks=JSON.parse(fs.readFileSync('public/gallery/picks.json','utf8'))
+const picks=JSON.parse(fs.readFileSync('lib/curated-posts.json','utf8'))
 const post={id:'Article0001',title:'Guide',channel:'Player player1',game:'Elden Ring',category:'Articles',created:100,article:true,mine:true}
 const shared={id:'Video000001',title:'Clip',channel:'Other',game:'Elden Ring',category:'Gameplay',created:200,mine:true}
 const managed={id:'Video000002',title:'Managed',channel:'Managed',game:'Elden Ring',category:'Gameplay',created:300}

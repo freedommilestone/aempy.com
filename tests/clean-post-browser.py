@@ -49,7 +49,7 @@ with sync_playwright() as p:
  page.locator('.showRelated').click()
  expect(page.locator('.suggestion')).to_have_count(10)
  page.locator('.postMore summary').click()
- expect(page.locator('#report')).to_be_visible()
+ expect(page.locator('.postMore[open] .reportPostLink')).to_be_visible()
  expect(page.locator('.watchMetaGrid button[data-toggle=liked]')).to_be_visible()
  expect(page.locator('.postSafetyLink')).to_be_visible()
  expect(page.locator('[data-boost="Video000001"]')).to_be_visible()

@@ -11,8 +11,8 @@ USER = {"id":USER_ID,"email":"creator@example.test","aud":"authenticated","role"
 SESSION = {"access_token":"mock-access-token","refresh_token":"mock-refresh-token","token_type":"bearer","expires_in":3600,"expires_at":int(time.time())+3600,"user":USER}
 ARTICLE = {"id":"Article0001","title":"My Elden Ring guide","channel":NAME,"game":"Elden Ring","category":"Articles","created":100,"article":True,"mine":True,"description":"Learn how to defeat the boss."}
 VIDEO = {"id":"Video000001","title":"Browser-only shared clip","channel":"External channel","game":"Elden Ring","category":"Gameplay","created":200,"mine":True}
-PICK = json.loads((Path(__file__).parent.parent / "public/gallery/picks.json").read_text())[1]
-DATA = {"profiles":{"profile":{"username":"game_explorer","displayName":"Game Explorer"}},"videos":[ARTICLE,VIDEO],"timeline":{"me":"testplayer","following":["abcdefgh123456789012"],"shares":[],"totals":{ARTICLE["id"]+"-100":{"liked":5,"videos":2,"myLike":True,"mySave":False},PICK["id"]:{"liked":3,"videos":4,"myLike":False,"mySave":True}}},"subscriptions":{"studio":False,"channels":[{"channel":NAME,"count":12,"following":False,"managedByMe":True,"profile":{"bio":"Guides and builds","links":["https://example.test"]}},{"channel":"Xbox","count":5,"following":True}]},"viewers":{VIDEO["id"]:100}}
+PICK = json.loads((Path(__file__).parent.parent / "lib/curated-posts.json").read_text())[1]
+DATA = {"profiles":{"profile":{"username":"game_explorer","displayName":"Game Explorer"}},"videos?catalog=1":[ARTICLE,VIDEO,PICK],"timeline":{"me":"testplayer","following":["abcdefgh123456789012"],"shares":[],"totals":{ARTICLE["id"]+"-100":{"liked":5,"videos":2,"myLike":True,"mySave":False},PICK["id"]:{"liked":3,"videos":4,"myLike":False,"mySave":True}}},"subscriptions":{"studio":False,"channels":[{"channel":NAME,"count":12,"following":False,"managedByMe":True,"profile":{"bio":"Guides and builds","links":["https://example.test"]}},{"channel":"Xbox","count":5,"following":True}]},"viewers":{VIDEO["id"]:100}}
 def handler_for(value):
     def handler(route): route.fulfill(json=value)
     return handler
