@@ -7,9 +7,11 @@ function load(path){
  new Function('require','exports',code)(id=>mock[id]||require(id),out)
  return out
 }
-let admin=false,checkout,verified
+let admin=false,checkout,verified,member=true
 mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>admin}
 mock['next/headers']={cookies:()=>new Map()}
+mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null}
+mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
 mock['@vercel/blob']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
  put:(path,v)=>storage.set(path,v)
@@ -27,6 +29,14 @@ const send=(action,price=101)=>route.POST(new Request('https://example.org/comme
 const notify=signature=>hook.POST(new Request('https://example.org',{method:'POST',headers:{'stripe-signature':signature}}))
 async function test(){
  process.env.STRIPE_SECRET_KEY='sk_test_mock'
+ process.env.AEMPY_CREDITS_DEMO='1'
+ process.env.VERCEL_ENV='production'
+ assert.equal((await (await send('read')).json()).creditsPreview,false)
+ process.env.VERCEL_ENV='preview'
+ assert.equal((await (await send('read')).json()).creditsPreview,true)
+ member=false
+ assert.equal((await send('checkout')).status,401)
+ member=true
  process.env.STRIPE_COMMENT_WEBHOOK_SECRET='mock'
  assert.equal((await send('price')).status,403)
  admin=true

@@ -19,7 +19,7 @@ const titles = {
 type Mode = keyof typeof titles
 let exchange: ReturnType<NonNullable<typeof auth>['exchangeCodeForSession']> | undefined
 
-export default function Account() {
+export default function Account({ creditsPreview = false }: { creditsPreview?: boolean }) {
   const [sponsoring, setSponsoring] = useState(false)
   const [mode, setMode] = useState<Mode>('login')
   const [user, setUser] = useState<User | null>(null)
@@ -119,7 +119,7 @@ export default function Account() {
 
   return <form key={mode} onSubmit={submit} method="post">
     <h1>{titles[mode]}</h1>
-    {mode === 'profile' ? <><p>{user?.email}</p><a href="/games/sponsor">{sponsoring ? "Continue to your ad →" : "Manage game ads →"}</a><details><summary>Channel management</summary><p>Share this account ID with Aempy Studio to request channel access.</p><code style={{overflowWrap:"anywhere"}}>{user?.id}</code></details></> : <>
+    {mode === 'profile' ? <><p>{user?.email}</p><a href="/games/sponsor">{sponsoring ? "Continue to your ad →" : "Manage game ads →"}</a>{creditsPreview && <a href="/credits">Try prepaid credits (demo only) →</a>}<details><summary>Channel management</summary><p>Share this account ID with Aempy Studio to request channel access.</p><code style={{overflowWrap:"anywhere"}}>{user?.id}</code></details></> : <>
       {mode !== 'change' && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
       {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least 8 characters'} /></label>}
     </>}

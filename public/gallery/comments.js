@@ -45,7 +45,7 @@
    const result=await response.json()
    if(!response.ok)throw Error(result.error)
    if(result.url){location.assign(result.url);return}
-   const {entries,price,owner,enabled,share,studio}=result
+   const {entries,price,owner,enabled,share,studio,creditsPreview}=result
    status.textContent=action==='price'?'Price saved.':''
    body.replaceChildren(status)
    function add(tag,text,cls=''){
@@ -62,6 +62,11 @@
     form.onsubmit=e=>{e.preventDefault();load(box,'price',{price:Math.round(form.amount.valueAsNumber*100)})}
     add('div','You receive 70% of each payment. Aempy keeps 30% and pays Stripe fees.','hint')
     if(share&&!enabled)add('button','Set up Stripe payouts →').onclick=()=>load(box,'connect')
+   }
+   if(creditsPreview){
+    const link=add('a','Try prepaid credits (demo only) →','hint')
+    const query=new URLSearchParams({post:id,returnTo:location.pathname+'?comments='+encodeURIComponent(id)})
+    link.href='/credits?'+query
    }
    if(!window.memberToken()){
     add('button','Sign in to comment').onclick=()=>window.signInToParticipate(id)
