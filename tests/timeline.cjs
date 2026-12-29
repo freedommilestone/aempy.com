@@ -3,13 +3,14 @@ let stored,visitor='a'
 const mock={
  '@vercel/blob':{get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,data)=>{stored=data}},
  'next/headers':{cookies:async()=>({get:()=>({value:visitor}),set(){}})},
+ '../../lib/member':{verifiedMember:async req=>req.headers.get('authorization')?{id:visitor}:null},
  '../../lib/paid-comments':{subject:async id=>id==='E3Huy2cdih0'?{key:id,owner:false}:null}
 }
 const code=ts.transpileModule(require('fs').readFileSync('app/timeline/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)
 async function send(action,id,value){
- const r=await api.POST(new Request('https://example.org/timeline',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({action,id,value})}))
+ const r=await api.POST(new Request('https://example.org/timeline',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({action,id,value})}))
  return r.ok?r.json():r.status
 }
 async function test(){

@@ -920,29 +920,60 @@ async function change(body,button){
 }
 function watch(v){
  const main=document.querySelector('main')
+ let searchPosts
+ window.setupPostNavigation(()=>searchPosts?searchPosts():location.assign('/?search=1'))
  if(!v){
-  main.innerHTML='<div class="empty">This post is unavailable. <a href="/">Browse videos</a></div>'
+  main.innerHTML='<div class="empty">This post is unavailable. <a href="/">Return to Home</a></div>'
   return
  }
  document.title=v.title+' | Aempy'
  remember('opened',v.id)
- const more=videos().filter(other=>!other.article&&other.id!==v.id).sort((a,b)=>Number(b.channel===v.channel)-Number(a.channel===v.channel))
- main.innerHTML=`<div class="watchBody">
+ main.classList.toggle('articlePost',!!v.article)
+ const relevance=o=>Number(o.channel===v.channel)*4+Number(o.game.toLowerCase()===v.game.toLowerCase())*2+Number(!!o.article===!!v.article&&!!o.short===!!v.short)
+ const more=videos().filter(o=>o.id!==v.id).sort((a,b)=>relevance(b)-relevance(a))
+ const manage=v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'<small>Reported</small>':'<button id="report">Report post</button>'
+ const postActions=actions(v,true).replace('</div></details>',manage+'</div></details>')
+ main.innerHTML=`<div class="postTop"><a class="backHome" href="/">← Back to Home</a><span>${v.article?'Article':v.short?'Short':'Video'}</span></div>
+ <div class="watchBody">
  ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
  <h1>${esc(v.title)}</h1>${audience(v,v.article)}
  ${author(v)}
- ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
- <div class="tools">${actions(v)}
- ${v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'Reported':'<button id="report">Report</button>'}</div>
+ <div class="tools postToolRow">${postActions}</div>
+ ${v.article?'<button type="button" class="articleCommentJump">Jump to comments ↓</button>':''}
  <div id="message" role="status"></div>
  <div id="videoDetails" hidden></div>
- <div class="discussion" data-thread="${v.id}"></div></div>
- <div class="related"><h2>More videos</h2><div class="lookup"><input type="search" placeholder="Search videos" aria-label="Search videos" id="videoSearch"></div><div id="nextVideos"></div></div>`
+ ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
+ <nav class="postSections" aria-label="Post sections"><button type="button" data-post-section="comments" aria-pressed="true" aria-controls="postComments">Comments</button><button type="button" data-post-section="related" aria-pressed="false" aria-controls="postRelated">More posts</button></nav>
+ </div>
+ <div class="postComments" id="postComments"><div class="discussion" data-thread="${v.id}"></div></div>
+ <aside class="related" id="postRelated"><div class="relatedHead"><h2>More to explore</h2><a href="/">Browse all →</a></div><div class="lookup"><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
+ const mobile=matchMedia('(max-width: 930px)')
+ function selectSection(section,jump=false){
+  main.dataset.postSection=section
+  main.querySelectorAll('[data-post-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.postSection===section)))
+  if(jump){
+   const target=section==='comments'?$('postComments'):$('postRelated')
+   target.scrollIntoView({block:'nearest'})
+  }
+ }
+ main.querySelectorAll('[data-post-section]').forEach(b=>b.onclick=()=>selectSection(b.dataset.postSection,!mobile.matches))
+ selectSection('comments')
+ main.querySelector('.articleCommentJump')?.addEventListener('click',()=>{selectSection('comments');$('postComments').scrollIntoView({block:'start'})})
+ searchPosts=()=>{
+  selectSection('related')
+  $('postRelated').scrollIntoView({block:'nearest'})
+  $('videoSearch').focus({preventScroll:true})
+ }
+ let limit=5
+ const showMore=main.querySelector('.showRelated')
  function suggestions(){
   const q=$('videoSearch').value.toLowerCase().trim()
-  $('nextVideos').innerHTML=more.filter(o=>[o.title,o.channel,o.game].join(' ').toLowerCase().includes(q)).slice(0,12).map(o=>`<div class="suggestion">${thumbnail(o)}<div><a href="/watch/${o.id}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o)}</div></div>`).join('')||'No matching videos.'
+  const matches=more.filter(o=>[o.title,o.channel,o.game,o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
+  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div><small class="relatedType">${o.article?'Article':o.short?'Short':'Video'}</small><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(o.channel)}</a>${audience(o,o.article)}</div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
+  showMore.hidden=matches.length<=limit
  }
- $('videoSearch').oninput=suggestions
+ $('videoSearch').oninput=()=>{limit=5;suggestions()}
+ showMore.onclick=()=>{limit+=5;suggestions()}
  suggestions()
  const sessionId=new URLSearchParams(location.hash.slice(1)).get('session')
  if(sessionId?.startsWith('cs_')){
@@ -966,11 +997,11 @@ function watch(v){
 panel.addEventListener('close',()=>content.replaceChildren())
 $('videoSearch').oninput=render
 document.addEventListener('click',async e=>{
- if(cleanHome){document.querySelectorAll('.postMore[open], .feedOptions[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
+ if(cleanHome||watchId){document.querySelectorAll('.postMore[open], .feedOptions[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
- if(cleanHome&&btn.closest('.postMore'))btn.closest('.postMore').open=false
+ if((cleanHome||watchId)&&btn.closest('.postMore'))btn.closest('.postMore').open=false
  if((d.repost||d.toggle==='liked'||d.toggle==='videos')&&!window.memberToken())return window.signInToParticipate()
  if(btn.classList.contains('share')){share()}
  if(d.boost){sponsorPost(find(d.boost));return}
@@ -1028,7 +1059,7 @@ if(player)document.querySelector('.composer').hidden=true
 if(!watchId)render()
 saveSubscription('read')
 async function init(){
- const sync=timeline().catch(error=>{social.me='';if(member)$('status').textContent=error.message})
+ const sync=timeline().catch(error=>{social.me='';if(member&&$('status'))$('status').textContent=error.message})
  try{
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()
@@ -1047,6 +1078,8 @@ async function init(){
   if(repost)repost.outerHTML=repostButton(v)
   btn.outerHTML=reactionButton(v,"liked")
  })
+ if(cleanHome&&new URLSearchParams(location.search).get('create')==='1'){history.replaceState({},'','/');showCreate()}
+ if(cleanHome&&new URLSearchParams(location.search).get('search')==='1'){history.replaceState({},'','/');document.querySelector('header .search').click()}
  if(location.pathname==='/'&&new URLSearchParams(location.search).get('share')==='video'&&window.memberToken()){
   history.replaceState({},'','/')
   share()

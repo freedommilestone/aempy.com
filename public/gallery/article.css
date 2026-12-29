@@ -73,3 +73,34 @@ h2{font-size:23px;margin:16px 0}
 .related img{width:42%;aspect-ratio:1.35;border-radius:8px}
 .related span{margin:0 0 6px}
 }
+
+/* Editorial posts use the same quiet reading surface and navigation as member posts. */
+.cleanPost .editorialPost{display:grid;grid-template-columns:minmax(0,760px) minmax(240px,320px);grid-template-areas:"top top" "story related";gap:14px 24px;max-width:1160px;width:100%;margin:auto;padding:12px 18px 64px;letter-spacing:normal;align-items:start}
+.cleanPost .editorialTop{grid-area:top;display:flex;align-items:center;justify-content:space-between}
+.cleanPost .editorialTop span{color:#a8b6c1;font:650 12px M;padding:5px 9px;border:1px solid #36434b;border-radius:7px}
+.cleanPost .story{grid-area:story;background:#131a20;border:1px solid #29343d;border-radius:16px;padding:22px;min-width:0}
+.cleanPost .topic{font:700 12px M;letter-spacing:.06em}
+.cleanPost .topic:after{display:none}
+.cleanPost .story h1{font:800 clamp(27px,3.2vw,40px)/1.16 M;letter-spacing:-.035em;margin:12px 0}
+.cleanPost .by{font:500 13px M;flex-wrap:wrap;gap:10px;margin:14px 0 18px;color:#b6c2cd}
+.cleanPost .by img{width:36px}
+.cleanPost .by div{padding:0 8px;margin:0}
+.cleanPost .scene{width:100%;height:auto;aspect-ratio:2.25;object-fit:cover;border-radius:11px}
+.cleanPost .story p{font:450 17px/1.75 M;margin:18px 0;color:#e5e9ee;letter-spacing:normal}
+.cleanPost .story h3{font:750 19px/1.35 M;margin:24px 0 0}
+.cleanPost .story details{font-size:14px;margin:12px 0 20px}
+.cleanPost .editorialJumps{gap:18px;border-top:1px solid #29343d;padding:13px 0}
+.cleanPost .editorialJumps a{font:650 14px M;color:var(--lime)}
+.cleanPost #articleComments,.cleanPost #articleRelated{scroll-margin-top:75px}
+.cleanPost #articleRelated{grid-area:related;min-width:0;border:1px solid #29343d;background:#131a20;padding:16px;border-radius:14px}
+.cleanPost #articleRelated h2{font:750 18px M;border:0;padding:0;margin:0 0 12px}
+.cleanPost .editorialStories .related{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid #29343d;font:650 13px/1.4 M;letter-spacing:normal}
+.cleanPost .editorialStories .related img{width:38%;aspect-ratio:16/9;border-radius:8px}
+.cleanPost .editorialStories .related span{font:650 10px M;margin:0 0 5px}
+.cleanPost .editorialSponsor{font-size:14px;border-top:1px solid #29343d;padding-top:14px;margin-top:10px}
+.cleanPost .editorialSponsor p{font:450 14px/1.5 M;margin:12px 0}
+.cleanPost .editorialSponsor .fill{height:auto;padding:10px 12px;font:700 13px M}
+@media(max-width:930px){.cleanPost .editorialPost{display:block;max-width:760px}.cleanPost .story{margin:8px 0 14px}}
+@media(max-width:760px){.cleanPost .editorialPost{padding:4px 12px calc(90px + env(safe-area-inset-bottom))}.cleanPost .story{padding:15px 13px;border-radius:13px}.cleanPost .story h1{font-size:29px}.cleanPost .story p{font-size:16px}.cleanPost .by{font-size:12px}}
+
+.cleanPost .editorialCommentJump{display:inline-block;color:var(--lime);font:650 13px M;padding:0 0 14px}

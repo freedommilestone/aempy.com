@@ -5,15 +5,18 @@
 <title>5 AI tools every indie game developer should know | Aempy</title>
 <link rel="stylesheet" href="/gallery/style.css">
 <link rel="stylesheet" href="/gallery/article.css">
+<link rel="stylesheet" href="/gallery/post-navigation.css">
 <!--header-->
-<main>
+<main class="editorialPost">
+<div class="editorialTop"><a class="backHome" href="/">← Back to Home</a><span>Article</span></div>
 <div class="story">
 <div class="topic">AI &amp; GAME DEVELOPMENT</div>
 <h1>5 AI tools every indie game developer should know</h1>
 <div class="by"><img src="/gallery/story/jake.webp" alt=""><strong>Jake Zheng</strong><div>8 min read</div>Jan 16, 2025</div>
+<a class="editorialCommentJump" href="#articleComments">Jump to comments ↓</a>
 <img class="scene" src="/gallery/story/village.webp" alt="An adventurer crosses a stone bridge in a village beside a waterfall">
 <p>AI is quickly becoming a practical co-creator for indie game developers — from generating game art and animations to speeding up level design, writing, and testing. In this guide, we’ll break down 5 standout AI tools that can help you build better games, work faster, and keep your creative momentum, even with a small team.</p>
-<details><summary>Read the full guide</summary>
+<details open><summary>Read the full guide</summary>
 <h3>1. ChatGPT for quest design</h3>
 <p>Imagine the player reaches the village after the mill closes. The quest requires a bag of flour. What happens if the player already sold it? Give ChatGPT the quest flags, inventory rules and possible entrances. Ask for a table of ways to reach the baker without the flour. Walk each path in your build and decide which ones deserve a new line of dialogue.</p>
 <h3>2. Adobe Firefly for lighting studies</h3>
@@ -26,24 +29,24 @@
 <p>With permission, transcribe a recorded playtest and search for phrases like “I thought” and “where do I go?” Watch the moments just before each question. If three players miss the same turn, move the lantern at the corner and run another session before adding a tutorial.</p>
 <p>Pick one recurring task for your next build. Compare the time you save with the time you spend reviewing and correcting the output. Check licensing and privacy terms before uploading assets or shipping generated work.</p>
 </details>
-<div class="discussion" data-thread="ai-tools-for-indie-game-developers"></div>
+<nav class="editorialJumps" aria-label="Article sections"><a href="#articleComments">Comments</a><a href="#articleRelated">More stories</a></nav>
+<div class="discussion" id="articleComments" data-thread="ai-tools-for-indie-game-developers"></div>
 
 </div>
-<aside>
-<div class="promo"><h2>Promote your<br>project <svg viewBox="0 0 64 30"><path d="M3 10Q60 -5 24 12L2 28Q34 12 62 9"/></svg></h2>
-<p>Get your game, tool, or creative project featured in this article and reach an engaged audience of indie developers, AI creators, and game makers.</p>
-Sponsorships from <span>$15</span>
-<button class="fill" onclick="sponsor()">Sponsor this article　→</button></div>
+<aside id="articleRelated">
 <h2>More from Aempy</h2>
-<button class="related" onclick="previewStory(this,0)"><img src="/gallery/story/hero.webp" alt=""><div><span>CREATOR SPOTLIGHT</span>How a solo dev used AI to ship a stunning indie RPG</div></button>
+<div class="editorialStories"><button class="related" onclick="previewStory(this,0)"><img src="/gallery/story/hero.webp" alt=""><div><span>CREATOR SPOTLIGHT</span>How a solo dev used AI to ship a stunning indie RPG</div></button>
 <button class="related" onclick="previewStory(this,1)"><img src="/gallery/story/cabin.webp" alt=""><div><span>INDIE GAMES</span>10 upcoming indie games from small teams to watch in 2025</div></button>
 <button class="related" onclick="previewStory(this,2)"><img src="/gallery/story/dev.webp" alt=""><div><span>AI TOOLS</span>The best AI creative tools for game developers right now</div></button>
+</div><details class="editorialSponsor"><summary>Sponsor this article</summary><p>Get your project featured in this article and reach indie developers and creators.</p><p>Sponsorships from $15.</p><button class="fill" onclick="sponsor()">Sponsor this article →</button></details>
 </aside>
 </main>
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
 <link rel="stylesheet" href="/gallery/comments.css">
 <script src="/gallery/comments.js"></script>
 <script src="/gallery/app.js"></script>
+<script src="/gallery/post-navigation.js"></script>
+<script>window.setupPostNavigation()</script>
 <script>
 function previewStory(button,index){
  const excerpts=[

@@ -5,6 +5,7 @@ let data=JSON.stringify([{id,owner:require('crypto').createHash('sha256').update
 const mock={
  '@vercel/blob':{get:async()=>({stream:data,blob:{etag:'abc'}}),put:async(_,body)=>{data=body}},
  'next/headers':{cookies:async()=>({get:()=>({value:actor}),set(){}})},
+ '../../lib/member':{articleAuthor:async()=>undefined},
  '../../lib/studio-auth':{hasStudioSession:async()=>admin},
  '../../lib/paid-comments':{picks:new Set(['E3Huy2cdih0'])}
 }

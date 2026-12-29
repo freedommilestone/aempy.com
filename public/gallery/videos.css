@@ -423,3 +423,77 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanHome .grid .postActions .tools{flex-wrap:wrap;gap:5px}
 }
 @media(max-width:390px){.cleanHome .homeFeedHeader{justify-content:space-between}.cleanHome #sections button{font-size:14px;padding:9px 7px}.cleanHome .homeControls select{max-width:100px}.cleanHome .clip .postActions .tools>button,.cleanHome .postMore summary,.cleanHome .postMore summary small,.cleanHome .postActions .threadToggle{font-size:10px}.cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:16px;height:16px}.cleanHome .postActions .tools{gap:6px}.cleanHome .postActions{gap:7px}}
+
+/* Focused post detail: the media/reading surface comes first, discovery is secondary. */
+.cleanPost main.watchPage{display:grid;grid-template-columns:minmax(0,760px) minmax(260px,320px);grid-template-areas:"top top" "body related" "comments related";gap:16px 26px;width:min(100%,1160px);max-width:none;padding:12px 18px 60px;margin:auto;align-items:start;align-content:start}
+.cleanPost .postTop{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cleanPost .postTop>span{color:#a8b6c1;font:650 12px M;padding:5px 9px;border:1px solid #36434b;border-radius:7px}
+.cleanPost .watchBody{grid-area:body;min-width:0;background:#131a20;border:1px solid #29343d;border-radius:16px;padding:16px 18px 0}
+.cleanPost .watchBody .media{background:#080b0e;border-radius:11px;overflow:hidden}
+.cleanPost .watchBody .media iframe{border-radius:11px}
+.cleanPost .watchBody .media.portrait{width:min(100%,30svh);max-width:340px}
+.cleanPost .watchBody h1{font:780 clamp(22px,2.4vw,32px)/1.22 M;margin:16px 0 5px;overflow-wrap:anywhere;letter-spacing:-.025em}
+.cleanPost .watchBody .audience{margin:7px 0 8px;font-size:12px}
+.cleanPost .watchBody .author{padding:10px 0;gap:10px}
+.cleanPost .watchBody .author strong{font-size:15px}
+.cleanPost .watchBody .author small{font-size:12px}
+.cleanPost .watchBody .follow{font-size:12px;white-space:nowrap}
+.cleanPost .postToolRow{justify-content:flex-start;gap:20px;flex-wrap:wrap;margin:2px 0 10px;padding-top:4px;border-top:1px solid #29343d}
+.cleanPost .postToolRow>button,.cleanPost .postMore summary{display:flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;color:#aebcc7;font:650 13px M;letter-spacing:0;padding:8px 0;cursor:pointer}
+.cleanPost .postToolRow>button[aria-pressed=true],.cleanPost .postToolRow>button:hover,.cleanPost .postMore[open] summary{color:var(--lime)}
+.cleanPost .postToolRow svg{width:18px;height:18px}
+.cleanPost .postMore{position:relative;margin-left:auto}
+.cleanPost .postMore summary{list-style:none}
+.cleanPost .postMore summary::-webkit-details-marker{display:none}
+.cleanPost .postMore summary span,.cleanPost .postMore summary small{color:inherit;font:inherit}
+.cleanPost .postMoreMenu{position:absolute;right:0;top:100%;z-index:7;display:grid;min-width:152px;padding:8px;background:#1d272e;border:1px solid #44515b;border-radius:10px;box-shadow:0 8px 25px #0008}
+.cleanPost .postMoreMenu button{display:flex;align-items:center;gap:7px;padding:10px 7px;font:650 13px M!important;text-align:left;width:100%;border-radius:6px}
+.cleanPost .postMoreMenu button:hover{background:#29363b;color:var(--lime)}
+.cleanPost #videoDetails{background:#192127;border-color:#303b42;margin:0 0 14px;padding:12px 14px;border-radius:10px;font-size:14px}
+.cleanPost .articlePost .articleKicker{display:block;margin-top:5px}
+.cleanPost .articleText{margin:22px 0 24px;max-width:68ch;font-size:clamp(16px,1.6vw,18px);line-height:1.75}
+.cleanPost #editArticle{margin-bottom:16px}
+.cleanPost .postSections{display:flex;gap:18px;border-top:1px solid #29343d;min-width:0}
+.cleanPost .postSections button{font:700 14px M;color:#aab9c4;padding:12px 4px;min-height:44px;border-bottom:2px solid transparent}
+.cleanPost .postSections button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.cleanPost .postComments{grid-area:comments;background:#131a20;border:1px solid #29343d;border-radius:14px;padding:0 18px;min-width:0;scroll-margin-top:75px}
+.cleanPost .postComments .discussion{border-top:0}
+.cleanPost .postComments .threadToggle{font-size:15px;min-height:44px}
+.cleanPost .postComments .threadBody{gap:14px}
+.cleanPost .related{grid-area:related;position:static;overflow:visible;max-height:none;padding:16px;background:#131a20;border:1px solid #29343d;border-radius:14px;scroll-margin-top:75px}
+.cleanPost .relatedHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.cleanPost .relatedHead h2{font-size:18px;margin:0;letter-spacing:-.025em}
+.cleanPost .relatedHead a{font-size:11px;white-space:nowrap}
+.cleanPost .related .lookup{padding:0 0 12px}
+.cleanPost .related .lookup input{border-radius:9px;height:38px;padding:0 10px;font-size:13px}
+.cleanPost .suggestion{grid-template-columns:39% minmax(0,1fr);padding:12px 0;border-top:1px solid #29343d;gap:10px;margin:0}
+.cleanPost .suggestion strong{font-size:13px;line-height:1.35;margin:3px 0 4px;color:#edf1f4}
+.cleanPost .suggestion .relatedType{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#b6c3ce}
+.cleanPost .suggestion a{font-size:12px}
+.cleanPost .suggestion .audience{font-size:11px;margin:4px 0}
+.cleanPost .suggestion .audience:before{display:none}
+.cleanPost .relatedArticle{display:grid!important;place-content:center;min-width:0;aspect-ratio:16/9;padding:5px;border-radius:8px;background:#1a2a26;border:1px solid #34463e;color:var(--lime)!important;font:750 10px/1.2 M!important;text-align:center}
+.cleanPost .relatedArticle small{font-size:10px}
+.cleanPost .showRelated{width:100%;border:1px solid #39464f;border-radius:9px;min-height:40px;font:700 13px M;color:#c2cdd6;margin:8px 0 0}
+.cleanPost .relatedEmpty{font-size:13px;margin:14px 0}
+.cleanPost .empty{grid-column:1/-1}
+@media(max-width:930px){
+ .cleanPost main.watchPage{display:flex;flex-direction:column;width:min(100%,760px);gap:12px;align-items:stretch}
+ .cleanPost main[data-post-section=comments] .related,.cleanPost main[data-post-section=related] .postComments{display:none}
+ .cleanPost .suggestion{grid-template-columns:min(40%,165px) minmax(0,1fr)}
+ .cleanPost .suggestion strong{font-size:14px}
+}
+@media(max-width:760px){
+ .cleanPost main.watchPage{padding:4px 12px calc(90px + env(safe-area-inset-bottom));gap:10px}
+ .cleanPost .watchBody{padding:10px 12px 0;border-radius:13px}
+ .cleanPost .postComments,.cleanPost .related{padding-inline:12px;border-radius:13px}
+ .cleanPost .watchBody h1{font-size:22px;margin-top:12px}
+ .cleanPost .watchBody .media.portrait{width:min(100%,31svh);max-width:320px}
+ .cleanPost .postToolRow{gap:12px}
+ .cleanPost .postToolRow>button,.cleanPost .postMore summary{font-size:12px;gap:4px}
+ .cleanPost .postToolRow svg{width:16px;height:16px}
+ .cleanPost .postSections{gap:16px}
+}
+
+.cleanPost .articlePost .watchBody .audience:before{content:none}
+.cleanPost .articleCommentJump{color:var(--lime);font:650 13px M;padding:8px 0;min-height:36px}

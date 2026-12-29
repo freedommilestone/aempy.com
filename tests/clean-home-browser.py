@@ -82,8 +82,9 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Close',exact=True).click()
  page.goto(BASE+'/watch/E3Huy2cdih0',wait_until='domcontentloaded')
  expect(page.locator('main.watchPage')).to_be_visible(timeout=15000)
- expect(page.locator('.related h2')).to_have_text('More videos')
+ expect(page.locator('.related h2')).to_have_text('More to explore')
+ expect(page.locator('.postBottomNav')).to_be_visible()
  assert page.locator('.homeBottomNav').count()==0
  assert not errors,errors
  browser.close()
-print('Clean home browser tests passed: desktop/mobile layout, search, feeds, filters, autoplay preference, create and post actions, detail pages unchanged.')
+print('Clean home browser tests passed: desktop/mobile layout, search, feeds, filters, autoplay preference, create and post actions, detail navigation.')

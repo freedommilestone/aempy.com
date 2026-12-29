@@ -1,0 +1,81 @@
+"""Test the actual local video, Short, article and editorial routes; mock all writes/reads."""
+import os
+from playwright.sync_api import sync_playwright, expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+POSTS=[
+ {'id':'Video000001','title':'A useful gaming walkthrough','channel':'Example channel','game':'Indie game','category':'Guides','created':1798412522000,'description':'Helpful video notes.','tags':['indie']},
+ {'id':'Article0001','title':'Indie creator guide','channel':'Example channel','game':'Indie game','category':'Articles','created':1798412522000,'article':True,'description':'A short guide to building games.','minutes':1},
+ {'id':'Short000001','title':'Quick gaming clip','channel':'Example channel','game':'Indie game','category':'Highlights','created':1798412522001,'short':True},
+]
+DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'receipt':'test'}]}}
+def handler(value):return lambda route:route.fulfill(json=value)
+with sync_playwright() as p:
+ kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
+ if os.environ.get('CHROMIUM_PATH'):kwargs['executable_path']=os.environ['CHROMIUM_PATH']
+ browser=p.chromium.launch(**kwargs)
+ page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ for route,value in DATA.items():page.route(BASE+'/'+route+'*',handler(value))
+ page.route('https://www.youtube.com/**',lambda route:route.abort())
+ page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
+ page.route('https://i.ytimg.com/**',lambda route:route.abort())
+ page.goto(BASE+'/watch/Video000001',wait_until='domcontentloaded')
+ expect(page.locator('.watchBody h1')).to_have_text(POSTS[0]['title'],timeout=15000)
+ expect(page.locator('#postRelated')).to_be_visible()
+ expect(page.locator('.threadBody')).to_contain_text('Great post')
+ page.locator('.threadToggle').click()
+ expect(page.locator('.threadBody')).to_have_count(0)
+ page.locator('.threadToggle').click()
+ expect(page.locator('.threadBody')).to_contain_text('Great post')
+ expect(page.locator('.videoText')).to_have_text('Helpful video notes.')
+ expect(page.locator('.postToolRow button[data-toggle=liked]')).to_be_visible()
+ expect(page.locator('.postBottomNav')).not_to_be_visible()
+ expect(page.locator('.suggestion').first).to_contain_text('Indie creator guide')
+ expect(page.locator('.suggestion').nth(1)).to_contain_text('Quick gaming clip')
+ expect(page.locator('.suggestion a[href="/articles/Article0001"]').first).to_be_visible()
+ expect(page.locator('.suggestion')).to_have_count(5)
+ page.locator('.showRelated').click()
+ expect(page.locator('.suggestion')).to_have_count(10)
+ page.locator('.postMore summary').click()
+ expect(page.locator('#report')).to_be_visible()
+ expect(page.locator('[data-boost="Video000001"]')).to_be_visible()
+ page.locator('.watchBody h1').click()
+ expect(page.locator('.postMore')).not_to_have_attribute('open','')
+ page.screenshot(path='/tmp/aempy-post-desktop.png',full_page=False)
+ page.set_viewport_size({'width':390,'height':844})
+ expect(page.locator('.postBottomNav')).to_be_visible()
+ expect(page.locator('#postComments')).to_be_visible()
+ expect(page.locator('#postRelated')).not_to_be_visible()
+ page.get_by_role('button',name='More posts',exact=True).click()
+ expect(page.locator('#postRelated')).to_be_visible()
+ expect(page.locator('#postComments')).not_to_be_visible()
+ page.get_by_role('button',name='Search',exact=True).click()
+ expect(page.locator('#videoSearch')).to_be_focused()
+ page.locator('#videoSearch').fill('Indie creator')
+ expect(page.locator('.suggestion')).to_have_count(1)
+ page.locator('a[href="/articles/Article0001"]').last.click()
+ expect(page.locator('.watchBody h1')).to_have_text(POSTS[1]['title'])
+ expect(page.locator('.articleText')).to_have_text(POSTS[1]['description'])
+ expect(page.locator('#postComments')).to_be_visible()
+ page.screenshot(path='/tmp/aempy-post-mobile-article.png',full_page=False)
+ page.goto(BASE+'/watch/Short000001',wait_until='domcontentloaded')
+ expect(page.locator('.watchBody h1')).to_have_text(POSTS[2]['title'])
+ expect(page.locator('.media.portrait iframe')).to_be_visible()
+ page.screenshot(path='/tmp/aempy-post-mobile-short.png',full_page=False)
+ for width in (320,390,768,1024):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('.postBottomNav a',has_text='Create').click()
+ expect(page.get_by_role('heading',name='Create a post')).to_be_visible()
+ page.goto(BASE+'/articles/ai-tools-for-indie-game-developers',wait_until='domcontentloaded')
+ expect(page.locator('.editorialPost h1')).to_be_visible()
+ expect(page.locator('.postBottomNav')).to_be_visible()
+ expect(page.locator('.story details')).to_have_attribute('open','')
+ expect(page.locator('#articleComments')).to_contain_text('Great post')
+ assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'editorial overflow'
+ page.get_by_role('button',name='Search',exact=True).click()
+ expect(page.locator('#videoSearch')).to_be_visible()
+ assert not errors,errors
+ browser.close()
+print('Clean post browser tests passed: video, Short, article, editorial, comments, related search, navigation, viewport widths.')

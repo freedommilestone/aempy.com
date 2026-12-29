@@ -176,7 +176,7 @@
   box.innerHTML='<button class="threadToggle" aria-expanded="false">'+icon+'Comments</button>'
   const button=box.firstChild
   button.onclick=event=>{
-   if(event&&!window.memberToken())return window.signInToParticipate(box.dataset.thread)
+   if(event&&!window.memberToken()&&!box.closest('main.watchPage, main.editorialPost'))return window.signInToParticipate(box.dataset.thread)
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))
