@@ -64,7 +64,7 @@ async function test(){
  r=await feed.galleryFeed({kind:'game',id:'world-of-warcraft'});html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);assert.ok(html.includes('/watch/WowVideo001'))
  const map=load('app/sitemap.xml/route.ts')
  r=await map.GET();html=await r.text()
- assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
+ assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
  const robots=load('app/robots.txt/route.ts')
  assert.ok((await (await robots.GET()).text()).includes('Sitemap: '+site+'/sitemap.xml'))
  fail=true

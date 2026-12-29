@@ -1,0 +1,45 @@
+"""Verify Why Aempy is a crawlable footer-linked mobile and desktop page."""
+import os
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+def handler(value):return lambda route:route.fulfill(json=value)
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ for endpoint,value in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None,'owner':False,'studio':False,'entries':[]}}.items():
+  page.route(BASE+'/'+endpoint+'*',handler(value))
+ page.route('https://www.youtube.com/**',lambda route:route.abort())
+ page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
+ page.goto(BASE+'/',wait_until='domcontentloaded')
+ page.locator('footer.siteFooter').get_by_role('link',name='Why Aempy',exact=True).click()
+ expect(page).to_have_url(BASE+'/why-aempy')
+ expect(page.get_by_role('heading',level=1)).to_contain_text('Earn from your first supporter.')
+ expect(page.locator('.whyComparison .whyRow')).to_have_count(7)
+ expect(page.locator('.whyFeatured')).to_contain_text('0 followers')
+ expect(page.locator('.whyRow h3')).to_have_text(['Aempy','YouTube','X','Instagram','Facebook','Snapchat','TikTok'])
+ expect(page.locator('.whyRequirements a[target="_blank"]')).to_have_count(7)
+ expect(page.locator('.whySourceNote')).to_contain_text('December 29, 2026')
+ expect(page.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/why-aempy')
+ expect(page.locator('.moneyNumbers')).to_contain_text('$35')
+ expect(page.locator('.whyHero a.infoPrimary')).to_have_attribute('href','/account?signup=1')
+ page.get_by_text('Are payments available immediately?',exact=True).click()
+ expect(page.get_by_text('Payment availability is limited during rollout.',exact=False)).to_be_visible()
+ page.evaluate('window.scrollTo(0,0)')
+ page.screenshot(path='/tmp/aempy-why-desktop.png')
+ for width in [320,390,768,1024,1440]:
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
+ page.set_viewport_size({'width':390,'height':844})
+ page.screenshot(path='/tmp/aempy-why-mobile.png')
+ expect(page.locator('.postBottomNav')).to_be_visible()
+ page.locator('.whyHero a[href="#compare"]').click()
+ expect(page).to_have_url(BASE+'/why-aempy#compare')
+ expect(page.get_by_role('heading',name='Different paths to your first dollar.')).to_be_in_viewport()
+ nojs=browser.new_page(java_script_enabled=False)
+ nojs.goto(BASE+'/why-aempy')
+ expect(nojs.locator('.whyRow')).to_have_count(7)
+ expect(nojs.locator('footer.siteFooter a[href="/why-aempy"]')).to_be_attached()
+ assert not errors,errors
+ browser.close()
+ print('Why Aempy browser tests passed: footer, comparison, sources, payout disclosures, mobile layouts, signup, no-JS and canonical.')
