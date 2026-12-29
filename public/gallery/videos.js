@@ -71,6 +71,9 @@ function track(frame,id,events={}){
 const picks=window.AEMPY_PICKS||[]
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
 const paths={
+ discover:'M3 9l2-3h14l2 3 1 9-3 2-4-4H9l-4 4-3-2 1-9zM7 10v4M5 12h4m5 0h1m2 0h1',
+ create:'M12 5v14M5 12h14',
+ account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2',
  boost:'M13 2L4 14h7l-1 8 10-13h-8z',
  reposts:'M3 10V7a2 2 0 0 1 2-2h14l-3-3m3 3-3 3M21 14v3a2 2 0 0 1-2 2H5l3-3m-3 3 3 3',
  all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
@@ -139,6 +142,7 @@ function counter(n){
 let social={me:'',following:[],shares:[]}
 const target=new URLSearchParams(location.search).get('player')
 const player=location.pathname==='/'&&/^[a-f0-9]{20}$/.test(target||'')?target:''
+const cleanHome=location.pathname==='/'&&!player
 const handle=id=>'Player '+id.slice(0,7)
 const byVideo=new Map()
 const sharesFor=v=>byVideo.get(v.art?v.id:v.id+'-'+v.created)||[]
@@ -231,7 +235,7 @@ function socialHeading(){
  bar.hidden=!!channel||!!game
  if(player)bar.innerHTML=player===social.me?'Your public reposts':playerFollow(player)
  else if(source==='reposts')bar.innerHTML=social.me?`<a href="/?player=${social.me}">Your public timeline ↗</a>`:'Your reposts'
- else if(source==='all')bar.innerHTML='<button data-interests="true">Tune your feed</button>'
+ else if(source==='all'&&!cleanHome)bar.innerHTML='<button data-interests="true">Tune your feed</button>'
  else bar.innerHTML=''
 }
 
@@ -369,7 +373,7 @@ async function syncSubscriptions(action='read',name,value){
  settings()
  if(!watchId){
   if(source==='following'||action==='read'&&source==='all'&&!channel&&!game&&!document.querySelector('.threadBody'))render()
-  else updatePeople()
+  else if(!cleanHome)updatePeople()
  }
 }
 let queue=Promise.resolve()
@@ -495,9 +499,12 @@ function reactionButton(v,name){
  const count=social.totals?counter(row?.[name]??0):''
  return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" title="${text}" ${social.me||!window.memberToken()?'':'disabled'}>${icon(like?'liked':'saved')}${text}${on?'d':''}${count}</button>`
 }
-function actions(v){
+function actions(v,compact=false){
  const buttons=['liked','videos'].map(name=>reactionButton(v,name)).join('')
- return `${buttons}${repostButton(v)}<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button><button data-link="${v.id}">${icon('link')}Share</button>`
+ const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
+ const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
+ if(compact)return `${buttons}${share}<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${repostButton(v)}${boost}</div></details>`
+ return `${buttons}${repostButton(v)}${boost}${share}`
 }
 function postPath(v){return (v.article?'/articles/':'/watch/')+v.id}
 function articlePreview(v){
@@ -542,30 +549,95 @@ function writeArticle(v){
   }
  }
 }
-if(location.pathname==='/'&&!player){
- const composer=document.querySelector('.composer')
- const row=document.createElement('div')
- row.className='composeRow'
- composer.replaceWith(row)
- row.append(composer)
- const write=document.createElement('button')
- write.className='writeButton'
- write.textContent='✎ Write article'
- write.onclick=()=>writeArticle()
- row.append(write)
+function showCreate(){
+ show('<h2>Create a post</h2><p>Share something worth discovering.</p><div class="createChoices"><button type="button" data-create-type="video"><strong>Share a video or Short</strong><small>Paste a public YouTube link.</small></button><button type="button" data-create-type="article"><strong>Write an article</strong><small>Publish a guide, review or gaming story.</small></button></div>')
+ content.querySelector('[data-create-type=video]').onclick=()=>share()
+ content.querySelector('[data-create-type=article]').onclick=()=>writeArticle()
 }
+function setupCleanHome(){
+ if(!cleanHome)return
+ document.body.classList.add('cleanHome')
+ const header=document.querySelector('header'),nav=header.querySelector('nav')
+ nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/games">Discover Games</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
+ const create=document.createElement('button')
+ create.className='homeCreate'
+ create.type='button'
+ create.innerHTML=icon('create')+'<span>Create</span>'
+ create.onclick=showCreate
+ header.insertBefore(create,header.querySelector('.memberLink'))
+ const search=header.querySelector('.search')
+ search.removeAttribute('onclick')
+ search.setAttribute('aria-expanded','false')
+ const menu=header.querySelector('.menu');menu.setAttribute('aria-expanded','false')
+ menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))}
+ const bar=document.querySelector('.stream .bar')
+ const heading=$('heading'),layouts=$('layouts'),socialBar=$('socialBar')
+ const feed=document.createElement('div')
+ feed.className='homeFeedHeader'
+ bar.replaceWith(feed)
+ const primary=document.createElement('div')
+ primary.className='homePrimary'
+ primary.append($('sections'))
+ const more=document.createElement('label')
+ more.className='homeMore'
+ more.innerHTML='<span class="visuallyHidden">More feeds</span><select id="moreFeeds" aria-label="More feeds"><option value="">More feeds</option></select>'
+ more.firstElementChild?.setAttribute('aria-hidden','true')
+ const scope=document.createElement('span');scope.id='homeScope';scope.hidden=true
+ primary.append(scope)
+ feed.append(primary)
+ const controls=document.createElement('div')
+ controls.className='homeControls'
+ heading.classList.add('visuallyHidden')
+ feed.prepend(heading)
+ controls.append($('categories'))
+ const settings=document.createElement('details')
+ settings.className='feedOptions'
+ settings.innerHTML='<summary>Options</summary><div class="feedOptionsBody"></div>'
+ const options=settings.querySelector('div')
+ const layoutLabel=document.createElement('span');layoutLabel.textContent='Layout'
+ const feedLabel=document.createElement('span');feedLabel.textContent='Feed scope'
+ options.append(feedLabel,more,layoutLabel,layouts)
+ const toggle=document.createElement('button');toggle.type='button';toggle.id='autoplayToggle'
+ toggle.textContent='Autoplay on';toggle.setAttribute('aria-pressed','true')
+ options.append(toggle)
+ const tune=document.createElement('button');tune.type='button';tune.dataset.interests='true';tune.textContent='Personalize feed'
+ options.append(tune)
+ controls.append(settings)
+ feed.append(controls,socialBar)
+ const lookup=document.querySelector('#right .lookup')
+ lookup.classList.add('homeLookup');lookup.hidden=true
+ lookup.querySelector('input').placeholder='Search games, creators or posts'
+ feed.append(lookup)
+ search.onclick=()=>{lookup.hidden=!lookup.hidden;search.setAttribute('aria-expanded',String(!lookup.hidden));if(!lookup.hidden){lookup.scrollIntoView({block:'center'});$('videoSearch').focus()}else{$('videoSearch').value='';render()}}
+ const mobile=document.createElement('nav')
+ mobile.className='homeBottomNav'
+ mobile.setAttribute('aria-label','Main navigation')
+ mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/games">'+icon('discover')+'<span>Discover</span></a><button type="button" data-home-create>'+icon('create')+'<span>Create</span></button><a href="/account">'+icon('account')+'<span>Account</span></a>'
+ mobile.querySelector('button').onclick=showCreate
+ document.body.append(mobile)
+ document.querySelector('.composer').hidden=true
+ more.querySelector('select').onchange=e=>{if(e.target.value){settings.open=false;reset(e.target.value);scrollTo(0,0)}}
+ options.addEventListener('click',e=>{if(e.target.closest('[data-interests]'))settings.open=false})
+}
+setupCleanHome()
 function item(v,paid){
  return `<div class="clip" ${paid?'data-sponsored':''}>${paid?'<div class="sponsorLabel">Sponsored</div>':''}${attribution(v)}
  ${author(v)}
  <a class="title" href="${postPath(v)}">${esc(v.title)}</a>
- ${audience(v,v.article||!channel&&!game)}${v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`}
- <div class="tools">${v.article||channel||game?"":viewCount(v)}${actions(v)}${channel||game?`<a href="${postPath(v)}" aria-label="Post details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
+ ${audience(v,cleanHome?v.article:v.article||!channel&&!game)}${v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`}
+ ${cleanHome?'<div class="postActions">':''}<div class="tools">${v.article||channel||game||cleanHome?"":viewCount(v)}${actions(v,cleanHome)}${channel||game?`<a href="${postPath(v)}" aria-label="Post details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div>${cleanHome?'</div>':''}</div>`
 }
 function setupFeedPlayback(){
  if(location.pathname!=='/'||player)return ()=>{}
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const positions=new Map()
  let current,pending,timer,animation
+ let autoplay=true
+ try{autoplay=localStorage.getItem(storageKey('home-autoplay'))!=='off'}catch{}
+ const autoplayButton=$('autoplayToggle')
+ function syncAutoplay(){if(autoplayButton){autoplayButton.textContent=autoplay?'Autoplay on':'Autoplay off';autoplayButton.setAttribute('aria-pressed',String(autoplay))}}
+ if(autoplayButton)autoplayButton.onclick=()=>{autoplay=!autoplay;try{localStorage.setItem(storageKey('home-autoplay'),autoplay?'on':'off')}catch{};syncAutoplay();if(autoplay)schedule();else stop()}
+ syncAutoplay()
  function stop(){
   clearTimeout(timer)
   pending=null
@@ -619,7 +691,7 @@ function setupFeedPlayback(){
  function update(){
   animation=0
   if(document.fullscreenElement)return
-  if(document.hidden||motion.matches||navigator.connection?.saveData||document.querySelector('dialog[open]'))return stop()
+  if(!autoplay||document.hidden||motion.matches||navigator.connection?.saveData||document.querySelector('dialog[open]'))return stop()
   let best=null,distance=Infinity
   for(const slot of $('videos').querySelectorAll('.clip .media')){
    const r=slot.getBoundingClientRect()
@@ -657,11 +729,22 @@ function render(){
  if(channel)profile(items)
  socialHeading()
  $('heading').textContent=player?handle(player)+' · Reposts':game?(source==='all'?'All posts':labels[source]):channel?'Posts':labels[source]
- $('sections').innerHTML=Object.entries(labels).map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&!player&&k===source)+'">'+icon(k)+label+'</button>').join('')
- updatePeople()
+ $('sections').innerHTML=Object.entries(labels).filter(([k])=>!cleanHome||k==='all'||k==='following').map(([k,label])=>'<button data-section="'+k+'" aria-pressed="'+(!channel&&!player&&k===source)+'">'+(cleanHome?'':icon(k))+label+'</button>').join('')
+ if(cleanHome){
+  const more=$('moreFeeds')
+  more.replaceChildren(new Option('More feeds',''),...Object.entries(labels).filter(([k])=>k!=='all'&&k!=='following').map(([k,label])=>new Option(label,k)))
+  more.value=source==='all'||source==='following'?'':source
+  const scope=$('homeScope');scope.hidden=!more.value;scope.textContent=more.value?labels[source]:''
+ }else updatePeople()
  $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
- $('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&(selected==='All'||selected===v.category)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
+ if(cleanHome){
+  const select=document.createElement('select');select.setAttribute('aria-label','Content filter')
+  select.replaceChildren(...['All','Videos','Shorts','Articles',...topics].map(t=>new Option(t==='All'?'All content':t,t)))
+  select.value=selected;select.onchange=()=>{selected=select.value;render();$('categories').querySelector('select')?.focus({preventScroll:true})}
+  $('categories').replaceChildren(select)
+ }else $('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
+ const matchesType=v=>selected==='All'||selected===v.category||cleanHome&&(selected==='Shorts'&&v.short||selected==='Videos'&&!v.short&&!v.article)
+ const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
   filtered.sort((a,b)=>when(b)-when(a))
@@ -883,9 +966,11 @@ function watch(v){
 panel.addEventListener('close',()=>content.replaceChildren())
 $('videoSearch').oninput=render
 document.addEventListener('click',async e=>{
+ if(cleanHome){document.querySelectorAll('.postMore[open], .feedOptions[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
+ if(cleanHome&&btn.closest('.postMore'))btn.closest('.postMore').open=false
  if((d.repost||d.toggle==='liked'||d.toggle==='videos')&&!window.memberToken())return window.signInToParticipate()
  if(btn.classList.contains('share')){share()}
  if(d.boost){sponsorPost(find(d.boost));return}
@@ -905,7 +990,7 @@ document.addEventListener('click',async e=>{
   return
  }
  if(d.section&&(channel||player)){location.href='/?feed='+d.section;return}
- if(d.section){reset(d.section);window.scrollTo(0,0)}
+ if(d.section){reset(d.section);window.scrollTo(0,0);if(cleanHome)[...$('sections').querySelectorAll('[data-section]')].find(button=>button.dataset.section===d.section)?.focus({preventScroll:true})}
  if(d.layout){layout=d.layout;render()}
  if(d.type){selected=d.type;render()}
  if(d.link){
@@ -953,7 +1038,15 @@ async function init(){
  await Promise.all([sync,boostReady])
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
- else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{const v=find(btn.dataset.id);if(v){btn.nextElementSibling.outerHTML=reactionButton(v,"videos")+repostButton(v);btn.outerHTML=reactionButton(v,"liked")}})
+ else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{
+  const v=find(btn.dataset.id);if(!v)return
+  const tools=btn.closest('.tools')
+  const saved=tools.querySelector('[data-toggle=videos]')
+  if(saved)saved.outerHTML=reactionButton(v,"videos")
+  const repost=tools.querySelector('[data-repost]')
+  if(repost)repost.outerHTML=repostButton(v)
+  btn.outerHTML=reactionButton(v,"liked")
+ })
  if(location.pathname==='/'&&new URLSearchParams(location.search).get('share')==='video'&&window.memberToken()){
   history.replaceState({},'','/')
   share()

@@ -301,3 +301,125 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 #writeForm textarea{width:100%;box-sizing:border-box;font:500 16px/1.5 M;color:white;background:#101519;border:1px solid #414953;border-radius:10px;padding:12px;resize:vertical}
 #writeForm [role=alert]:empty{display:none}
 @media(max-width:600px){.composeRow{margin:0 14px}.writeButton{font-size:13px;padding:0 9px}.composeRow .composer svg{display:none}}
+
+/* Home is deliberately a single reading/watching column. Channel, game and
+   watch pages retain their own existing navigation and layout. */
+.cleanHome{font:550 15px M,Arial,sans-serif;background:#0c1014}
+.cleanHome .visuallyHidden{position:absolute!important;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0;padding:0}
+.cleanHome header{height:62px;gap:18px;padding:0 max(18px,calc((100% - 1080px)/2));background:#0c1014f7;border-color:#252e36;backdrop-filter:blur(12px);z-index:8}
+.cleanHome header .brand{font-size:30px;line-height:1;font-weight:900;border:0;margin:0;padding:0;flex:none}
+.cleanHome header nav{display:flex;gap:19px;align-items:center;font-size:14px;flex:none}
+.cleanHome header nav .secondaryNav{display:none}
+.cleanHome header nav.open{display:grid;position:absolute;right:max(18px,calc((100% - 1080px)/2));top:calc(100% - 1px);background:#151d23;border:1px solid #333f47;border-radius:12px;padding:16px;gap:14px;z-index:12;font-size:14px;min-width:180px;box-shadow:0 10px 35px #0007}
+.cleanHome header nav.open .secondaryNav{display:block}
+.cleanHome header .search{margin:0 0 0 auto;width:39px;height:39px;border:1px solid transparent;border-radius:50%;display:grid;place-items:center;flex:none}
+.cleanHome header .search:hover,.cleanHome header .search[aria-expanded=true]{background:#202a2e;border-color:#3b4a50;color:var(--lime)}
+.cleanHome header .search svg{width:22px;height:22px}
+.cleanHome header .homeCreate{display:flex;align-items:center;gap:5px;background:var(--lime);color:#10170a;font-size:14px;font-weight:800;padding:9px 12px;border-radius:9px;white-space:nowrap;flex:none}
+.cleanHome header .homeCreate span{color:inherit}
+.cleanHome header .homeCreate svg{width:18px;height:18px}
+.cleanHome header .memberLink{font-size:14px}
+.cleanHome header .menu{display:grid;place-items:center;width:34px;height:39px;font-size:20px;flex:none}
+.cleanHome main{display:block;width:min(100%,760px);max-width:none;margin:0 auto;padding:0 18px 52px;height:auto;overflow:visible}
+.cleanHome #rail,.cleanHome #right,.cleanHome .composer,.cleanHome .composeRow{display:none!important}
+.cleanHome .stream{border:none;min-width:0}
+.cleanHome .homeFeedHeader{position:relative;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:17px 0 13px;border-bottom:1px solid #273139;margin-bottom:16px}
+.cleanHome .homePrimary{display:flex;align-items:center;gap:8px;min-width:0}
+.cleanHome #sections{display:flex;align-items:center;gap:5px;padding:0;overflow:visible}
+.cleanHome #sections button{display:block;width:auto;margin:0;padding:11px 13px;font-size:16px;font-weight:740;color:#98a6b2;border-radius:8px;white-space:nowrap}
+.cleanHome #sections [aria-pressed=true]{background:#222d22;color:var(--lime)}
+.cleanHome #homeScope{font-weight:650;color:var(--lime);font-size:12px;padding:5px 8px;border:1px solid #475a36;border-radius:8px}
+.cleanHome #homeScope[hidden]{display:none}
+.cleanHome .homeControls{display:flex;align-items:center;gap:9px}
+.cleanHome #categories{padding:0;border:0;display:block}
+.cleanHome .homeControls select,.cleanHome .homeMore select{font:600 13px M;color:#ccd6df;width:auto;max-width:138px;min-width:0;background:#171f25;border:1px solid #34424b;border-radius:8px;padding:9px 7px;height:39px;cursor:pointer}
+.cleanHome .feedOptions{position:relative;font-size:13px}
+.cleanHome .feedOptions summary{list-style:none;cursor:pointer;border:1px solid #34424b;height:39px;display:flex;align-items:center;border-radius:8px;background:#171f25;padding:0 10px;color:#ccd6df;font-weight:640}
+.cleanHome .feedOptions summary::-webkit-details-marker,.cleanHome .postMore summary::-webkit-details-marker{display:none}
+.cleanHome .feedOptions[open] summary{color:var(--lime);border-color:#71874e}
+.cleanHome .feedOptionsBody{position:absolute;top:calc(100% + 7px);right:0;z-index:6;display:grid;gap:10px;min-width:190px;padding:14px;background:#151e24;border:1px solid #35454c;border-radius:12px;box-shadow:0 8px 30px #0008}
+.cleanHome .feedOptionsBody>span{font:600 12px M;color:#aebbc7}
+.cleanHome .feedOptionsBody select{width:100%;max-width:none}
+.cleanHome #layouts{justify-content:space-around}
+.cleanHome .feedOptionsBody>button{display:block;padding:9px 8px;text-align:left;font-size:13px;font-weight:640;border-radius:7px;color:#c6d2dc;background:#20292e}
+.cleanHome #autoplayToggle[aria-pressed=true]{color:var(--lime)}
+.cleanHome .homeLookup{width:100%;padding:0!important}
+.cleanHome .homeLookup[hidden]{display:none!important}
+.cleanHome .homeLookup input{width:100%;height:43px;border-radius:10px}
+.cleanHome #socialBar:not(:empty){flex-basis:100%;padding:2px 8px}
+.cleanHome #status:not(:empty){text-align:left;padding:8px 0;color:#a5b2bf;font-size:13px}
+.cleanHome #videos.list{display:grid;gap:16px}
+.cleanHome #videos.grid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cleanHome .clip{border:1px solid #29343d;background:#131a20;padding:17px 18px 0;border-radius:16px;min-width:0}
+.cleanHome .grid .clip{padding:12px 12px 0}
+.cleanHome .clip .author{gap:10px;align-items:center}
+.cleanHome .clip .author strong{font-size:15px}
+.cleanHome .clip .author .avatar{height:39px;width:39px}
+.cleanHome .clip .author small{font-size:12px}
+.cleanHome .clip .follow{border-color:#495544;padding:6px 11px;white-space:nowrap;font-size:12px}
+.cleanHome .clip .via{margin-bottom:7px;font-size:12px}
+.cleanHome .clip .title{display:block;color:#f0f4f8;font-weight:750;font-size:18px;margin:12px 0 4px;line-height:1.3}
+.cleanHome .clip .audience{margin:4px 0 12px;font-size:12px}
+.cleanHome .clip .media,.cleanHome .clip .thumb,.cleanHome .clip .media iframe{border-radius:11px}
+.cleanHome .clip .thumb em{background:#0a1116b7;right:auto;left:10px;bottom:10px;font-size:11px;padding:4px 8px}
+.cleanHome .clip .storyCard{padding:18px;background:linear-gradient(145deg,#192724,#182026);border-radius:11px}
+.cleanHome .clip .storyCard span{font-size:14px;line-height:1.55}
+.cleanHome .clip .sponsorLabel{font-size:11px;margin:0 0 9px;color:#d5ff64}
+.cleanHome .postActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px;margin-top:6px}
+.cleanHome .postActions .tools{display:flex;flex:1;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;container-type:normal;min-width:0}
+.cleanHome .postActions .tools>button,.cleanHome .postActions .threadToggle{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#aebcc7;font:650 12px M;letter-spacing:0;padding:12px 0}
+.cleanHome .postActions .tools button[aria-pressed=true],.cleanHome .postActions .threadToggle[aria-expanded=true],.cleanHome .postActions button:hover{color:var(--lime)}
+.cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:18px;height:18px}
+.cleanHome .postActions .tools .actionCount{font-size:11px;margin-left:1px;color:inherit}
+.cleanHome .postActions .discussion{display:contents;border:0}
+.cleanHome .postActions .threadBody{flex:0 0 100%;padding-top:12px;border-top:1px solid #2e3840}
+.cleanHome .postMore{position:relative;flex:none}
+.cleanHome .postMore summary{display:flex;align-items:center;list-style:none;gap:4px;padding:12px 0;font:650 12px M;color:#aebcc7;cursor:pointer}
+.cleanHome .postMore summary span{color:inherit;font:700 13px M;letter-spacing:1px}
+.cleanHome .postMore summary small{display:inline;color:inherit;font-size:12px}
+.cleanHome .postMore[open] summary{color:var(--lime)}
+.cleanHome .postMoreMenu{position:absolute;right:0;top:calc(100% - 3px);z-index:7;display:grid;min-width:130px;padding:8px;background:#1d272e;border:1px solid #44515b;border-radius:10px;box-shadow:0 8px 25px #0008}
+.cleanHome .postMoreMenu button{display:flex;align-items:center;gap:7px;padding:10px 7px;font:650 13px M!important;text-align:left;width:100%;border-radius:6px}
+.cleanHome .postMoreMenu button:hover{background:#29363b;color:var(--lime)}
+.cleanHome .homeBottomNav{display:none}
+.cleanHome .createChoices{display:grid;gap:8px}
+.cleanHome .createChoices button{display:grid;gap:5px;border:1px solid #35434b;padding:14px;border-radius:10px;background:#121a20}
+.cleanHome .createChoices button:hover{border-color:var(--lime)}
+.cleanHome .createChoices small{font-size:13px}
+@media(min-width:761px){.cleanHome header nav,.cleanHome header .memberLink{font-size:14px}}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ .cleanHome header{height:60px;padding:0 14px;gap:10px}
+ .cleanHome header .brand{font-size:29px}
+ .cleanHome header nav{display:none}
+ .cleanHome header nav.open{display:grid;right:12px;min-width:180px}
+ .cleanHome header .homeCreate,.cleanHome header .memberLink{display:none}
+ .cleanHome header .search{width:37px;height:37px}
+ .cleanHome main{width:min(100%,760px);padding:0 12px calc(91px + env(safe-area-inset-bottom));margin:auto;max-width:none}
+ .cleanHome .homeFeedHeader{padding:12px 0 11px;margin-bottom:12px;gap:8px}
+ .cleanHome #sections button{font-size:15px;padding:10px 9px}
+ .cleanHome .homeControls{gap:6px}
+ .cleanHome .homeControls select,.cleanHome .feedOptions summary{font-size:12px;height:36px;padding:7px 5px}
+ .cleanHome #videos.list{gap:12px}
+ .cleanHome .clip{padding:13px 12px 0;border-radius:13px}
+ .cleanHome .clip .title{font-size:16px;margin-top:9px}
+ .cleanHome .clip .author strong{font-size:13px}.cleanHome .clip .author small{font-size:11px}
+ .cleanHome .clip .author .avatar{height:34px;width:34px}
+ .cleanHome .clip .storyCard{padding:14px}
+ .cleanHome .postActions{gap:0 8px}
+ .cleanHome .postActions .tools{gap:7px}
+ .cleanHome .postActions .tools>button,.cleanHome .postActions .threadToggle,.cleanHome .postMore summary,.cleanHome .postMore summary small{font-size:11px;gap:4px}
+ .cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:17px;height:17px}
+ .cleanHome .postActions .tools .actionCount{font-size:10px}
+ .cleanHome .homeBottomNav{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:8;gap:0;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom));height:auto}
+ .cleanHome .homeBottomNav a,.cleanHome .homeBottomNav button{font:650 11px M;display:grid;justify-items:center;align-content:center;gap:4px;color:#b4c0ca;min-height:44px;letter-spacing:0;white-space:nowrap}
+ .cleanHome .homeBottomNav a[aria-current=page],.cleanHome .homeBottomNav button:hover{color:var(--lime)}
+ .cleanHome .homeBottomNav a span,.cleanHome .homeBottomNav button span{color:inherit}
+ .cleanHome .homeBottomNav svg{width:21px;height:21px}
+ .cleanHome .homeBottomNav button svg{width:27px;height:27px;padding:4px;background:var(--lime);color:#12190a;border-radius:8px}
+ .cleanHome #videos.grid{gap:8px}
+ .cleanHome .grid .clip{padding:9px 8px 0}
+ .cleanHome .grid .clip .title{font-size:13px}
+ .cleanHome .grid .postActions{flex-wrap:wrap}
+ .cleanHome .grid .postActions .tools{flex-wrap:wrap;gap:5px}
+}
+@media(max-width:390px){.cleanHome .homeFeedHeader{justify-content:space-between}.cleanHome #sections button{font-size:14px;padding:9px 7px}.cleanHome .homeControls select{max-width:100px}.cleanHome .clip .postActions .tools>button,.cleanHome .postMore summary,.cleanHome .postMore summary small,.cleanHome .postActions .threadToggle{font-size:10px}.cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:16px;height:16px}.cleanHome .postActions .tools{gap:6px}.cleanHome .postActions{gap:7px}}
