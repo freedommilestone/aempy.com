@@ -1,6 +1,7 @@
 import {get,put} from '@vercel/blob'
 import {createHash} from 'node:crypto'
-import {normalizeGame,isConsoleGame,isMobileGame,type DiscoverGame} from './discover-catalog'
+import {normalizeGame,isConsoleGame,isMobileGame,isGameBoyGame,type DiscoverGame} from './discover-catalog'
+import {mediaTitles} from './media-directory'
 import type {PublicPost} from './gallery-posts'
 export const interestTopics=[
  {id:'mmorpg',label:'MMORPGs',icon:'⚔',genres:['MMORPG','Massively Multiplayer']},
@@ -12,9 +13,13 @@ export const interestTopics=[
  {id:'indie',label:'Indie games',icon:'✦',genres:['Indie']},
  {id:'mobile',label:'Mobile games',icon:'▯',platform:'mobile'},
  {id:'console',label:'Console games',icon:'▱',platform:'console'},
+ {id:'gameboy',label:'Retro & Game Boy',icon:'▣',platform:'gameboy'},
+ {id:'tcg',label:'Trading card games',icon:'♠',genres:['Trading Card Game']},
  {id:'pc',label:'PC games',icon:'▣',platform:'pc'},
  {id:'guides',label:'Guides & reviews',icon:'▤',categories:['Guides','Reviews','Articles']},
  {id:'highlights',label:'Gaming clips',icon:'▶',categories:['Highlights','Speedruns','Gameplay']},
+ {id:'anime',label:'Anime',icon:'✧',media:'anime'},
+ {id:'movies',label:'Movies',icon:'▣',media:'movies'},
  {id:'ai-anime',label:'AI anime',icon:'✧',ai:['anime']},
  {id:'ai-shows',label:'AI shows & series',icon:'▣',ai:['show'],series:true},
  {id:'ai-films',label:'AI short films',icon:'▦',ai:['film']},
@@ -49,10 +54,12 @@ export function preferenceSignals(value:Preferences,games:DiscoverGame[]){
  const genres=new Set(descriptors.flatMap(t=>'genres' in t?t.genres.map(normalizeGame):[]))
  const exact=[...new Set(games.filter(g=>selected.has(String(g.id))).flatMap(g=>g.aliases))]
  const platforms=new Set(descriptors.flatMap(t=>'platform' in t?[t.platform]:[]))
- const related=[...new Set(games.filter(g=>g.genres.some(x=>genres.has(normalizeGame(x)))||genres.has(normalizeGame(g.genre))||platforms.has('mobile')&&isMobileGame(g)||platforms.has('console')&&isConsoleGame(g)||platforms.has('pc')&&(g.steam||g.platforms?.some(p=>/^(Windows|macOS|Linux|PC)/i.test(p)))).flatMap(g=>g.aliases))]
+ const related=[...new Set(games.filter(g=>g.genres.some(x=>genres.has(normalizeGame(x)))||genres.has(normalizeGame(g.genre))||platforms.has('mobile')&&isMobileGame(g)||platforms.has('console')&&isConsoleGame(g)||platforms.has('gameboy')&&isGameBoyGame(g)||platforms.has('pc')&&(g.steam||g.platforms?.some(p=>/^(Windows|macOS|Linux|PC)/i.test(p)))).flatMap(g=>g.aliases))]
  const categories=[...new Set(descriptors.flatMap(t=>'categories' in t?[...t.categories]:[]))]
  const ai=[...new Set(descriptors.flatMap(t=>'ai' in t?[...t.ai]:[]))]
- return {exact,related,categories,ai,series:descriptors.some(t=>'series' in t&&t.series)}
+ const mediaKinds=new Set(descriptors.flatMap(t=>'media' in t?[t.media]:[]))
+ const media=mediaTitles.filter(t=>mediaKinds.has('anime')&&t.anime||mediaKinds.has('movies')&&t.format==='movie').map(t=>t.id)
+ return {exact,related,categories,ai,media,series:descriptors.some(t=>'series' in t&&t.series)}
 }
 export function creatorSuggestions(posts:PublicPost[]){
  const creators=new Map<string,{channel:string;label:string;avatar?:string;posts:number;latest:number;sample:string;game:string;aiTypes:string[]}>()

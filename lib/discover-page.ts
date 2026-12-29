@@ -1,4 +1,4 @@
-import {twitchSnapshot,isMobileGame,isConsoleGame,isBlockchainGame,consoleFamily} from "./discover-catalog"
+import {twitchSnapshot,isMobileGame,isConsoleGame,isBlockchainGame,isGameBoyGame,isTCG,isTabletopGame,consoleFamily} from "./discover-catalog"
 import {discoverMetrics,steamSnapshot,type DirectoryEntry} from "./discover-metrics"
 import {seoHtml,canonical,publicPages,htmlEscape as e,jsonScript} from "./gallery-seo"
 import {readDirectory} from "./game-directory"
@@ -7,11 +7,13 @@ import {withGalleryFooter} from "./gallery-footer"
 import {readFile} from "node:fs/promises"
 import path from "node:path"
 
-type Category='all'|'mobile'|'console'|'crypto'
+type Category='all'|'mobile'|'console'|'crypto'|'gameboy'|'tcg'
 const categoryInfo={
  all:{title:'Discover games',subtitle:'Find a game, see its activity and explore creator content.',listTitle:'All games',listInfo:'Browse across platforms and genres.'},
  mobile:{title:'Mobile games',subtitle:'Discover games for iOS and Android, official store links and gameplay.',listTitle:'Mobile games',listInfo:'Official mobile sources; US store links where verified.'},
  console:{title:'Console games',subtitle:'Find games for PlayStation, Xbox, Nintendo Switch and Switch 2.',listTitle:'Console games',listInfo:'Check official sources for compatible consoles and editions.'},
+ gameboy:{title:'Game Boy games',subtitle:'Explore Game Boy, Game Boy Color and Game Boy Advance classics.',listTitle:'Game Boy games',listInfo:'Original handheld editions and official references; availability varies.'},
+ tcg:{title:'Trading card games',subtitle:'Discover physical and digital card games, deck guides, openings and creator content.',listTitle:'Trading card games',listInfo:'Tabletop and digital games; physical card prices and availability vary.'},
  crypto:{title:'Crypto games',subtitle:'Browse blockchain and Web3 games, gameplay and creators.',listTitle:'Crypto games',listInfo:'Informational game listings, not investment recommendations. Aempy payments stay in USD.'}
 }
 const compact=(n:number)=>new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n)
@@ -34,7 +36,7 @@ export async function renderDiscover(category:Category='all'){
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")
  const [home,page,directory,publicCatalog]=await Promise.all([read("index.html"),read("games.html"),readDirectory(),readPublicCatalog()])
  const all=directory.games
- const listing=category==='mobile'?all.filter(isMobileGame):category==='console'?all.filter(isConsoleGame):category==='crypto'?all.filter(isBlockchainGame):all
+ const listing=category==='mobile'?all.filter(isMobileGame):category==='console'?all.filter(isConsoleGame):category==='crypto'?all.filter(isBlockchainGame):category==='gameboy'?all.filter(isGameBoyGame):category==='tcg'?all.filter(isTCG).sort((a,b)=>Number(isTabletopGame(b))-Number(isTabletopGame(a))):all
  const entries=discoverMetrics(listing,publicCatalog.posts,publicCatalog.available)
  const pagePath=category==='all'?'/games':'/games/'+category
  const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverQuery').focus()").replace(">Discover Games<",' aria-current="page">Discover Games<')

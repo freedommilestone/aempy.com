@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/gallery/discover.css">
 <!--header-->
 <main class="discoverMain">
-<nav class="discoverWorlds" aria-label="Discover content"><a href="/games" aria-current="page">Games</a><a href="/entertainment">AI Entertainment</a></nav>
+<nav class="discoverWorlds" aria-label="Discover content"><a href="/games" aria-current="page">Games</a><a href="/entertainment">Entertainment</a></nav>
 <div class="discoverHeading"><div><div class="discoverEyebrow">GAME DIRECTORY</div><h1><!--discover-heading--></h1><p><!--discover-subtitle--></p></div><div class="discoverHeadingActions"><a class="discoverSubmit" href="/games/submit">＋ Submit a game</a><button class="discoverWatchlist" type="button" data-discover-mode="saved" aria-label="Watchlist" aria-pressed="false">☆ Watchlist <span id="watchlistCount"></span></button></div></div>
 <div class="discoverSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="discoverQuery" type="search" placeholder="Search games, genres or studios" aria-label="Search all games" autocomplete="off"><button id="clearDiscoverSearch" type="button" aria-label="Clear search" hidden>×</button></div>
 <nav class="discoverTabs platformTabs" aria-label="Game platforms">
@@ -19,11 +19,15 @@
 <button type="button" data-discover-mode="pc" aria-label="PC games" aria-pressed="false">PC</button>
 <a data-discover-mode="console" href="/games/console" aria-label="Console games">Console</a>
 <a data-discover-mode="mobile" href="/games/mobile" aria-label="Mobile games">Mobile</a>
+<a data-discover-mode="gameboy" href="/games/gameboy" aria-label="Game Boy games">Game Boy</a>
+<a data-discover-mode="tcg" href="/games/tcg" aria-label="Trading card games">TCG</a>
 <a data-discover-mode="crypto" href="/games/crypto" aria-label="Crypto games">Crypto</a>
 </nav>
 <div id="discoverInsights" class="discoverInsights"><!--discover-insights--></div>
 <div id="mobilePlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Mobile platforms" hidden><button type="button" data-mobile-platform="all" aria-pressed="true">All mobile</button><button type="button" data-mobile-platform="ios" aria-pressed="false">iOS</button><button type="button" data-mobile-platform="android" aria-pressed="false">Android</button></div>
 <div id="consolePlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Console platforms" hidden><button type="button" data-console-platform="all" aria-pressed="true">All consoles</button><button type="button" data-console-platform="playstation" aria-pressed="false">PlayStation</button><button type="button" data-console-platform="xbox" aria-pressed="false">Xbox</button><button type="button" data-console-platform="switch" aria-pressed="false">Switch</button><button type="button" data-console-platform="switch2" aria-pressed="false">Switch 2</button></div>
+<div id="gameBoyPlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Game Boy systems" hidden><button type="button" data-gameboy-platform="all" aria-pressed="true">All handhelds</button><button type="button" data-gameboy-platform="gb" aria-pressed="false">Game Boy</button><button type="button" data-gameboy-platform="gbc" aria-pressed="false">Color</button><button type="button" data-gameboy-platform="gba" aria-pressed="false">Advance</button></div>
+<div id="tcgFormatFilters" class="mobilePlatformFilters" role="group" aria-label="Card game formats" hidden><button type="button" data-tcg-format="all" aria-pressed="true">All card games</button><button type="button" data-tcg-format="tabletop" aria-pressed="false">Physical cards</button><button type="button" data-tcg-format="digital" aria-pressed="false">Digital games</button></div>
 <div id="gameSponsors" role="region" aria-label="Sponsored games"></div>
 <div class="discoverListHeading"><div><h2 id="discoverTitle"><!--discover-list-title--></h2><p id="discoverInfo"><!--discover-list-info--></p></div><div class="discoverListRight"><button type="button" id="toggleDiscoverFilters" aria-controls="discoverFilters" aria-expanded="false" hidden>Filters</button><button type="button" id="openCharts">Steam charts ↗</button><div id="discoverCount" aria-live="polite"><!--discover-count--></div><div class="discoverView" role="group" aria-label="Directory layout"><button type="button" data-discover-view="list" aria-label="List view" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h3m4 0h9M4 18h3m4 0h9"/></svg></button><button type="button" data-discover-view="grid" aria-label="Grid view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div></div></div>
 <div class="discoverFilters" id="discoverFilters" hidden>

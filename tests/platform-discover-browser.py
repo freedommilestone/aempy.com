@@ -9,11 +9,11 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda route:route.abort())
  for endpoint,val in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(val))
  page.goto(BASE+'/games',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('274 games')
+ expect(page.locator('#discoverCount')).to_have_text('344 games')
  page.get_by_role('link',name='Console games',exact=True).click()
  expect(page).to_have_url(BASE+'/games/console')
  expect(page.locator('h1')).to_have_text('Console games.')
- expect(page.locator('#discoverCount')).to_have_text('56 games')
+ expect(page.locator('#discoverCount')).to_have_text('57 games')
  expect(page.locator('#consolePlatformFilters')).to_be_visible()
  expect(page.locator('script[src="/gallery/games.js"]')).to_have_count(0)
  expect(page.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/games/console')
@@ -52,7 +52,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  nojs=browser.new_page(java_script_enabled=False)
  nojs.route('https://**/*',lambda route:route.abort())
- for path,count in [('/games/console',56),('/games/crypto',14)]:
+ for path,count in [('/games/console',57),('/games/crypto',14)]:
   nojs.goto(BASE+path,wait_until='domcontentloaded')
   expect(nojs.locator('#discoverCards .discoverTile')).to_have_count(count)
   schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
@@ -62,11 +62,11 @@ with sync_playwright() as p:
  for path in ['/games/console','/games/crypto','/game/astro-bot','/game/axie-infinity-origins']:
   assert 'https://www.aempy.com'+path+'</loc>' in sitemap
  cat=nojs.request.get(BASE+'/games/directory.json').json()
- assert cat['count']==274 and len(set(g['id'] for g in cat['games']))==274
+ assert cat['count']==344 and len(set(g['id'] for g in cat['games']))==344
  assert len([g for g in cat['games'] if g['blockchain']])==14
  assert next(g for g in cat['games'] if g['id']=='413150')['platformSources'][0].endswith('stardew-valley-switch/')
  assert next(g for g in cat['games'] if g['id']=='halo-infinite')['priceNote']=='Free multiplayer; campaign sold separately'
  llms=nojs.request.get(BASE+'/llms.txt').text()
  assert '/games/console' in llms and '/games/crypto' in llms
  browser.close()
- print('Console and crypto tests passed: 56 console titles, four console filters, 14 blockchain titles, canonical cross-platform pages, public JSON/sitemap, no-JS and responsive layout.')
+ print('Console and crypto tests passed: 57 console titles, four console filters, 14 blockchain titles, canonical cross-platform pages, public JSON/sitemap, no-JS and responsive layout.')

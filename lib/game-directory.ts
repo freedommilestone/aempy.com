@@ -1,9 +1,9 @@
 import {get,put} from '@vercel/blob'
 import {createHash,randomUUID} from 'node:crypto'
-import {discoverGames,normalizeGame,type DiscoverGame} from './discover-catalog'
+import {discoverGames,normalizeGame,type DiscoverGame,isGameBoyGame,isTCG,isTabletopGame} from './discover-catalog'
 
-export const genres=['Action','Adventure','RPG','MMORPG','Strategy','Simulation','Indie','Shooter','Survival','Sports','Racing','Puzzle','Platformer','Horror','Fighting','Sandbox','Other']
-export const platforms=['Windows','macOS','Linux','PlayStation','Xbox','Nintendo Switch','Nintendo Switch 2','Mobile','iOS','Android','Web browser','Other']
+export const genres=['Action','Adventure','RPG','MMORPG','Strategy','Simulation','Indie','Shooter','Survival','Sports','Racing','Puzzle','Platformer','Horror','Fighting','Sandbox','Trading Card Game','Other']
+export const platforms=['Windows','macOS','Linux','PlayStation','Xbox','Nintendo Switch','Nintendo Switch 2','Game Boy','Game Boy Color','Game Boy Advance','Tabletop','Mobile','iOS','Android','Web browser','Other']
 export const releaseStatuses=['Released','Early access','Upcoming','Unknown']
 const path='community/game-submissions.json'
 const reference=/^[a-f0-9-]{36}$/
@@ -89,7 +89,7 @@ export function gameSummary(g:DiscoverGame){
 }
 export function publicGame(g:DiscoverGame){
  const official=g.official===g.twitch?null:g.official
- return {id:String(g.id),name:g.name,genre:g.genre,genres:g.genres,developer:g.dev||null,platforms:g.platforms||[],officialUrl:official,description:gameSummary(g),freeToPlay:g.free,priceNote:g.priceNote||null,mobileStores:g.mobileStores||null,mobilePublisher:g.mobilePublisher||null,mobileSourceDate:g.mobileSourceDate||null,mobilePriceNote:g.mobilePriceNote||null,blockchain:g.blockchain===true,platformSources:g.platformSources||[],platformSourceDate:g.platformSourceDate||null,sources:g.sourceUrls||(official?[official]:[]),releaseStatus:g.releaseStatus||null,releaseDate:g.releaseDate||null,source:g.community?'Reviewed community submission':g.mobileListing?'Verified US mobile storefronts':g.tracked&&g.mobileStores?'Steam snapshot and verified mobile storefronts':g.verifiedFacts?'Official game sources':g.tracked?'Steam catalog snapshot':'Curated listing',sourceDate:g.sourceDate||null}
+ return {id:String(g.id),name:g.name,genre:g.genre,genres:g.genres,developer:g.dev||null,platforms:g.platforms||[],officialUrl:official,description:gameSummary(g),freeToPlay:g.free,priceNote:g.priceNote||null,mobileStores:g.mobileStores||null,mobilePublisher:g.mobilePublisher||null,mobileSourceDate:g.mobileSourceDate||null,mobilePriceNote:g.mobilePriceNote||null,blockchain:g.blockchain===true,gameBoy:isGameBoyGame(g),tradingCardGame:isTCG(g),tabletop:isTabletopGame(g),platformSources:g.platformSources||[],platformSourceDate:g.platformSourceDate||null,sources:g.sourceUrls||(official?[official]:[]),releaseStatus:g.releaseStatus||null,releaseDate:g.releaseDate||null,source:g.community?'Reviewed community submission':g.mobileListing?'Verified US mobile storefronts':g.tracked&&g.mobileStores?'Steam snapshot and verified mobile storefronts':g.verifiedFacts?'Official game sources':g.tracked?'Steam catalog snapshot':'Curated listing',sourceDate:g.sourceDate||null}
 }
 
 export async function myGameSubmissions(userId:string){

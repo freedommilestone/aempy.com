@@ -10,11 +10,12 @@ import {hasStudioSession} from '../../lib/studio-auth';
 import {picks} from '../../lib/paid-comments';
 import {hiddenPost,readVisibility,ageSuitable} from '../../lib/post-moderation';
 import curated from '../../lib/curated-posts.json';
+import {mediaById} from '../../lib/media-directory';
 import {AI_TOPIC,aiKinds,parseAIInput,publicAI,seriesKey,seriesSlug,type AIPost} from '../../lib/entertainment';
 export const dynamic='force-dynamic';
 const path='community/videos.json';
 const types=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers'];
-type Clip={article?:boolean;short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[];ai?:AIPost;rightsConfirmed?:boolean};
+type Clip={article?:boolean;short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[];ai?:AIPost;mediaTitleId?:string;rightsConfirmed?:boolean};
 async function read(){
  const result=await get(path,{access:'private',useCache:false});
  const posts:Clip[]=result?.stream?await new Response(result.stream).json():[];
@@ -26,7 +27,7 @@ async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string
  const owns=(p:Clip)=>p.owner===((p.article||p.ai)?member:owner);
  const result=await decorateProfiles(posts.filter(p=>contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
   id:p.id,ageSuitable:ageSuitable(p,moderation),article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),category:p.category,game:p.game,created:p.created,
-  mine:owns(p),canDelete:owns(p)||admin,reported:false,...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
+  mine:owns(p),canDelete:owns(p)||admin,reported:false,...(mediaById(p.mediaTitleId)?{mediaTitleId:p.mediaTitleId}:{}),...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
  })));
  return Response.json(includeCurated?[...result,...curated.filter(p=>contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,0,moderation)).map(p=>({...p,ageSuitable:ageSuitable(p,moderation)}))]:result,{headers:{'Cache-Control':'private, no-store'}});
 }
@@ -84,7 +85,11 @@ export async function POST(req:Request){
  if(input.ai!==undefined&&(action!=='post'||!aiInput))return error('Choose an AI entertainment type, disclosure and confirm your rights.',400);
  if(aiInput&&!author)return error('Sign in to publish AI entertainment.',401);
  if(action==='post'&&picks.has(id))return error('This video is already an Aempy pick.',409)
- const game=aiInput?AI_TOPIC:typeof input.game==='string'?input.game.trim():'';
+ const media=input.mediaTitleId!==undefined?mediaById(input.mediaTitleId):undefined
+ if(input.mediaTitleId!==undefined&&(!media||aiInput||!['post','article'].includes(action)||input.rightsConfirmed!==true))return error('Choose a listed anime or movie and confirm your content rights.',400)
+ if(media&&!author)return error('Sign in to publish entertainment posts.',401)
+ const game=media?media.name:aiInput?AI_TOPIC:typeof input.game==='string'?input.game.trim():'';
+ if(media&&action==='post'&&!['Reviews','Guides','Highlights','Trailers'].includes(category))return error('Choose an entertainment post category.',400);
  if(action==='post'&&!aiInput&&(!types.includes(category)||!game||game.length>65||/https?:|www\.|[<>]/i.test(game)))return error('Enter the game name and a category.');
  const title=typeof input.title==='string'?input.title.trim():''
  if(writing&&(!title||title.length>150||!details.description||!game||game.length>65||/[<>]/.test(game)))return error('Enter a title, game and article text.')
@@ -106,10 +111,10 @@ export async function POST(req:Request){
     if(action==='article'){
      if(item||picks.has(id))return error('Please try publishing again.',409)
      if(posts.length>=2000||posts.filter(p=>p.owner===author.owner&&Date.now()-p.created<3600000).length>=5)return error('Publishing limit reached. Please try later.',429)
-     posts.unshift({id,article:true,...author,title,game,...details,category:'Articles',created:Date.now(),reports:[]})
+     posts.unshift({id,article:true,...author,title,game,...(media?{mediaTitleId:media.id,rightsConfirmed:true}:{}),...details,category:'Articles',created:Date.now(),reports:[]})
     }else{
      if(!item?.article||!mine)return error('Only the author can edit this article.',403)
-     Object.assign(item,{title,game,...details})
+     Object.assign(item,{title,game:mediaById(item.mediaTitleId)?.name||game,...details})
     }
    }else if(action==='post'&&info){
     if(item)return error('This video is already in the community feed.',409);
@@ -122,7 +127,7 @@ export async function POST(req:Request){
      const ai:AIPost={...aiInput,sourceChannel:info.channel.replace(/[\x00-\x1f]/g,' ').trim(),...(seriesId?{seriesId}:{})}
      if(!publicAI(ai))return error('Could not verify source attribution. Try another video.');
      posts.unshift({id,short:input.short===true,title:info.title,channel:author.channel,...details,game,category:aiKinds[ai.type],owner:author.owner,ai,rightsConfirmed:true,created:Date.now(),reports:[]})
-    }else posts.unshift({id,short:input.short===true,...info,...details,game,category,owner,created:Date.now(),reports:[]});
+    }else posts.unshift({id,short:input.short===true,...info,...details,game,category,...(media?{mediaTitleId:media.id,rightsConfirmed:true}:{}),owner,created:Date.now(),reports:[]});
    }else if(!item)return error('Post no longer available.',404);
    else if(action==='edit'){
     if(item.article||!mine)return error('Only the original poster can edit this video.',403)

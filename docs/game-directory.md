@@ -17,3 +17,18 @@
 ### Discover attention and browsing UI
 
 The directory defaults to a compact list, with an optional persistent cover grid. Platform tabs, a collection filter, genre/price filters and sorting work on the same canonical catalog. Search supports developer, platform, tags and aliases. Game rows link to individual game hubs and preserve the existing watchlist. Aempy post counts come only from the public moderated catalog (partial results use a lower bound; missing data is not a zero). Steam activity uses the latest valid stored sample and a 24-hour change only when a comparable timestamp exists. Review-rate sorting requires at least 100 recorded reviews. Twitch picks are the dated curated selection, not reconstructed ranks or live viewership. The Steam history/chart payload is served separately at `/games/steam-snapshot.json` and requested only when the charts are opened. Canonical SSR game links, sitemap and public directory JSON are unchanged.
+
+### Retro handhelds and trading card games
+
+- `/games/gameboy` includes original Game Boy, Game Boy Color, and Game Boy Advance titles with system filters and historical source references. Listings do not promise current cartridge or download availability. No ROM downloads or unlicensed cover art.
+- `/games/tcg` includes physical tabletop TCGs and digital card games, with separate filters. Physical and digital adaptations have distinct IDs. Tabletop games use Game schema, not VideoGame; the public JSON includes gameBoy, tradingCardGame and tabletop flags. No estimated card prices or player counts.
+- The 70 additions in `app/games/retro-tcg-directory.json` have official publisher references and original descriptions. Four existing digital card titles retain canonical IDs. Submissions support each handheld platform, Tabletop and Trading Card Game; new onboarding interests and the existing Create picker use the expanded catalog.
+
+- Whenever a new Discover category is built, include it in signup interest selection and preference editing (see `lib/preferences.ts`), with accurate matching aliases and tests. Existing age eligibility, optional skip, and access to the full eligible feed must remain unchanged.
+
+### Entertainment directory
+
+- `/entertainment`, `/entertainment/anime` and `/entertainment/movies` provide a separate factual anime/movie catalog (87 distinct titles, including overlapping anime films) and individual `/entertainment/title/:id` hubs, with public JSON at `/entertainment/directory.json`. Keep original AI works under `/entertainment/ai` and their existing series URLs; old AI `kind` filter links redirect to that page.
+- Each entry in `app/entertainment/title-directory.json` has an original synopsis, official publisher/distributor source, date checked, format and genre. A source may reference a collection; it is not a claim of streaming availability. Omit unknown years rather than guess. Do not source protected film/audio or use unlicensed poster art. Keep title references distinct from rights-cleared creator content.
+- Creator reviews, articles and authorized videos can be connected to a title through `mediaTitleId`; server validates the stable ID and affirmative rights confirmation, stores the canonical topic, and preserves existing ownership, age review, content reporting and payment eligibility. Title hubs only show moderated, audience-eligible posts explicitly linked to that title. No full movie/episode streaming was added.
+- Signup and account preferences include Anime and Movies. Signals boost content tagged to appropriate title IDs without hiding other eligible content. Film anime is eligible for either interest. Continue adding new discovery categories to signup interest choices when they are built.

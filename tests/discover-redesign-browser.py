@@ -13,7 +13,7 @@ with sync_playwright() as p:
  for endpoint,value in {'boosts':{'active':[],'plans':{}},'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'comments':{'count':0,'price':0,'enabled':False,'top':None},'games/activity':[],'games/prices':{},'games/community':{}}.items():
   page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(value))
  page.goto(BASE+'/games',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('274 games')
+ expect(page.locator('#discoverCount')).to_have_text('344 games')
  expect(page.locator('#discoverCards')).to_have_class('discoverCards is-list')
  expect(page.locator('.discoverInsight')).to_have_count(3)
  expect(page.locator('#snapshot')).to_have_count(0)
@@ -87,10 +87,10 @@ with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  nojs=browser.new_page(java_script_enabled=False);nojs.route('https://**/*',lambda route:route.abort())
  nojs.goto(BASE+'/games',wait_until='domcontentloaded')
- expect(nojs.locator('#discoverCards .discoverTile')).to_have_count(274)
+ expect(nojs.locator('#discoverCards .discoverTile')).to_have_count(344)
  expect(nojs.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/games')
  expect(nojs.locator('#snapshot')).to_have_count(0)
  schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
- assert schema['mainEntity']['numberOfItems']==274
+ assert schema['mainEntity']['numberOfItems']==344
  browser.close()
  print('Discover redesign passed: dated signals, content collections, PC and genre/price filters, compact list/gallery, watchlist/link persistence, responsive layout, lazy charts and no-JS canonical links.')

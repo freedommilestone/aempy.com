@@ -1,7 +1,7 @@
 ;(()=>{
  const $=id=>document.getElementById(id)
  const search=$('entertainmentSearch')
- window.setupPostNavigation?.(()=>{if(search){search.scrollIntoView({block:'center'});search.focus({preventScroll:true})}else location.href='/entertainment?search=1'})
+ window.setupPostNavigation?.(()=>{if(search){search.scrollIntoView({block:'center'});search.focus({preventScroll:true})}else location.href='/entertainment/ai?search=1'})
  document.querySelector('.postBottomNav a[href="/games"]')?.setAttribute('aria-current','page')
  document.querySelector('header nav a[href="/games"]')?.setAttribute('aria-current','page')
  if(window.memberToken?.())document.querySelector('.memberLink').textContent='Account'

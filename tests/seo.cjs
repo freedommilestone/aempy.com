@@ -56,10 +56,24 @@ async function test(){
  r=await feed.galleryFeed({audience:'adult',kind:'game',id:'1245620'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'))
  const catalog=load('lib/discover-catalog.ts'),games=catalog.discoverGames
- assert.equal(games.length,274);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
+ assert.equal(games.length,344);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
  assert.equal(games.filter(g=>g.top).length,37);assert.equal(games.filter(g=>g.genre==='MMORPG').length,33)
  assert.equal(catalog.gameById('world-of-warcraft').tracked,false)
- assert.equal(games.filter(catalog.isMobileGame).length,63)
+ assert.equal(games.filter(catalog.isMobileGame).length,67)
+ assert.equal(games.filter(catalog.isGameBoyGame).length,51)
+ assert.equal(games.filter(catalog.isTCG).length,24)
+ assert.equal(games.filter(catalog.isTabletopGame).length,15)
+ assert.equal(catalog.gameById('pokemon-tcg-pocket').id,'pokemon-tcg-pocket')
+ assert.ok(catalog.isTCG(catalog.gameById('pokemon-tcg-pocket')))
+ for(const g of games.filter(g=>catalog.isGameBoyGame(g)||catalog.isTabletopGame(g))){
+  assert.ok(g.verifiedFacts&&g.description&&g.sourceUrls?.every(u=>u.startsWith('https://')))
+  assert.equal(g.tracked,false)
+ }
+ r=await feed.galleryFeed({kind:'game',id:'one-piece-card-game'});html=await r.text()
+ assert.equal(r.status,200);assert.ok(html.includes('"@type":"Game"'));assert.ok(!html.includes('"@type":"VideoGame"'))
+ r=await feed.galleryFeed({kind:'game',id:'pokemon-emerald'});html=await r.text()
+ assert.equal(r.status,200);assert.ok(html.includes('"@type":"VideoGame"'))
+
  assert.equal(games.filter(g=>g.mobileStores?.appStore&&g.mobileStores?.googlePlay).length,55)
  assert.equal(catalog.gameById('413150').mobileStores.appStore.includes('id1406710800'),true)
  assert.equal(games.filter(g=>g.name==='Stardew Valley').length,1)

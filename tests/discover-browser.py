@@ -17,7 +17,7 @@ with sync_playwright() as p:
  for name,value in {'boosts':{'active':[],'plans':{}},'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():
   page.route(BASE+'/'+name+'*',response(value))
  page.goto(BASE+'/games',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('274 games')
+ expect(page.locator('#discoverCount')).to_have_text('344 games')
  expect(page.locator('.discoverTile')).to_have_count(24)
  assert not tracked,'analytics requested before Steam tools opened'
  expect(page.locator('.postBottomNav')).to_be_visible()
@@ -70,4 +70,4 @@ with sync_playwright() as p:
  page.screenshot(path='/tmp/aempy-discover-desktop.png',full_page=False)
  assert not errors,errors
  browser.close()
-print('Discover browser tests passed: 274 games, 37 Twitch picks, 33 MMORPGs, aliases, watchlist, new game page, Steam charts on demand, mobile and desktop.')
+print('Discover browser tests passed: 344 games, 37 Twitch picks, 33 MMORPGs, aliases, watchlist, new game page, Steam charts on demand, mobile and desktop.')

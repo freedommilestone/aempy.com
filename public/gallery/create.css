@@ -94,3 +94,5 @@
 .createAIFields .createRights span{color:inherit}
 
 #successSeries[hidden]{display:none!important}
+
+@media(max-width:500px){.createTopics{gap:4px}.createTopics button{min-width:0;font-size:11px;padding:7px 4px;white-space:normal;text-align:center}}

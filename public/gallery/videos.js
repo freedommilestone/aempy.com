@@ -124,7 +124,7 @@ const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,
 const gameInfo=window.AEMPY_GAME
 const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
 const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
-const matchesGame=v=>!v.ai&&gameInfo.aliases.includes(normalizedGame(v.game))
+const matchesGame=v=>!v.ai&&!v.mediaTitleId&&gameInfo.aliases.includes(normalizedGame(v.game))
 let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false
 if(game){
  const [id,name]=game
@@ -806,7 +806,7 @@ function renderGameHub(){
  else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search or choose All posts.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
  else{
   const link='/create?type=video&game='+encodeURIComponent(gameInfo.name)
-  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'Be the first to post')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':'Share gameplay, a guide, review or highlight from '+esc(gameInfo.name)+'.')+'</p><div class="gameEmptyActions">'+(gameLoadFailed?'':'<a class="directoryCreate" href="'+link+'">＋ Create post</a>')+'<a href="#gameAbout">Game information →</a></div></div>'
+  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'Be the first to post')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':(gameInfo.genres?.includes('Trading Card Game')?'Share a deck guide, card opening, match or review for ':'Share gameplay, a guide, review or highlight from ')+esc(gameInfo.name)+'.')+'</p><div class="gameEmptyActions">'+(gameLoadFailed?'':'<a class="directoryCreate" href="'+link+'">＋ Create post</a>')+'<a href="#gameAbout">Game information →</a></div></div>'
  }
  $('gameShowMore').hidden=filtered.length<=gameLimit
  for(const img of $('videos').querySelectorAll('.thumb img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -1053,7 +1053,7 @@ function watch(v){
  ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
  <div class="watchMetaGrid">
  <h1>${esc(v.title)}</h1>
- <div class="watchMetaLine">${audience(v,v.article,true)}<span class="watchGame">${esc(v.game)}</span></div>
+ <div class="watchMetaLine">${audience(v,v.article,true)}${v.mediaTitleId?`<a class="watchGame" href="/entertainment/title/${esc(v.mediaTitleId)}">${esc(v.game)}</a>`:`<span class="watchGame">${esc(v.game)}</span>`}</div>
  <div class="watchCreatorRow"><a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(channelLabel(v))} channel">${avatar(v)}</a><div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel)}${v.profileId?'<a class="publicIdentityLink" href="/profile/'+esc(v.profileId)+'">About account</a>':''}</div>${follow(v)}</div>
  ${postActions}
  </div>

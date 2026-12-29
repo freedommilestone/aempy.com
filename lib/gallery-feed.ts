@@ -1,5 +1,5 @@
 import {contentAllowed,type Audience} from './age'
-import {popularGamePages,type DiscoverGame} from './discover-catalog'
+import {popularGamePages,isTabletopGame,isGameBoyGame,type DiscoverGame} from './discover-catalog'
 import {readDirectory,detailedGame,gameSummary,publicGame} from './game-directory'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
@@ -46,7 +46,7 @@ export async function galleryFeed(page:Page){
   title=game.name+' | Game directory, gameplay and guides | Aempy';description=gameSummary(game)
   image=game.art?.startsWith('/')?canonical(game.art):game.art||undefined
   const facts=publicGame(game)
-  const entity={'@type':'VideoGame',name:game.name,description:gameSummary(game),genre:game.genres,url:canonical(url),...(facts.officialUrl?{sameAs:facts.officialUrl}:{}),...(game.dev?{[game.mobileListing?'publisher':'author']:{'@type':'Organization',name:game.dev}}:{}),...(game.platforms?.length?{gamePlatform:game.platforms}:{}),...(game.releaseDate?{datePublished:game.releaseDate}:{}),...(image?{image}: {})}
+  const entity={'@type':isTabletopGame(game)?'Game':'VideoGame',name:game.name,description:gameSummary(game),genre:game.genres,url:canonical(url),...(facts.officialUrl&&!isGameBoyGame(game)?{sameAs:facts.officialUrl}:{}),...(game.dev?{[game.mobileListing||isTabletopGame(game)?'publisher':'author']:{'@type':'Organization',name:game.dev}}:{}),...(game.platforms?.length&&!isTabletopGame(game)?{gamePlatform:game.platforms}:{}),...(game.releaseDate?{datePublished:game.releaseDate}:{}),...(image?{image}: {})}
   schema={'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical(url),description,mainEntity:entity}
   if(!initial.length&&!popularGamePages.some(g=>g.id===game.id)&&!detailedGame(game))noindex=true
   gameSections=gameHub(game,directory.games,initial,available)

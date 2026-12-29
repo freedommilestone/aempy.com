@@ -10,6 +10,8 @@
   pc:['PC games','Games with recorded PC availability. Check each game’s official source.'],
   mobile:['Mobile games','Official mobile sources; US store links where verified.'],
   console:['Console games','Check official sources for compatible consoles and editions.'],
+  gameboy:['Game Boy games','Original handheld editions and official references; availability varies.'],
+  tcg:['Trading card games','Physical and digital card games; card prices and availability vary.'],
   crypto:['Crypto games','Informational listings, not investment recommendations. Aempy payments stay in USD.'],
   twitch:['Popular on Twitch','Selected game categories from the Dec 27, 2026 viewership snapshot. Not live rankings.'],
   steam:['Most played on Steam','Ranked by the last recorded concurrent player sample, not live.'],
@@ -20,19 +22,22 @@
   community:['Community listings','Games suggested and reviewed for the directory.'],
   saved:['Your watchlist','Games saved in this browser.']
  }
- const scopes=['all','pc','mobile','console','crypto']
+ const scopes=['all','pc','mobile','console','crypto','gameboy','tcg']
  const savedIds=()=>{try{return new Set(JSON.parse(localStorage.getItem('aempy-watch')||'[]').map(String))}catch{return new Set()}}
  const consoleFamily=p=>p.startsWith('PlayStation')?'playstation':p.startsWith('Xbox')?'xbox':p==='Nintendo Switch 2'?'switch2':p.startsWith('Nintendo')?'switch':null
  const isConsole=g=>g.platforms?.some(consoleFamily)
- const categoryPage=['mobile','console','crypto'].find(cat=>location.pathname==='/games/'+cat)
+ const categoryPage=['mobile','console','crypto','gameboy','tcg'].find(cat=>location.pathname==='/games/'+cat)
  const params=new URLSearchParams(location.search)
- let scope=categoryPage||'all',collection='all',limit=24,mobilePlatform='all',consolePlatform='all',layout='list'
+ let scope=categoryPage||'all',collection='all',limit=24,mobilePlatform='all',consolePlatform='all',gameBoyPlatform='all',tcgFormat='all',layout='list'
  const previous=params.get('category')
  if(!categoryPage&&scopes.includes(previous))scope=previous
  else if(!categoryPage&&Object.hasOwn(modes,previous)&&!scopes.includes(previous))collection=previous
  if(Object.hasOwn(modes,params.get('collection'))&&!scopes.includes(params.get('collection')))collection=params.get('collection')
  if(['ios','android'].includes(params.get('platform')))mobilePlatform=params.get('platform')
  if(['playstation','xbox','switch','switch2'].includes(params.get('platform')))consolePlatform=params.get('platform')
+ if(['gb','gbc','gba'].includes(params.get('platform')))gameBoyPlatform=params.get('platform')
+ if(['tabletop','digital'].includes(params.get('platform')))tcgFormat=params.get('platform')
+ const handhelds={gb:'Game Boy',gbc:'Game Boy Color',gba:'Game Boy Advance'}
  const query=$('discoverQuery'),genre=$('discoverGenre'),price=$('discoverPrice'),sort=$('discoverSort'),select=$('discoverCollection')
  query.value=params.get('q')||''
  genre.value=params.get('genre')||'';if(!genre.value)genre.value=''
@@ -56,7 +61,7 @@
   const set=(k,v,d='')=>v===d?p.delete(k):p.set(k,v)
   set('category',categoryPage?'all':scope,'all')
   set('collection',collection,'all');set('q',query.value.trim());set('genre',genre.value);set('price',price.value);set('sort',sort.value,'featured')
-  set('platform',scope==='mobile'?mobilePlatform:scope==='console'?consolePlatform:'all','all')
+  set('platform',scope==='mobile'?mobilePlatform:scope==='console'?consolePlatform:scope==='gameboy'?gameBoyPlatform:scope==='tcg'?tcgFormat:'all','all')
   set('layout',layout,'list')
   history.replaceState(null,'',url.pathname+url.search)
  }
@@ -79,16 +84,18 @@
   for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
  }
  function scopeMatch(g){
-  return {all:true,pc:g.pc,mobile:g.mobile,console:isConsole(g),crypto:g.blockchain}[scope]
+  return {all:true,pc:g.pc,mobile:g.mobile,console:isConsole(g),crypto:g.blockchain,gameboy:g.gameBoy,tcg:g.tcg}[scope]
  }
  function render(updateUrl=true){
   const raw=query.value.trim(),q=normalize(raw),terms=raw.split(/\s+/).map(normalize).filter(Boolean),saved=savedIds()
   const items=data.games.filter(g=>{
-   const hay=normalize([g.name,g.dev||'',...g.genres,...g.aliases,...g.platforms,...g.devices,...g.tags,...(g.blockchain?['crypto','blockchain','web3','nft']:[])].join(' '))
-   if(q&&!hay.includes(q)&&!terms.every(t=>hay.includes(t)))return false
+   const hay=[g.name,g.dev||'',...g.genres,...g.aliases,...g.platforms,...g.devices,...g.tags,...(g.blockchain?['crypto','blockchain','web3','nft']:[]),...(g.gameBoy?['Gameboy','retro','handheld',...(g.platforms.includes('Game Boy Advance')?['GBA']:g.platforms.includes('Game Boy Color')?['GBC']:['GB'])]:[]),...(g.tcg?['TCG','trading card game','collectible cards']:[])].map(normalize)
+   if(q&&!hay.some(field=>field.includes(q))&&!terms.every(t=>hay.some(field=>field.includes(t))))return false
    if(!scopeMatch(g))return false
    if(scope==='mobile'&&mobilePlatform!=='all'&&!g.platforms.includes(mobilePlatform==='ios'?'iOS':'Android'))return false
    if(scope==='console'&&consolePlatform!=='all'&&!g.platforms.some(p=>consoleFamily(p)===consolePlatform))return false
+   if(scope==='gameboy'&&gameBoyPlatform!=='all'&&!g.platforms.includes(handhelds[gameBoyPlatform]))return false
+   if(scope==='tcg'&&tcgFormat!=='all'&&(tcgFormat==='tabletop')!==g.tabletop)return false
    if(genre.value&&g.genre!==genre.value&&!g.genres.includes(genre.value))return false
    if(price.value==='free'&&g.free!==true||price.value==='paid'&&g.free!==false||price.value==='unknown'&&g.free!==null)return false
    return {all:true,twitch:g.top,steam:!!g.steamSample,content:g.postCount>0,mmorpg:g.genre==='MMORPG',indie:g.genres.includes('Indie'),free:g.free===true,community:g.community,saved:saved.has(String(g.id))}[collection]
@@ -98,6 +105,7 @@
   const relevance=g=>!q?0:normalize(g.name)===q?4:g.aliases.includes(q)?3:normalize(g.name).startsWith(q)?2:normalize(g.name).includes(q)?1:0
   items.sort((a,b)=>{
    if(order==='featured'&&q&&relevance(a)!==relevance(b))return relevance(b)-relevance(a)
+   if(order==='featured'&&scope==='tcg'&&!q&&a.tabletop!==b.tabletop)return Number(b.tabletop)-Number(a.tabletop)
    if(order==='name')return a.name.localeCompare(b.name)
    if(order!=='featured'){
     const x=metric(a),y=metric(b)
@@ -123,7 +131,7 @@
   $('discoverMore').textContent='Show more games · '+Math.min(items.length,limit)+' of '+items.length
   $('discoverInsights').hidden=!!categoryPage||scope!=='all'||collection!=='all'||!!q||!!genre.value||!!price.value
   $('clearDiscoverSearch').hidden=!raw
-  $('resetDiscoverFilters').hidden=!raw&&collection==='all'&&!genre.value&&!price.value&&sort.value==='featured'&&mobilePlatform==='all'&&consolePlatform==='all'
+  $('resetDiscoverFilters').hidden=!raw&&collection==='all'&&!genre.value&&!price.value&&sort.value==='featured'&&mobilePlatform==='all'&&consolePlatform==='all'&&gameBoyPlatform==='all'&&tcgFormat==='all'
   select.value=collection
   document.querySelectorAll('[data-discover-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.discoverView===layout)))
   document.querySelectorAll('[data-discover-mode]').forEach(b=>{
@@ -133,6 +141,10 @@
   })
   $('mobilePlatformFilters').hidden=scope!=='mobile'
   $('consolePlatformFilters').hidden=scope!=='console'
+  $('gameBoyPlatformFilters').hidden=scope!=='gameboy'
+  $('tcgFormatFilters').hidden=scope!=='tcg'
+  document.querySelectorAll('[data-gameboy-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gameboyPlatform===gameBoyPlatform)))
+  document.querySelectorAll('[data-tcg-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tcgFormat===tcgFormat)))
   document.querySelectorAll('[data-console-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consolePlatform===consolePlatform)))
   document.querySelectorAll('[data-mobile-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mobilePlatform===mobilePlatform)))
   const header=document.querySelector('.discoverTableHead')
@@ -143,14 +155,14 @@
  function choose(next){
   if(scopes.includes(next)){
    if(categoryPage&&next!==categoryPage){location.href='/games?category='+encodeURIComponent(next);return}
-   scope=next;collection='all';mobilePlatform='all';consolePlatform='all'
+   scope=next;collection='all';mobilePlatform='all';consolePlatform='all';gameBoyPlatform='all';tcgFormat='all'
   }else{
    if(next==='saved'&&categoryPage){location.href='/games?category=saved';return}
    collection=next
   }
   limit=24;render()
  }
- function resetFilters(){query.value='';genre.value='';price.value='';sort.value='featured';collection='all';mobilePlatform='all';consolePlatform='all';limit=24;render()}
+ function resetFilters(){query.value='';genre.value='';price.value='';sort.value='featured';collection='all';mobilePlatform='all';consolePlatform='all';gameBoyPlatform='all';tcgFormat='all';limit=24;render()}
  query.addEventListener('input',()=>{limit=24;render()})
  $('clearDiscoverSearch').onclick=()=>{query.value='';limit=24;render();query.focus()}
  $('resetDiscoverFilters').onclick=resetFilters
@@ -174,6 +186,8 @@
  document.querySelectorAll('button[data-discover-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.discoverMode))
  document.querySelectorAll('[data-mobile-platform]').forEach(b=>b.onclick=()=>{mobilePlatform=b.dataset.mobilePlatform;limit=24;render()})
  document.querySelectorAll('[data-console-platform]').forEach(b=>b.onclick=()=>{consolePlatform=b.dataset.consolePlatform;limit=24;render()})
+ document.querySelectorAll('[data-gameboy-platform]').forEach(b=>b.onclick=()=>{gameBoyPlatform=b.dataset.gameboyPlatform;limit=24;render()})
+ document.querySelectorAll('[data-tcg-format]').forEach(b=>b.onclick=()=>{tcgFormat=b.dataset.tcgFormat;limit=24;render()})
  // Load the full chart history, secondary prices/votes and chart code only on demand.
  let chartPromise
  function loadCharts(){

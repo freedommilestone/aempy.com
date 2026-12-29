@@ -1,6 +1,6 @@
 import catalog from '../app/games/catalog.json'
 import original from '../app/games/data.json'
-import {type DiscoverGame,consoleFamily,isMobileGame,normalizeGame} from './discover-catalog'
+import {type DiscoverGame,consoleFamily,isMobileGame,isGameBoyGame,isTCG,isTabletopGame,normalizeGame} from './discover-catalog'
 import type {PublicPost} from './gallery-posts'
 
 export const steamSnapshot={asOf:catalog.asOf,games:catalog.games.map(g=>({...g,history:original.find(x=>x.id===g.id)?.history??g.history}))}
@@ -34,14 +34,14 @@ export function deviceLabels(g:DiscoverGame){
 export function discoverMetrics(games:DiscoverGame[],posts:PublicPost[],available:boolean){
  // Public and moderated catalog only. Do not expose report details, creators' account IDs or revenue.
  const byAlias=new Map<string,number>()
- for(const p of posts){if(p.ai)continue;const key=normalizeGame(p.game);byAlias.set(key,(byAlias.get(key)||0)+1)}
+ for(const p of posts){if(p.ai||p.mediaTitleId)continue;const key=normalizeGame(p.game);byAlias.set(key,(byAlias.get(key)||0)+1)}
  return games.map(g=>{
   const s=steamRows.get(String(g.id)),count=[...new Set(g.aliases)].reduce((n,a)=>n+(byAlias.get(a)||0),0)
   const sample=s?measureSteam(s.history):null
   const positive=s?.positive,negative=s?.negative
   const reviews=typeof positive==='number'&&typeof negative==='number'&&Number.isFinite(positive)&&Number.isFinite(negative)&&positive>=0&&negative>=0?positive+negative:0
   const rating=typeof positive==='number'&&reviews>=100?Math.round(positive/reviews*1000)/10:null
-  return {id:g.id,name:g.name,genre:g.genre,genres:g.genres,aliases:g.aliases,art:g.art,portrait:g.portrait,dev:g.dev||null,platforms:g.platforms||[],devices:deviceLabels(g),steam:g.steam,pc:g.steam||!!g.platforms?.some(p=>/^(?:Windows|macOS|Linux|PC)/i.test(p)),mobile:isMobileGame(g),blockchain:g.blockchain===true,top:g.top,community:!!g.community,free:g.free,postCount:available?count:count||null,partialPosts:!available,steamSample:sample,steamRating:rating,steamReviewCount:reviews||null,tags:s?.tags||[]}
+  return {id:g.id,name:g.name,genre:g.genre,genres:g.genres,aliases:g.aliases,art:g.art,portrait:g.portrait,dev:g.dev||null,platforms:g.platforms||[],devices:deviceLabels(g),steam:g.steam,pc:g.steam||!!g.platforms?.some(p=>/^(?:Windows|macOS|Linux|PC)/i.test(p)),mobile:isMobileGame(g),gameBoy:isGameBoyGame(g),tcg:isTCG(g),tabletop:isTabletopGame(g),blockchain:g.blockchain===true,top:g.top,community:!!g.community,free:g.free,postCount:available?count:count||null,partialPosts:!available,steamSample:sample,steamRating:rating,steamReviewCount:reviews||null,tags:s?.tags||[]}
  })
 }
 export type DirectoryEntry=ReturnType<typeof discoverMetrics>[number]

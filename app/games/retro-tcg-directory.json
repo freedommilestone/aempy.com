@@ -1,0 +1,1451 @@
+{
+  "checked": "2026-12-29",
+  "existingCardGameIds": [
+    "hearthstone",
+    "pokemon-tcg-pocket",
+    "gods-unchained",
+    "splinterlands"
+  ],
+  "games": [
+    {
+      "id": "pokemon-red",
+      "name": "Pokémon Red Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Travel through Kanto, raising a team and challenging Gym Leaders. Trading with Blue helps complete the original Pokédex.",
+      "official": "https://press.pokemon.com/en/products/Pokemon-Blue",
+      "sources": [
+        "https://press.pokemon.com/en/products/Pokemon-Blue",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon Red"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-blue",
+      "name": "Pokémon Blue Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "The companion Kanto adventure to Red offers a different selection of wild Pokémon, gym battles and link-cable trading.",
+      "official": "https://press.pokemon.com/en/products/Pokemon-Blue",
+      "sources": [
+        "https://press.pokemon.com/en/products/Pokemon-Blue",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon Blue"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-yellow",
+      "name": "Pokémon Yellow Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "A Kanto adventure with Pikachu accompanying the player outside its Poké Ball. It revisits familiar gyms and elements inspired by the animated series.",
+      "official": "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html",
+      "sources": [
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon Yellow",
+        "Special Pikachu Edition"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-gold",
+      "name": "Pokémon Gold Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Explore Johto in a second-generation adventure with a day and night cycle, held items and new Pokémon.",
+      "official": "https://www.pokemon.com/uk/pokemon-video-games/pokemon-gold-version-and-pokemon-silver-version/",
+      "sources": [
+        "https://www.pokemon.com/uk/pokemon-video-games/pokemon-gold-version-and-pokemon-silver-version/"
+      ],
+      "aliases": [
+        "Pokemon Gold"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-silver",
+      "name": "Pokémon Silver Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Collect and train Pokémon in Johto, then trade with Gold to encounter additional species. The world changes with the time of day.",
+      "official": "https://www.pokemon.com/uk/pokemon-video-games/pokemon-gold-version-and-pokemon-silver-version/",
+      "sources": [
+        "https://www.pokemon.com/uk/pokemon-video-games/pokemon-gold-version-and-pokemon-silver-version/"
+      ],
+      "aliases": [
+        "Pokemon Silver"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-crystal",
+      "name": "Pokémon Crystal Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "An expanded Johto adventure with Suicune as a key part of the story and animated Pokémon battle sprites.",
+      "official": "https://www.pokemon.com/us/pokemon-video-games/pokemon-crystal-virtual-console/",
+      "sources": [
+        "https://www.pokemon.com/us/pokemon-video-games/pokemon-crystal-virtual-console/"
+      ],
+      "aliases": [
+        "Pokemon Crystal"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-ruby",
+      "name": "Pokémon Ruby Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Explore Hoenn with double battles, a new regional Pokémon roster and a story involving Team Magma.",
+      "official": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Ruby-267167.html",
+      "sources": [
+        "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Ruby-267167.html",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon Ruby"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-sapphire",
+      "name": "Pokémon Sapphire Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Travel across Hoenn, raise Pokémon, enter contests and encounter Team Aqua in a companion adventure to Ruby.",
+      "official": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Sapphire-267178.html",
+      "sources": [
+        "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Sapphire-267178.html",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon Sapphire"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-emerald",
+      "name": "Pokémon Emerald Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A revised Hoenn campaign combines elements from Ruby and Sapphire and adds the Battle Frontier after the main adventure.",
+      "official": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Emerald-Version-267112.html",
+      "sources": [
+        "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Emerald-Version-267112.html",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon Emerald"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-firered",
+      "name": "Pokémon FireRed Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A Game Boy Advance remake of the original Kanto adventure, with redesigned visuals and the Sevii Islands.",
+      "official": "https://press.pokemon.com/en/Pokemon-FireRed-Version-and-Pokemon-LeafGreen-Version",
+      "sources": [
+        "https://press.pokemon.com/en/Pokemon-FireRed-Version-and-Pokemon-LeafGreen-Version",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon FireRed",
+        "Pokemon Fire Red"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-leafgreen",
+      "name": "Pokémon LeafGreen Version",
+      "genre": "RPG",
+      "developer": "Game Freak",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A companion remake to FireRed featuring Kanto, version-specific creatures and additional islands to explore.",
+      "official": "https://press.pokemon.com/en/Pokemon-FireRed-Version-and-Pokemon-LeafGreen-Version",
+      "sources": [
+        "https://press.pokemon.com/en/Pokemon-FireRed-Version-and-Pokemon-LeafGreen-Version",
+        "https://www.nintendo.com/en-gb/News/2016/August/What-is-Pokemon-Catch-up-on-the-phenomenon-with-our-feature-news-1128960.html"
+      ],
+      "aliases": [
+        "Pokemon LeafGreen",
+        "Pokemon Leaf Green"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "tetris-game-boy",
+      "name": "Tetris (Game Boy)",
+      "genre": "Puzzle",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Rotate falling blocks to form complete rows and keep the playfield clear. This is the classic handheld edition.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Game Boy Tetris",
+        "Tetris GB"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "super-mario-land",
+      "name": "Super Mario Land",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Mario traverses the kingdoms of Sarasaland, using platforming and vehicle stages to reach Princess Daisy.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "super-mario-land-2",
+      "name": "Super Mario Land 2: 6 Golden Coins",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Explore themed zones, gather six coins and reclaim Mario’s castle from Wario.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Super Mario Land 2"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "wario-land",
+      "name": "Wario Land: Super Mario Land 3",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Wario hunts treasure across a series of branching platform stages. Different power-ups alter his abilities.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Wario Land 1",
+        "Super Mario Land 3"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "kirbys-dream-land",
+      "name": "Kirby’s Dream Land",
+      "genre": "Platformer",
+      "developer": "HAL Laboratory",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Float past obstacles and inhale enemies in Kirby’s first handheld adventure.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Kirby Dream Land"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "kirbys-dream-land-2",
+      "name": "Kirby’s Dream Land 2",
+      "genre": "Platformer",
+      "developer": "HAL Laboratory",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Use copied abilities alongside animal companions to explore levels and recover the hidden Rainbow Drops.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Kirby Dream Land 2"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "metroid-ii",
+      "name": "Metroid II: Return of Samus",
+      "genre": "Action",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Samus searches the underground world of SR388, finding upgrades and hunting Metroids.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Metroid 2",
+        "Return of Samus"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "donkey-kong-game-boy",
+      "name": "Donkey Kong (Game Boy)",
+      "genre": "Puzzle",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Mario navigates puzzle-platform stages by climbing, jumping and carrying objects to unlock exits.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Donkey Kong 94",
+        "Donkey Kong 1994",
+        "Donkey Kong GB"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "donkey-kong-land",
+      "name": "Donkey Kong Land",
+      "genre": "Platformer",
+      "developer": "Rare",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "A portable platform adventure with Donkey Kong and Diddy Kong navigating hazards and collecting bananas.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "donkey-kong-land-2",
+      "name": "Donkey Kong Land 2",
+      "genre": "Platformer",
+      "developer": "Rare",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Diddy and Dixie venture through pirate-themed stages, using their different movement abilities.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "donkey-kong-land-3",
+      "name": "Donkey Kong Land III",
+      "genre": "Platformer",
+      "developer": "Rare",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Dixie and Kiddy Kong search for the Lost World through varied platforming stages.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Donkey Kong Land 3"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "marios-picross",
+      "name": "Mario’s Picross",
+      "genre": "Puzzle",
+      "developer": "Jupiter",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Use numeric clues to identify which squares to fill and reveal pixel pictures within a grid.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Mario Picross"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "gargoyles-quest",
+      "name": "Gargoyle’s Quest",
+      "genre": "Action",
+      "developer": "Capcom",
+      "platforms": [
+        "Game Boy"
+      ],
+      "description": "Firebrand moves between an overworld and action stages, gaining abilities that improve flying and exploration.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Gargoyles Quest"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "zelda-links-awakening-dx",
+      "name": "The Legend of Zelda: Link’s Awakening DX",
+      "genre": "Adventure",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Link explores Koholint Island in a color-enhanced version of the handheld adventure. Dungeons, puzzles and new equipment drive progression.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Links Awakening DX",
+        "Zelda Links Awakening DX"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "zelda-oracle-of-ages",
+      "name": "The Legend of Zelda: Oracle of Ages",
+      "genre": "Adventure",
+      "developer": "Capcom",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Link uses time travel to explore two eras of Labrynna and solve dungeon puzzles.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Oracle of Ages"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "zelda-oracle-of-seasons",
+      "name": "The Legend of Zelda: Oracle of Seasons",
+      "genre": "Adventure",
+      "developer": "Capcom",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Changing the seasons opens new paths through Holodrum as Link tackles dungeons and encounters.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Oracle of Seasons"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "wario-land-3",
+      "name": "Wario Land 3",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Explore connected stages and use Wario’s transformations to uncover treasures and new routes.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-tcg-game-boy",
+      "name": "Pokémon Trading Card Game (Game Boy Color)",
+      "genre": "Trading Card Game",
+      "developer": "Hudson Soft",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "A video game adaptation of Pokémon card battles with a campaign of club opponents and digital deck building.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Pokemon TCG GBC",
+        "Pokemon Trading Card Game GB"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "tetris-dx",
+      "name": "Tetris DX",
+      "genre": "Puzzle",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "A color-enhanced handheld Tetris release with falling-block puzzles and multiple modes.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mario-tennis-game-boy",
+      "name": "Mario Tennis (Game Boy Color)",
+      "genre": "Sports",
+      "developer": "Camelot",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Play matches and train a tennis character through a role-playing sports campaign.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Mario Tennis GBC"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mario-golf-game-boy",
+      "name": "Mario Golf (Game Boy Color)",
+      "genre": "Sports",
+      "developer": "Camelot",
+      "platforms": [
+        "Game Boy Color"
+      ],
+      "description": "Develop a golfer through a handheld role-playing campaign and compete on golf courses.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-nintendo-classics/"
+      ],
+      "aliases": [
+        "Mario Golf GBC"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "zelda-minish-cap",
+      "name": "The Legend of Zelda: The Minish Cap",
+      "genre": "Adventure",
+      "developer": "Capcom",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Link shrinks to the size of the Minish to investigate a different scale of Hyrule, exploring dungeons and discovering hidden paths.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Minish Cap",
+        "Zelda Minish Cap"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "metroid-fusion",
+      "name": "Metroid Fusion",
+      "genre": "Action",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Explore a research station as Samus, using new abilities to unlock areas and evade the threat of the X parasites.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "metroid-zero-mission",
+      "name": "Metroid: Zero Mission",
+      "genre": "Action",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A handheld remake of the original Metroid, featuring redesigned areas and a new sequence after the original mission.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Metroid Zero Mission"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mario-kart-super-circuit",
+      "name": "Mario Kart: Super Circuit",
+      "genre": "Racing",
+      "developer": "Intelligent Systems",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Race across handheld courses using familiar characters, items and drifting.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Mario Kart GBA",
+        "Super Circuit"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mario-luigi-superstar-saga",
+      "name": "Mario & Luigi: Superstar Saga",
+      "genre": "RPG",
+      "developer": "AlphaDream",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "The Mario brothers explore the Beanbean Kingdom, using timed commands in battles and paired abilities to solve puzzles.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Superstar Saga"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "golden-sun",
+      "name": "Golden Sun",
+      "genre": "RPG",
+      "developer": "Camelot",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A fantasy journey using Psynergy, Djinn and elemental combat to solve puzzles and develop a party.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "golden-sun-lost-age",
+      "name": "Golden Sun: The Lost Age",
+      "genre": "RPG",
+      "developer": "Camelot",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "The sequel follows a different group on a quest involving elemental lighthouses, exploration and turn-based encounters.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Golden Sun The Lost Age"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "fire-emblem-gba",
+      "name": "Fire Emblem (Game Boy Advance)",
+      "genre": "Strategy",
+      "developer": "Intelligent Systems",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Guide a team of units across grid-based battles and build relationships between characters during a tactical campaign.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Fire Emblem Blazing Blade",
+        "Fire Emblem GBA",
+        "Fire Emblem The Blazing Blade"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "fire-emblem-sacred-stones",
+      "name": "Fire Emblem: The Sacred Stones",
+      "genre": "Strategy",
+      "developer": "Intelligent Systems",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Lead Eirika and Ephraim through branching tactical campaigns, training units and choosing class upgrades.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Sacred Stones"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "kirby-amazing-mirror",
+      "name": "Kirby & the Amazing Mirror",
+      "genre": "Platformer",
+      "developer": "HAL Laboratory / Flagship",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Explore a connected mirror world using copied abilities; other Kirbys can help reach new areas.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Kirby Amazing Mirror"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "wario-land-4",
+      "name": "Wario Land 4",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Explore treasure-filled stages, then race back to the entrance before time expires.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "warioware-mega-microgames",
+      "name": "WarioWare, Inc.: Mega Microgames!",
+      "genre": "Puzzle",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Rapid-fire short challenges test reaction speed as the game changes objectives in seconds.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "WarioWare Inc",
+        "WarioWare Minigame Mania",
+        "WarioWare Mega Microgames"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-mystery-dungeon-red-rescue-team",
+      "name": "Pokémon Mystery Dungeon: Red Rescue Team",
+      "genre": "RPG",
+      "developer": "Chunsoft",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Play as a Pokémon and assemble a rescue team to explore randomly generated dungeons and help others.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Pokemon Red Rescue Team",
+        "Mystery Dungeon Red Rescue Team"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "super-mario-advance",
+      "name": "Super Mario Advance",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A handheld adaptation of Super Mario Bros. 2 with vegetable-throwing, four selectable characters and updated visuals.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "super-mario-advance-2",
+      "name": "Super Mario World: Super Mario Advance 2",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "The Game Boy Advance version of Super Mario World features Dinosaur Land, Yoshi and secret exits.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Super Mario Advance 2"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "super-mario-advance-3",
+      "name": "Yoshi’s Island: Super Mario Advance 3",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Yoshi carries Baby Mario through colorful platform stages, throwing eggs and discovering secrets.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Super Mario Advance 3"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "super-mario-advance-4",
+      "name": "Super Mario Advance 4: Super Mario Bros. 3",
+      "genre": "Platformer",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "A portable version of Mario’s map-based adventure, featuring themed worlds and transformations.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Super Mario Advance 4"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "f-zero-maximum-velocity",
+      "name": "F-Zero: Maximum Velocity",
+      "genre": "Racing",
+      "developer": "Nd Cube",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Pilot futuristic vehicles through high-speed circuits, balancing boost use and careful cornering.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "F Zero Maximum Velocity"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mario-vs-donkey-kong-gba",
+      "name": "Mario vs. Donkey Kong (Game Boy Advance)",
+      "genre": "Puzzle",
+      "developer": "Nintendo",
+      "platforms": [
+        "Game Boy Advance"
+      ],
+      "description": "Mario uses switches, keys and platforming tricks to recover stolen Mini-Mario toys.",
+      "official": "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/",
+      "sources": [
+        "https://www.nintendo.com/au/games/nintendo-switch/game-boy-advance-nintendo-classics/"
+      ],
+      "aliases": [
+        "Mario vs Donkey Kong GBA"
+      ],
+      "free": null,
+      "priceNote": "Original handheld release; availability of cartridges and licensed re-releases varies.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-tcg",
+      "name": "Pokémon Trading Card Game",
+      "genre": "Trading Card Game",
+      "developer": "The Pokémon Company International",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "A tabletop game in which players construct decks with Pokémon, Energy and Trainer cards. Collect, trade and battle using physical cards.",
+      "official": "https://parents.pokemon.com/en-us/trading-card-game/",
+      "sources": [
+        "https://parents.pokemon.com/en-us/trading-card-game/"
+      ],
+      "aliases": [
+        "Pokemon TCG",
+        "Pokemon Cards",
+        "Pokemon Card Game"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "magic-the-gathering",
+      "name": "Magic: The Gathering",
+      "genre": "Trading Card Game",
+      "developer": "Wizards of the Coast",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Build decks of lands, spells and creatures and manage mana to outplay opponents in a variety of formats.",
+      "official": "https://magic.wizards.com/en/how-to-play",
+      "sources": [
+        "https://magic.wizards.com/en/how-to-play"
+      ],
+      "aliases": [
+        "MTG",
+        "Magic the Gathering",
+        "Magic TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "yu-gi-oh-tcg",
+      "name": "Yu-Gi-Oh! Trading Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Konami",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Duel using monsters, spells and traps in the physical card game inspired by the manga and anime.",
+      "official": "https://www.yugioh-card.com/en/about/new-to-ygo/",
+      "sources": [
+        "https://www.yugioh-card.com/en/about/new-to-ygo/"
+      ],
+      "aliases": [
+        "Yugioh TCG",
+        "Yu Gi Oh Cards",
+        "Yu Gi Oh Trading Card Game"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "one-piece-card-game",
+      "name": "One Piece Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Bandai",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Build a deck around a leader from the One Piece universe, combining characters and events with DON!! resources for card battles.",
+      "official": "https://en.onepiece-cardgame.com/",
+      "sources": [
+        "https://en.onepiece-cardgame.com/"
+      ],
+      "aliases": [
+        "One Piece TCG",
+        "OPTCG",
+        "One Piece Cards"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "disney-lorcana",
+      "name": "Disney Lorcana",
+      "genre": "Trading Card Game",
+      "developer": "Ravensburger",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Quest with Disney characters, using ink to play cards and gather lore. The physical game includes constructed and limited formats.",
+      "official": "https://disneylorcana.com/en/how-to-play/",
+      "sources": [
+        "https://disneylorcana.com/en/how-to-play/"
+      ],
+      "aliases": [
+        "Lorcana",
+        "Lorcana TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "flesh-and-blood",
+      "name": "Flesh and Blood",
+      "genre": "Trading Card Game",
+      "developer": "Legend Story Studios",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Select a hero, equip items and use cards for attacks, defense and resources in a fantasy combat duel.",
+      "official": "https://legacy.fabtcg.com/en/resources/learn-to-play/",
+      "sources": [
+        "https://legacy.fabtcg.com/en/resources/learn-to-play/"
+      ],
+      "aliases": [
+        "Flesh and Blood TCG",
+        "FAB TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "digimon-card-game",
+      "name": "Digimon Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Bandai",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Use Digimon, Tamers and options to create a deck for competitive battles based on the Digimon franchise.",
+      "official": "https://world.digimoncard.com/",
+      "sources": [
+        "https://world.digimoncard.com/"
+      ],
+      "aliases": [
+        "Digimon TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dragon-ball-super-card-game",
+      "name": "Dragon Ball Super Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Bandai",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "A physical card-game franchise featuring Dragon Ball characters and leader-based deck combat. Check the official site for distinct game formats.",
+      "official": "https://www.dbs-cardgame.com/",
+      "sources": [
+        "https://www.dbs-cardgame.com/"
+      ],
+      "aliases": [
+        "DBS Card Game",
+        "Dragon Ball TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "union-arena",
+      "name": "Union Arena",
+      "genre": "Trading Card Game",
+      "developer": "Bandai",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "A crossover tabletop card game featuring characters from numerous anime and manga series, with decks organized around titles.",
+      "official": "https://www.unionarena-tcg.com/na/",
+      "sources": [
+        "https://www.unionarena-tcg.com/na/"
+      ],
+      "aliases": [
+        "Union Arena TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "gundam-card-game",
+      "name": "Gundam Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Bandai",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Construct decks with mobile suits, pilots and support cards representing different Gundam series. Play head-to-head or explore official team formats.",
+      "official": "https://www.gundam-gcg.com/en/",
+      "sources": [
+        "https://www.gundam-gcg.com/en/"
+      ],
+      "aliases": [
+        "Gundam TCG",
+        "GCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-unlimited",
+      "name": "Star Wars: Unlimited",
+      "genre": "Trading Card Game",
+      "developer": "Fantasy Flight Games",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Choose a leader and base, then compete using cards representing ground and space forces. Players alternate actions during a round.",
+      "official": "https://www.starwarsunlimited.com/what-is-star-wars-unlimited",
+      "sources": [
+        "https://www.starwarsunlimited.com/what-is-star-wars-unlimited"
+      ],
+      "aliases": [
+        "Star Wars Unlimited",
+        "SWU TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "riftbound",
+      "name": "Riftbound: League of Legends Trading Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Riot Games",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "The physical League of Legends card game centers on champions and contested battlefields. Decks draw on characters and settings from Runeterra.",
+      "official": "https://playriftbound.com/en-us/",
+      "sources": [
+        "https://playriftbound.com/en-us/"
+      ],
+      "aliases": [
+        "Riftbound",
+        "League of Legends TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "pokemon-tcg-live",
+      "name": "Pokémon TCG Live",
+      "genre": "Trading Card Game",
+      "developer": "The Pokémon Company International",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "description": "An online adaptation of the Pokémon Trading Card Game with tutorials, digital deck construction and head-to-head matches.",
+      "official": "https://www.pokemon.com/us/pokemon-tcg/play-online/",
+      "sources": [
+        "https://www.pokemon.com/us/pokemon-tcg/play-online/"
+      ],
+      "aliases": [
+        "Pokemon Trading Card Game Live",
+        "PTCGL"
+      ],
+      "free": true,
+      "priceNote": "Free to start; see official information for optional purchases.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mtg-arena",
+      "name": "Magic: The Gathering Arena",
+      "genre": "Trading Card Game",
+      "developer": "Wizards of the Coast",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Mobile"
+      ],
+      "description": "A digital Magic card game featuring deck construction, tutorials and multiple competitive formats.",
+      "official": "https://magic.wizards.com/en/mtgarena",
+      "sources": [
+        "https://magic.wizards.com/en/mtgarena"
+      ],
+      "aliases": [
+        "MTG Arena",
+        "Magic Arena"
+      ],
+      "free": true,
+      "priceNote": "Free to start; see official information for optional purchases.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "yu-gi-oh-master-duel",
+      "name": "Yu-Gi-Oh! Master Duel",
+      "genre": "Trading Card Game",
+      "developer": "Konami",
+      "platforms": [
+        "Windows",
+        "PlayStation",
+        "Xbox",
+        "Nintendo Switch",
+        "iOS",
+        "Android"
+      ],
+      "description": "A digital Yu-Gi-Oh! game with competitive online duels, solo campaigns and a large card pool.",
+      "official": "https://www.konami.com/games/us/en/products/yugioh_masterduel/",
+      "sources": [
+        "https://www.konami.com/games/us/en/products/yugioh_masterduel/"
+      ],
+      "aliases": [
+        "Yugioh Master Duel",
+        "Master Duel"
+      ],
+      "free": true,
+      "priceNote": "Free to start; see official information for optional purchases.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "yu-gi-oh-duel-links",
+      "name": "Yu-Gi-Oh! Duel Links",
+      "genre": "Trading Card Game",
+      "developer": "Konami",
+      "platforms": [
+        "Windows",
+        "iOS",
+        "Android"
+      ],
+      "description": "A digital Yu-Gi-Oh! adaptation designed for shorter duels, with characters, skills and card collecting.",
+      "official": "https://www.konami.com/games/us/en/products/yugioh_duel_links/",
+      "sources": [
+        "https://www.konami.com/games/us/en/products/yugioh_duel_links/"
+      ],
+      "aliases": [
+        "Yugioh Duel Links",
+        "Duel Links"
+      ],
+      "free": true,
+      "priceNote": "Free to start; see official information for optional purchases.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "weiss-schwarz",
+      "name": "Weiß Schwarz",
+      "genre": "Trading Card Game",
+      "developer": "Bushiroad",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "Build a deck around an anime or game title and manage character cards, stock and climax cards in competitive tabletop matches.",
+      "official": "https://en.ws-tcg.com/about/",
+      "sources": [
+        "https://en.ws-tcg.com/about/"
+      ],
+      "aliases": [
+        "Weiss Schwarz",
+        "Weiss TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "grand-archive",
+      "name": "Grand Archive Trading Card Game",
+      "genre": "Trading Card Game",
+      "developer": "Weebs of the Shore",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "A tabletop card game with anime-inspired art, champion progression and a separate material deck supporting each player’s main deck.",
+      "official": "https://www.gatcg.com/article/getting-started",
+      "sources": [
+        "https://www.gatcg.com/article/getting-started"
+      ],
+      "aliases": [
+        "Grand Archive",
+        "Grand Archive TCG"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dragon-ball-super-fusion-world",
+      "name": "Dragon Ball Super Card Game: Fusion World",
+      "genre": "Trading Card Game",
+      "developer": "Bandai",
+      "platforms": [
+        "Tabletop"
+      ],
+      "description": "A separate Dragon Ball Super card game with its own cards, deck construction rules and sanctioned tournaments.",
+      "official": "https://www.dbs-cardgame.com/fw/en/news/01_31.html",
+      "sources": [
+        "https://www.dbs-cardgame.com/fw/en/news/01_31.html"
+      ],
+      "aliases": [
+        "Dragon Ball Fusion World",
+        "DBS Fusion World",
+        "Fusion World"
+      ],
+      "free": null,
+      "priceNote": "Physical cards and accessories sold separately; prices vary.",
+      "checked": "2026-12-29"
+    }
+  ]
+}

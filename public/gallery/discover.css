@@ -201,3 +201,6 @@ body.cleanPost{background:#0c1014}
 .discoverWorlds a[aria-current=page]{background:#e8efe0;color:#142015}
 .discoverWorlds a:hover:not([aria-current=page]){color:var(--lime)}
 @media(max-width:760px){.discoverWorlds{max-width:none;margin-bottom:11px}.discoverWorlds a{min-height:35px;font-size:12px;padding:7px 9px}}
+
+/* Keep the seven directory categories visible rather than hiding newer ones offscreen. */
+@media(max-width:760px){.platformTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.platformTabs>a,.platformTabs>button{min-width:0;padding-inline:4px}.platformTabs>a:nth-last-child(-n+3){grid-column:auto}}

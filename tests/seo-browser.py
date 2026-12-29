@@ -3,7 +3,7 @@ import os,json
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 SITE='https://www.aempy.com'
-POST='E3Huy2cdih0'
+POST='FYH9n37B7Yw'
 def mock(value):return lambda route:route.fulfill(json=value)
 with sync_playwright() as p:
  kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
@@ -12,7 +12,7 @@ with sync_playwright() as p:
  context=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844})
  page=context.new_page()
  page.route('https://**/*',lambda route:route.abort())
- for route,title in [('/', 'Aempy | Gaming videos'),('/watch/'+POST,'Official gameplay reveal'),('/channel/@Xbox','Xbox gaming videos'),('/game/1245620','Elden Ring | Game directory'),('/articles/ai-tools-for-indie-game-developers','5 AI tools'),('/games','Game directory'),('/advertise','Advertise on Aempy'),('/how-it-works','How Aempy works'),('/about','About Aempy'),('/privacy','Privacy notice'),('/terms','Terms of use')]:
+ for route,title in [('/', 'Aempy | Gaming videos'),('/watch/'+POST,'Official announce trailer'),('/channel/@Xbox','Xbox videos and posts'),('/game/1245620','Elden Ring | Game directory'),('/articles/ai-tools-for-indie-game-developers','5 AI tools'),('/games','Game directory'),('/advertise','Advertise on Aempy'),('/how-it-works','How Aempy works'),('/about','About Aempy'),('/privacy','Privacy notice'),('/terms','Terms of use')]:
   response=page.goto(BASE+route,wait_until='domcontentloaded')
   assert response.status==200,route
   assert title in page.title(),(route,page.title())
@@ -22,7 +22,7 @@ with sync_playwright() as p:
   if route=='/':
    expect(page.locator('a[href="/watch/'+POST+'"]').first).to_be_visible()
   elif route.startswith('/watch/'):
-   expect(page.locator('.watchBody h1')).to_have_text('Official gameplay reveal')
+   expect(page.locator('.watchBody h1')).to_have_text('Official announce trailer')
    expect(page.locator('.watchBody iframe')).to_be_visible()
    data=json.loads(page.locator('script[type="application/ld+json"]').text_content())
    assert data['mainEntity']['@type']=='VideoObject'
@@ -33,13 +33,13 @@ with sync_playwright() as p:
    assert data['mainEntity']['@type']=='VideoGame'
    expect(page.locator('.directoryFacts')).to_contain_text('Windows, PlayStation')
    expect(page.locator('.gameBanner h1')).to_have_text('Elden Ring')
-   expect(page.locator('a[href="/watch/'+POST+'"]').first).to_be_visible()
+   expect(page.locator('a[href="/watch/E3Huy2cdih0"]')).to_have_count(0)
   elif route=='/games':
    expect(page.locator('#rows a[href="/game/1245620"]')).to_be_attached()
    expect(page.locator('#discoverCards a[href="/game/world-of-warcraft"]')).to_be_visible()
-   expect(page.locator('#discoverCards .discoverTile')).to_have_count(274)
+   expect(page.locator('#discoverCards .discoverTile')).to_have_count(344)
    data=json.loads(page.locator('script[type="application/ld+json"]').text_content())
-   assert data['mainEntity']['numberOfItems']==274
+   assert data['mainEntity']['numberOfItems']==344
    expect(page.locator('.discoverSubmit')).to_have_attribute('href','/games/submit')
  # HTTP response, not just DOM rendering.
  response=context.request.get(BASE+'/sitemap.xml')
@@ -50,7 +50,7 @@ with sync_playwright() as p:
  assert SITE+'/game/world-of-warcraft</loc>' in response.text()
  assert SITE+'/game/world-of-warcraft-classic</loc>' not in response.text()
  assert '/games/submit</loc>' not in response.text()
- assert context.request.get(BASE+'/games/directory.json').json()['count']==274
+ assert context.request.get(BASE+'/games/directory.json').json()['count']==344
  assert '/games/directory.json' in context.request.get(BASE+'/llms.txt').text()
  assert 'application/xml' in response.headers['content-type']
  assert 'Sitemap: '+SITE+'/sitemap.xml' in context.request.get(BASE+'/robots.txt').text()

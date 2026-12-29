@@ -17,10 +17,11 @@ with sync_playwright() as p:
  page.route(BASE+'/comments*',lambda r:r.fulfill(json={'count':1,'price':200,'enabled':True,'top':{'name':'Example fan','amount':500,'message':'Great episode!'}}))
  page.goto(BASE+'/games',wait_until='domcontentloaded')
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Games',exact=True)).to_have_attribute('aria-current','page')
- page.get_by_role('navigation',name='Discover content').get_by_role('link',name='AI Entertainment').click()
- expect(page).to_have_url(BASE+'/entertainment')
+ page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment').click()
+ page.get_by_role('link',name='AI originals',exact=True).click()
+ expect(page).to_have_url(BASE+'/entertainment/ai')
  expect(page.get_by_role('heading',name='AI Entertainment.')).to_be_visible()
- expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='AI Entertainment')).to_have_attribute('aria-current','page')
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_have_attribute('aria-current','page')
  expect(page.get_by_role('link',name='Create AI post')).to_have_attribute('href','/create?topic=ai&type=video')
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
@@ -68,9 +69,9 @@ with sync_playwright() as p:
  expect(page.locator('#successSeries')).to_have_attribute('href','/series/'+series_id)
  assert len(requests)==1
  page.unroute(BASE+'/videos',post_mock)
- page.route(BASE+'/entertainment',lambda r:r.fulfill(status=200,content_type='text/html',body=fixture))
+ page.route(BASE+'/entertainment/ai',lambda r:r.fulfill(status=200,content_type='text/html',body=fixture))
  page.route(BASE+'/series/'+series_id,lambda r:r.fulfill(status=200,content_type='text/html',body=series))
- page.goto(BASE+'/entertainment',wait_until='domcontentloaded')
+ page.goto(BASE+'/entertainment/ai',wait_until='domcontentloaded')
  expect(page.locator('#entertainmentCards article:visible')).to_have_count(4)
  expect(page.locator('#entertainmentSeries article:visible')).to_have_count(2)
  expect(page.locator('#entertainmentCount')).to_have_text('4 posts')
@@ -98,7 +99,7 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'series overflow {width}'
  page.set_viewport_size({'width':1366,'height':900})
- page.goto(BASE+'/entertainment',wait_until='domcontentloaded')
+ page.goto(BASE+'/entertainment/ai',wait_until='domcontentloaded')
  page.screenshot(path='/tmp/aempy-ai-discover-populated.png',full_page=False)
  assert not errors,errors
  browser.close()

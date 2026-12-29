@@ -1,0 +1,1482 @@
+{
+  "checked": "2026-12-29",
+  "titles": [
+    {
+      "id": "one-piece",
+      "name": "One Piece",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "Monkey D. Luffy forms a pirate crew and explores the Grand Line in pursuit of a legendary treasure.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GRMG8ZQZR/one-piece",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "OP anime"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "naruto",
+      "name": "Naruto",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Fantasy"
+      ],
+      "description": "A young ninja seeks his village’s respect while learning teamwork, combat and responsibility.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GY9PJ5KWR/naruto",
+      "sourceName": "Crunchyroll",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "naruto-shippuden",
+      "name": "Naruto Shippuden",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Fantasy"
+      ],
+      "description": "Naruto returns after training and must confront the Akatsuki and the escalating conflicts between ninja nations.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GYQ4MW246/naruto-shippuden",
+      "sourceName": "Crunchyroll",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "bleach",
+      "name": "Bleach",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Supernatural"
+      ],
+      "description": "Ichigo Kurosaki takes on the duties of a Soul Reaper, navigating the human world and spiritual realms.",
+      "sourceUrl": "https://www.viz.com/bleach",
+      "sourceName": "VIZ Media",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "bleach-thousand-year-blood-war",
+      "name": "Bleach: Thousand-Year Blood War",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Supernatural"
+      ],
+      "description": "The Soul Society faces a renewed conflict with the Quincy in an adaptation of the final major manga arc.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "Bleach TYBW"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "jujutsu-kaisen",
+      "name": "Jujutsu Kaisen",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Supernatural"
+      ],
+      "description": "Yuji Itadori joins a school of sorcerers and learns to confront dangerous curses while bearing an unusual burden.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GRDV0019R/jujutsu-kaisen",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "JJK"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "demon-slayer",
+      "name": "Demon Slayer: Kimetsu no Yaiba",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Fantasy"
+      ],
+      "description": "Tanjiro travels with his sister Nezuko and studies swordsmanship after tragedy changes their family.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GY5P48XEY",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "Kimetsu no Yaiba",
+        "Demon Slayer"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "attack-on-titan",
+      "name": "Attack on Titan",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "description": "A group of young people investigates the mysteries surrounding Titans and the walled world where they live.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GR751KNZY/attack-on-titan",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "Shingeki no Kyojin",
+        "AOT"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "frieren",
+      "name": "Frieren: Beyond Journey’s End",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Fantasy",
+        "Drama"
+      ],
+      "description": "An elf mage revisits the world long after a quest ends, learning about the people and legacies left behind.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GG5H5XQX4/frieren-beyond-journeys-end",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "Frieren",
+        "Sousou no Frieren"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "solo-leveling",
+      "name": "Solo Leveling",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Fantasy"
+      ],
+      "description": "A low-ranked hunter gains a mysterious way to strengthen himself and explores the dungeons that threaten his world.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GDKHZEJ0K/solo-leveling",
+      "sourceName": "Crunchyroll",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "spy-x-family",
+      "name": "SPY x FAMILY",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Comedy",
+        "Action"
+      ],
+      "description": "A spy constructs a pretend household with an assassin and a telepathic child, each hiding their own secret.",
+      "sourceUrl": "https://www.crunchyroll.com/series/G4PH0WXVJ",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "Spy Family"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "my-hero-academia",
+      "name": "My Hero Academia",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Superhero"
+      ],
+      "description": "Izuku Midoriya studies at a school for future heroes in a society defined by extraordinary abilities.",
+      "sourceUrl": "https://www.crunchyroll.com/series/G6NQ5DWZ6/my-hero-academia",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "Boku no Hero Academia",
+        "MHA"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "fullmetal-alchemist-brotherhood",
+      "name": "Fullmetal Alchemist: Brotherhood",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "Two brothers seek to restore what they lost after an alchemy experiment and uncover a conspiracy within their nation.",
+      "sourceUrl": "https://www.crunchyroll.com/series/GRGGPG93R/fullmetal-alchemist-brotherhood",
+      "sourceName": "Crunchyroll",
+      "aliases": [
+        "FMAB"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "hunter-x-hunter",
+      "name": "Hunter x Hunter",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "Gon and friends pass demanding examinations and encounter complex challenges as Gon searches for his father.",
+      "sourceUrl": "https://www.viz.com/hunter-x-hunter",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "HxH"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "death-note",
+      "name": "Death Note",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Mystery",
+        "Thriller"
+      ],
+      "description": "A student comes into possession of a supernatural notebook, prompting a battle of intellect with detective L.",
+      "sourceUrl": "https://www.viz.com/death-note",
+      "sourceName": "VIZ Media",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "sailor-moon",
+      "name": "Pretty Guardian Sailor Moon",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Fantasy",
+        "Romance"
+      ],
+      "description": "Usagi Tsukino discovers her role as a guardian and works alongside friends to defend their world.",
+      "sourceUrl": "https://www.viz.com/sailor-moon",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "Sailor Moon"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "one-punch-man",
+      "name": "One-Punch Man",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Comedy"
+      ],
+      "description": "Saitama’s extraordinary strength leaves him bored by most challenges, while other heroes compete for recognition.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "One Punch Man",
+        "OPM"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "jojos-bizarre-adventure",
+      "name": "JoJo’s Bizarre Adventure",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Adventure",
+        "Supernatural"
+      ],
+      "description": "Different generations of the Joestar family encounter strange powers and foes across a succession of stories.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "JoJo",
+        "JoJos Bizarre Adventure"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "inuyasha",
+      "name": "Inuyasha",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "Kagome travels to a historical fantasy world and joins Inuyasha in a search for scattered jewel fragments.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "boruto",
+      "name": "Boruto: Naruto Next Generations",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Action",
+        "Fantasy"
+      ],
+      "description": "A new generation of ninja children pursues its own aspirations while living with the legacy of earlier heroes.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "Boruto"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "ranma-1-2",
+      "name": "Ranma ½",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Comedy",
+        "Romance"
+      ],
+      "description": "A martial artist grapples with rivalries, family expectations and a peculiar transformation triggered by water.",
+      "sourceUrl": "https://www.viz.com/blog/posts/watch-anime-for-free-on-youtube",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "Ranma 1/2",
+        "Ranma"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "captain-tsubasa",
+      "name": "Captain Tsubasa",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Sports",
+        "Drama"
+      ],
+      "description": "A dedicated young footballer develops his skills and builds friendships through competitive matches.",
+      "sourceUrl": "https://www.viz.com/blog/posts/watch-anime-for-free-on-youtube",
+      "sourceName": "VIZ Media",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "zom-100",
+      "name": "Zom 100: Bucket List of the Dead",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Comedy",
+        "Adventure"
+      ],
+      "description": "Akira responds to a transformed world by making a list of personal goals and pursuing them with friends.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "Zom 100"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "yashahime",
+      "name": "Yashahime: Princess Half-Demon",
+      "format": "series",
+      "anime": true,
+      "year": null,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "The next generation of Inuyasha’s world explores family history and journeys across eras.",
+      "sourceUrl": "https://www.viz.com/streaming",
+      "sourceName": "VIZ Media",
+      "aliases": [
+        "Yashahime"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "spirited-away",
+      "name": "Spirited Away",
+      "format": "movie",
+      "anime": true,
+      "year": 2001,
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "description": "A girl enters a spirit world and takes a job in a mysterious bathhouse while searching for a way home.",
+      "sourceUrl": "https://www.ghibli.jp/works/chihiro/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [
+        "Sen to Chihiro no Kamikakushi"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "my-neighbor-totoro",
+      "name": "My Neighbor Totoro",
+      "format": "movie",
+      "anime": true,
+      "year": 1988,
+      "genres": [
+        "Fantasy",
+        "Family"
+      ],
+      "description": "Two sisters settling into the countryside discover friendly forest creatures while their family adapts to a new home.",
+      "sourceUrl": "https://www.ghibli.jp/works/totoro/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [
+        "Totoro"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "princess-mononoke",
+      "name": "Princess Mononoke",
+      "format": "movie",
+      "anime": true,
+      "year": 1997,
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "description": "Ashitaka becomes caught in a conflict between a growing industrial settlement and the beings of a forest.",
+      "sourceUrl": "https://www.ghibli.jp/works/mononoke/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "howls-moving-castle",
+      "name": "Howl’s Moving Castle",
+      "format": "movie",
+      "anime": true,
+      "year": 2004,
+      "genres": [
+        "Fantasy",
+        "Romance"
+      ],
+      "description": "Sophie seeks to undo a magical transformation and finds shelter in the walking home of a mysterious wizard.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [
+        "Howls Moving Castle"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "kikis-delivery-service",
+      "name": "Kiki’s Delivery Service",
+      "format": "movie",
+      "anime": true,
+      "year": 1989,
+      "genres": [
+        "Fantasy",
+        "Family"
+      ],
+      "description": "A young witch moves to a seaside city and establishes a delivery business as part of her journey to independence.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "castle-in-the-sky",
+      "name": "Castle in the Sky",
+      "format": "movie",
+      "anime": true,
+      "year": 1986,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "Two young adventurers search for a legendary floating city and evade those seeking its secrets.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [
+        "Laputa"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "ponyo",
+      "name": "Ponyo",
+      "format": "movie",
+      "anime": true,
+      "year": 2008,
+      "genres": [
+        "Fantasy",
+        "Family"
+      ],
+      "description": "A fish-girl befriends a boy on the coast, bringing magic and upheaval into their everyday lives.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-boy-and-the-heron",
+      "name": "The Boy and the Heron",
+      "format": "movie",
+      "anime": true,
+      "year": 2023,
+      "genres": [
+        "Fantasy",
+        "Drama"
+      ],
+      "description": "A grieving boy follows a strange heron into a hidden world and confronts questions about family and change.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-wind-rises",
+      "name": "The Wind Rises",
+      "format": "movie",
+      "anime": true,
+      "year": 2013,
+      "genres": [
+        "Drama",
+        "History"
+      ],
+      "description": "The film explores an aircraft designer’s ambitions and relationships against the changing circumstances of early twentieth-century Japan.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-tale-of-princess-kaguya",
+      "name": "The Tale of the Princess Kaguya",
+      "format": "movie",
+      "anime": true,
+      "year": 2013,
+      "genres": [
+        "Fantasy",
+        "Drama"
+      ],
+      "description": "A mysterious child discovered in bamboo grows into a young woman whose wishes conflict with aristocratic expectations.",
+      "sourceUrl": "https://www.ghibli.jp/works/kaguyahime/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "arrietty",
+      "name": "Arrietty",
+      "format": "movie",
+      "anime": true,
+      "year": 2010,
+      "genres": [
+        "Fantasy",
+        "Family"
+      ],
+      "description": "A tiny girl living beneath the floorboards becomes friends with a human boy, placing her family’s secrecy at risk.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [
+        "The Secret World of Arrietty"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "when-marnie-was-there",
+      "name": "When Marnie Was There",
+      "format": "movie",
+      "anime": true,
+      "year": 2014,
+      "genres": [
+        "Drama",
+        "Mystery"
+      ],
+      "description": "Anna visits a seaside town and meets a mysterious girl connected to an old mansion.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "porco-rosso",
+      "name": "Porco Rosso",
+      "format": "movie",
+      "anime": true,
+      "year": 1992,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "description": "A seaplane pilot with an unusual appearance takes on rivals over the Adriatic in a story of friendship and loyalty.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "whisper-of-the-heart",
+      "name": "Whisper of the Heart",
+      "format": "movie",
+      "anime": true,
+      "year": 1995,
+      "genres": [
+        "Romance",
+        "Drama"
+      ],
+      "description": "A book-loving teenager discovers her creative ambition and forms a connection with a fellow aspiring artist.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "from-up-on-poppy-hill",
+      "name": "From Up on Poppy Hill",
+      "format": "movie",
+      "anime": true,
+      "year": 2011,
+      "genres": [
+        "Romance",
+        "Drama"
+      ],
+      "description": "Students in 1960s Yokohama work to preserve a beloved clubhouse while uncovering family connections.",
+      "sourceUrl": "https://www.ghibli.jp/works/",
+      "sourceName": "Studio Ghibli",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "toy-story",
+      "name": "Toy Story",
+      "format": "movie",
+      "anime": false,
+      "year": 1995,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "A cowboy toy and a new space ranger learn to cooperate when their rivalry leaves them far from home.",
+      "sourceUrl": "https://www.pixar.com/toy-story/",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "toy-story-2",
+      "name": "Toy Story 2",
+      "format": "movie",
+      "anime": false,
+      "year": 1999,
+      "genres": [
+        "Animation",
+        "Adventure"
+      ],
+      "description": "The toys mount a rescue after Woody is taken, while Woody discovers his connection to a television series.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "toy-story-3",
+      "name": "Toy Story 3",
+      "format": "movie",
+      "anime": false,
+      "year": 2010,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "Andy’s toys face an uncertain future as he prepares for college and they arrive at a daycare center.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "toy-story-4",
+      "name": "Toy Story 4",
+      "format": "movie",
+      "anime": false,
+      "year": 2019,
+      "genres": [
+        "Animation",
+        "Adventure"
+      ],
+      "description": "A road trip introduces Woody to a newly made toy and encourages him to reconsider his purpose.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "finding-nemo",
+      "name": "Finding Nemo",
+      "format": "movie",
+      "anime": false,
+      "year": 2003,
+      "genres": [
+        "Animation",
+        "Adventure"
+      ],
+      "description": "A cautious clownfish crosses the ocean to find his son, accompanied by a forgetful new friend.",
+      "sourceUrl": "https://www.pixar.com/finding-nemo",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "finding-dory",
+      "name": "Finding Dory",
+      "format": "movie",
+      "anime": false,
+      "year": 2016,
+      "genres": [
+        "Animation",
+        "Adventure"
+      ],
+      "description": "Dory sets out to locate her family, relying on friends and discoveries about her past.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-incredibles",
+      "name": "The Incredibles",
+      "format": "movie",
+      "anime": false,
+      "year": 2004,
+      "genres": [
+        "Animation",
+        "Superhero"
+      ],
+      "description": "A family of superheroes balances ordinary domestic life with a return to adventurous work.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "incredibles-2",
+      "name": "Incredibles 2",
+      "format": "movie",
+      "anime": false,
+      "year": 2018,
+      "genres": [
+        "Animation",
+        "Superhero"
+      ],
+      "description": "The superhero family navigates changing public attitudes and new threats while managing life at home.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "cars",
+      "name": "Cars",
+      "format": "movie",
+      "anime": false,
+      "year": 2006,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "A racing car becomes stranded in a small town and learns to value its residents and their way of life.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "ratatouille",
+      "name": "Ratatouille",
+      "format": "movie",
+      "anime": false,
+      "year": 2007,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "description": "A rat with a talent for cooking forms an unlikely partnership in a Paris restaurant.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "wall-e",
+      "name": "WALL-E",
+      "format": "movie",
+      "anime": false,
+      "year": 2008,
+      "genres": [
+        "Animation",
+        "Science fiction"
+      ],
+      "description": "A solitary waste-collecting robot encounters a visiting robot and travels beyond Earth.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [
+        "Wall E",
+        "WALLE"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "up",
+      "name": "Up",
+      "format": "movie",
+      "anime": false,
+      "year": 2009,
+      "genres": [
+        "Animation",
+        "Adventure"
+      ],
+      "description": "An elderly man and a young scout undertake an unexpected journey in a house carried by balloons.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "inside-out",
+      "name": "Inside Out",
+      "format": "movie",
+      "anime": false,
+      "year": 2015,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "A young girl moves to a new city, and the emotions representing her inner life struggle to adapt.",
+      "sourceUrl": "https://www.pixar.com/inside-out",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "inside-out-2",
+      "name": "Inside Out 2",
+      "format": "movie",
+      "anime": false,
+      "year": 2024,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "Riley enters adolescence as new emotions complicate her friendships and understanding of herself.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "coco",
+      "name": "Coco",
+      "format": "movie",
+      "anime": false,
+      "year": 2017,
+      "genres": [
+        "Animation",
+        "Fantasy"
+      ],
+      "description": "Miguel explores the Land of the Dead and learns about his family’s history and traditions.",
+      "sourceUrl": "https://www.pixar.com/coco",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "soul",
+      "name": "Soul",
+      "format": "movie",
+      "anime": false,
+      "year": 2020,
+      "genres": [
+        "Animation",
+        "Fantasy"
+      ],
+      "description": "A teacher and aspiring musician reflects on the meaning of life after an extraordinary journey.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "turning-red",
+      "name": "Turning Red",
+      "format": "movie",
+      "anime": false,
+      "year": 2022,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "description": "A teenager in Toronto navigates friendships and family expectations alongside an unexpected red-panda transformation.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "luca",
+      "name": "Luca",
+      "format": "movie",
+      "anime": false,
+      "year": 2021,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "Two young sea creatures spend a summer in an Italian coastal town while keeping their identities secret.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "elemental",
+      "name": "Elemental",
+      "format": "movie",
+      "anime": false,
+      "year": 2023,
+      "genres": [
+        "Animation",
+        "Romance"
+      ],
+      "description": "In a city inhabited by elemental beings, two characters from different backgrounds form a connection.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "monsters-inc",
+      "name": "Monsters, Inc.",
+      "format": "movie",
+      "anime": false,
+      "year": 2001,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "description": "Workers at a monster company discover that a human child has entered their world.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [
+        "Monsters Inc"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "brave",
+      "name": "Brave",
+      "format": "movie",
+      "anime": false,
+      "year": 2012,
+      "genres": [
+        "Animation",
+        "Fantasy"
+      ],
+      "description": "Merida challenges expectations about her future and must repair her relationship with her mother.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "elio",
+      "name": "Elio",
+      "format": "movie",
+      "anime": false,
+      "year": 2025,
+      "genres": [
+        "Animation",
+        "Science fiction"
+      ],
+      "description": "A boy is unexpectedly drawn into an interplanetary community and must find his place among unfamiliar beings.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "toy-story-5",
+      "name": "Toy Story 5",
+      "format": "movie",
+      "anime": false,
+      "year": 2026,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "description": "The fifth film in Pixar’s Toy Story series continues the stories of the toys in a changing world.",
+      "sourceUrl": "https://www.pixar.com/feature-films",
+      "sourceName": "Pixar Animation Studios",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-a-new-hope",
+      "name": "Star Wars: A New Hope",
+      "format": "movie",
+      "anime": false,
+      "year": 1977,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Luke Skywalker joins allies in a struggle against the Empire after discovering a message from Princess Leia.",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-iv-a-new-hope",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode IV",
+        "Star Wars 1977"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-empire-strikes-back",
+      "name": "Star Wars: The Empire Strikes Back",
+      "format": "movie",
+      "anime": false,
+      "year": 1980,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "The Rebels are pursued by Imperial forces while Luke seeks guidance from a Jedi master.",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode V"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-return-of-the-jedi",
+      "name": "Star Wars: Return of the Jedi",
+      "format": "movie",
+      "anime": false,
+      "year": 1983,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Luke and his friends reunite as the Rebellion undertakes a decisive mission against the Empire.",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-vi-return-of-the-jedi",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode VI"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-phantom-menace",
+      "name": "Star Wars: The Phantom Menace",
+      "format": "movie",
+      "anime": false,
+      "year": 1999,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Two Jedi become involved in a planetary conflict and meet a gifted child named Anakin.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode I"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-attack-of-the-clones",
+      "name": "Star Wars: Attack of the Clones",
+      "format": "movie",
+      "anime": false,
+      "year": 2002,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Obi-Wan investigates a mystery as Anakin and Padmé navigate a growing galactic crisis.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode II"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-revenge-of-the-sith",
+      "name": "Star Wars: Revenge of the Sith",
+      "format": "movie",
+      "anime": false,
+      "year": 2005,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "The Clone Wars approach their conclusion as Anakin’s choices alter the future of the Jedi and the Republic.",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-iii-revenge-of-the-sith",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode III"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-force-awakens",
+      "name": "Star Wars: The Force Awakens",
+      "format": "movie",
+      "anime": false,
+      "year": 2015,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Rey, Finn and new allies become involved with the Resistance and the search for Luke Skywalker.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode VII"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-last-jedi",
+      "name": "Star Wars: The Last Jedi",
+      "format": "movie",
+      "anime": false,
+      "year": 2017,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Rey seeks instruction from Luke while the Resistance faces a difficult battle for survival.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode VIII"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "star-wars-rise-of-skywalker",
+      "name": "Star Wars: The Rise of Skywalker",
+      "format": "movie",
+      "anime": false,
+      "year": 2019,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Rey and her allies confront a returning threat as the Skywalker saga reaches its conclusion.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Star Wars Episode IX"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "rogue-one",
+      "name": "Rogue One: A Star Wars Story",
+      "format": "movie",
+      "anime": false,
+      "year": 2016,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "A group of unlikely allies joins a Rebel mission whose outcome connects with the events of the original film.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Rogue One"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "solo-star-wars",
+      "name": "Solo: A Star Wars Story",
+      "format": "movie",
+      "anime": false,
+      "year": 2018,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "A younger Han Solo becomes involved with smugglers and meets companions central to his later adventures.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "Solo Star Wars"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mandalorian-grogu",
+      "name": "Star Wars: The Mandalorian and Grogu",
+      "format": "movie",
+      "anime": false,
+      "year": 2026,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "The feature-film adventure continues the story of the Mandalorian and his young companion Grogu.",
+      "sourceUrl": "https://www.starwars.com/news/star-wars-movies-and-series-guide",
+      "sourceName": "StarWars.com",
+      "aliases": [
+        "The Mandalorian and Grogu"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "avengers-endgame",
+      "name": "Avengers: Endgame",
+      "format": "movie",
+      "anime": false,
+      "year": 2019,
+      "genres": [
+        "Superhero",
+        "Science fiction"
+      ],
+      "description": "The surviving Avengers reunite to confront the consequences of a catastrophic event and attempt to restore what was lost.",
+      "sourceUrl": "https://movies.disney.com/avengers-endgame",
+      "sourceName": "Disney Movies",
+      "aliases": [
+        "Avengers Endgame"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "black-panther",
+      "name": "Black Panther",
+      "format": "movie",
+      "anime": false,
+      "year": 2018,
+      "genres": [
+        "Superhero",
+        "Adventure"
+      ],
+      "description": "T’Challa returns to Wakanda to assume the throne and confront a challenge to his nation’s future.",
+      "sourceUrl": "https://movies.disney.com/black-panther",
+      "sourceName": "Disney Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "guardians-of-the-galaxy",
+      "name": "Guardians of the Galaxy",
+      "format": "movie",
+      "anime": false,
+      "year": 2014,
+      "genres": [
+        "Superhero",
+        "Science fiction"
+      ],
+      "description": "A group of unlikely adventurers unites to protect a powerful object from an ambitious enemy.",
+      "sourceUrl": "https://movies.disney.com/marvels-guardians-of-the-galaxy",
+      "sourceName": "Disney Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dune-2021",
+      "name": "Dune (2021)",
+      "format": "movie",
+      "anime": false,
+      "year": 2021,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Paul Atreides travels with his family to Arrakis, a desert planet central to an imperial struggle.",
+      "sourceUrl": "https://www.warnerbros.com/movies/dune",
+      "sourceName": "Warner Bros.",
+      "aliases": [
+        "Dune"
+      ],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dune-part-two",
+      "name": "Dune: Part Two",
+      "format": "movie",
+      "anime": false,
+      "year": 2024,
+      "genres": [
+        "Science fiction",
+        "Adventure"
+      ],
+      "description": "Paul joins the Fremen as a struggle over Arrakis and its future escalates.",
+      "sourceUrl": "https://www.warnerbros.com/movies/dune-part-two",
+      "sourceName": "Warner Bros.",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "inception",
+      "name": "Inception",
+      "format": "movie",
+      "anime": false,
+      "year": 2010,
+      "genres": [
+        "Science fiction",
+        "Thriller"
+      ],
+      "description": "A team enters dreams to undertake an unusual job involving the implantation of an idea.",
+      "sourceUrl": "https://www.warnerbros.com/movies/inception",
+      "sourceName": "Warner Bros.",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dark-knight",
+      "name": "The Dark Knight",
+      "format": "movie",
+      "anime": false,
+      "year": 2008,
+      "genres": [
+        "Superhero",
+        "Crime"
+      ],
+      "description": "Batman and Gotham’s authorities confront the Joker, whose actions challenge the city’s institutions.",
+      "sourceUrl": "https://www.warnerbros.com/movies/dark-knight",
+      "sourceName": "Warner Bros.",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "matrix",
+      "name": "The Matrix",
+      "format": "movie",
+      "anime": false,
+      "year": 1999,
+      "genres": [
+        "Science fiction",
+        "Action"
+      ],
+      "description": "A programmer discovers that the reality he knows is not what it appears to be and seeks answers.",
+      "sourceUrl": "https://www.warnerbros.com/movies/matrix",
+      "sourceName": "Warner Bros.",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "interstellar",
+      "name": "Interstellar",
+      "format": "movie",
+      "anime": false,
+      "year": 2014,
+      "genres": [
+        "Science fiction",
+        "Drama"
+      ],
+      "description": "An expedition through a wormhole searches for a future for humanity while a family on Earth faces separation.",
+      "sourceUrl": "https://www.paramountmovies.com/movies/interstellar",
+      "sourceName": "Paramount Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "top-gun",
+      "name": "Top Gun",
+      "format": "movie",
+      "anime": false,
+      "year": 1986,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "description": "A naval aviator competes at an elite flight school and navigates challenges involving rivalry and responsibility.",
+      "sourceUrl": "https://www.paramountmovies.com/movies/top-gun",
+      "sourceName": "Paramount Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "top-gun-maverick",
+      "name": "Top Gun: Maverick",
+      "format": "movie",
+      "anime": false,
+      "year": 2022,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "description": "Maverick returns to train a group of pilots while facing unresolved relationships from his earlier career.",
+      "sourceUrl": "https://www.paramountmovies.com/movies/top-gun-maverick",
+      "sourceName": "Paramount Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mission-impossible",
+      "name": "Mission: Impossible",
+      "format": "movie",
+      "anime": false,
+      "year": 1996,
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "description": "Agent Ethan Hunt must uncover a betrayal affecting his team and clear his name.",
+      "sourceUrl": "https://www.paramountmovies.com/movies/mission-impossible",
+      "sourceName": "Paramount Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mission-impossible-fallout",
+      "name": "Mission: Impossible – Fallout",
+      "format": "movie",
+      "anime": false,
+      "year": 2018,
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "description": "Ethan Hunt and his team face the consequences of a failed operation as they pursue missing materials.",
+      "sourceUrl": "https://www.paramountmovies.com/movies/mission-impossible-fallout",
+      "sourceName": "Paramount Movies",
+      "aliases": [],
+      "checked": "2026-12-29"
+    }
+  ]
+}

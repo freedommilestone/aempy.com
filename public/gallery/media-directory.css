@@ -1,0 +1,31 @@
+.mediaDirectory .mediaTabs{margin:12px 0 15px}
+.mediaDirectoryControls{display:flex;align-items:end;gap:10px;min-width:0;flex-wrap:wrap;margin:8px 0}
+.mediaDirectoryControls label{display:grid;gap:4px;flex:1 1 110px;font:650 11px M;color:#abbac6}
+.mediaDirectoryControls select,.mediaDirectoryControls button{min-height:39px;min-width:0;width:100%;background:#1b252d;border:1px solid #3b4b55;color:#e3ecf1;border-radius:8px;padding:8px;font:650 12px M}
+.mediaDirectoryControls button{flex:0 0 auto;width:auto;white-space:nowrap}
+.mediaDirectoryControls button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+.mediaTitleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mediaTitleTile{background:#151e25;border:1px solid #33424c;border-radius:10px;padding:8px;display:flex;align-items:center;gap:9px;min-width:0;margin:0}
+.mediaTitleTile[hidden]{display:none!important}
+.mediaTitleLink{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-decoration:none;color:#edf3f6}
+.mediaArt{width:70px;min-width:70px;aspect-ratio:4/3;border:1px solid #526168;border-radius:7px;display:grid;align-content:center;justify-items:center;gap:4px;background:linear-gradient(145deg,#273a42,#1a232a);text-align:center}
+.mediaArt.animeArt{background:linear-gradient(150deg,#493644,#202a35)}
+.mediaArt.filmArt{background:linear-gradient(145deg,#34473d,#1b2831)}
+.mediaArt small{color:#c3c9ce;font:650 9px M;letter-spacing:.08em}.mediaArt strong{color:#ecf2e7;font:800 18px M}
+.mediaTitleInfo{display:grid;gap:4px;min-width:0}.mediaTitleInfo strong{font:760 15px/1.3 M;overflow-wrap:anywhere}.mediaTitleInfo small{font:500 11px/1.4 M;color:#a7bac6;overflow-wrap:anywhere}
+.mediaTitleLink:hover strong{color:var(--lime)}
+.mediaTitleTile .discoverStar{flex:0 0 34px;width:34px;height:34px;align-self:center}
+.mediaHero{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:start;gap:20px;border:1px solid #34434d;background:#151e25;border-radius:14px;padding:20px;margin:0 0 12px}
+.mediaHero .mediaArt{width:100%;aspect-ratio:3/4}.mediaHero .mediaArt strong{font-size:36px}
+.mediaHero h1{font:850 clamp(28px,4vw,40px)/1.12 M;transform:none;letter-spacing:-.045em;margin:4px 0 8px;overflow-wrap:anywhere}
+.mediaHero p,.mediaAbout p{font:500 14px/1.55 M;color:#b2c2cc;margin:7px 0;letter-spacing:normal}
+.mediaHeroActions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.mediaAnchorTabs{display:flex;gap:7px;overflow:auto;margin:13px 0}
+.mediaAnchorTabs a{flex:1;text-align:center;padding:10px 8px;border-radius:8px;background:#202a32;border:1px solid #394852;color:#dce7ed;text-decoration:none;white-space:nowrap;font:650 12px M}
+.mediaPostGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mediaPostGrid .entertainmentEmpty{grid-column:1/-1}.mediaPostGrid .seoClip{margin:0}.mediaPostGrid .seoThumb{display:block;aspect-ratio:16/9;background:#24323b;border-radius:9px;overflow:hidden}.mediaPostGrid .seoThumb img{display:block;width:100%;height:100%;object-fit:cover}.mediaPostGrid .seoThumb span{display:grid;place-items:center;height:100%;color:var(--lime)}.mediaPostGrid .seoClipText{padding:8px;color:#afbfca;font:500 12px/1.45 M}.mediaPostGrid .seoClipText a{color:#e2eaf0;text-decoration:none}
+.mediaAbout{padding:17px;background:#151e25;border:1px solid #34434d;border-radius:12px;margin:18px 0}
+.mediaAbout h2{font:760 20px M;margin:0 0 8px;letter-spacing:-.02em}
+.mediaAbout dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mediaAbout dl div{padding:10px;background:#10171b;border:1px solid #34434d;border-radius:8px;min-width:0;overflow-wrap:anywhere}.mediaAbout dt{font:550 11px M;color:#aabac5}.mediaAbout dd{font:650 13px/1.4 M;margin:4px 0 0}.mediaAbout dd a{color:var(--lime)}.mediaAbout .mediaNote{font-size:11px}
+@media(max-width:760px){.mediaDirectory .mediaTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible}.mediaDirectory .mediaTabs a{min-width:0;padding-inline:3px}.mediaTitleGrid,.mediaPostGrid{grid-template-columns:1fr}.mediaHero{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:14px}.mediaHero .mediaArt{min-width:0}.mediaHero .mediaArt strong{font-size:22px}.mediaHero h1{font-size:26px}.mediaHero p{font-size:12px}.mediaHeroActions .entertainmentPrimary,.mediaHeroActions .entertainmentSecondary{white-space:normal;font-size:12px;min-height:38px;padding:8px 10px}.mediaDirectoryControls{gap:6px}}
+
+.mediaTitleTile .mediaTitleInfo strong{color:#edf3f6}.mediaTitleTile .mediaTitleLink:hover strong{color:var(--lime)}

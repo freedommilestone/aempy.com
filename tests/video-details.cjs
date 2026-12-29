@@ -17,6 +17,7 @@ mock['../../lib/curated-posts.json']=require('../lib/curated-posts.json')
 const entertainment={}
 new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/entertainment.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(entertainment)
 mock['../../lib/entertainment']=entertainment
+mock['../../lib/media-directory']={mediaById:()=>undefined}
 const code=ts.transpileModule(require('fs').readFileSync('app/videos/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)

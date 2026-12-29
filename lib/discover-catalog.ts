@@ -3,6 +3,7 @@ import extra from '../app/games/discover-extra.json'
 import directoryProfiles from '../app/games/directory-profiles.json'
 import mobileDirectory from '../app/games/mobile-directory.json'
 import platformDirectory from '../app/games/platform-directory.json'
+import retroTCG from '../app/games/retro-tcg-directory.json'
 export type DiscoverGame={id:string|number;name:string;genre:string;genres:string[];aliases:string[];art:string|null;portrait:boolean;official:string;twitch:string|null;steam:boolean;tracked:boolean;free:boolean|null;top:boolean;dev?:string;description?:string;platforms?:string[];modes?:string[];community?:boolean;sourceDate?:string;releaseStatus?:string;releaseDate?:string;verifiedFacts?:boolean;sourceUrls?:string[];priceNote?:string;mobileStores?:{appStore?:string;googlePlay?:string;officialMobile?:string};mobilePublisher?:string;mobileSourceDate?:string;mobilePriceNote?:string;mobileListing?:boolean;blockchain?:boolean;platformSources?:string[];platformSourceDate?:string}
 export const normalizeGame=(value:string)=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
 export const twitchSnapshot={asOf:extra.asOf,source:extra.source}
@@ -62,7 +63,16 @@ const withPlatforms=(g:DiscoverGame):DiscoverGame=>{
 const platformGames:DiscoverGame[]=platformRows.filter(r=>!r.existing).map(r=>({
  id:r.id,name:r.name,genre:r.genre,genres:[r.genre],aliases:[normalizeGame(r.name),...r.aliases.map(normalizeGame)],art:r.art||null,portrait:false,official:r.official,twitch:null,steam:false,tracked:false,free:r.free,top:false,dev:r.developer,description:r.description,platforms:r.platforms,sourceDate:r.checked,sourceUrls:r.sources,verifiedFacts:true,priceNote:r.priceNote,blockchain:r.blockchain,platformSources:r.sources,platformSourceDate:r.checked
 }))
-export const discoverGames=[...existing.map(withPlatforms),...standalone.map(withPlatforms),...platformGames]
+const cardGameIds=new Set(retroTCG.existingCardGameIds)
+const retroGames:DiscoverGame[]=retroTCG.games.map(r=>({
+ id:r.id,name:r.name,genre:r.genre,genres:[r.genre],aliases:[...new Set([normalizeGame(r.name),...r.aliases.map(normalizeGame)])],
+ art:null,portrait:false,official:r.official,twitch:null,steam:false,tracked:false,free:r.free,top:false,dev:r.developer,description:r.description,platforms:r.platforms,sourceDate:r.checked,sourceUrls:r.sources,verifiedFacts:true,priceNote:r.priceNote,releaseStatus:'Released'
+}))
+export const discoverGames=[...existing.map(withPlatforms),...standalone.map(withPlatforms),...platformGames].map(g=>cardGameIds.has(String(g.id))?{...g,genres:[...new Set([...g.genres,'Trading Card Game'])]}:g).concat(retroGames)
+export const gameBoyPlatforms=['Game Boy','Game Boy Color','Game Boy Advance']
+export const isGameBoyGame=(g:DiscoverGame)=>!!g.platforms?.some(p=>gameBoyPlatforms.includes(p))
+export const isTCG=(g:DiscoverGame)=>g.genres.includes('Trading Card Game')||g.genre==='Trading Card Game'
+export const isTabletopGame=(g:DiscoverGame)=>!!g.platforms?.includes('Tabletop')
 export const consoleFamily=(p:string)=>p.startsWith('PlayStation')?'playstation':p.startsWith('Xbox')?'xbox':p==='Nintendo Switch 2'?'switch2':p.startsWith('Nintendo')?'switch':null
 export const isConsoleGame=(g:DiscoverGame)=>!!g.platforms?.some(p=>consoleFamily(p))
 export const isBlockchainGame=(g:DiscoverGame)=>g.blockchain===true

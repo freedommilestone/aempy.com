@@ -20,7 +20,7 @@ async function options(audience:'adult'|'teen'){
  const eligible=catalog.posts.filter(p=>contentAllowed(p,audience))
  // For teen accounts, offer specific titles only where suitable content exists.
  // Generic interests are safe to express even when no matching posts exist.
- const eligibleNames=new Set(eligible.filter(p=>!p.ai).map(p=>normalizeGame(p.game)))
+ const eligibleNames=new Set(eligible.filter(p=>!p.ai&&!p.mediaTitleId).map(p=>normalizeGame(p.game)))
  const games=audience==='adult'?directory.games:directory.games.filter(g=>g.aliases.some(a=>eligibleNames.has(a)))
  return {games,creators:creatorSuggestions(eligible)}
 }

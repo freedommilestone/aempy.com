@@ -1,5 +1,6 @@
 import {contentAllowed} from '../../lib/age'
 import {editorialId,hiddenPost,readVisibility} from '../../lib/post-moderation'
+import {mediaTitles,mediaPath} from '../../lib/media-directory'
 import {seriesGroups} from '../../lib/entertainment'
 import {readDirectory,detailedGame} from '../../lib/game-directory'
 import {popularGamePages} from '../../lib/discover-catalog'
@@ -13,6 +14,7 @@ export async function GET(){
  try{decisions=await readVisibility()}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
  for(const path of Object.keys(publicPages))if(path!=='/articles/'+editorialId||!hiddenPost(editorialId,0,decisions))urls.set(path,'')
  for(const g of directory.games)if(detailedGame(g)||popularGamePages.some(p=>p.id===g.id)||posts.some(p=>gameMatch(p,g)))urls.set('/game/'+g.id,'')
+ for(const title of mediaTitles)urls.set(mediaPath(title),'')
  for(const series of seriesGroups(posts.filter(p=>contentAllowed(p,'guest'))))urls.set('/series/'+series.id,'')
  for(const p of posts.filter(p=>contentAllowed(p,'guest'))){
   urls.set(channelPath(p.channel),'')
