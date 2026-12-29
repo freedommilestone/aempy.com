@@ -8,9 +8,10 @@ import {readAudience} from '../../lib/age-session'
 import {contentAllowed} from '../../lib/age'
 import {readPublicCatalog} from '../../lib/gallery-posts'
 import {repostKey} from '../../lib/repost-discovery'
+import {recordActor,recordPlayerFollow,saveMilestones,type ActorNotices,type SaveNotice} from '../../lib/notification-events'
 
 type Repost={player:string,id:string,key:string,time:number,profileId?:string}
-type State={reactions?:Record<string,{liked:string[],videos:string[]}>,shares:Repost[],following:Record<string,string[]>}
+type State={reactions?:Record<string,{liked:string[],videos:string[],noticeLikes?:ActorNotices,noticeSaves?:SaveNotice[]}>,shares:Repost[],following:Record<string,string[]>,followNotices?:Record<string,ActorNotices>}
 const path='community/reposts.json'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
 export async function POST(req:Request){
@@ -52,13 +53,16 @@ export async function POST(req:Request){
    const row=reactions[video.key]??={liked:[],videos:[]}
    const field:'liked'|'videos'=action
    const people=new Set(row[field])
-   if(value)people.add(me)
-   else people.delete(me)
+   if(value){
+    const fresh=!people.has(me);people.add(me)
+    if(fresh&&field==='liked')row.noticeLikes=recordActor(row.noticeLikes,me)
+    if(fresh&&field==='videos')row.noticeSaves=saveMilestones(row.noticeSaves,people.size)
+   }else people.delete(me)
    row[field]=[...people]
   }
   if(action==='follow'){
    if(typeof id!=='string'||id===me||!(/^[a-f0-9]{20}$/).test(id)||value&&!state.shares.some(s=>s.player===id))return reply(null,400)
-   if(value)following.add(id)
+   if(value){if(!following.has(id))state.followNotices=recordPlayerFollow(state.followNotices,id,me);following.add(id)}
    else following.delete(id)
    state.following[me]=[...following]
   }

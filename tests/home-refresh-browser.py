@@ -38,6 +38,8 @@ with sync_playwright() as p:
  bind(page);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/',wait_until='domcontentloaded')
  expect(page.locator('#homeRefresh')).to_be_enabled(timeout=20000)
+ expect(page.locator('#homeRefresh')).to_be_hidden()
+ expect(page.locator('header .menu')).to_be_hidden()
  state['picks']=page.evaluate('window.AEMPY_PICKS')
  expect(page.locator('#videos .clip')).to_have_count(16)
  page.evaluate("window.firstNode=document.querySelector('#videos .clip')")
@@ -72,7 +74,10 @@ with sync_playwright() as p:
  assert len(keys)==len(set(keys))==len(state['posts'])+len(state['picks'])
  # A failed refresh must leave existing posts untouched.
  state['fail']=True
- page.locator('#homeRefresh').click()
+ page.evaluate('window.scrollTo(0,0)')
+ cdp=page.context.new_cdp_session(page)
+ box=page.locator('#sections button').first.bounding_box()
+ touch(cdp,box['x']+box['width']/2,box['y']+box['height']/2,0,140)
  expect(page.locator('#homePullStatus')).to_have_text('Could not refresh. Try again.')
  assert page.locator('#videos .clip').count()==len(keys)
  state['fail']=False
@@ -80,7 +85,6 @@ with sync_playwright() as p:
  page.clock.fast_forward(2000)
  # Real touchscreen pull at top (start on tabs, not player controls).
  state['posts'].insert(0,post(48,'Followed',True))
- cdp=page.context.new_cdp_session(page)
  box=page.locator('#sections button').first.bounding_box()
  touch(cdp,box['x']+box['width']/2,box['y']+box['height']/2,0,140)
  expect(page.locator('#videos .title').first).to_have_text('Post 48')

@@ -113,6 +113,8 @@ with sync_playwright() as p:
  page.locator('#channelAboutDetails summary').click()
  expect(page.locator('.channelLayouts')).not_to_be_visible()
  expect(page.locator('.postBottomNav')).to_be_visible()
+ expect(page.locator('header .menu')).to_be_hidden()
+ expect(page.locator('header .search')).to_be_visible()
  expect(page.locator('.channelActions')).to_be_visible()
  assert page.locator('.channelClip .media').first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1'),'mobile channel video must be full width'
  page.evaluate('window.scrollTo(0,0)')

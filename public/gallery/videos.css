@@ -902,3 +902,10 @@ html.homeFeedPage{overscroll-behavior-y:contain}
 .cleanHome header #homeRefresh{margin-left:auto}.cleanHome header .search{margin-left:0}
 
 .repostDiscoveryLink{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;margin:8px 0;color:var(--lime)!important;background:#222e25;border:1px solid #465b3d;border-radius:8px;font:650 12px/1.4 M;text-decoration:none;overflow-wrap:anywhere;max-width:100%}.repostDiscoveryLink:hover,.repostDiscoveryLink:focus-visible{border-color:var(--lime);color:#ecffd0!important}.cleanWatch .watchRepostDiscovery:empty{display:none}
+
+/* The bottom tabs are the mobile navigation. Home retains pull-to-refresh
+   and the new-post banner; the explicit refresh button is desktop-only. */
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ .cleanHome header #homeRefresh,.cleanHome header .menu,.cleanHome header nav,.cleanHome header nav.open{display:none!important}
+ .cleanHome header .search{margin-left:auto;width:44px;height:44px}
+}

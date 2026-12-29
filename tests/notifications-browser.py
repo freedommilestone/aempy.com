@@ -1,0 +1,94 @@
+"""Local browser checks for the notification inbox and bell. No live writes."""
+import os,json,time
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+now=int(time.time()*1000)
+items=[
+ {'id':'a'*64,'kind':'engagement','type':'like','title':'Game guide','message':'2 people liked your post.','href':'/watch/FYH9n37B7Yw','at':now-1000,'count':2,'unread':True},
+ {'id':'b'*64,'kind':'communities','type':'community-reply','title':'Indie Devs','message':'1 new reply in your community.','href':'/communities/indie-devs','at':now-2000,'count':1,'unread':True},
+ {'id':'c'*64,'kind':'engagement','type':'save','title':'My guide','message':'Your post reached 3 total saves. Saver identities are private.','href':'/watch/FYH9n37B7Yw','at':now-4000,'count':3,'unread':False}
+]
+prefs={'follows':True,'engagement':True,'comments':True,'communities':True}
+calls=[]
+def mock(route):
+ d=route.request.post_data_json;calls.append(d)
+ if d['action']=='mark':
+  for item in items:
+   if item['id']==d['id']:item['unread']=False
+ elif d['action']=='markAll':
+  for item in items:item['unread']=False
+ elif d['action']=='preferences':
+  prefs.update(d['preferences'])
+ current=[x for x in items if prefs[x['kind']]]
+ data={'unread':sum(x['unread'] for x in current),'preferences':prefs,'through':now}
+ if not d.get('summary'):data['items']=current
+ route.fulfill(json=data)
+with sync_playwright() as p:
+ b=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('https://**/*',lambda r:r.abort())
+ page.route(BASE+'/notifications/api',mock)
+ page.route(BASE+'/age',lambda r:r.fulfill(json={'status':'guest'}))
+ page.goto(BASE+'/notifications',wait_until='domcontentloaded')
+ expect(page.get_by_role('heading',name='Sign in to see your notifications.')).to_be_visible()
+ expect(page.locator('.noticeBell')).to_be_hidden()
+ assert not calls,'Guest sent private notification request'
+ token={'user':{'id':'test-account'},'expires_at':int(time.time())+3600,'access_token':'mock-token'}
+ page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(token))+")")
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#noticeList .noticeRow')).to_have_count(3)
+ expect(page.locator('#noticeCount')).to_have_text('2')
+ expect(page.locator('.noticeBell')).to_be_hidden()
+ expect(page.locator('.postBottomNav .mobileNoticeBadge')).to_have_text('2')
+ expect(page.locator('.postBottomNav a[href="/account"]')).to_have_attribute('aria-label','Account, 2 unread notifications')
+ expect(page.locator('header .menu')).to_be_hidden()
+ expect(page.locator('header .search')).to_be_visible()
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),('inbox',width)
+ page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-notification-mobile.png',full_page=True)
+ page.locator('#noticeUnread').click()
+ expect(page.locator('#noticeList .noticeRow')).to_have_count(2)
+ page.get_by_role('button',name='Mark Game guide as read').click()
+ expect(page.locator('#noticeCount')).to_have_text('1')
+ expect(page.locator('#noticeList .noticeRow')).to_have_count(1)
+ page.locator('#noticeAll').click()
+ expect(page.locator('#noticeList .noticeRow')).to_have_count(3)
+ page.locator('#noticeKind').select_option('communities')
+ expect(page.locator('#noticeList .noticeRow')).to_have_count(1)
+ page.get_by_text('Notification settings',exact=True).click()
+ page.locator('#noticePrefs input[name=communities]').uncheck()
+ page.get_by_role('button',name='Save preferences').click()
+ expect(page.locator('#noticeEmpty')).to_be_visible()
+ expect(page.locator('#noticeCount')).to_have_text('0')
+ page.locator('#noticePrefs input[name=communities]').check()
+ page.get_by_role('button',name='Save preferences').click()
+ expect(page.locator('#noticeCount')).to_have_text('1')
+ page.get_by_role('button',name='Mark all as read').click()
+ expect(page.locator('#noticeCount')).to_have_text('0')
+ assert any(d['action']=='mark' and d['id']=='a'*64 and d['at']==items[0]['at'] for d in calls)
+ assert any(d['action']=='markAll' and d['through']==now for d in calls)
+ page.locator('#noticeKind').select_option('')
+ # Home bell shows current unread state and leads to private inbox.
+ items[0]['unread']=True
+ page.goto(BASE+'/',wait_until='domcontentloaded')
+ expect(page.locator('header .noticeBell')).to_have_attribute('href','/notifications')
+ expect(page.locator('.homeBottomNav .mobileNoticeBadge')).to_have_text('1')
+ expect(page.locator('header .noticeBell')).to_be_hidden()
+ expect(page.locator('#homeRefresh')).to_be_hidden()
+ expect(page.locator('header .menu')).to_be_hidden()
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),('home',width)
+ expect(page.locator('header .noticeBell')).to_be_visible()
+ expect(page.locator('header .noticeBell .noticeBadge')).to_have_text('1')
+ page.locator('header .noticeBell').click()
+ expect(page).to_have_url(BASE+'/notifications')
+ expect(page.locator('#noticeCount')).to_have_text('1')
+ page.locator('[data-notice-open="'+items[0]['id']+'"]').click()
+ expect(page).to_have_url(BASE+'/watch/FYH9n37B7Yw')
+ assert not items[0]['unread']
+ assert not errors,errors
+ b.close()
+ print('Notification browser passed: signed-out privacy, badge, responsive inbox, filters, synced read, settings, home navigation and open post.')

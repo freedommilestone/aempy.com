@@ -11,6 +11,9 @@ const mock={
  '../../lib/repost-discovery':{repostKey:p=>p.id},
  '../../lib/paid-comments':{subject:async id=>id==='E3Huy2cdih0'?{key:id,owner:false}:null}
 }
+const noticeEvents={}
+new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/notification-events.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(noticeEvents)
+mock['../../lib/notification-events']=noticeEvents
 const code=ts.transpileModule(require('fs').readFileSync('app/timeline/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)
@@ -40,6 +43,13 @@ async function test(){
  assert.ok(!linked.shares[0].profileId)
  assert.equal((await send('repost',video,false)).shares.length,0)
  audience='teen';suitable=true;const teen=await send('repost',video,true,true);assert.equal(teen.shares.length,1);assert.ok(!JSON.parse(stored).shares[0].profileId);assert.equal((await send('repost',video,false)).shares.length,0)
+ audience='adult'
+ visitor='liker1';await send('liked',video,true);const at=Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0]
+ await send('liked',video,false);await send('liked',video,true)
+ assert.equal(Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0],at)
+ for(const user of ['saver1','saver2','saver3']){visitor=user;const data=await send('videos',video,true);assert.equal(data.totals[video].noticeSaves,undefined);assert.equal(data.totals[video].noticeLikes,undefined)}
+ const milestone=JSON.parse(stored).reactions[video].noticeSaves[0]
+ assert.equal(milestone.count,3);assert.equal(Object.keys(milestone).length,2);assert.ok(milestone.availableAt>Date.now())
  console.log('Timeline tests passed: verified, eligible public reposts, duplicate protection, follow independence, optional profile linkage and removal.')
 }
 test()

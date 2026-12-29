@@ -22,10 +22,12 @@ mock['@vercel/blob']={
 mock.stripe={default:class{
  accounts={retrieve:async()=>({id:'acct_test',capabilities:{transfers:'active'},payouts_enabled:true})}
  checkout={sessions:{create:async input=>{checkout=input;return {url:'test'}},retrieve:async()=>verified}}
- webhooks={constructEvent:(_,signature)=>{if(signature!=='valid')throw Error();return {type:'checkout.session.completed',livemode:false,data:{object:verified}}}}
+ webhooks={constructEvent:(_,signature)=>{if(signature!=='valid')throw Error();return {type:'checkout.session.completed',livemode:verified?.livemode===true,data:{object:verified}}}}
 }}
 mock['./curated-posts.json']=require('../lib/curated-posts.json')
 mock['./post-moderation']=load('lib/post-moderation.ts')
+mock['./notification-events']=load('lib/notification-events.ts')
+mock['./comment-notices']=load('lib/comment-notices.ts')
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts')
@@ -75,10 +77,12 @@ async function test(){
  await notify('valid')
  await notify('valid')
  assert.equal((await lib.read(id)).thread.entries.length,1)
+ assert.equal((await mock['./comment-notices'].readCommentNotices()).entries.length,0, 'test Stripe sessions must not make real-payment alerts')
  const entry=(await lib.read(id)).thread.entries[0]
  assert.equal(entry.name,'Real Player')
  assert.equal(entry.username,'real_player')
  assert.equal(entry.amount,101)
+ assert.ok(entry.confirmedAt>0)
  assert.equal((await(await send('read')).json()).entries[0].amount,101)
  member=false
  const preview=await(await send('preview')).json()
@@ -129,6 +133,14 @@ async function test(){
   await route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({id,action:'hide',receipt})}))
   assert.equal((await get()).status,404)
  }
+ // A fixture representing a verified live Stripe session, not a real payment.
+ process.env.STRIPE_SECRET_KEY='sk_live_mock'
+ verified={...verified,id:'cs_live_fixture',livemode:true}
+ await notify('valid');await notify('valid')
+ const alerts=(await mock['./comment-notices'].readCommentNotices()).entries
+ assert.equal(alerts.length,1)
+ const liveEntry=(await lib.read(id)).thread.entries.find(e=>e.receipt===require('crypto').createHash('sha256').update(verified.id).digest('hex'))
+ assert.equal(alerts[0].at,liveEntry.confirmedAt)
  console.log('Paid comment route tests passed')
 }
 test()

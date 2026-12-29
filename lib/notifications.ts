@@ -1,0 +1,143 @@
+import 'server-only'
+import {get,put} from '@vercel/blob'
+import {createHash} from 'node:crypto'
+import {readPublicCatalog,postPath,channelPath,type PublicPost} from './gallery-posts'
+import {profileIdFromUser} from './public-profile'
+import {contentAllowed,type Audience} from './age'
+import {readCommunities,visibleCommunity} from './communities'
+import {readCommentNotices} from './comment-notices'
+import {noticeWindow,noticeDay,type ActorNotices,type SaveNotice} from './notification-events'
+import {repostKey} from './repost-discovery'
+export const noticeKinds=['follows','engagement','comments','communities'] as const
+export type NoticeKind=typeof noticeKinds[number]
+type Event={id:string;kind:NoticeKind;type:string;at:number;title:string;text:string;href:string;count:number}
+type Preferences=Record<NoticeKind,boolean>
+type ReadState={through:number;read:Record<string,number>;preferences:Preferences}
+type Timeline={reactions?:Record<string,{liked:string[];videos:string[];noticeLikes?:ActorNotices;noticeSaves?:SaveNotice[]}>,following?:Record<string,string[]>,followNotices?:Record<string,ActorNotices>,shares?:{player:string;id:string;key:string;time:number}[]}
+type Channel={members:string[];manager?:string;noticeFollows?:ActorNotices}
+const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
+const defaults=():Preferences=>({follows:true,engagement:true,comments:true,communities:true})
+const validTime=(t:unknown,now:number):t is number=>typeof t==='number'&&Number.isFinite(t)&&t>now-noticeWindow&&t<=now
+async function readBlob<T>(path:string,empty:T){const b=await get(path,{access:'private',useCache:false});return {data:b?.stream?await new Response(b.stream).json() as T:empty,etag:b?.blob.etag}}
+function grouped(kind:NoticeKind,type:string,key:string,at:number,title:string,text:string,href:string,count=1):Event{
+ // Stable per target and UTC day. No actor ID, receipt or private identity
+ // makes it into a notification ID, URL, or payload.
+ return {id:digest([type,key,Math.floor(at/noticeDay)].join(':')),kind,type,at,title,text,href,count}
+}
+const countText=(n:number,singular:string,plural:string)=>n+' '+(n===1?singular:plural)
+const postTitle=(p:PublicPost)=>p.title.slice(0,160)
+export function deriveNotifications({uid,audience,posts,timeline,channels,communities,comments,now=Date.now()}:{uid:string;audience:Audience;posts:PublicPost[];timeline:Timeline;channels:[string,Channel][];communities:Awaited<ReturnType<typeof readCommunities>>['state']['communities'];comments:Awaited<ReturnType<typeof readCommentNotices>>['entries'];now?:number}){
+ const me=digest('aempy-player:user:'+uid).slice(0,20),profile=profileIdFromUser(uid)
+ const managed=new Set(channels.filter(([,c])=>c.manager===uid).map(([name])=>name))
+ const eligible=posts.filter(p=>contentAllowed(p,audience))
+ const own=eligible.filter(p=>p.profileId===profile||managed.has(p.channel))
+ const mine=new Map(own.map(p=>[repostKey(p),p]))
+ const ownedChannels=new Set(own.map(p=>p.channel))
+ const groups=new Map<string,Event>()
+ const add=(e:Event)=>{if(!validTime(e.at,now))return;const previous=groups.get(e.id);if(previous){previous.count+=e.count;previous.at=Math.max(previous.at,e.at)}else groups.set(e.id,e)}
+ function actorEvents(entry:ActorNotices|undefined,active:(actor:string)=>boolean,create:(at:number)=>Event){
+  for(const [actor,at] of Object.entries(entry||{}))if(validTime(at,now)&&active(actor))add(create(at))
+ }
+ for(const [key,p] of mine){
+  const row=timeline.reactions?.[key]
+  const title=postTitle(p),href=postPath(p)
+  if(row){
+   actorEvents(row.noticeLikes,actor=>actor!==me&&row.liked.includes(actor),at=>grouped('engagement','like',key,at,title,'liked your post',href))
+   const save=(row.noticeSaves||[]).filter(s=>validTime(s.availableAt,now)&&row.videos.length>=s.count).sort((a,b)=>b.count-a.count)[0]
+   if(save)add(grouped('engagement','save',key+':'+save.count,save.availableAt,title,'Your post reached a private-save milestone',href,save.count))
+  }
+ }
+ const seen=new Set<string>()
+ for(const share of timeline.shares||[]){
+  const p=mine.get(share.key)
+  if(!p||p.id!==share.id||share.player===me||seen.has(share.key+':'+share.player)||!validTime(share.time,now))continue
+  seen.add(share.key+':'+share.player);add(grouped('engagement','repost',share.key,share.time,postTitle(p),'reposted your post',postPath(p)))
+ }
+ // A follow of a pseudonymous player is a current relationship, not a public
+ // identity disclosure; only the owner of that authenticated player receives it.
+ actorEvents(timeline.followNotices?.[me],actor=>actor!==me&&!!timeline.following?.[actor]?.includes(me),at=>grouped('follows','player-follow',me,at,'Your public collection','followed your player profile','/collections/player/'+me))
+ for(const [name,row] of channels){
+  if(!ownedChannels.has(name)||row.manager&&row.manager!==uid)continue
+  const self=digest('member:'+uid+':'+name)
+  actorEvents(row.noticeFollows,actor=>actor!==self&&row.members.includes(actor),at=>grouped('follows','channel-follow',name,at,own.find(p=>p.channel===name)?.channelLabel||name,'followed your channel',channelPath(name)))
+ }
+ if(audience==='adult'){
+  const receipts=new Set<string>()
+  for(const c of comments){
+   const p=mine.get(c.key)
+   if(!p||!validTime(c.at,now)||c.actor===profile||receipts.has(c.id))continue
+   receipts.add(c.id);add(grouped('comments','comment',c.key,c.at,postTitle(p),'left a confirmed paid comment',postPath(p)+'?comments='+encodeURIComponent(p.id)))
+  }
+  for(const c of communities){
+   if(!visibleCommunity(c))continue
+   const member=c.members.find(m=>m.id===profile)
+   if(!member)continue
+   const manager=member.role==='owner'||member.role==='moderator',href='/communities/'+c.slug
+   if(manager)for(const m of c.members)if(m.id!==profile&&m.joined>=member.joined)add(grouped('communities','community-join',c.slug,m.joined,c.name,'joined your community',href))
+   for(const post of c.posts){
+    if(post.hidden||post.author.id===profile||post.created<member.joined||!validTime(post.created,now))continue
+    if(post.replyTo){
+     const root=c.posts.find(p=>p.id===post.replyTo&&!p.hidden)
+     if(root&&(manager||root.author.id===profile))add(grouped('communities','community-reply',c.slug,post.created,c.name,'new replies in your community',href))
+    }else add(grouped('communities','community-post',c.slug,post.created,c.name,'new discussions in your community',href))
+   }
+  }
+ }
+ return [...groups.values()].sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id)).slice(0,200)
+}
+const pathFor=(uid:string)=>'notifications/preferences/'+digest('aempy-notification:'+uid)+'.json'
+async function readSettings(uid:string){
+ const {data,etag}=await readBlob<Partial<ReadState>>(pathFor(uid),{})
+ const prefs=defaults()
+ for(const key of noticeKinds)if(typeof data.preferences?.[key]==='boolean')prefs[key]=data.preferences[key]
+ return {state:{through:Number.isFinite(data.through)?Number(data.through):0,read:data.read||{},preferences:prefs},etag}
+}
+async function sourceEvents(uid:string,audience:Audience,now:number){
+ const [catalog,timeline,channels,communities,comments]=await Promise.all([readPublicCatalog(),readBlob<Timeline>('community/reposts.json',{}),readBlob<[string,Channel][]>('community/subscriptions.json',[]),audience==='adult'?readCommunities():Promise.resolve({state:{communities:[]}}),audience==='adult'?readCommentNotices():Promise.resolve({entries:[]})])
+ if(!catalog.available||!Array.isArray(channels.data)||!Array.isArray(communities.state.communities))throw Error('Activity temporarily unavailable.')
+ return deriveNotifications({uid,audience,posts:catalog.posts,timeline:timeline.data,channels:channels.data,communities:communities.state.communities,comments:comments.entries,now})
+}
+function format(e:Event){
+ let message:string
+ if(e.type==='save')message='Your post reached '+e.count+' total saves. Saver identities are private.'
+ else if(e.type==='like')message=countText(e.count,'person','people')+' liked your post.'
+ else if(e.type==='repost')message=countText(e.count,'person','people')+' reposted your post.'
+ else if(e.type==='player-follow'||e.type==='channel-follow')message=countText(e.count,'new follower','new followers')+' followed '+(e.type==='player-follow'?'your player profile.':'your channel.')
+ else if(e.type==='comment')message=countText(e.count,'confirmed paid comment','confirmed paid comments')+' received.'
+ else if(e.type==='community-join')message=countText(e.count,'new member','new members')+' joined your community.'
+ else if(e.type==='community-reply')message=countText(e.count,'new reply','new replies')+' in your community.'
+ else message=countText(e.count,'new discussion','new discussions')+' in your community.'
+ return {id:e.id,kind:e.kind,type:e.type,title:e.title,message,href:e.href,at:e.at,count:e.count}
+}
+export async function notifications(uid:string,audience:Audience,action:Record<string,unknown>){
+ const now=Date.now()
+ const events=await sourceEvents(uid,audience,now)
+ const valid=new Map(events.map(e=>[e.id,e]))
+ for(let i=0;i<5;i++){
+  const {state,etag}=await readSettings(uid)
+  let changed=false
+  if(action.action==='mark'){
+   const e=typeof action.id==='string'?valid.get(action.id):null
+   if(!e)return {status:404,data:{error:'Notification is no longer available.'}}
+   // Mark only the rendered version. A newer event between click and save
+   // remains unread. Never accept a timestamp beyond the server event.
+   const shown=typeof action.at==='number'&&Number.isFinite(action.at)?Math.min(e.at,action.at):e.at
+   state.read[e.id]=Math.max(state.read[e.id]||0,shown);changed=true
+  }else if(action.action==='markAll'){
+   state.through=Math.max(state.through,typeof action.through==='number'&&Number.isFinite(action.through)?Math.min(now,action.through):now);changed=true
+  }else if(action.action==='preferences'){
+   if(!action.preferences||typeof action.preferences!=='object')return {status:400,data:{error:'Invalid preferences.'}}
+   const p=action.preferences as Record<string,unknown>
+   for(const k of noticeKinds)if(typeof p[k]==='boolean')state.preferences[k]=p[k]
+   changed=true
+  }
+  if(changed){
+   state.read=Object.fromEntries(Object.entries(state.read).filter(([,t])=>Number.isFinite(t)&&t>now-noticeWindow&&t>state.through).sort((a,b)=>b[1]-a[1]).slice(0,200))
+   try{await put(pathFor(uid),JSON.stringify(state),{access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag})}
+   catch{if(i===4)throw Error('Could not update notifications.');continue}
+  }
+  const items=events.filter(e=>state.preferences[e.kind]).map(e=>({...format(e),unread:e.at>Math.max(state.through,state.read[e.id]||0)}))
+  return {status:200,data:{unread:items.filter(e=>e.unread).length,preferences:state.preferences,through:now,...(action.summary===true?{}:{items})}}
+ }
+ throw Error('Could not update notifications.')
+}

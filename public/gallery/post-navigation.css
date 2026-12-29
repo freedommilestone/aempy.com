@@ -55,3 +55,10 @@
 .postSearchMore{display:block;width:100%;min-height:38px;margin-top:7px;background:#26313a;color:#d5e0e5;border-radius:8px;font:650 13px M;letter-spacing:normal}
 .postSearchMore[hidden]{display:none!important}
 .postSearchMore:hover{color:var(--lime)}
+
+/* Phone headers stay focused on the logo and search. The persistent bottom
+   tabs replace the duplicate top navigation and the desktop menu. */
+@media(max-width:760px){
+ .cleanPost:has(.postBottomNav) header .menu,.cleanPost:has(.postBottomNav) header nav,.cleanPost:has(.postBottomNav) header nav.open{display:none!important}
+ .cleanPost:has(.postBottomNav) header .search{margin-left:auto;width:44px;height:44px}
+}

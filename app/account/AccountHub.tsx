@@ -6,6 +6,7 @@ import type {Audience} from '../../lib/age'
 import {parseIdentity,validChannelName,type ProfileDetails} from '../../lib/profile'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
+import NotificationBell from './NotificationBell'
 
 type Timeline = { me:string; following:string[]; totals:Record<string,Reaction>; shares:{player:string;id:string;key:string;time:number}[] }
 type Data = { posts:Post[]|null; timeline:Timeline|null; channels:Channel[]|null; views:Record<string,number>|null }
@@ -172,7 +173,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/games">Discover Games</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
-    <button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
+    <NotificationBell userId={user.id} getToken={getToken}/><button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
    </div>
   </header>
   <div className="hubFrame">
@@ -187,6 +188,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
      </nav>
      <div className="hubSidebarExtras">
       <small>MORE FROM AEMPY</small>
+      <a href="/notifications"><Glyph name="following"/> Notifications <Glyph name="arrow"/></a>
       <a href="/communities/create"><Glyph name="creator"/> Create community <Glyph name="arrow"/></a><a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
       <a href="/credits"><Glyph name="wallet"/> Try credits · Demo →</a>
       <a href="/help"><Glyph name="help"/> Help &amp; safety <Glyph name="arrow"/></a>

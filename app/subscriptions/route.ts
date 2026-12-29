@@ -1,3 +1,4 @@
+import {recordActor,type ActorNotices} from '../../lib/notification-events'
 import {memberAudience} from '../../lib/age-session'
 import {contentAllowed} from '../../lib/age'
 import {readPublicCatalog} from '../../lib/gallery-posts'
@@ -9,7 +10,7 @@ import { createClient } from '@supabase/supabase-js'
 import { hasStudioSession } from '../../lib/studio-auth'
 import {hiddenPost,readVisibility} from '../../lib/post-moderation'
 
-type Row={members:string[], visible:boolean, manager?:string,profile?:ChannelProfile}
+type Row={members:string[], visible:boolean, manager?:string,profile?:ChannelProfile,noticeFollows?:ActorNotices}
 const path='community/subscriptions.json'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
@@ -66,15 +67,16 @@ export async function POST(req:Request){
   const rows=new Map<string,Row>(blob?.stream?await new Response(blob.stream).json():[])
   let changed=false
   const manages=(row:Row,channel:string)=>!!user&&(user===row.manager||(!row.manager&&channel===selfChannel))
-  function follow(channel:string,on:boolean){
+  function follow(channel:string,on:boolean,notify=true){
    const row=rows.get(channel)||{members:[],visible:false}
    const key=hash(browser+':'+channel)
    if(row.members.includes(key)===on)return
    row.members=on?[...row.members,key]:row.members.filter(x=>x!==key)
+   if(on&&notify)row.noticeFollows=recordActor(row.noticeFollows,key)
    rows.set(channel,row)
    changed=true
   }
-  for(const channel of legacy)if(channels.has(channel))follow(channel,true)
+  for(const channel of legacy)if(channels.has(channel))follow(channel,true,false)
   if(action==='followMany'){for(const channel of selected)follow(channel,true)}
   else if(action!=='read'){
    const row=rows.get(name)||{members:[],visible:false}
@@ -89,7 +91,7 @@ export async function POST(req:Request){
    }else if(action==='manager'){
     if(!studio)return reply(null,403)
     if(typeof value!=='string'||(value&&!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)))return reply(null,400)
-    if(row.manager!==value.toLowerCase())delete row.profile
+    if(row.manager!==value.toLowerCase()){delete row.profile;delete row.noticeFollows}
     row.manager=value.toLowerCase()
     row.visible=false
     rows.set(name,row)

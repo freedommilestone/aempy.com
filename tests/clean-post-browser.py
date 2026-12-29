@@ -1,5 +1,6 @@
 """Test the actual local video, Short, article and editorial routes; mock all writes/reads."""
-import os
+import os,json,time
+from age_browser_helper import set_audience
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 POSTS=[
@@ -18,6 +19,12 @@ with sync_playwright() as p:
  if os.environ.get('CHROMIUM_PATH'):kwargs['executable_path']=os.environ['CHROMIUM_PATH']
  browser=p.chromium.launch(**kwargs)
  page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce')
+ # The full video/comment fixture is for an eligible adult account.
+ session={'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':int(time.time())+3600}
+ page.add_init_script("try{if(location.hostname==='127.0.0.1'||location.hostname==='localhost')localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")}catch{}")
+ set_audience(page,BASE,'adult')
+ page.route(BASE+'/age',handler({'status':'adult'}))
+ page.route(BASE+'/preferences*',handler({'preferences':{'completed':True},'signals':{}}))
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  for route,value in DATA.items():page.route(BASE+'/'+route+'*',comments if route=='comments' else handler(value))
  page.route('https://www.youtube.com/**',lambda route:route.abort())
@@ -58,6 +65,8 @@ with sync_playwright() as p:
  page.screenshot(path='/tmp/aempy-post-desktop.png',full_page=False)
  page.set_viewport_size({'width':390,'height':844})
  expect(page.locator('.postBottomNav')).to_be_visible()
+ expect(page.locator('header .menu')).to_be_hidden()
+ expect(page.locator('header .search')).to_be_visible()
  assert page.locator('.watchBody .media').evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
  expect(page.locator('#postComments')).to_be_visible()
  expect(page.locator('#postRelated')).to_be_visible()

@@ -10,6 +10,9 @@ const helper={}
 new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/channel-profile.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(helper)
 mock['../../lib/channel-profile']=helper
 mock['../../lib/post-moderation']={readVisibility:async()=>({}),hiddenPost:(_id,legacy)=>legacy>=3}
+const noticeEvents={}
+new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/notification-events.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(noticeEvents)
+mock['../../lib/notification-events']=noticeEvents
 const code=ts.transpileModule(require('fs').readFileSync('app/subscriptions/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)
@@ -22,6 +25,7 @@ async function test(){
  assert.equal((await send('follow',true)).count,1)
  visitor='two'
  assert.equal((await send('follow',true)).count,2)
+ const privateRow=JSON.parse(stored).find(([name])=>name==='Xbox')[1];assert.equal(Object.keys(privateRow.noticeFollows).length,1);assert.equal((await send('read')).noticeFollows,undefined)
  assert.equal((await send('follow',false)).count,1)
  assert.equal((await send('read')).visible,false)
  assert.equal(await send('visibility',true),403)

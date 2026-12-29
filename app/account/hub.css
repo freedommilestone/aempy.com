@@ -231,3 +231,6 @@
 .accountHub .hubProfileForm{grid-template-columns:minmax(0,1fr);min-width:0;width:100%}.accountHub .hubProfileForm label,.accountHub .hubPictureEditor,.accountHub .hubPictureEditor>div{min-width:0;max-width:100%;overflow-wrap:anywhere}.accountHub .hubProfileForm input[type=file]{width:100%;min-width:0}.hubProfileHistory .hubSetting{min-width:0}.hubProfileHistory .hubSetting strong{overflow-wrap:anywhere;white-space:normal;min-width:0}
 
 @media(min-width:851px){.hubStats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.hubNoticeBell{display:grid;place-items:center;position:relative;flex:0 0 38px;width:38px;height:38px;color:#edf3f6;border:1px solid transparent;border-radius:50%}
+.hubNoticeBell:hover{background:#26343d;color:var(--hub-lime)}.hubNoticeBell svg{width:23px;height:23px}.hubNoticeBadge{position:absolute;right:0;top:0;min-width:16px;height:16px;padding:0 3px;display:grid;place-items:center;border:1px solid #10171b;background:#d5ff64;color:#111a0b;border-radius:12px;font:800 10px/1 system-ui,sans-serif}
+@media(max-width:760px){.hubNoticeBell{margin-left:auto}.accountHub .hubHeaderAccount{margin-left:0}}

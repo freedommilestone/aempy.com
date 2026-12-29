@@ -95,6 +95,11 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844})
  expect(page.locator('.homeBottomNav')).to_be_visible()
  expect(page.locator('header .homeCreate')).not_to_be_visible()
+ expect(page.locator('header .menu')).to_be_hidden()
+ expect(page.locator('header #homeRefresh')).to_be_hidden()
+ expect(page.locator('header .search')).to_be_visible()
+ expect(page.locator('header .noticeBell')).to_be_hidden()
+ expect(page.locator('header nav')).to_be_hidden()
  for width in (320,390,768,1024):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
@@ -115,6 +120,9 @@ with sync_playwright() as p:
  expect(page.locator('.related h2')).to_have_text('Up next')
  expect(page.locator('.watchGame')).to_contain_text('Elden Ring')
  expect(page.locator('.postBottomNav')).to_be_visible()
+ expect(page.locator('header .menu')).to_be_hidden()
+ expect(page.locator('header .search')).to_be_visible()
+ expect(page.locator('header .noticeBell')).to_be_hidden()
  assert page.locator('.homeBottomNav').count()==0
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  expect(page.locator('#sections')).not_to_contain_text('Aempy picks')

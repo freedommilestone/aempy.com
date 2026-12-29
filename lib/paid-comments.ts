@@ -1,3 +1,4 @@
+import {recordCommentNotice} from './comment-notices'
 import {articleAuthor} from './member'
 import {normalizedUsername,validDisplayName,validPublicId} from './profile'
 import {get,put} from '@vercel/blob'
@@ -9,7 +10,7 @@ import {hiddenPost,readVisibility} from './post-moderation'
 
 export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
-type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number}
+type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number, confirmedAt?:number}
 type Thread={price:number, entries:Entry[]}
 export async function subject(id:string,req?:Request,allowHidden=false){
  const article=id==='ai-tools-for-indie-game-developers'
@@ -68,9 +69,15 @@ export async function publish(s:Stripe.Checkout.Session){
  const item=await subject(m.id,undefined,true)
  if(!item||item.key!==m.thread)return
  const receipt=digest(s.id)
+ const firstConfirmation=Date.now()
+ let noticeAt=firstConfirmation
  await update(item.key,t=>{
-  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),...(validPublicId(m.profileId)?{profileId:m.profileId}:{}),message:m.message||'',media:m.media,created:s.created*1000})
+  const existing=t.entries.find(e=>e.receipt===receipt)
+  if(existing){noticeAt=existing.confirmedAt||existing.created;return}
+  noticeAt=firstConfirmation
+  t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),...(validPublicId(m.profileId)?{profileId:m.profileId}:{}),message:m.message||'',media:m.media,created:s.created*1000,confirmedAt:firstConfirmation})
  })
+ if(s.livemode===true)await recordCommentNotice(item.key,receipt,noticeAt,m.profileId)
 }
 
 export const formats:Record<string,string>={jpg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm'}
