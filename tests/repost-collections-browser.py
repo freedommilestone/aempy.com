@@ -27,7 +27,7 @@ with sync_playwright() as p:
    page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-collection-mobile.png')
  # Live local empty collection honest; no fake list or indexable empty SEO page.
  page.goto(BASE+'/collections',wait_until='domcontentloaded')
- expect(page.locator('h1')).to_have_text('Community collections.')
+ expect(page.locator('h1')).to_have_text('Collections.')
  expect(page.locator('meta[name=robots]')).to_have_attribute('content','noindex, follow')
  expect(page.locator('.repostTopic')).to_have_count(0)
  assert page.request.get(BASE+'/collections/player/not-valid').status==404

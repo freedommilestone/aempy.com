@@ -12,7 +12,8 @@ function load(file){
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
  const out={};cache.set(file,out)
  const dependency=id=>{
-  if(id==='@vercel/blob')return {get:async key=>{if(fail)throw Error('temporary');if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of fixture.slice(0,2))decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
+  if(id==='server-only')return {}
+  if(id==='@vercel/blob')return {get:async key=>{if(fail)throw Error('temporary');if(key==='community/creator-communities-v1.json')return {stream:JSON.stringify({communities:[{slug:'approved-community',review:'approved',archived:false},{slug:'pending-community',review:'pending',archived:false},{slug:'hidden-community',review:'hidden',archived:false},{slug:'archived-community',review:'approved',archived:true}]}),blob:{etag:'test'}};if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of fixture.slice(0,2))decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
   if(id.startsWith('.')){const abs=path.resolve(path.dirname(file),id);if(abs.endsWith('.json'))return require(abs);return load(abs+'.ts')}
   return require(id)
  }
@@ -84,7 +85,7 @@ async function test(){
  r=await feed.galleryFeed({audience:'adult',kind:'game',id:'world-of-warcraft'});html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);assert.ok(html.includes('/watch/WowVideo001'))
  const map=load('app/sitemap.xml/route.ts')
  r=await map.GET();html=await r.text()
- assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
+ assert.ok(html.includes(site+'/communities</loc>'));assert.ok(html.includes(site+'/communities/approved-community</loc>'));for(const name of ['pending-community','hidden-community','archived-community','create','api'])assert.ok(!html.includes(site+'/communities/'+name+'</loc>'));assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
  const robots=load('app/robots.txt/route.ts')
  assert.ok((await (await robots.GET()).text()).includes('Sitemap: '+site+'/sitemap.xml'))
  fail=true

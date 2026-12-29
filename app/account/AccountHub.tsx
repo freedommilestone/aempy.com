@@ -170,7 +170,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   <header className="hubHeader">
    <div className="hubHeaderInner">
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
-    <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/games">Discover Games</a></nav>
+    <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/games">Discover Games</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
     <button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
    </div>
@@ -178,7 +178,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   <div className="hubFrame">
    <section className="hubHero" aria-label="Your account profile">
     <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>About this account →</a>}</div></div>
-    <div className="hubHeroLinks"><a className="hubSecondary" href="/?feed=following"><Glyph name="following"/> Following feed</a><button className="hubSecondary" type="button" onClick={()=>chooseTab('creator')}><Glyph name="creator"/> Creator tools</button></div>
+    <div className="hubHeroLinks"><a className="hubSecondary" href="/communities?view=mine"><Glyph name="following"/> My communities</a><a className="hubSecondary" href="/?feed=following"><Glyph name="following"/> Following feed</a><button className="hubSecondary" type="button" onClick={()=>chooseTab('creator')}><Glyph name="creator"/> Creator tools</button></div>
    </section>
    <div className="hubWorkspace">
     <aside className="hubSidebar">
@@ -187,7 +187,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
      </nav>
      <div className="hubSidebarExtras">
       <small>MORE FROM AEMPY</small>
-      <a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
+      <a href="/communities/create"><Glyph name="creator"/> Create community <Glyph name="arrow"/></a><a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
       <a href="/credits"><Glyph name="wallet"/> Try credits · Demo →</a>
       <a href="/help"><Glyph name="help"/> Help &amp; safety <Glyph name="arrow"/></a>
      </div>
@@ -263,6 +263,6 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    </div>
    <footer className="hubFooter"><a href="/why-aempy">Why Aempy</a><a href="/how-it-works">How it works</a><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/games"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/games"><Glyph name="discover"/><span>Discover</span></a><a href="/communities" aria-label="Communities"><Glyph name="following"/><span>Groups</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
  </div>
 }

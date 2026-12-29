@@ -396,7 +396,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanHome .postActions .tools>button,.cleanHome .postActions .threadToggle,.cleanHome .postMore summary,.cleanHome .postMore summary small{font-size:11px;gap:4px}
  .cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:17px;height:17px}
  .cleanHome .postActions .tools .actionCount{font-size:10px}
- .cleanHome .homeBottomNav{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:8;gap:0;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom));height:auto}
+ .cleanHome .homeBottomNav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:8;gap:0;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom));height:auto}
  .cleanHome .homeBottomNav a,.cleanHome .homeBottomNav button{font:650 11px M;display:grid;justify-items:center;align-content:center;gap:4px;color:#b4c0ca;min-height:44px;letter-spacing:0;white-space:nowrap}
  .cleanHome .homeBottomNav a[aria-current=page],.cleanHome .homeBottomNav button:hover{color:var(--lime)}
  .cleanHome .homeBottomNav a span,.cleanHome .homeBottomNav button span{color:inherit}

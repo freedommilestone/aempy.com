@@ -1,0 +1,88 @@
+// Exercise server API, private store, SSR and admin actions without production data.
+const ts=require('typescript'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
+const db=new Map(),mods=new Map(),identity={owner:{id:'owner-private-uuid',name:'Indie Creator',username:'indie_creator'},member:{id:'member-private-uuid',name:'First Member',username:'first_member'},other:{id:'other-private-uuid',name:'Other Person',username:'other_person'},teen:{id:'teen-private-uuid',name:'Young Person',username:'young_person'}}
+const hash=require('node:crypto').createHash
+const publicId=id=>hash('sha256').update(id).digest('hex')
+let studio=false,writes=0,failNext=false
+const blob={get:async k=>db.has(k)?{stream:db.get(k).data,blob:{etag:db.get(k).etag}}:null,put:async(k,data,opts)=>{assert.equal(opts.access,'private');if(failNext){failNext=false;throw Error('conflict')}assert.equal(opts.ifMatch,db.get(k)?.etag);db.set(k,{data,etag:'v'+(++writes)})}}
+function load(file){
+ file=path.resolve(file);if(mods.has(file))return mods.get(file)
+ const out={};mods.set(file,out)
+ new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
+  if(name==='@vercel/blob')return blob
+  if(name==='server-only')return {}
+  if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
+  if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
+  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId}
+  if(name.endsWith('/studio-auth'))return {hasStudioSession:async()=>studio}
+  if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')
+  return require(name)
+ },out);return out
+}
+const api=load('app/communities/api/route.ts'),model=load('lib/communities.ts'),pages=load('lib/communities-page.ts'),admin=load('app/studio/communities/route.ts')
+const origin='https://www.aempy.com'
+async function call(who,x,requestOrigin=origin){
+ const r=await api.POST(new Request(origin+'/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Origin:requestOrigin,...(who?{Authorization:'Bearer '+who}:{})},body:JSON.stringify(x)}));return {status:r.status,data:await r.json()}
+}
+const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A real group for developers to discuss original games.',rules:'Be kind and respect intellectual property.',category:'Gaming',mode:'free',accept:true}
+;(async()=>{
+ assert.equal((await call(null,base)).status,401)
+ assert.equal((await call('teen',base)).status,403)
+ assert.equal((await call('owner',base,'https://not-aempy.test')).status,403)
+ assert.equal((await call('owner',{...base,slug:'api'})).status,400)
+ assert.equal((await call('owner',{...base,accept:false})).status,400)
+ failNext=true
+ let r=await call('owner', {...base,owner:{id:'spoofed-owner'},members:[{id:'spoofed-member',role:'owner'}]})
+ assert.equal(r.status,200);assert.equal(r.data.community.owner.id,publicId(identity.owner.id));assert.equal(r.data.community.memberCount,1)
+ assert.equal((await call('member',base)).status,409)
+ let html=await(await pages.communitiesPage('guest')).text()
+ assert.ok(!html.includes('Indie Devs'))
+ html=await(await pages.communitiesPage('adult')).text();assert.ok(html.includes('Indie Devs'))
+ assert.equal((await pages.communityPage('indie-devs','guest')).status,404)
+ assert.equal((await pages.communityPage('indie-devs','adult')).headers.get('x-robots-tag'),'noindex, follow')
+ assert.equal((await call('member',{action:'post',slug:base.slug,title:'Spoof',body:'PRIVATE unauthorized'})).status,403)
+ assert.equal((await call('member',{action:'join',slug:base.slug,role:'owner'})).data.community.role,'member')
+ assert.equal((await call('member',{action:'join',slug:base.slug})).data.community.memberCount,2)
+ const posted=await call('owner',{action:'post',slug:base.slug,title:'Member-only guide',body:'SECRET_PRIVATE_TEXT <script>alert(1)</script>'})
+ const postId=posted.data.community.posts[0].id
+ assert.equal((await call('member',{action:'post',slug:base.slug,replyTo:postId,body:'Secret member reply'})).data.community.posts.length,2)
+ assert.equal((await call('other',{action:'read',slug:base.slug})).data.community.posts.length,0)
+ assert.equal((await call('member',{action:'read',slug:base.slug})).data.community.posts.length,2)
+ assert.equal((await call('member',{action:'read',slug:base.slug})).data.community.members.length,0)
+ assert.equal((await call('member',{action:'memberRole',slug:base.slug,memberId:publicId(identity.member.id),role:'moderator'})).status,403)
+ assert.equal((await call('member',{action:'removePost',slug:base.slug,postId})).status,403)
+ assert.equal((await call('owner',{action:'memberRole',slug:base.slug,memberId:publicId(identity.member.id),role:'moderator'})).status,200)
+ assert.equal((await call('member',{action:'read',slug:base.slug})).data.community.members.length,2)
+ assert.equal((await call('member',{action:'report',slug:base.slug,postId,reason:'Copyright concern'})).status,200)
+ assert.equal((await call('member',{action:'report',slug:base.slug,postId,reason:'Copyright concern'})).status,200)
+ assert.equal((await call('owner',{action:'read',slug:base.slug})).data.community.reports.length,1)
+ assert.equal((await admin.GET()).status,303)
+ studio=true
+ html=await(await admin.GET()).text();assert.ok(html.includes('SECRET_PRIVATE_TEXT &lt;script&gt;alert(1)&lt;/script&gt;'));assert.ok(!html.includes('member-private-uuid'))
+ let c=(await model.readCommunities()).state.communities[0]
+ assert.equal((await model.moderateCommunity(c.slug,'approve','',c.updated-1)).status,409)
+ assert.equal((await model.moderateCommunity(c.slug,'approve','',c.updated)).status,200)
+ let res=await pages.communityPage(c.slug,'guest');html=await res.text();assert.equal(res.status,200);assert.equal(res.headers.get('x-robots-tag'),null);assert.ok(html.includes('Indie Devs'))
+ for(const secret of ['SECRET_PRIVATE_TEXT','Secret member reply','First Member','member-private-uuid','owner-private-uuid','first_member'])assert.ok(!html.includes(secret),secret)
+ fs.writeFileSync('/tmp/aempy-community-detail.html',html)
+ html=await(await pages.communitiesPage('guest')).text();assert.ok(html.includes('/communities/indie-devs'));fs.writeFileSync('/tmp/aempy-community-directory.html',html)
+ assert.equal((await call('member',{action:'removePost',slug:c.slug,postId})).data.community.posts.length,0)
+ assert.equal((await call('owner',{action:'removeMember',slug:c.slug,memberId:publicId(identity.member.id)})).status,200)
+ assert.equal((await call('member',{action:'join',slug:c.slug})).status,403)
+ assert.equal((await call('owner',{action:'settings',slug:c.slug,...base,action:'settings',mode:'paid',priceCents:500})).data.community.mode,'free')
+ assert.equal((await pages.communityPage(c.slug,'guest')).status,404)
+ assert.equal((await call('owner',{action:'archive',slug:c.slug,value:true})).status,200)
+ assert.equal((await call('other',{action:'read',slug:c.slug})).status,404)
+ assert.equal((await call('owner',{action:'archive',slug:c.slug,value:false})).status,200)
+ const paid={...base,slug:'paid-devs',name:'Paid Devs',mode:'paid',priceCents:500}
+ assert.equal((await call('owner',{...paid,priceCents:99})).status,400)
+ assert.equal((await call('owner',paid)).data.community.checkoutAvailable,false)
+ assert.equal((await call('other',{action:'join',slug:'paid-devs',paid:true,receipt:'spoofed',paymentStatus:'paid'})).status,409)
+ assert.equal((await call('other',{action:'post',slug:'paid-devs',title:'Bypass',body:'attempt to bypass'})).status,403)
+ assert.equal((await model.moderateCommunity(c.slug,'hide','',0)).status,200)
+ assert.equal((await call('owner',{action:'post',slug:c.slug,title:'Restricted',body:'not allowed'})).status,403)
+ assert.equal((await pages.communityPage(c.slug,'adult')).status,404)
+ assert.equal((await model.moderateCommunity(c.slug,'restore','',0)).status,200)
+ assert.equal((await pages.communityPage(c.slug,'guest')).status,404)
+ console.log('Communities passed: verified adult gates, create, free join, private discussions and replies, roles, reports, admin review/version gating, archive/restore, removal, paid checkout fail-closed, SSR privacy.')
+})().catch(e=>{console.error(e);process.exit(1)})

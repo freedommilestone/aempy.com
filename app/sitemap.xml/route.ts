@@ -1,3 +1,4 @@
+import {readCommunities,visibleCommunity} from '../../lib/communities'
 import {contentAllowed} from '../../lib/age'
 import {editorialId,hiddenPost,readVisibility} from '../../lib/post-moderation'
 import {readPublicReposts,repostedPosts,topicCollections,meaningfulCollection,personalCollections,playerCollectionPath,profileCollectionPath} from '../../lib/repost-discovery'
@@ -10,11 +11,13 @@ import {canonical,htmlEscape as e,publicPages,summary} from '../../lib/gallery-s
 import {readPublicCatalog,postPath,channelPath,gameMatch,thumb,player,postDescription} from '../../lib/gallery-posts'
 export const dynamic='force-dynamic'
 export async function GET(){
- const [{posts,available},directory,reposts]=await Promise.all([readPublicCatalog(),readDirectory(),readPublicReposts()])
+ const [{posts,available},directory,reposts,communities]=await Promise.all([readPublicCatalog(),readDirectory(),readPublicReposts(),readCommunities().catch(()=>null)])
  const urls=new Map<string,string>()
  let decisions:Awaited<ReturnType<typeof readVisibility>>
  try{decisions=await readVisibility()}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
  for(const path of Object.keys(publicPages))if(path!=='/collections'&&(path!=='/articles/'+editorialId||!hiddenPost(editorialId,0,decisions)))urls.set(path,'')
+ if(communities)for(const c of communities.state.communities)if(visibleCommunity(c)&&c.review==='approved')urls.set('/communities/'+c.slug,'')
+ if(!communities&&process.env.VERCEL_ENV==='production')return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})
  for(const g of directory.games)if(detailedGame(g)||popularGamePages.some(p=>p.id===g.id)||posts.some(p=>gameMatch(p,g)))urls.set('/game/'+g.id,'')
  for(const title of mediaTitles)urls.set(mediaPath(title),'')
  for(const series of seriesGroups(posts.filter(p=>contentAllowed(p,'guest'))))urls.set('/series/'+series.id,'')

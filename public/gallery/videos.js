@@ -701,7 +701,7 @@ function setupCleanHome(){
  if(!cleanHome)return
  document.body.classList.add('cleanHome')
  const header=document.querySelector('header'),nav=header.querySelector('nav')
- nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/games">Discover Games</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
+ nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/games">Discover Games</a><a href="/communities">Communities</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
  const create=document.createElement('a')
  create.className='homeCreate'
  create.href='/create'
@@ -746,7 +746,7 @@ function setupCleanHome(){
  const mobile=document.createElement('nav')
  mobile.className='homeBottomNav'
  mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/games">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
+ mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/games">'+icon('discover')+'<span>Discover</span></a><a href="/communities" aria-label="Communities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3"/></svg><span>Groups</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
  document.body.append(mobile)
  document.querySelector('.composer').hidden=true
 }

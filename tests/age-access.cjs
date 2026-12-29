@@ -7,6 +7,7 @@ const client={from(name){assert.equal(name,'aempy_birthdays');let insert;return 
 function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file)
  const out={};cache.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
+ if(name==='server-only')return {}
  if(name==='@vercel/blob')return {get:async k=>db.has(k)?{stream:db.get(k),blob:{etag:String(etag)}}:null,put:async(k,v)=>{db.set(k,v);etag++}}
  if(name==='next/headers')return {cookies:async()=>({get:()=>undefined,set(){}})}
  if(name.endsWith('/member'))return {memberContext:async req=>member&&req.headers.has('authorization')?{user:{id:uid},client}:null,articleAuthor:async()=>undefined,verifiedProfile:async()=>null}

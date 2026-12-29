@@ -31,19 +31,19 @@ async function data(audience:Audience){
  const available=catalog.available&&reposts.available&&directory.available
  return {available,items:repostedPosts(catalog.posts,reposts.shares,audience),guest:repostedPosts(catalog.posts,reposts.shares,'guest'),games:directory.games,posts:catalog.posts.filter(p=>contentAllowed(p,audience))}
 }
-const heading=(name:string,subtitle:string,back=true)=> (back?'<a class="repostBack" href="/collections">← Community collections</a>':'')+'<div class="repostCollectionHeading"><div><div class="repostEyebrow">COMMUNITY COLLECTIONS</div><h1>'+e(name)+'<span>.</span></h1><p>'+e(subtitle)+'</p></div><a class="repostPrimary" href="/create">＋ Create post</a></div>'
+const heading=(name:string,subtitle:string,back=true)=> (back?'<a class="repostBack" href="/collections">← Collections</a>':'')+'<div class="repostCollectionHeading"><div><div class="repostEyebrow">COLLECTIONS</div><h1>'+e(name)+'<span>.</span></h1><p>'+e(subtitle)+'</p></div><a class="repostPrimary" href="/create">＋ Create post</a></div>'
 const explanation='<div class="repostExplanation"><h2>Reposts support original creators</h2><p>Public reposts collect links to the original post. Views and any eligible paid comments stay on the original post, not a copy. Collections are based on actual public reposts, not paid boosts or private saved posts.</p></div>'
 export async function collectionsPage(audience:Audience){
  const d=await data(audience),topics=topicCollections(d.items,d.games)
  const guestTopics=topicCollections(d.guest,d.games).filter(c=>meaningfulCollection(c.items,true))
  const info=publicPages['/collections'],list=topics.map(topicCard).join('')
- const content=heading('Community collections','Find games, anime, movies and AI originals that people have reposted. Every card opens the creator’s original post.',false)+(topics.length?'<div class="repostListHeading"><h2>Browse by topic</h2><span>'+e(plural(topics.length,'topic'))+'</span></div><div class="repostTopicGrid">'+list+'</div>':empty(d.available,'Repost a favorite to help other people discover the original creator.'))+explanation
+ const content=heading('Collections','Find games, anime, movies and AI originals that people have reposted. Every card opens the creator’s original post.',false)+(topics.length?'<div class="repostListHeading"><h2>Browse by topic</h2><span>'+e(plural(topics.length,'topic'))+'</span></div><div class="repostTopicGrid">'+list+'</div>':empty(d.available,'Repost a favorite to help other people discover the original creator.'))+explanation
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical('/collections'),mainEntity:{'@type':'ItemList',numberOfItems:topics.length,itemListElement:topics.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.topic.name,url:canonical(c.topic.href)}))}}
  return shell(content,{path:'/collections',...info,noindex:!d.available||!guestTopics.length,schema})
 }
 export async function topicPage(kind:string,id:string,audience:Audience){
  const d=await data(audience),topic=topicById(kind,id,d.games)
- if(!topic)return shell(heading('Collection unavailable','This topic is not listed.')+empty(d.available,'Explore other communities.'),{path:'/collections',title:'Collection unavailable | Aempy',description:'This collection is not listed.',noindex:true},d.available?404:503)
+ if(!topic)return shell(heading('Collection unavailable','This topic is not listed.')+empty(d.available,'Explore other collections.'),{path:'/collections',title:'Collection unavailable | Aempy',description:'This collection is not listed.',noindex:true},d.available?404:503)
  const items=topicCollections(d.items,d.games).find(c=>c.topic.href===topic.href)?.items||[]
  const guests=topicCollections(d.guest,d.games).find(c=>c.topic.href===topic.href)?.items||[]
  const title=topic.name+' reposts and creator posts | Aempy',description='Discover original '+topic.name+' videos, articles and creator posts that have been publicly reposted on Aempy.'
@@ -65,7 +65,7 @@ export async function profilePage(id:string,audience:Audience){
  let profile:Awaited<ReturnType<typeof getPublicProfile>>=null,available=d.available
  try{profile=await getPublicProfile(id)}catch{available=false}
  const items=profile?profileCollection(d.items,id):[],guest=profile?profileCollection(d.guest,id):[]
- if(!profile||!items.length)return shell(heading('Collection unavailable','No eligible public collection is available.')+empty(available,'Browse community collections.'),{path:profileCollectionPath(id),title:'Collection unavailable | Aempy',description:'Collection unavailable.',noindex:true},available?404:503)
+ if(!profile||!items.length)return shell(heading('Collection unavailable','No eligible public collection is available.')+empty(available,'Browse collections.'),{path:profileCollectionPath(id),title:'Collection unavailable | Aempy',description:'Collection unavailable.',noindex:true},available?404:503)
  const name=profile.displayName,title=name+' | Public repost collection | Aempy',description='Discover creator posts that '+name+' chose to include on their public Aempy profile.'
  const content=heading(name,'Public repost collection · @'+profile.username)+'<div class="repostTopicActions"><a class="repostSecondary" href="/profile/'+e(id)+'">About this account →</a>'+(d.posts.some(p=>p.profileId===id)?'<a class="repostSecondary" href="'+e(channelPath(profile.channelKey!))+'">View channel →</a>':'')+'</div><div class="repostListHeading"><h2>Public reposts</h2><span>'+e(plural(items.length,'post'))+'</span></div>'+cardList(items)+explanation
  return shell(content,{path:profileCollectionPath(id),title,description,noindex:!available||!meaningfulCollection(guest),schema:schema(title,description,profileCollectionPath(id),items)})
