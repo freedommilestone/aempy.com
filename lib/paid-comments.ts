@@ -8,13 +8,13 @@ import Stripe from 'stripe'
 
 export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
-type Entry={media?:string,receipt:string, name:string, username?:string, message:string, created:number}
+type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, message:string, created:number}
 type Thread={price:number, entries:Entry[]}
 export async function subject(id:string,req?:Request){
  const article=id==='ai-tools-for-indie-game-developers'
  if(!article&&!/^[\w-]{11}$/.test(id))return null
  const studio=await hasStudioSession()
- const back=article?'/articles/'+id:'/'
+ const back=article?'/articles/'+id:'/watch/'+id
  if(article||picks.has(id))return {key:id,owner:studio,studio,back,payee:'studio-'+id}
  const blob=await get('community/videos.json',{access:'private',useCache:false})
  if(!blob?.stream)return null
@@ -66,7 +66,7 @@ export async function publish(s:Stripe.Checkout.Session){
  if(!item||item.key!==m.thread)return
  const receipt=digest(s.id)
  await update(item.key,t=>{
-  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,name:m.name,...(m.username?{username:m.username}:{}),message:m.message||'',media:m.media,created:s.created*1000})
+  if(!t.entries.some(e=>e.receipt===receipt))t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),message:m.message||'',media:m.media,created:s.created*1000})
  })
 }
 

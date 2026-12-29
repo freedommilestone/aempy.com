@@ -126,12 +126,29 @@ let fetching=true
 if(channel){
  layout='grid'
  const stream=document.querySelector('.stream')
- stream.insertAdjacentHTML('afterbegin','<div id="profile"></div>')
+ stream.insertAdjacentHTML('afterbegin','<a class="backHome channelBack" href="/">← Back to Home</a><div id="profile" aria-live="polite"></div>')
  stream.querySelector('.composer').remove()
  const lookup=document.querySelector('.lookup')
- stream.querySelector('.bar').insertBefore(lookup,$('layouts'))
+ lookup.classList.add('channelSearch')
+ lookup.hidden=true
  $('videoSearch').placeholder='Search this channel'
  $('videoSearch').setAttribute('aria-label','Search this channel')
+ const bar=stream.querySelector('.bar')
+ const heading=$('heading')
+ heading.outerHTML='<h2 id="heading">Posts</h2>'
+ const layouts=$('layouts')
+ bar.append($('categories'))
+ bar.after(lookup)
+ // Share the same navigation as an individual post, and reveal search on demand.
+ window.setupPostNavigation(()=>{
+  lookup.hidden=!lookup.hidden
+  document.querySelector('header .search').setAttribute('aria-expanded',String(!lookup.hidden))
+  if(!lookup.hidden){lookup.scrollIntoView({block:'nearest'});$('videoSearch').focus()}
+  else{$('videoSearch').value='';render()}
+ })
+ document.body.classList.add('cleanChannel')
+ document.querySelector('header .search').setAttribute('aria-expanded','false')
+ layouts.classList.add('channelLayouts')
 }
 const localReactions={liked:new Set(sets.liked),videos:new Set(sets.videos)}
 const compactCount=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1})
@@ -200,8 +217,11 @@ function rank(items){
   add(typeScores,v.category,weight)
  }
  const score=v=>{
-  const recent=sharesFor(v)[0]?.time||0
-  return (sets.following.has(v.channel)?12:0)+(viaFriend(v)?14:0)
+  const shares=sharesFor(v)
+  const recent=shares[0]?.time||0
+  const totals=social.totals?.[videoKey(v)]
+  const engagement=Math.min(8,2*Math.log2(1+(totals?.liked||0)+3*shares.length+0.5*(totals?.videos||0)))
+  return engagement+ (sets.following.has(v.channel)?12:0)+(viaFriend(v)?14:0)
    +(sets.interests.has(v.game)?12:0)+(sets.interests.has(v.category)?7:0)
    +Math.min(8,gameScores.get(norm(v))||0)+Math.min(4,(typeScores.get(v.category)||0)/2)
    +(sets.watched.has(v.id)?-5:0)+(v.mine?2:0)
@@ -250,7 +270,10 @@ function badge(name){
 }
 function renderAbout(profile){
  const about=$('channelAbout')
+ if(!about)return
  about.replaceChildren()
+ const details=$('channelAboutDetails')
+ if(details)details.hidden=!profile||!profile.bio&&!profile.location&&!profile.links?.length
  if(!profile)return
  for(const field of ['bio','location']){
   if(!profile[field])continue
@@ -319,7 +342,7 @@ function settings(){
  const area=$('subscriberSettings')
  if(!area||!subscriptions)return
  const row=subscriptions.get(channel)||{count:0,editable:studio}
- $('channelCount').textContent=subscriberText(row.count)+' · '
+ $('channelCount').textContent=row.count.toLocaleString()+' Aempy subscriber'+(row.count===1?'':'s')
  renderAbout(row.profile)
  area.replaceChildren()
  if(row.editable){
@@ -344,6 +367,8 @@ function settings(){
   }
   area.append(assign)
  }
+ const management=$('channelManagement')
+ if(management)management.hidden=!area.childElementCount
 }
 async function syncSubscriptions(action='read',name,value){
  const headers=memberHeaders()
@@ -386,22 +411,28 @@ function saveSubscription(action,name,value){
 window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}saveSubscription('read');timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
 
 function profile(items){
+ const box=$('profile')
  const first=items[0]
  if(!first){
-  $('profile').textContent=fetching?'Loading channel…':'This channel has no videos available on Aempy.'
+  box.innerHTML='<div class="channelEmpty">'+(fetching?'Loading channel…':'This channel has no posts available on Aempy.')+'</div>'
+  delete box.dataset.key
   return
  }
  const games=[...new Set(items.map(v=>v.game))]
- const art=first.article?'':first.art||'https://i.ytimg.com/vi/'+first.id+'/hqdefault.jpg'
- $('profile').innerHTML=`<div class="channelBanner">${art?`<img src="${art}" alt="">`:''}<a href="/">← Home</a></div>
- <div class="identity">${avatar(first)}<div class="channelName"><h1>${esc(channel)}</h1>
- <small><span id="channelCount" title="Aempy subscriptions"></span>${items.length} post${items.length===1?'':'s'} on Aempy · ${games.length} game${games.length===1?'':'s'}</small></div>
- ${follow(first)}<button id="copyChannel">${icon('link')} Share channel</button></div><div id="channelAbout"></div><div id="subscriberSettings"></div>`
+ const key=JSON.stringify([first.id,items.length,games.length])
+ if(box.dataset.key===key){settings();return}
+ box.dataset.key=key
+ box.innerHTML=`<div class="channelProfileCard"><div class="channelAccent"></div>
+ <div class="identity">${avatar(first)}<div class="channelName"><small class="channelEyebrow">CHANNEL</small><h1>${esc(channel)}</h1>
+ <div class="channelStats"><span id="channelCount" title="Subscribers on Aempy"></span><span>${items.length} post${items.length===1?'':'s'}</span><span>${games.length} game${games.length===1?'':'s'}</span></div></div>
+ <div class="channelActions">${follow(first)}<button id="copyChannel">${icon('link')} Share</button></div></div>
+ <details id="channelAboutDetails" open hidden><summary>About this channel</summary><div id="channelAbout"></div></details>
+ <details id="channelManagement" hidden><summary>Channel settings</summary><div id="subscriberSettings"></div></details></div>`
  settings()
  $('copyChannel').onclick=async e=>{
   const button=e.currentTarget
   const url=location.origin+homePath
-  try{await navigator.clipboard.writeText(url);button.textContent='Link copied'}
+  try{await navigator.clipboard.writeText(url);button.textContent='Link copied';setTimeout(()=>{if(button.isConnected)button.innerHTML=icon('link')+' Share'},1800)}
   catch{window.prompt('Copy channel link',url)}
  }
 }
@@ -503,7 +534,9 @@ function actions(v,compact=false){
  const buttons=['liked','videos'].map(name=>reactionButton(v,name)).join('')
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
- if(compact)return `${buttons}${share}<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${repostButton(v)}${boost}</div></details>`
+ const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
+ if(compact==='support')return `${reactionButton(v,'liked')}${repostButton(v)}${share}${menu(reactionButton(v,'videos')+boost)}`
+ if(compact)return `${buttons}${share}${menu(repostButton(v)+boost)}`
  return `${buttons}${repostButton(v)}${boost}${share}`
 }
 function postPath(v){return (v.article?'/articles/':'/watch/')+v.id}
@@ -587,9 +620,8 @@ function setupCleanHome(){
  // Keep optional viewing preferences in the existing site menu, not in the feed.
  const preferences=document.createElement('div')
  preferences.className='secondaryNav homePreferences'
- const layoutLabel=document.createElement('span');layoutLabel.textContent='Viewing preferences'
  const tune=document.createElement('button');tune.type='button';tune.dataset.interests='true';tune.textContent='Personalize feed'
- preferences.append(layoutLabel,layouts,tune)
+ preferences.append(tune)
  nav.append(preferences)
  preferences.addEventListener('click',e=>{if(e.target.closest('[data-interests]')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})
  feed.append(socialBar)
@@ -607,12 +639,25 @@ function setupCleanHome(){
  document.querySelector('.composer').hidden=true
 }
 setupCleanHome()
+function channelItem(v){
+ const type=v.article?'Article':v.short?'Short':'Video'
+ const meta=`<div class="channelClipMeta"><small>${type} · ${esc(v.game)}</small><a class="title" href="${postPath(v)}">${esc(v.title)}</a>${audience(v,!!v.article)}</div>`
+ return `<div class="clip channelClip${v.article?' channelArticle':''}">
+ ${v.article?meta+articlePreview(v):`<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>`+meta}
+ <div class="postActions"><div class="tools">${actions(v,true)}</div><div class="discussion" data-thread="${v.id}"></div></div></div>`
+}
 function item(v,paid){
- return `<div class="clip" ${paid?'data-sponsored':''}>${paid?'<div class="sponsorLabel">Sponsored</div>':''}${attribution(v)}
- ${author(v)}
- <a class="title" href="${postPath(v)}">${esc(v.title)}</a>
- ${audience(v,cleanHome?v.article:v.article||!channel&&!game)}${v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`}
- ${cleanHome?'<div class="postActions">':''}<div class="tools">${v.article||channel||game||cleanHome?"":viewCount(v)}${actions(v,cleanHome)}${channel||game?`<a href="${postPath(v)}" aria-label="Post details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div>${cleanHome?'</div>':''}</div>`
+ if(channel)return channelItem(v)
+ const sponsored=paid?'<div class="sponsorLabel">Sponsored</div>':''
+ const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`
+ if(cleanHome){
+  const meta=`<div class="homePostMeta">${attribution(v)}${author(v)}<a class="title" href="${postPath(v)}">${esc(v.title)}</a>${audience(v,!!v.article)}</div>`
+  return `<div class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}<div class="postActions"><div class="discussion" data-thread="${v.id}"></div><div class="tools">${actions(v,'support')}</div></div></div>`
+ }
+ return `<div class="clip" ${paid?'data-sponsored':''}>${sponsored}${attribution(v)}
+ ${author(v)}<a class="title" href="${postPath(v)}">${esc(v.title)}</a>
+ ${audience(v,v.article||!channel&&!game)}${media}
+ <div class="tools">${v.article||channel||game?"":viewCount(v)}${actions(v)}${game?`<a href="${postPath(v)}" aria-label="Post details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
 }
 function setupFeedPlayback(){
  if(location.pathname!=='/'||player)return ()=>{}
@@ -676,9 +721,12 @@ function setupFeedPlayback(){
   let best=null,distance=Infinity
   for(const slot of $('videos').querySelectorAll('.clip .media')){
    const r=slot.getBoundingClientRect()
-   const visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top)
-   if(!r.height||visible<0.55*Math.min(innerHeight,r.height))continue
-   const score=Math.abs(r.top+r.height/2-innerHeight/2)+Math.abs(r.left+r.width/2-innerWidth/2)*0.1
+   const headerBottom=document.querySelector('header').getBoundingClientRect().bottom
+   const bottomNav=document.querySelector('.homeBottomNav')
+   const bottom=bottomNav&&getComputedStyle(bottomNav).display!=='none'?bottomNav.getBoundingClientRect().top:innerHeight
+   const visible=Math.min(bottom,r.bottom)-Math.max(headerBottom,r.top)
+   if(!r.height||visible<0.55*Math.min(bottom-headerBottom,r.height))continue
+   const score=Math.abs(r.top+r.height/2-(headerBottom+bottom)/2)+Math.abs(r.left+r.width/2-innerWidth/2)*0.1
    if(score<distance){distance=score;best=slot}
   }
   if(best&&(best===current?.slot||best===pending))return
@@ -714,17 +762,19 @@ function render(){
  if(cleanHome){
   const scope=$('homeScope');scope.hidden=source==='all'||source==='following';scope.textContent=scope.hidden?'':labels[source]
  }else updatePeople()
- $('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
- if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const matchesType=v=>cleanHome||selected==='All'||selected===v.category
+ if(!cleanHome)$('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
+ if(channel)$('categories').innerHTML=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Articles','Articles']].map(([type,label])=>'<button data-type="'+type+'" aria-pressed="'+(selected===type)+'">'+label+'</button>').join('')
+ else if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
+ const matchesType=v=>cleanHome||selected==='All'||(channel?(selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Articles'&&v.article):selected===v.category)
  const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,picks:v.art,community:!v.art,mine:v.mine,saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
   filtered.sort((a,b)=>when(b)-when(a))
- }else if(!game&&!channel&&source==='all')rank(filtered)
+ }else if(channel)filtered.sort((a,b)=>b.created-a.created)
+ else if(!game&&!channel&&source==='all')rank(filtered)
  const paid=source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
- $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>'
+ $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
  measurePromotion(paid)
  window.mountThreads()
  refreshPlayback()
@@ -970,11 +1020,11 @@ function watch(v){
 panel.addEventListener('close',()=>content.replaceChildren())
 $('videoSearch').oninput=render
 document.addEventListener('click',async e=>{
- if(cleanHome||watchId){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
+ if(cleanHome||watchId||channel){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
- if((cleanHome||watchId)&&btn.closest('.postMore'))btn.closest('.postMore').open=false
+ if((cleanHome||watchId||channel)&&btn.closest('.postMore'))btn.closest('.postMore').open=false
  if((d.repost||d.toggle==='liked'||d.toggle==='videos')&&!window.memberToken())return window.signInToParticipate()
  if(btn.classList.contains('share')){share()}
  if(d.boost){sponsorPost(find(d.boost));return}
@@ -996,7 +1046,8 @@ document.addEventListener('click',async e=>{
  if(d.section&&(channel||player)){location.href='/?feed='+d.section;return}
  if(d.section){reset(d.section);window.scrollTo(0,0);if(cleanHome)[...$('sections').querySelectorAll('[data-section]')].find(button=>button.dataset.section===d.section)?.focus({preventScroll:true})}
  if(d.layout){layout=d.layout;render()}
- if(d.type){selected=d.type;render()}
+ if(d.resetChannel!==undefined){reset();return}
+ if(d.type){selected=d.type;render();if(channel)document.querySelector('#categories [aria-pressed=true]')?.focus({preventScroll:true})}
  if(d.link){
   const url=location.origin+postPath(find(d.link))
   try{
@@ -1062,7 +1113,7 @@ async function init(){
   writeArticle()
  }
  fetching=false
- if(channel)profile(videos().filter(v=>v.channel===channel))
+ if(channel){const items=videos().filter(v=>v.channel===channel);profile(items);if(!items.length)render()}
  window.openReturnedThread()
 
 }

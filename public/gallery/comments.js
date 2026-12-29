@@ -12,6 +12,7 @@
   location.assign('/account?returnTo='+encodeURIComponent(url.pathname+url.search+url.hash))
  }
  const money=cents=>'$'+(cents/100).toFixed(2)
+ const recordedAmount=entry=>Number.isInteger(entry.amount)&&entry.amount>=100&&entry.amount<=50000?entry.amount:null
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/></svg>'
  function player(video,src){
   const el=document.createElement(video?'video':'img')
@@ -46,6 +47,9 @@
    if(!response.ok){if(result.needsProfile)return window.signInToParticipate(id);throw Error(result.error)}
    if(result.url){location.assign(result.url);return}
    const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable}=result
+   const payable=enabled&&Number.isInteger(price)&&price>=100
+   const toggle=box.querySelector('.threadToggle .threadLabel')
+   if(toggle)toggle.textContent=(box.closest('.cleanHome')?'Comments & support':'Comments')+' ('+entries.length+')'
    status.textContent=action==='price'?'Price saved.':''
    body.replaceChildren(status)
    function add(tag,text,cls=''){
@@ -55,13 +59,27 @@
     body.append(el)
     return el
    }
+   const overview=add('div','','commentOverview')
+   const heading=document.createElement('h3');heading.textContent='Support the creator'
+   const count=document.createElement('span');count.className='commentCount';count.textContent=entries.length+' comment'+(entries.length===1?'':'s')
+   overview.append(heading,count)
+   const support=add('div','','commentSupport')
+   const supportTitle=document.createElement('strong')
+   supportTitle.textContent=payable?money(price)+' per public comment':'Paid comments not open yet'
+   const supportNote=document.createElement('p')
+   supportNote.textContent=payable?(Number.isInteger(share)?share+'% goes to the creator. ':'')+'Post a message, image or video to join the conversation.':'You can read the conversation for free. Checkout is unavailable until the creator sets up paid comments.'
+   support.append(supportTitle,supportNote)
    if(owner){
-    const form=add('form','')
+    const ownerSettings=add('details','','commentOwnerSettings')
+    const summary=document.createElement('summary');summary.textContent='Creator comment settings'
+    ownerSettings.append(summary)
+    const form=document.createElement('form')
     form.innerHTML='<label>Price per comment (USD)<input name="amount" type="number" min="1" max="500" step="0.01" required placeholder="1.00"></label><button>Save price</button>'
     if(price)form.amount.value=(price/100).toFixed(2)
     form.onsubmit=e=>{e.preventDefault();load(box,'price',{price:Math.round(form.amount.valueAsNumber*100)})}
-    add('div','You receive 70% of each payment. Aempy keeps 30% and pays Stripe fees.','hint')
-    if(share&&!enabled)add('button','Set up Stripe payouts →').onclick=()=>load(box,'connect')
+    const terms=document.createElement('div');terms.className='hint';terms.textContent='You receive 70% of each payment. Aempy keeps 30% and pays Stripe fees.'
+    ownerSettings.append(form,terms)
+    if(share&&!enabled){const connect=document.createElement('button');connect.type='button';connect.textContent='Set up Stripe payouts →';connect.onclick=()=>load(box,'connect');ownerSettings.append(connect)}
    }
    if(creditsPreview){
     const link=add('a','Try prepaid credits (demo only) →','hint')
@@ -69,17 +87,17 @@
     link.href='/credits?'+query
    }
    if(!window.memberToken()){
-    add('button','Sign in to comment').onclick=()=>window.signInToParticipate(id)
+    add('button','Sign in to comment',payable?'commentPrimary':'commentSecondary').onclick=()=>window.signInToParticipate(id)
    }else if(!profile){
     add('div',profileUnavailable?'Your profile is temporarily unavailable. Try again shortly.':'Choose your unique @username and display name to comment.','hint')
-    add('button',profileUnavailable?'Retry':'Complete your profile →').onclick=()=>profileUnavailable?load(box):window.signInToParticipate(id)
+    add('button',profileUnavailable?'Retry':'Complete your profile →','commentPrimary').onclick=()=>profileUnavailable?load(box):window.signInToParticipate(id)
    }else{
     const identity=add('div','', 'commentIdentity')
     const name=document.createElement('strong');name.textContent=profile.displayName
     const handle=document.createElement('span');handle.textContent=' @'+profile.username
     identity.append(name,handle)
     const form=add('form','','commentComposer')
-    form.innerHTML=`<label>Public comment<textarea rows="3" name="message" placeholder="Write a comment or add media…" maxlength="400"></textarea></label>
+    form.innerHTML=`<label>Write your comment<textarea rows="3" name="message" placeholder="Ask a question, share feedback or support this creator…" maxlength="400"></textarea></label>
      <div class="attachments">
       <button type="button" data-pick="image">＋ Image</button>
       <button type="button" data-pick="video">＋ Video</button>
@@ -90,7 +108,7 @@
      <div class="mediaPreview"></div>
      <button type="button" class="clearMedia" hidden>Remove media</button>
      <div class="hint">One image or video up to 4 MB, or a YouTube link. Captions are optional.</div>
-     <button type="submit" ${price&&enabled?'':'disabled'}>${price&&enabled?'Pay '+money(price)+' USD to comment →':'Checkout unavailable'}</button>`
+     <button type="submit" class="commentPrimary" ${payable?'':'disabled'}>${payable?'Pay '+money(price)+' & post comment →':'Checkout unavailable'}</button>`
     const file=form.attachment,link=form.youtube,preview=form.querySelector('.mediaPreview'),remove=form.querySelector('.clearMedia')
     function clear(){
      file.value=link.value=status.textContent=''
@@ -137,26 +155,53 @@
      if(!message&&!upload&&!youtube){status.textContent='Write a comment or add media first.';return}
      load(box,'checkout',{message,price,upload,youtube})
     }
-    add('div',price&&enabled?'Your comment appears under your Aempy display name and @username after Stripe confirms payment.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
+    add('div',payable?'Your comment appears under your Aempy display name and @username after Stripe confirms payment.':'Paid comments are not open yet. Drafts stay in this tab.','hint')
    }
-   for(const entry of entries){
-    const reply=add('div',entry.message,'reply')
-    const title=document.createElement('strong')
-    title.textContent=entry.name+(entry.username?' @'+entry.username:'')+' · '+new Date(entry.created).toLocaleDateString()
-    reply.prepend(title)
-    if(entry.media?.startsWith('yt:')){
-     const frame=document.createElement('iframe')
-     frame.title='YouTube video comment'
-     frame.loading='lazy'
-     frame.allowFullscreen=true
-     frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(entry.media.slice(3))
-     reply.append(frame)
-    }else if(entry.media){
-     const src='/comments/media?'+new URLSearchParams({id,receipt:entry.receipt})
-     reply.append(player(/\.(mp4|webm)$/.test(entry.media),src))
+   const listHead=add('div','','commentListHead')
+   const listTitle=document.createElement('h3');listTitle.textContent='Conversation'
+   const order=document.createElement('div');order.className='commentSort';order.setAttribute('aria-label','Sort comments')
+   for(const [mode,label] of [['recent','Recent'],['top','Top support']]){
+    const b=document.createElement('button');b.type='button';b.dataset.commentSort=mode;b.textContent=label;b.title=mode==='top'?'Highest verified single-comment payment first':'Newest comments first';b.setAttribute('aria-pressed',String(mode==='recent'));order.append(b)
+   }
+   listHead.append(listTitle,order)
+   const list=add('div','','commentList')
+   let sortMode='recent'
+   function renderEntries(){
+    order.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.commentSort===sortMode)))
+    const sorted=[...entries].sort((a,b)=>(sortMode==='top'?(recordedAmount(b)||0)-(recordedAmount(a)||0):0)||b.created-a.created)
+    if(!sorted.length){const empty=document.createElement('p');empty.className='commentEmpty';empty.textContent=payable?'No comments yet. Be the first to support this creator.':'No comments yet.';list.replaceChildren(empty);return}
+    list.replaceChildren()
+    for(const entry of sorted){
+     const reply=document.createElement('div');reply.className='reply'
+     const row=document.createElement('div');row.className='commentEntryHead'
+     const avatar=document.createElement('span');avatar.className='commentAvatar';avatar.textContent=(entry.name||'A').trim().slice(0,2).toUpperCase()
+     const identity=document.createElement('div');identity.className='commentEntryIdentity'
+     const title=document.createElement('strong')
+     title.textContent=entry.name+(entry.username?' @'+entry.username:'')
+     const date=document.createElement('small');date.textContent=new Date(entry.created).toLocaleDateString()
+     identity.append(title,date);row.append(avatar,identity)
+     const amount=recordedAmount(entry)
+     if(amount!==null){const tag=document.createElement('span');tag.className='paidCommentBadge';tag.textContent=money(amount)+' support';tag.title='Verified payment for this comment';row.append(tag)}
+     reply.append(row)
+     const message=document.createElement('div');message.className='commentMessage';message.textContent=entry.message;reply.append(message)
+     if(entry.media?.startsWith('yt:')){
+      const frame=document.createElement('iframe')
+      frame.title='YouTube video comment'
+      frame.loading='lazy'
+      frame.allowFullscreen=true
+      frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(entry.media.slice(3))
+      reply.append(frame)
+     }else if(entry.media){
+      const src='/comments/media?'+new URLSearchParams({id,receipt:entry.receipt})
+      reply.append(player(/\.(mp4|webm)$/.test(entry.media),src))
+     }
+     if(studio){const hide=document.createElement('button');hide.type='button';hide.textContent='Hide comment';hide.onclick=()=>load(box,'hide',{receipt:entry.receipt});reply.append(hide)}
+     list.append(reply)
     }
-    if(studio)add('button','Hide comment').onclick=()=>load(box,'hide',{receipt:entry.receipt})
    }
+   order.addEventListener('click',e=>{const mode=e.target.closest('[data-comment-sort]')?.dataset.commentSort;if(mode){sortMode=mode;renderEntries()}})
+   renderEntries()
+   if(entries.some(e=>recordedAmount(e)===null))add('small','Payment amounts appear only for comments with recorded payment totals.','hint')
    const paid=new URLSearchParams(location.search).get('paid')
    if(paid&&new URLSearchParams(location.search).get('comments')===id){
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(paid))),n=>n.toString(16).padStart(2,'0')).join('')
@@ -168,15 +213,14 @@
      add('button','Refresh comments').onclick=()=>load(box)
     }
    }
-  }catch(e){status.textContent=e.message||'Could not load comments.'}
+  }catch(e){status.textContent=e.message||'Could not load comments.';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry comments';retry.onclick=()=>{retry.remove();load(box)};body.append(retry)}
   finally{delete box.dataset.busy}
  }
  function mount(box){
   if(box.firstChild)return
-  box.innerHTML='<button class="threadToggle" aria-expanded="false">'+icon+'Comments</button>'
+  box.innerHTML='<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(box.closest('.cleanHome')?'Comments & support':'Comments')+'</span></button>'
   const button=box.firstChild
   button.onclick=event=>{
-   if(event&&!window.memberToken()&&!box.closest('main.watchPage, main.editorialPost'))return window.signInToParticipate(box.dataset.thread)
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))

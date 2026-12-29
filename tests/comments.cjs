@@ -57,6 +57,7 @@ async function test(){
  assert.equal(checkout.payment_intent_data.transfer_data.amount,71)
  assert.equal(checkout.metadata.name,'Real Player')
  assert.equal(checkout.metadata.username,'real_player')
+ assert.ok(checkout.success_url.includes('/watch/'+id+'?comments='+id))
  verified={metadata:checkout.metadata,mode:'payment',currency:'usd',payment_status:'unpaid',amount_total:101,id:'cs_test',created:123}
  assert.equal((await notify('invalid')).status,400)
  await notify('valid')
@@ -71,6 +72,8 @@ async function test(){
  const entry=(await lib.read(id)).thread.entries[0]
  assert.equal(entry.name,'Real Player')
  assert.equal(entry.username,'real_player')
+ assert.equal(entry.amount,101)
+ assert.equal((await(await send('read')).json()).entries[0].amount,101)
  const media=load('app/comments/media/route.ts')
  const post=(body)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org'},body}))
  const upload=bytes=>{

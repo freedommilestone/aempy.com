@@ -28,6 +28,7 @@ with sync_playwright() as p:
  expect(page.locator('.composer')).not_to_be_visible()
  expect(page.locator('.homeCreate')).to_be_visible()
  expect(page.locator('header nav a',has_text='Discover Games')).to_be_visible()
+ assert page.locator('.homeClip .threadToggle').first.evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight'), 'primary support action should remain visible beneath a wide video'
  page.screenshot(path='/tmp/aempy-clean-home-desktop.png',full_page=False)
  page.get_by_role('button',name='Search',exact=True).click()
  expect(page.locator('#videoSearch')).to_be_visible()
@@ -54,9 +55,7 @@ with sync_playwright() as p:
  expect(page.locator('#autoplayToggle')).to_have_count(0)
  page.get_by_role('button',name='Menu',exact=True).click()
  expect(page.locator('#autoplayToggle')).to_have_count(0)
- page.get_by_role('button',name='grid view').click()
- expect(page.locator('#videos')).to_have_class('grid')
- page.get_by_role('button',name='list view').click()
+ expect(page.get_by_role('button',name='grid view')).to_have_count(0)
  expect(page.locator('#videos')).to_have_class('list')
  page.get_by_role('button',name='Menu',exact=True).click()
  page.locator('.homeCreate').click()
@@ -75,6 +74,10 @@ with sync_playwright() as p:
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'mobile overflow'
  expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/games')
  expect(page.locator('.homeBottomNav a',has_text='Account')).to_have_attribute('href','/account')
+ page.evaluate('window.scrollTo(0,0)')
+ first=page.locator('.homeClip .media:not(.portrait)').first
+ assert first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1'), 'video must be full device width'
+ expect(page.locator('.homeClip .threadToggle').first).to_contain_text('Comments & support')
  page.screenshot(path='/tmp/aempy-clean-home-mobile.png',full_page=False)
  page.locator('.homeBottomNav button').click()
  expect(page.get_by_role('heading',name='Create a post')).to_be_visible()
