@@ -883,3 +883,20 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 
 /* Allow a horizontal feed swipe without disabling normal vertical scrolling or zoom. */
 .cleanHome .stream{touch-action:pan-y pinch-zoom}
+
+/* Pull to refresh belongs to the feed; never disable vertical scrolling or pinch zoom. */
+html.homeFeedPage{overscroll-behavior-y:contain}
+.cleanHome header #homeRefresh{width:34px;height:37px;display:grid;place-items:center;flex:none;color:#b9c7d0;background:transparent;border:1px solid transparent;border-radius:50%;padding:5px}
+.cleanHome header #homeRefresh:hover,.cleanHome header #homeRefresh:focus-visible{background:#25313a;color:var(--lime);border-color:#425441}
+.cleanHome header #homeRefresh svg{width:22px;height:22px}
+.cleanHome header #homeRefresh[aria-busy=true] svg{animation:homeRefreshSpin 1s linear infinite}
+@keyframes homeRefreshSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cleanHome header #homeRefresh[aria-busy=true] svg{animation:none}}
+#homeNewPosts,#homePullStatus{position:fixed;z-index:9;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);border:1px solid #556b3e;border-radius:24px;padding:10px 17px;min-height:36px;background:#d9ff83;color:#14200a;box-shadow:0 4px 18px #0007;font:780 13px/1.2 M;white-space:nowrap;text-align:center}
+#homePullStatus{pointer-events:none;background:#1f2b32;border-color:#4a5d67;color:#e7f1f6;z-index:10}
+#homeNewPosts[hidden],#homePullStatus[hidden],#homeMore[hidden],#homeEnd[hidden]{display:none!important}
+.cleanHome #homeMore{min-height:42px;display:block;margin:20px auto 12px;width:min(100%,280px);padding:10px 14px;background:#1b282e;color:#d4e0e8;border:1px solid #3a4c55;border-radius:10px;font:700 13px M}
+.cleanHome #homeEnd{text-align:center;color:#99aab5;font:550 12px/1.4 M;margin:22px auto 10px}
+@media(max-width:760px){.cleanHome header #homeRefresh{width:34px}.cleanHome header .search{margin-left:auto}#homeNewPosts,#homePullStatus{top:calc(64px + env(safe-area-inset-top))}}
+
+.cleanHome header #homeRefresh{margin-left:auto}.cleanHome header .search{margin-left:0}

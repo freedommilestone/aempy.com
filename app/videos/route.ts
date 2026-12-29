@@ -43,6 +43,22 @@ export async function GET(req:Request){
    const details=blob?.stream?await new Response(blob.stream).json():{}
    return Response.json({...details,editable:await hasStudioSession()},{headers:{'Cache-Control':'private, no-store'}})
   }
+  const query=new URL(req.url).searchParams
+  if(query.get('updates')==='1'){
+   // A foreground feed check sends only audience-eligible public post keys,
+   // without hydrating creator profiles or returning descriptions and tags.
+   const [{posts},moderation]=await Promise.all([read(),readVisibility()])
+   const own=query.get('mine')==='1'
+   const browser=own?hash((await cookies()).get('aempy_clips')?.value||''):''
+   const account=own?(await articleAuthor(req))?.owner:undefined
+   const seen=new Set<string>()
+   const entries=posts.filter(p=>/^[\w-]{11}$/.test(p.id)&&Number.isFinite(p.created)&&typeof p.channel==='string'&&contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,p.reports.length,moderation)).flatMap(p=>{
+    if(seen.has(p.id))return [];seen.add(p.id)
+    return [{id:p.id,key:p.id+'-'+p.created,channel:p.channel,...(own?{mine:!!p.owner&&p.owner===((p.article||p.ai)?account:browser)}:{})}]
+   })
+   for(const p of curated)if(!seen.has(p.id)&&contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,0,moderation))entries.push({id:p.id,key:p.id,channel:p.channel,...(own?{mine:false}:{})})
+   return Response.json({entries},{headers:{'Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})
+  }
   const key=(await cookies()).get('aempy_clips')?.value||'';
   return await publicList((await read()).posts,hash(key),await hasStudioSession(),(await articleAuthor(req))?.owner,new URL(req.url).searchParams.get('article')||'',new URL(req.url).searchParams.get('catalog')==='1',audience);
  }catch{return error('Community videos are temporarily unavailable.',503)}

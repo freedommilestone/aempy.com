@@ -68,7 +68,7 @@ function track(frame,id,events={}){
   }})
  })
 }
-const picks=window.AEMPY_PICKS||[]
+let picks=window.AEMPY_PICKS||[]
 const topics=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
 const paths={
  discover:'M3 9l2-3h14l2 3 1 9-3 2-4-4H9l-4 4-3-2 1-9zM7 10v4M5 12h4m5 0h1m2 0h1',
@@ -224,8 +224,8 @@ function repostButton(v){
  const on=!!mine(v)
  return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public timeline'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
 }
-async function timeline(action='read',id,value){
- const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value})})
+async function timeline(action='read',id,value,signal){
+ const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value}),signal})
  if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return}
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
  social=await response.json()
@@ -611,6 +611,92 @@ function writeArticle(v){
   }
  }
 }
+const HOME_BATCH=16,HOME_CHECK_MS=60000
+let homePageLimit=HOME_BATCH,homeOrder=[],homeShown=0,homePaid=null,homeFreshKeys=new Set(),pendingHomeUpdates=[],homeChecking=false,homeRefreshing=false,homeLastCheck=0,homeGeneration=0,homeReady=false
+const homeFilterMatches=row=>source==='mine'?!!member&&row.mine===true:source==='following'?sets.following.has(row.channel)||byVideo.get(row.key)?.some(s=>social.following.includes(s.player)):source==='all'||source==='trending'
+function updateHomeIndicator(){
+ if(!cleanHome)return
+ const button=$('homeNewPosts'),refresh=$('homeRefresh')
+ const count=pendingHomeUpdates.filter(homeFilterMatches).length
+ button.hidden=!count||homeRefreshing||!!$('videoSearch').value.trim()||!homeTabs.has(source)
+ button.textContent=count===1?'↑ 1 new post':'↑ '+count+' new posts'
+ refresh.disabled=homeRefreshing||!homeReady;refresh.setAttribute('aria-busy',String(homeRefreshing))
+}
+function homeEnd(){
+ if(!cleanHome)return
+ const more=$('homeMore'),end=$('homeEnd')
+ more.hidden=homeShown>=homeOrder.length
+ end.hidden=homeOrder.length===0||homeShown<homeOrder.length||!homeReady||postLoadState!=='ready'
+ end.textContent='You’re caught up.'
+}
+// Appending preserves existing video elements, comments, and sponsor measurements.
+function appendHomePage(){
+ if(!cleanHome||!homeReady||homeRefreshing||homeShown>=homeOrder.length||document.hidden)return
+ const next=homeOrder.slice(homeShown,homeShown+HOME_BATCH)
+ $('videos').insertAdjacentHTML('beforeend',next.map(v=>item(v,homePaid?.key===videoKey(v))).join(''))
+ homeShown+=next.length
+ homePageLimit=Math.max(homePageLimit,homeShown)
+ homeEnd();window.mountThreads();refreshPlayback()
+}
+async function checkHomeUpdates(force=false){
+ if(!cleanHome||!homeReady||homeRefreshing||homeChecking||document.hidden||!homeTabs.has(source)||!force&&Date.now()-homeLastCheck<HOME_CHECK_MS)return
+ homeChecking=true;homeLastCheck=Date.now()
+ const generation=homeGeneration,checkedMine=source==='mine'&&!!member
+ try{
+  const response=await fetch('/videos?updates=1'+(checkedMine?'&mine=1':''),{headers:memberHeaders(),cache:'no-store',signal:AbortSignal.timeout(12000)})
+  if(!response.ok||generation!==homeGeneration||homeRefreshing)return
+  const {entries}=await response.json()
+  if(generation!==homeGeneration||!Array.isArray(entries)||entries.some(r=>typeof r?.key!=='string'||typeof r.id!=='string'||typeof r.channel!=='string'))return
+  const currentKeys=new Set(entries.map(r=>r.key)),known=new Set(videos().map(videoKey))
+  pendingHomeUpdates=entries.filter(r=>!known.has(r.key))
+  // A successful authoritative check also removes posts that were deleted,
+  // hidden, or no longer age-eligible. Never wait for a user refresh for that.
+  const removed=videos().filter(v=>!currentKeys.has(videoKey(v)))
+  if(removed.length){
+   posts=posts.filter(v=>currentKeys.has(videoKey(v)));picks=picks.filter(v=>currentKeys.has(videoKey(v)))
+   homeOrder=homeOrder.filter(v=>currentKeys.has(videoKey(v)))
+   const cards=[...$('videos').querySelectorAll('[data-home-key]')]
+   for(const card of cards)if(!currentKeys.has(card.dataset.homeKey)){if(card.hasAttribute('data-sponsored'))stopMeasuring();card.remove()}
+   homeShown=$('videos').querySelectorAll('[data-home-key]').length
+   if(!homeShown)render()
+   else {homeEnd();window.mountThreads();refreshPlayback()}
+  }
+  updateHomeIndicator()
+ }catch{/* Keep the last successful snapshot and do not show invented counts. */}
+ finally{homeChecking=false;if(source==='mine'&&member&&!checkedMine&&!homeRefreshing)checkHomeUpdates(true)}
+}
+async function refreshHome(){
+ if(!cleanHome||homeRefreshing||!homeReady)return
+ const feedback=$('homePullStatus')
+ if(document.querySelector('dialog[open],.threadBody,.postMore[open]')){feedback.hidden=false;feedback.textContent='Close the current panel to refresh.';setTimeout(()=>{if(!homeRefreshing&&!feedback.dataset.pulling)feedback.hidden=true},2200);return}
+ homeRefreshing=true;homeGeneration++;updateHomeIndicator()
+ feedback.hidden=false;feedback.textContent='Refreshing…'
+ const known=new Set(videos().map(videoKey))
+ try{
+  // Full refresh revalidates age and moderation for curated and community posts.
+  const main=fetch('/videos?catalog=1',{headers:memberHeaders(),cache:'no-store',signal:AbortSignal.timeout(15000)})
+  const engagement=fetch('/viewers',{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(async response=>{if(response.ok){const data=await response.json();for(const [id,n] of Object.entries(data))if(typeof n==='number')counts.set(id,n);loaded=true}}).catch(()=>{})
+  const reactions=timeline('read',undefined,undefined,AbortSignal.timeout(5000)).catch(()=>{})
+  const campaigns=fetch('/boosts',{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(async response=>{if(response.ok)boosts=await response.json()}).catch(()=>{})
+  const r=await main
+  if(!r.ok)throw Error()
+  const incoming=await r.json()
+  await Promise.all([engagement,reactions,campaigns])
+  if(!Array.isArray(incoming)||incoming.some(v=>typeof v?.id!=='string'||typeof v.title!=='string'||typeof v.channel!=='string'||!Number.isFinite(v.created)))throw Error()
+  const unique=[...new Map(incoming.map(v=>[v.id,v])).values()]
+  picks=unique.filter(v=>v.art);posts=unique.filter(v=>!v.art)
+  homeFreshKeys=new Set(unique.filter(v=>!known.has(videoKey(v))).map(videoKey))
+  pendingHomeUpdates=[];postLoadState='ready';homePageLimit=HOME_BATCH
+  $('status').textContent='';$('videoSearch').value=''
+  render();window.scrollTo(0,0)
+  feedback.textContent=homeFreshKeys.size?'Feed updated':'You’re up to date'
+  homeLastCheck=Date.now()
+ }catch{feedback.textContent='Could not refresh. Try again.'}
+ finally{
+  homeRefreshing=false;updateHomeIndicator();homeEnd()
+  setTimeout(()=>{if(!homeRefreshing&&!feedback.dataset.pulling)feedback.hidden=true},1800)
+ }
+}
 function setupCleanHome(){
  if(!cleanHome)return
  document.body.classList.add('cleanHome')
@@ -621,6 +707,16 @@ function setupCleanHome(){
  create.href='/create'
  create.innerHTML=icon('create')+'<span>Create</span>'
  header.insertBefore(create,header.querySelector('.memberLink'))
+ const refresh=document.createElement('button');refresh.id='homeRefresh';refresh.type='button';refresh.setAttribute('aria-label','Refresh feed');refresh.title='Refresh feed'
+ refresh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ header.insertBefore(refresh,header.querySelector('.search'));refresh.onclick=refreshHome
+ const newPosts=document.createElement('button');newPosts.id='homeNewPosts';newPosts.type='button';newPosts.hidden=true;newPosts.onclick=refreshHome;newPosts.setAttribute('aria-live','polite');document.body.append(newPosts)
+ const feedback=document.createElement('div');feedback.id='homePullStatus';feedback.hidden=true;feedback.setAttribute('role','status');document.body.append(feedback)
+ document.documentElement.classList.add('homeFeedPage')
+ $('videos').insertAdjacentHTML('afterend','<button id="homeMore" type="button" hidden>Load more posts</button><p id="homeEnd" hidden>You’re caught up.</p>')
+ $('homeMore').onclick=appendHomePage
+ if(typeof IntersectionObserver!=='undefined')new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendHomePage()},{rootMargin:'800px 0px'}).observe($('homeMore'))
+
  const search=header.querySelector('.search')
  search.removeAttribute('onclick')
  search.setAttribute('aria-expanded','false')
@@ -691,7 +787,7 @@ function item(v,paid){
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`
  if(cleanHome){
   const meta=homePostMeta(v)
-  return `<div class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
+  return `<div data-home-key="${esc(videoKey(v))}" class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
  }
  return `<div class="clip" ${paid?'data-sponsored':''}>${sponsored}${attribution(v)}
  ${author(v)}<a class="title" href="${postPath(v)}">${esc(v.title)}</a>
@@ -845,10 +941,22 @@ function render(){
   note.title=source==='trending'?'Uses distinct browser playbacks (including autoplay), likes, saves, recent reposts and post recency.':''
   note.textContent=source==='trending'?(!trendReady?'Loading engagement…':!trend.available?'Engagement data unavailable. Showing newest posts.':!trend.hasActivity?(trend.complete?'No recorded engagement yet. Showing newest posts.':'No activity in available metrics. Showing newest posts.'):'Ranked by engagement and recency'+(trend.complete?'.':' · Some metrics unavailable.')+' Paid boosts are excluded.'):source==='mine'?'Your account-owned posts and videos shared from this browser.':''
  }
+ if(cleanHome&&homeFreshKeys.size&&(source==='all'||source==='following')){
+  filtered.sort((a,b)=>Number(homeFreshKeys.has(videoKey(b)))-Number(homeFreshKeys.has(videoKey(a)))||(homeFreshKeys.has(videoKey(a))&&homeFreshKeys.has(videoKey(b))?b.created-a.created:0))
+ }
  const paid=source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
  const ownEmpty=cleanHome&&source==='mine'?(!member?'<div class="homeMineEmpty"><h2>Your posts</h2><p>Sign in to see and manage the content you have published.</p><a class="homeMineAction" href="/account?returnTo=%2F%3Ffeed%3Dmine">Sign in</a></div>':postLoadState==='loading'?'<div class="homeMineEmpty"><h2>Loading your posts…</h2><p>Finding content associated with your account.</p></div>':postLoadState==='unavailable'?'<div class="homeMineEmpty"><h2>Posts unavailable</h2><p>We could not load your posts. Try again shortly.</p><a class="homeMineAction" href="/?feed=mine">Refresh</a></div>':q&&items.some(v=>v.mine)?'<div class="homeMineEmpty"><h2>No matching posts</h2><button class="homeMineAction" data-section="mine">Show all your posts</button></div>':window.AEMPY_AUDIENCE==='adult'?'<div class="homeMineEmpty"><h2>No posts yet</h2><p>Share a video, Short or article to start building your channel.</p><a class="homeMineAction" href="/create">Create your first post →</a></div>':'<div class="homeMineEmpty"><h2>No eligible posts</h2><p>Publishing is available to eligible adult accounts.</p><a class="homeMineAction" href="/account">Your account →</a></div>'):null
- $('videos').innerHTML=filtered.map(v=>item(v,paid?.key===videoKey(v))).join('')||ownEmpty||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
+ if(cleanHome){
+  // Returning from a comment checkout can target a post outside the first batch.
+  const returned=new URLSearchParams(location.search).get('comments')
+  const at=returned?filtered.findIndex(v=>v.id===returned):-1
+  if(at>=homePageLimit)filtered.unshift(...filtered.splice(at,1))
+  homeOrder=filtered;homePaid=paid;homeShown=Math.min(homePageLimit,filtered.length)
+ }
+ const visible=cleanHome?filtered.slice(0,homeShown):filtered
+ $('videos').innerHTML=visible.map(v=>item(v,paid?.key===videoKey(v))).join('')||ownEmpty||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
+ if(cleanHome){homeEnd();updateHomeIndicator()}
  if(channel)channelSearch.update(filtered)
  measurePromotion(paid)
  window.mountThreads()
@@ -857,6 +965,7 @@ function render(){
 function reset(next='all'){
  $('videoSearch').value=''
  source=next
+ if(cleanHome){homePageLimit=HOME_BATCH;if(next==='mine'&&homeReady)checkHomeUpdates(true)}
  if(cleanHome){const url=new URL(location.href);if(next==='all')url.searchParams.delete('feed');else url.searchParams.set('feed',next);history.replaceState({},'',url.pathname+url.search+url.hash)}
  selected='All'
  render()
@@ -903,6 +1012,38 @@ function setupHomeSwipe(){
  },true)
 }
 setupHomeSwipe()
+function setupHomePull(){
+ if(!cleanHome)return
+ const surface=document.querySelector('.stream'),feedback=$('homePullStatus')
+ let pull=null
+ const blocked=()=>document.fullscreenElement||document.querySelector('dialog[open],.threadBody,.postMore[open],header nav.open')||!!window.getSelection()?.toString()
+ function clear(){pull=null;delete feedback.dataset.pulling;if(!homeRefreshing)feedback.hidden=true}
+ document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){if(pull)clear();return}
+  const t=e.touches[0]
+  if(window.scrollY>2||homeRefreshing||!homeReady||!surface.contains(e.target)&&!e.target.closest('.ageFeedNotice')||blocked()||t.clientX<24||t.clientX>innerWidth-24||e.target.closest('input,textarea,select,summary,iframe,video,audio,[contenteditable],.discussion,.postMore,.homeLookup')||(e.target.closest('button')&&!e.target.closest('#sections')))return
+  pull={x:t.clientX,y:t.clientY,dy:0,active:false}
+ },{passive:true,capture:true})
+ document.addEventListener('touchmove',e=>{
+  if(!pull)return
+  if(e.touches.length!==1||window.scrollY>3||blocked()){clear();return}
+  const t=e.touches[0],dx=t.clientX-pull.x,dy=t.clientY-pull.y
+  if(!pull.active&&(dy< -8||Math.abs(dx)>16&&Math.abs(dx)>dy)){clear();return}
+  if(dy>12&&dy>Math.abs(dx)*1.6){
+   if(e.cancelable)e.preventDefault()
+   pull.active=true;pull.dy=dy;feedback.dataset.pulling='1';feedback.hidden=false
+   feedback.textContent=dy>=85?'Release to refresh':'Pull down to refresh'
+  }else if(pull.active){pull.dy=0;feedback.textContent='Pull down to refresh'}
+ },{passive:false,capture:true})
+ document.addEventListener('touchend',e=>{
+  if(!pull)return
+  const refresh=pull.active&&pull.dy>=85&&window.scrollY<=3
+  if(pull.active&&e.cancelable)e.preventDefault()
+  clear();if(refresh)refreshHome()
+ },{passive:false,capture:true})
+ document.addEventListener('touchcancel',()=>{if(pull)clear()},{passive:true,capture:true})
+}
+setupHomePull()
 const formatField=short=>`<label>Video format<select name="format">
  <option value="wide">Video (16:9)</option>
  <option value="short" ${short?'selected':''}>Short (9:16)</option>
@@ -1113,7 +1254,7 @@ function watch(v){
  }
 }
 panel.addEventListener('close',()=>content.replaceChildren())
-$('videoSearch').oninput=()=>{if(game)gameLimit=18;render()}
+$('videoSearch').oninput=()=>{if(game)gameLimit=18;if(cleanHome)homePageLimit=HOME_BATCH;render()}
 document.addEventListener('click',async e=>{
  if(cleanHome||watchId||channel||game){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')
@@ -1203,6 +1344,13 @@ async function init(){
  })
  if(cleanHome&&new URLSearchParams(location.search).get('search')==='1'){history.replaceState({},'','/');document.querySelector('header .search').click()}
  fetching=false
+ if(cleanHome){
+  homeReady=true;homeEnd();updateHomeIndicator()
+  homeLastCheck=Date.now()
+  setInterval(()=>checkHomeUpdates(),HOME_CHECK_MS)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkHomeUpdates()})
+  window.addEventListener('pageshow',e=>{if(e.persisted)checkHomeUpdates()})
+ }
  if(channel){const items=videos().filter(v=>v.channel===channel);profile(items);if(!items.length)render()}
  window.openReturnedThread()
 
