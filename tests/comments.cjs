@@ -51,6 +51,8 @@ async function test(){
  assert.equal((await send('price')).status,200)
  admin=false
  assert.equal((await send('checkout')).status,409)
+ const emptyPreview=await (await send('preview')).json()
+ assert.deepEqual(emptyPreview,{count:0,price:101,enabled:false,top:null})
  storage.set('comment-payouts/test/studio-'+id+'.json','{"id":"acct_test"}')
  assert.equal((await send('checkout',100)).status,409)
  assert.equal((await send('checkout')).status,200)
@@ -74,6 +76,30 @@ async function test(){
  assert.equal(entry.username,'real_player')
  assert.equal(entry.amount,101)
  assert.equal((await(await send('read')).json()).entries[0].amount,101)
+ member=false
+ const preview=await(await send('preview')).json()
+ assert.equal(preview.count,1)
+ assert.equal(preview.enabled,true)
+ assert.equal(preview.top.amount,101)
+ assert.equal(preview.top.name,'Real Player')
+ assert.equal(preview.top.username,'real_player')
+ assert.equal(preview.top.receipt,undefined)
+ assert.equal(preview.top.media,undefined)
+ assert.equal(preview.profile,undefined)
+ const original=storage.get('comments/'+id+'.json')
+ await lib.update(id,t=>t.entries.push(
+  {receipt:'older-high',name:'Higher supporter',username:'higher',message:'x'.repeat(400),amount:500,created:100},
+  {receipt:'legacy',name:'Legacy',message:'Legacy amount unknown',created:9999},
+  {receipt:'hidden',name:'',message:'',amount:50000,created:9999}
+ ))
+ const featured=await(await send('preview')).json()
+ assert.equal(featured.count,3)
+ assert.equal(featured.top.name,'Higher supporter')
+ assert.equal(featured.top.amount,500)
+ assert.equal(featured.top.message.length,181)
+ assert.equal(featured.top.receipt,undefined)
+ storage.set('comments/'+id+'.json',original)
+ member=true
  const media=load('app/comments/media/route.ts')
  const post=(body)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org'},body}))
  const upload=bytes=>{

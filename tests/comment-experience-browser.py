@@ -10,11 +10,16 @@ COMMENTS=[
  {'name':'Legacy person','message':'Legacy comment','created':1000,'receipt':'three'}
 ]
 state={'enabled':True,'price':100,'owner':False,'profile':None,'entries':COMMENTS,'studio':False,'share':70,'creditsPreview':False}
-checkout=[]
+checkout=[];previews=[]
 def handler(value):return lambda route:route.fulfill(json=value)
 def comments(route):
  body=route.request.post_data_json
- if body['action']=='checkout':
+ if body['action']=='preview':
+  previews.append(body['id'])
+  entries=state['entries'] if body['id']==VIDEO['id'] else []
+  top=max((e for e in entries if e.get('amount')),key=lambda e:e['amount'],default=None)
+  route.fulfill(json={'count':len(entries),'price':state['price'],'enabled':state['enabled'],'top':{k:top.get(k) for k in ('name','username','amount','message')} if top else None})
+ elif body['action']=='checkout':
   checkout.append(body)
   route.fulfill(status=409,json={'error':'Mock checkout blocked; no charge'})
  else:
@@ -35,13 +40,29 @@ with sync_playwright() as p:
  expect(page.locator('.homeClip').first).to_contain_text(VIDEO['title']) # authentic engagement contributes to discovery
  clip=page.locator('.homeClip').first
  assert clip.locator('.media').evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
- expect(clip.locator('.postActions .threadToggle')).to_contain_text('Comments & support')
+ expect(clip.locator('.threadPreview')).to_be_visible(timeout=10000)
+ expect(clip.locator('.featuredByline')).to_contain_text('Top supporter')
+ expect(clip.locator('.featuredAmount')).to_have_text('$5.00')
+ expect(clip.locator('.featuredMessage')).to_have_text('Top support message')
+ expect(clip.locator('.threadToggle')).to_contain_text('View 3 comments · Support creator')
+ assert clip.locator('.threadToggle').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
+ expect(clip.locator('.threadPreview')).not_to_contain_text('Latest message')
+ assert len(set(previews))<12,'previews must be lazy, not requested for every feed post'
+ expect(clip.locator('[data-repost]')).not_to_be_visible()
+ expect(clip.locator('[data-link]')).not_to_be_visible()
+ expect(clip.locator('[data-toggle=following]')).not_to_be_visible()
+ clip.locator('.homeActionMenu summary').click()
  expect(clip.locator('[data-repost]')).to_be_visible()
  expect(clip.locator('[data-link]')).to_be_visible()
+ expect(clip.locator('[data-toggle=following]')).to_be_visible()
+ clip.locator('.homeActionMenu summary').click()
+ page.evaluate('window.scrollTo(0,0)')
+ page.screenshot(path='/tmp/aempy-featured-feed-mobile.png',full_page=False)
  clip.locator('.threadToggle').click()
  expect(clip.locator('.commentSupport')).to_contain_text('$1.00 per public comment')
  expect(clip.locator('.commentSupport')).to_contain_text('70% goes to the creator')
- expect(clip.locator('.threadToggle')).to_contain_text('(3)')
+ expect(clip.locator('.threadToggle')).to_contain_text('Hide comments')
+ expect(clip.locator('.threadPreview')).not_to_be_visible()
  expect(clip.locator('.reply').first).to_contain_text('Latest message')
  expect(clip.locator('.paidCommentBadge')).to_have_count(2)
  expect(clip.get_by_role('button',name='Sign in to comment')).to_be_visible()
@@ -56,6 +77,8 @@ with sync_playwright() as p:
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  clip.locator('.threadToggle').click()
  expect(clip.locator('.threadBody')).to_have_count(0)
+ expect(clip.locator('.threadPreview')).to_be_visible()
+ expect(clip.locator('.featuredAmount')).to_have_text('$5.00')
  state['profile']={'username':'tester','displayName':'Test Player'}
  session={'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':9999999999}
  page.add_init_script("try {localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+");}catch{}")
@@ -70,6 +93,17 @@ with sync_playwright() as p:
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('.commentSupport')).to_contain_text('Paid comments not open yet')
  expect(page.get_by_role('button',name='Checkout unavailable')).to_be_disabled()
+ # Zero comments and checkout closed: do not imply users can pay.
+ state['entries']=[]
+ page.goto(BASE+'/',wait_until='domcontentloaded')
+ clip=page.locator('.homeClip').filter(has=page.locator('[data-viewers="Video000001"]'))
+ expect(clip.locator('.threadToggle')).to_have_attribute('data-payable','false')
+ expect(clip.locator('.threadToggle')).to_have_text('View comments›')
+ expect(clip.locator('.threadPreview')).not_to_be_visible()
+ state['enabled']=True
+ page.reload(wait_until='domcontentloaded')
+ expect(clip.locator('.threadToggle')).to_contain_text('Be the first to support · $1.00')
+ expect(clip.locator('.threadPreview')).not_to_be_visible()
  assert not errors,errors
  browser.close()
 print('Comment experience passed: full width, public reading, exact price, verified totals and sorting, authentic engagement, mock checkout, unavailable payment state.')

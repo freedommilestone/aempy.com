@@ -44,25 +44,20 @@ with sync_playwright() as p:
  page.route('https://i.ytimg.com/**',lambda route:route.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#29443c"/></svg>',content_type='image/svg+xml'))
  page.goto(BASE+'/',wait_until='domcontentloaded')
  clip=page.locator('.homeClip').filter(has=page.locator('[data-viewers="Video000001"]'))
+ # For you shows the original creator, without a competing reposter row.
+ expect(clip.locator('.repostAttribution')).to_have_count(0)
+ expect(clip.locator('.reposterFollow')).to_have_count(0)
+ expect(clip.locator('.homeMetaGrid .follow')).not_to_be_visible()
+ clip.locator('.homeActionMenu summary').click()
+ expect(clip.locator('.homeMetaGrid .follow')).to_have_text('+ Follow')
+ clip.locator('.homeMetaGrid .follow').click()
+ expect(clip.locator('.homeMetaGrid .follow')).to_have_text('Following')
+ # Following explains the repost and links to the reposter; their follow action is on their timeline.
+ page.locator('#sections [data-section="following"]').click()
  expect(clip.locator('.repostAttribution')).to_contain_text('Reposted by Player abcdef0')
  expect(clip.locator('.repostOthers')).to_have_text('+ 1 more')
  expect(clip.locator('.repostBy a')).to_have_attribute('href','/?player='+REPOSTER)
- expect(clip.locator('.reposterFollow')).to_have_text('Follow reposter')
- expect(clip.locator('.homeMetaGrid .follow')).to_have_text('+ Follow')
- expect(clip.locator('.homeChannelLink')).to_have_text('Creator channel')
- clip.locator('.reposterFollow').click()
- expect(clip.locator('.reposterFollow')).to_have_text('Following reposter')
- expect(clip.locator('.homeMetaGrid .follow')).to_have_text('+ Follow')
- assert requests[-1]['action']=='follow' and requests[-1]['id']==REPOSTER
- clip.locator('.homeMetaGrid .follow').click()
- expect(clip.locator('.homeMetaGrid .follow')).to_have_text('Following')
- expect(clip.locator('.reposterFollow')).to_have_text('Following reposter')
- clip.locator('.reposterFollow').click()
- expect(clip.locator('.reposterFollow')).to_have_text('Follow reposter')
- expect(clip.locator('.homeMetaGrid .follow')).to_have_text('Following')
- own=page.locator('.homeClip').filter(has=page.locator('[data-viewers="Short000001"]'))
- expect(own.locator('.repostAttribution')).to_contain_text('You reposted')
- expect(own.locator('.reposterFollow')).to_have_count(0)
+ expect(clip.locator('.reposterFollow')).to_have_count(0)
  for width in (320,390,768,1024):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
@@ -72,6 +67,9 @@ with sync_playwright() as p:
  clip.locator('.repostBy a').click()
  expect(page.locator('#heading')).to_contain_text('Player abcdef0 · Reposts')
  expect(page.locator('#videos .clip')).to_have_count(1)
+ page.locator('#socialBar .playerFollow').click()
+ expect(page.locator('#socialBar .playerFollow')).to_have_text('Following')
+ assert requests[-1]['action']=='follow' and requests[-1]['id']==REPOSTER
  assert not errors,errors
  browser.close()
-print('Repost credit browser tests passed: separate reposter and creator controls, own repost, multiple reposts, profile link and viewport widths.')
+print('Repost credit browser tests passed: For you clean, Following attribution, creator and reposter follow independent, profile link and viewport widths.')

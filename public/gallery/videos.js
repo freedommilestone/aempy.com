@@ -171,11 +171,12 @@ function playerFollow(id,reposter=false){
  return `<button type="button" class="${reposter?'reposterFollow':'playerFollow'}" data-player="${id}" aria-label="${on?'Unfollow':'Follow'} ${reposter?'reposter ':''}${esc(handle(id))}" aria-pressed="${on}">${text}</button>`
 }
 function attribution(v){
+ if(cleanHome&&source!=='following')return ''
  const rows=sharesFor(v)
  const share=rows.find(s=>s.player===player)||mine(v)||viaFriend(v)||rows[0]
  if(!share)return ''
  const self=share.player===social.me
- return `<div class="via repostAttribution"><div class="repostCredit">${icon('reposts')}<div class="repostBy">${self?'You reposted':`Reposted by ${playerLink(share.player)}`}${rows.length>1?` <span class="repostOthers" title="${rows.length} total reposts">+ ${rows.length-1} more</span>`:''}</div></div>${self?'':playerFollow(share.player,true)}</div>`
+ return `<div class="via repostAttribution"><div class="repostCredit">${icon('reposts')}<div class="repostBy">${self?'You reposted':`Reposted by ${playerLink(share.player)}`}${rows.length>1?` <span class="repostOthers" title="${rows.length} total reposts">+ ${rows.length-1} more</span>`:''}</div></div></div>`
 }
 function repostButton(v){
  if(!social.me&&window.memberToken())return ''
@@ -519,7 +520,7 @@ function actions(v,compact=false){
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
  const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
- if(compact==='support')return `${reactionButton(v,'liked')}${repostButton(v)}${share}${menu(reactionButton(v,'videos')+boost)}`
+ if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${share}${boost}</div></details>`
  if(compact)return `${buttons}${share}${menu(repostButton(v)+boost)}`
  return `${buttons}${repostButton(v)}${boost}${share}`
 }
@@ -631,7 +632,7 @@ function homePostMeta(v){
  <a class="homeAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a>
  <a class="title homePostTitle" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
  <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}${v.art?'<span class="curatedTag" title="Aempy editorial pick">Curated</span>':''}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}</div>
- ${follow(v)}
+ ${actions(v,'support')}
  <div class="audience homePostFacts"><span class="homeGame" title="${esc(v.game)}">${esc(v.game)}</span>${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div>
  </div></div>`
 }
@@ -641,7 +642,7 @@ function item(v,paid){
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`
  if(cleanHome){
   const meta=homePostMeta(v)
-  return `<div class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}<div class="postActions"><div class="discussion" data-thread="${v.id}"></div><div class="tools">${actions(v,'support')}</div></div></div>`
+  return `<div class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
  }
  return `<div class="clip" ${paid?'data-sponsored':''}>${sponsored}${attribution(v)}
  ${author(v)}<a class="title" href="${postPath(v)}">${esc(v.title)}</a>

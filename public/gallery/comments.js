@@ -14,6 +14,80 @@
  const money=cents=>'$'+(cents/100).toFixed(2)
  const recordedAmount=entry=>Number.isInteger(entry.amount)&&entry.amount>=100&&entry.amount<=50000?entry.amount:null
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/></svg>'
+ // Only near-viewport posts request a small public summary. At most two requests
+ // run concurrently; the full paid-comment thread is loaded only when opened.
+ const previewCache=new Map(),previewPending=new Map(),previewQueue=[]
+ let previewBusy=0
+ const isFeedPreview=box=>box.dataset.preview==='true'
+ function summarize(entries,price,enabled){
+  const top=[...entries].filter(e=>e.name&&recordedAmount(e)!==null).sort((a,b)=>recordedAmount(b)-recordedAmount(a)||b.created-a.created)[0]
+  const text=top?[...top.message]:[]
+  return {count:entries.length,price,enabled,top:top?{name:top.name,username:top.username,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media}:null}
+ }
+ function renderPreview(box,data){
+  if(!isFeedPreview(box)||!box.isConnected)return
+  const preview=box.querySelector('.threadPreview'),label=box.querySelector('.threadLabel'),button=box.querySelector('.threadToggle')
+  if(!preview||!label||!button||!Number.isInteger(data?.count)||data.count<0)return
+  const paid=data.enabled===true&&Number.isInteger(data.price)&&data.price>=100&&data.price<=50000
+  const top=data.top&&recordedAmount(data.top)!==null?data.top:null
+  button.dataset.payable=String(paid)
+  const open=button.getAttribute('aria-expanded')==='true'
+  label.textContent=open?'Hide comments':paid&&data.count===0?'Be the first to support · '+money(data.price):
+   (data.count?'View '+data.count+' comment'+(data.count===1?'':'s'):'View comments')+(paid?' · Support creator':'')
+  preview.replaceChildren()
+  preview.hidden=!top||open
+  if(!top)return
+  const headline=document.createElement('div');headline.className='featuredHead'
+  const kicker=document.createElement('span');kicker.className='featuredKicker';kicker.textContent='TOP PAID COMMENT'
+  const amount=document.createElement('span');amount.className='featuredAmount';amount.textContent=money(top.amount);amount.title='Verified payment'
+  headline.append(kicker,amount)
+  const byline=document.createElement('div');byline.className='featuredByline'
+  const name=document.createElement('strong');name.textContent=top.name
+  byline.append(name)
+  if(top.username){const handle=document.createElement('span');handle.textContent=' @'+top.username;byline.append(handle)}
+  const message=document.createElement('p');message.className='featuredMessage';message.textContent=top.message||'Media comment'
+  preview.append(headline,byline,message)
+  if(top.hasMedia&&top.message){const hint=document.createElement('small');hint.className='featuredMedia';hint.textContent='Includes media';preview.append(hint)}
+ }
+ function cachedPreview(box){
+  const item=previewCache.get(box.dataset.thread)
+  if(item)renderPreview(box,item.data)
+  return item
+ }
+ function pumpPreviews(){
+  while(previewBusy<2&&previewQueue.length){
+   const box=previewQueue.shift()
+   if(!box.isConnected)continue
+   const rect=box.getBoundingClientRect()
+   if(rect.bottom < -250||rect.top > innerHeight+250){previewObserver?.observe(box);continue}
+   const id=box.dataset.thread
+   const cached=cachedPreview(box)
+   if(cached&&Date.now()-cached.at<60000)continue
+   const pending=previewPending.get(id)
+   if(pending){pending.then(data=>{if(data)renderPreview(box,data)});continue}
+   previewBusy++
+   const started=Date.now()
+   const request=fetch('/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action:'preview'})})
+    .then(async response=>{
+     if(!response.ok)return null
+     const data=await response.json()
+     if(!Number.isInteger(data?.count)||data.count<0)return null
+     const fresh=previewCache.get(id)
+     if(fresh&&fresh.at>=started)return fresh.data
+     previewCache.set(id,{at:Date.now(),data})
+     return data
+    }).catch(()=>null).finally(()=>{previewPending.delete(id);previewBusy--;pumpPreviews()})
+   previewPending.set(id,request)
+   request.then(data=>{if(data)renderPreview(box,data)})
+  }
+ }
+ const previewObserver=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   previewObserver.unobserve(entry.target)
+   previewQueue.push(entry.target)
+  }
+  pumpPreviews()
+ },{rootMargin:'180px 0px'})
  function player(video,src){
   const el=document.createElement(video?'video':'img')
   if(video){el.controls=true;el.playsInline=true;el.preload='metadata'}
@@ -49,7 +123,8 @@
    const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable}=result
    const payable=enabled&&Number.isInteger(price)&&price>=100
    const toggle=box.querySelector('.threadToggle .threadLabel')
-   if(toggle)toggle.textContent=(box.closest('.cleanHome')?'Comments & support':'Comments')+' ('+entries.length+')'
+   if(isFeedPreview(box)){const data=summarize(entries,price,enabled);previewCache.set(id,{at:Date.now(),data});renderPreview(box,data)}
+   else if(toggle)toggle.textContent='Comments ('+entries.length+')'
    status.textContent=action==='price'?'Price saved.':''
    body.replaceChildren(status)
    function add(tag,text,cls=''){
@@ -218,23 +293,26 @@
  }
  function mount(box){
   if(box.firstChild)return
-  box.innerHTML='<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(box.closest('.cleanHome')?'Comments & support':'Comments')+'</span></button>'
-  const button=box.firstChild
-  button.onclick=event=>{
+  const feed=isFeedPreview(box)
+  box.innerHTML=(feed?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
+  const button=box.querySelector('.threadToggle')
+  button.onclick=()=>{
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))
-   if(body){body.remove();return}
+   if(body){body.remove();if(feed&&!cachedPreview(box))button.querySelector('.threadLabel').textContent='View comments';return}
+   if(feed){box.querySelector('.threadPreview').hidden=true;button.querySelector('.threadLabel').textContent='Hide comments'}
    box.insertAdjacentHTML('beforeend','<div class="threadBody"><div role="status"></div></div>')
    load(box)
   }
+  if(feed){const cached=cachedPreview(box);if(!cached||Date.now()-cached.at>=60000)previewObserver?.observe(box)}
  }
  window.openReturnedThread=()=>{
   const id=new URLSearchParams(location.search).get('comments')
   for(const box of document.querySelectorAll('[data-thread]')){
    mount(box)
    if(box.dataset.thread===id){
-    if(!box.querySelector('.threadBody'))box.firstChild.onclick()
+    if(!box.querySelector('.threadBody'))box.querySelector('.threadToggle').onclick()
     box.scrollIntoView({block:'center'})
    }
   }
@@ -243,6 +321,6 @@
   window.openReturnedThread()
   document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  }else{
-  window.mountThreads=()=>document.querySelectorAll('[data-thread]').forEach(mount)
+  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild)mount(box);else if(isFeedPreview(box)&&!cachedPreview(box))previewObserver?.observe(box)})}
  }
 })()

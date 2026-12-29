@@ -19,7 +19,7 @@ export async function POST(req:Request){
   // even if the account profile service is temporarily unavailable.
   let identity:Awaited<ReturnType<typeof verifiedProfile>>=null
   let profileUnavailable=false
-  if(req.headers.has('authorization')||action==='checkout'){
+  if(action!=='preview'&&(req.headers.has('authorization')||action==='checkout')){
    try{identity=await verifiedProfile(req)}catch{if(action==='checkout')return fail('Could not verify your Aempy profile.',503);profileUnavailable=true}
   }
   if(action==='checkout'&&!identity)return fail('Sign in to comment.',401)
@@ -31,6 +31,26 @@ export async function POST(req:Request){
   const {key,owner,studio,back,payee}=item
   const base='https://www.aempy.com'+back+'?comments='+encodeURIComponent(id)
   const config=payment()
+  // Lightweight public feed preview, never return receipts, attachment URLs or account identity.
+  // Only the visible feed requests this; the full thread remains a separate action.
+  if(action==='preview'){
+   const {thread}=await read(key)
+   const entries=thread.entries.filter(e=>e.message||e.media)
+   const top=entries.filter(e=>e.name&&Number.isInteger(e.amount)&&e.amount!>=100&&e.amount!<=50000)
+    .sort((a,b)=>b.amount!-a.amount!||b.created-a.created)[0]
+   const validPrice=Number.isInteger(thread.price)&&thread.price>=100&&thread.price<=50000
+   let enabled=false
+   if(config&&validPrice){
+    try{
+     const account=await destination(config.stripe,payee)
+     enabled=account?.capabilities?.transfers==='active'&&account.payouts_enabled===true
+    }catch{/* Fail closed for checkout; the verified public comment can still be shown. */}
+   }
+   const text=top?[...top.message]:[]
+   return reply({count:entries.length,price:validPrice?thread.price:0,enabled,top:top?{
+    name:top.name,username:top.username,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media
+   }:null})
+  }
   if(action==='connect'){
    if(!owner||!config)return fail('Payout setup unavailable.',403)
    const account=await destination(config.stripe,payee,true)

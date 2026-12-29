@@ -77,6 +77,8 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Close',exact=True).click()
  page.locator('.postMore summary').first.click()
  expect(page.locator('.postMore[open] button[data-boost]')).to_be_visible()
+ expect(page.locator('.postMore[open] button[data-toggle=following]')).to_be_visible()
+ expect(page.locator('.postMore[open] button[data-repost]')).to_be_visible()
  page.locator('.postMore summary').first.click()
  page.set_viewport_size({'width':390,'height':844})
  expect(page.locator('.homeBottomNav')).to_be_visible()
@@ -91,7 +93,7 @@ with sync_playwright() as p:
  page.evaluate('window.scrollTo(0,0)')
  first=page.locator('.homeClip .media:not(.portrait)').first
  assert first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1'), 'video must be full device width'
- expect(page.locator('.homeClip .threadToggle').first).to_contain_text('Comments & support')
+ expect(page.locator('.homeClip .threadToggle').first).to_contain_text('View comments')
  page.screenshot(path='/tmp/aempy-clean-home-mobile.png',full_page=False)
  page.locator('.homeBottomNav button').click()
  expect(page.get_by_role('heading',name='Create a post')).to_be_visible()

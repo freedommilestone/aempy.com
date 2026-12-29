@@ -660,3 +660,43 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 }
 
 .repostAttribution .repostOthers{margin-left:3px}
+
+/* Video-first feed: one menu for secondary actions, one compact comment exposure area. */
+.cleanHome .homeMetaGrid{grid-template-columns:auto minmax(0,1fr) 38px;gap:3px 12px}
+.cleanHome .homeMetaGrid .homePostTitle{grid-column:2/3;align-self:start}
+.cleanHome .homeMetaGrid .homeChannelIdentity{grid-column:2/-1}
+.cleanHome .homeMetaGrid .homeActionMenu{grid-row:1/3;grid-column:3;align-self:start;justify-self:end;margin:0}
+.cleanHome .homeActionMenu summary{width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:8px;color:#c1cbd4}
+.cleanHome .homeActionMenu summary span{font:750 24px/1 M;color:inherit;letter-spacing:0}
+.cleanHome .homeActionMenu summary:hover,.cleanHome .homeActionMenu[open] summary{background:#253039;color:var(--lime)}
+.cleanHome .homeActionMenu .postMoreMenu{min-width:165px;z-index:7;top:100%;gap:2px}
+.cleanHome .homeActionMenu .postMoreMenu button{min-height:38px;font:650 13px M!important;color:#d4dee6;padding:8px;border-radius:7px}
+.cleanHome .homeActionMenu .postMoreMenu .follow{border:0;text-align:left;white-space:normal}
+.cleanHome .homeActionMenu .postMoreMenu .follow[aria-pressed=true]{background:#253021;color:var(--lime)}
+.cleanHome .homeActionMenu .postMoreMenu button[aria-pressed=true]{color:var(--lime)}
+.cleanHome .homeActionMenu .postMoreMenu svg{width:17px;height:17px}
+.cleanHome .homeCommentArea{padding:8px 18px 12px}
+.cleanHome .homeCommentArea .discussion{width:100%;display:block;border:none}
+.cleanHome .homeCommentArea .threadToggle{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:7px;text-align:left;min-height:40px;padding:8px 9px;background:transparent;border:0;color:#b8c6d0;border-radius:8px;font:650 13px/1.35 M;letter-spacing:0}
+.cleanHome .homeCommentArea .threadToggle[data-payable=true]{color:var(--lime)}
+.cleanHome .homeCommentArea .threadToggle[aria-expanded=true],.cleanHome .homeCommentArea .threadToggle:hover{background:#202a30;color:var(--lime)}
+.cleanHome .homeCommentArea .threadArrow{margin-left:auto;font:700 20px/1 M;color:inherit}
+.cleanHome .homeCommentArea .threadBody{border-top:1px solid #34414a;padding:13px 0 0;margin-top:5px}
+.cleanHome .threadPreview{display:grid;gap:5px;border:1px solid #3a4b3c;border-radius:10px;background:#19251f;padding:11px 13px;min-width:0}
+.cleanHome .threadPreview[hidden]{display:none!important}
+.cleanHome .featuredHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cleanHome .featuredKicker{font:650 10px/1.2 M;letter-spacing:.05em;color:#b7cbb8}
+.cleanHome .featuredAmount{flex:none;color:var(--lime);font:750 12px M;border:1px solid #536540;border-radius:6px;padding:4px 6px;background:#263320}
+.cleanHome .featuredByline{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
+.cleanHome .featuredByline strong{font:700 13px/1.35 M;color:#e7f0e9;overflow-wrap:anywhere}
+.cleanHome .featuredByline span{font:500 12px M;color:#a7b8af;overflow-wrap:anywhere}
+.cleanHome .featuredMessage{font:500 13px/1.45 M;color:#dbe7df;margin:0;letter-spacing:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cleanHome .featuredMedia{font:500 11px M;color:#a8bdb0}
+.cleanHome .homeClip .repostAttribution.via{padding:0 0 5px;margin-bottom:7px;border-bottom:0;font-size:11px}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ .cleanHome .homeMetaGrid{grid-template-columns:auto minmax(0,1fr) 32px;gap:2px 9px}
+ .cleanHome .homeActionMenu summary{width:34px;height:38px}
+ .cleanHome .homeCommentArea{padding:5px 14px 8px}
+ .cleanHome .homeCommentArea .threadToggle{min-height:38px;font-size:12px;padding:8px 4px}
+ .cleanHome .threadPreview{padding:10px 11px}
+}
