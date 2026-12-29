@@ -1,5 +1,5 @@
 """Verify Why Aempy is a crawlable footer-linked mobile and desktop page."""
-import os
+import os,re
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 def handler(value):return lambda route:route.fulfill(json=value)
@@ -15,10 +15,18 @@ with sync_playwright() as p:
  page.locator('footer.siteFooter').get_by_role('link',name='Why Aempy',exact=True).click()
  expect(page).to_have_url(BASE+'/why-aempy')
  expect(page.get_by_role('heading',level=1)).to_contain_text('Earn from your first supporter.')
- expect(page.locator('.whyComparison .whyRow')).to_have_count(7)
+ expect(page.locator('.whyComparison .whyRow')).to_have_count(8)
  expect(page.locator('.whyFeatured')).to_contain_text('0 followers')
- expect(page.locator('.whyRow h3')).to_have_text(['Aempy','YouTube','X','Instagram','Facebook','Snapchat','TikTok'])
- expect(page.locator('.whyRequirements a[target="_blank"]')).to_have_count(7)
+ expect(page.locator('.whyRow h3')).to_have_text(['Aempy','YouTube','Twitch','X','Instagram','Facebook','Snapchat','TikTok'])
+ expect(page.locator('.whyRequirements a[target="_blank"]')).to_have_count(9)
+ twitch=page.locator('.whyRow').filter(has=page.get_by_role('heading',name='Twitch',exact=True))
+ expect(twitch).to_contain_text('25 followers')
+ expect(twitch).to_contain_text('4 hours')
+ expect(twitch).to_contain_text('3 concurrent viewers')
+ expect(twitch).to_contain_text('Affiliate or Partner status to cash out')
+ expect(twitch).to_contain_text('$50')
+ expect(twitch.get_by_role('link',name='Twitch eligibility ↗')).to_have_attribute('href','https://help.twitch.tv/s/article/joining-the-affiliate-program?language=en_US')
+ expect(page.locator('meta[name="description"]')).to_have_attribute('content',re.compile('Twitch'))
  expect(page.locator('.whySourceNote')).to_contain_text('December 29, 2026')
  expect(page.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/why-aempy')
  expect(page.locator('.moneyNumbers')).to_contain_text('$35')
@@ -38,7 +46,7 @@ with sync_playwright() as p:
  expect(page.get_by_role('heading',name='Different paths to your first dollar.')).to_be_in_viewport()
  nojs=browser.new_page(java_script_enabled=False)
  nojs.goto(BASE+'/why-aempy')
- expect(nojs.locator('.whyRow')).to_have_count(7)
+ expect(nojs.locator('.whyRow')).to_have_count(8)
  expect(nojs.locator('footer.siteFooter a[href="/why-aempy"]')).to_be_attached()
  assert not errors,errors
  browser.close()

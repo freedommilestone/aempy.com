@@ -43,7 +43,7 @@ export const publicPages:Record<string,{title:string;description:string;image?:s
  '/creator-spotlight':{title:'Creator spotlight | Gaming and indie game creators | Aempy',description:'Discover gaming creators, indie games and AI tools, and learn more about the people building them.'},
  '/newsletter':{title:'The Creator Briefing | Gaming and AI newsletter | Aempy',description:'Explore Aempy’s Creator Briefing on indie games, AI tools and creator stories.'},
  '/advertise':{title:'Advertise on Aempy | Reach gaming creators and viewers',description:'Learn how paid comments, sponsored post boosts and game promotions help advertisers reach the gaming community.'},
- '/why-aempy':{title:'Why Aempy | Creator monetization without audience minimums',description:'Compare paid comments on Aempy with YouTube, X, Instagram, Facebook, Snapchat and TikTok. No minimum followers, views or watch hours to qualify.'},
+ '/why-aempy':{title:'Why Aempy | Creator monetization without audience minimums',description:'Compare paid comments on Aempy with YouTube, Twitch, X, Instagram, Facebook, Snapchat and TikTok. No minimum followers, views or watch hours to qualify.'},
  '/how-it-works':{title:'How Aempy works | Watch, create and support gaming creators',description:'Discover gaming content, publish a post, support creators through paid comments and promote content on Aempy.'},
  '/about':{title:'About Aempy | Supporting gaming creators',description:'Learn about Aempy’s mission to help gaming creators and indie developers get discovered and earn from their content.'},
  '/help':{title:'Aempy help and safety | Support and reporting',description:'Find help with accounts, posting, creator support, privacy and reporting content on Aempy.'},

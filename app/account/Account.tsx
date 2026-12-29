@@ -1,6 +1,6 @@
 'use client'
 
-import { createClient, type User } from '@supabase/supabase-js'
+import { createClient, isAuthSessionMissingError, type AuthError, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
 import AccountHub from './AccountHub'
 import Onboarding from './Onboarding'
@@ -11,7 +11,7 @@ import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 const auth = typeof window !== 'undefined' && url && key
-  ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: false } }).auth
+  ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true } }).auth
   : null
 
 const titles = {
@@ -29,6 +29,8 @@ export default function Account() {
   const [mode, setMode] = useState<Mode>('login')
   const [user, setUser] = useState<User | null>(null)
   const [busy, setBusy] = useState(true)
+  const [boot,setBoot]=useState<'checking'|'ready'|'unavailable'>('checking')
+  const [sessionAttempt,retrySession]=useState(0)
   const [message, setMessage] = useState('')
   const [birthDate,setBirthDate]=useState('')
   const [ageScreen,setAgeScreen]=useState<'entry'|'passed'|'ineligible'>('entry')
@@ -141,46 +143,100 @@ export default function Account() {
     if(next==='signup'&&ageScreen!=='ineligible'){setAgeScreen('entry');setBirthDate('');setAgeError('')}
   }
 
+  // Restore the existing browser session before showing any account form.
+  // A slow or temporarily unavailable Auth service is not a sign-out.
   useEffect(() => {
+    setBoot('checking');setBusy(true)
     if (!auth) {
       setMessage('Account setup is still in progress.')
-      setBusy(false)
+      setBoot('ready');setBusy(false)
       return
     }
     const client = auth
     const params = new URLSearchParams(location.search)
     setSponsoring(params.get('next') === 'sponsor');setEditingInterests(params.get('interests')==='1')
+    let cancelled=false,checking=true
+    function remember(signedIn:boolean){
+      try{if(signedIn)localStorage.setItem('aempy-member','1');else localStorage.removeItem('aempy-member')}catch{}
+    }
+    function clearAccount(){
+      setUser(null);setRecord(null);setAgeRecord(null);setPreferenceRecord(null)
+      remember(false)
+    }
     const { data } = client.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null)
-      if (event === 'SIGNED_OUT') { setRecord(null);setAgeRecord(null);setPreferenceRecord(null);fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{});go('login') }
-      if((event==='TOKEN_REFRESHED'||event==='SIGNED_IN')&&session)fetch('/age',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'}).catch(()=>{})
-      if (event === 'SIGNED_IN') setMode(old => old === 'change' ? old : 'profile')
-      try {
-        if (session) localStorage.setItem('aempy-member', '1')
-        else localStorage.removeItem('aempy-member')
-      } catch {}
+      if(cancelled)return
+      if(event==='SIGNED_OUT'){
+        clearAccount();fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{})
+        if(!checking)go('login')
+        return
+      }
+      // INITIAL_SESSION and startup recovery may expose a cached user before
+      // Auth verification. Only the result of getUser completes startup.
+      if(checking||event==='INITIAL_SESSION')return
+      if(session){
+        setUser(session.user);remember(true)
+        if(event==='TOKEN_REFRESHED'||event==='SIGNED_IN')fetch('/age',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'}).catch(()=>{})
+        if(event==='SIGNED_IN')setMode(old=>old==='change'?old:'profile')
+      }
     })
+    function invalidSession(error:AuthError|null){
+      return !!error&&(isAuthSessionMissingError(error)||['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used','user_not_found','user_banned','bad_jwt'].includes(error.code||'')||error.status===401||error.status===403)
+    }
+    function signedOut(text=''){
+      if(cancelled)return
+      clearAccount();go(params.has('signup')?'signup':'login',text);setBoot('ready')
+    }
     async function start() {
       const code = params.get('code')
+      let linkError=false
       if (code || params.has('error')) {
-        if (!code) throw new Error()
-        exchange ??= client.exchangeCodeForSession(code)
-        const { error } = await exchange
-        if (error) throw error
-      }
-      const { data: { user } } = await client.getUser()
-      if (user) go(params.has('reset') ? 'change' : 'profile')
-      else go(params.has('signup') ? 'signup' : 'login')
-    }
-    start().catch(() => go('login','This link could not be verified. Open it in the browser where you requested it or request a new link.'))
-      .finally(() => {
-        if (params.has('code') || params.has('error')) {
-          const clean=new URL(location.href); for(const flag of ['code','error','error_code','error_description']) clean.searchParams.delete(flag); history.replaceState(null,'',clean.pathname+clean.search)
+        try{
+          if (!code) throw new Error()
+          exchange ??= client.exchangeCodeForSession(code)
+          const {error}=await exchange
+          if(error)throw error
+        }catch{linkError=true}
+        // Keep the PKCE callback single-use, without reprocessing on retries.
+        if(!cancelled){
+          const clean=new URL(location.href);for(const flag of ['code','error','error_code','error_description'])clean.searchParams.delete(flag);history.replaceState(null,'',clean.pathname+clean.search)
         }
-        setBusy(false)
-      })
-    return () => data.subscription.unsubscribe()
-  }, [])
+      }
+      const {data:stored,error:sessionError}=await client.getSession()
+      if(cancelled)return
+      if(sessionError){
+        if(invalidSession(sessionError)){signedOut('Your session ended. Please sign in again.');return}
+        throw sessionError
+      }
+      if(!stored.session){signedOut(linkError?'This link could not be verified. Open it in the browser where you requested it or request a new link.':'');return}
+      let verified=await client.getUser()
+      // Recover an expired/rejected access token once using the SDK's
+      // refresh-token handling. Never bypass server-side identity checks.
+      if(verified.error&&invalidSession(verified.error)&&!isAuthSessionMissingError(verified.error)){
+        const refreshed=await client.refreshSession()
+        if(refreshed.error){
+          if(invalidSession(refreshed.error)){signedOut('Your session ended. Please sign in again.');return}
+          throw refreshed.error
+        }
+        verified=await client.getUser()
+      }
+      if(cancelled)return
+      if(verified.error){
+        if(invalidSession(verified.error)){signedOut('Your session ended. Please sign in again.');return}
+        throw verified.error
+      }
+      if(!verified.data.user){signedOut();return}
+      setUser(verified.data.user);remember(true)
+      go(params.has('reset')&&!linkError?'change':'profile',linkError?'This link could not be verified. Your existing account is still signed in.':'')
+      setBoot('ready')
+    }
+    start().catch(()=>{
+      if(!cancelled){setBoot('unavailable');setMessage('We couldn’t check your session right now. Your saved sign-in has not been cleared.')}
+    }).finally(()=>{
+      checking=false
+      if(!cancelled)setBusy(false)
+    })
+    return()=>{cancelled=true;data.subscription.unsubscribe()}
+  }, [sessionAttempt])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -269,6 +325,7 @@ export default function Account() {
   </>
 
   const birthdayField=<label>Date of birth<input type="date" name="birthDate" autoComplete="bday" max={new Date().toISOString().slice(0,10)} required value={birthDate} onChange={e=>setBirthDate(e.target.value)}/></label>
+  if(boot!=='ready')return <div className="authSessionStatus" aria-busy={boot==='checking'}><h1>Your account</h1><p role="status">{boot==='checking'?'Checking your session…':message}</p>{boot==='unavailable'&&<button type="button" onClick={()=>{setBoot('checking');retrySession(n=>n+1)}}>Try again</button>}<a href="/">Back to Home</a></div>
   if(mode==='signup'&&ageScreen!=='passed')return <form method="post" onSubmit={screenSignup}>
     <h1>{ageScreen==='ineligible'?'Account unavailable':'Before you create an account'}</h1>
     {ageScreen==='ineligible'?<p>An Aempy account cannot be created for the date of birth provided. You can browse available content or contact <a href="/help">Help &amp; Safety</a>.</p>:<><p>Enter your date of birth so we can show content and features appropriate for you. Your birthday is private and never appears on your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Continue</button></>}
