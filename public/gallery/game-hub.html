@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aempy — Game hub</title>
+<meta name="description" content="Discover game information, gameplay, guides, videos and creators on Aempy.">
+<link rel="stylesheet" href="/gallery/style.css">
+<link rel="stylesheet" href="/gallery/videos.css">
+<link rel="stylesheet" href="/gallery/post-navigation.css">
+<link rel="stylesheet" href="/gallery/game-hub.css">
+<!--header-->
+<main>
+<!--game-header-->
+<div class="gameHubColumns">
+<section class="stream gamePosts" id="gamePosts" aria-labelledby="heading">
+ <div class="gamePostsHeading"><div><h2 id="heading">Posts</h2><p>Gameplay, guides and creators</p></div><span id="gameResultCount" role="status"></span></div>
+ <div class="gameControls" id="gameControls" hidden><div class="gameSearch lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="videoSearch" type="search" placeholder="Search posts for this game" aria-label="Search posts for this game"></div><div id="categories" aria-label="Post types"></div></div>
+ <div id="status" role="status"></div>
+ <div id="videos"></div>
+ <button type="button" id="gameShowMore" class="gameShowMore" hidden>Show more posts</button>
+</section>
+<aside class="gameSide">
+ <!--game-about-->
+ <!--game-similar-->
+</aside>
+</div>
+<!-- Retain shared feed hooks, without displaying old generic sidebars. -->
+<div hidden class="gameLegacyHooks"><div id="sections"></div><div id="channels"></div><div id="suggestions"></div><div id="socialBar"></div><div id="layouts"></div><div id="games"></div><button class="composer share" hidden>Share a video</button></div>
+</main>
+<!--site-footer-->
+<dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
+<link rel="stylesheet" href="/gallery/comments.css">
+<script src="/gallery/comments.js"></script>
+<script src="/gallery/app.js"></script>
+<!--curated-picks-->
+<script src="/gallery/post-navigation.js"></script>
+<script src="/gallery/videos.js"></script>
+</html>

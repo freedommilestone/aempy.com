@@ -110,15 +110,47 @@ const gameInfo=window.AEMPY_GAME
 const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
 const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
 const matchesGame=v=>gameInfo.aliases.includes(normalizedGame(v.game))
+let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false
 if(game){
- const [id,name,genre]=game
- const img=gameInfo.art?'<img alt="" src="'+esc(gameInfo.art)+'">':''
- const twitch=gameInfo.twitch?'<a class="gameTwitchLink" href="'+esc(gameInfo.twitch)+'" target="_blank" rel="noopener">Live on Twitch ↗</a>':''
- const source=gameInfo.tracked?'<a href="/games?q='+encodeURIComponent(name)+'&view=charts">View Steam stats →</a>':'<a href="'+esc(gameInfo.official)+'" target="_blank" rel="noopener">Game information ↗</a>'
- if(!document.querySelector('.gameBanner'))document.querySelector('.stream').insertAdjacentHTML('afterbegin',`<div class="gameBanner">${img}<div><small>${esc(genre)}</small><h1>${esc(name)}</h1>${source}${twitch}</div></div>`)
- $('videoSearch').placeholder='Search '+name+' videos'
- document.querySelector('.composer').childNodes[1].textContent='Share a '+name+' video…'
+ const [id,name]=game
+ const input=$('videoSearch'),create='/create?type=video&game='+encodeURIComponent(name)
+ input.placeholder='Search posts'
+ input.setAttribute('aria-label','Search '+name+' posts')
+ $('gameControls').hidden=false
+ window.setupPostNavigation(()=>{input.scrollIntoView({block:'center'});input.focus({preventScroll:true})})
+ for(const link of document.querySelectorAll('.postCreate,.postMobileCreate'))link.href=create
+ document.querySelector('header nav a[href="/games"]')?.setAttribute('aria-current','page')
+ document.querySelector('.postBottomNav a[href="/games"]')?.setAttribute('aria-current','page')
+ const save=$('gameSave')
+ const watchlist=()=>{try{return new Set(JSON.parse(localStorage.getItem('aempy-watch')||'[]').map(String))}catch{return new Set()}}
+ function updateSaved(){
+  const on=watchlist().has(String(id))
+  save.setAttribute('aria-pressed',String(on));save.textContent=on?'★ Saved':'☆ Save game'
+ }
+ save.hidden=false;updateSaved()
+ save.onclick=()=>{
+  const ids=watchlist(),key=String(id)
+  if(ids.has(key))ids.delete(key);else ids.add(key)
+  try{localStorage.setItem('aempy-watch',JSON.stringify([...ids].map(v=>/^\d+$/.test(v)?Number(v):v)))}catch{return}
+  updateSaved();window.dispatchEvent(new Event('aempy-watch-updated'))
+ }
+ addEventListener('storage',e=>{if(e.key==='aempy-watch')updateSaved()})
+ addEventListener('aempy-watch-updated',updateSaved)
+ $('gameShowMore').onclick=()=>{gameLimit+=18;render()}
+ const nav=document.querySelector('.gameSectionNav')
+ function activeSection(){
+  const selected=['#gameAbout','#gameSimilar'].includes(location.hash)?location.hash:'#gamePosts'
+  nav.querySelectorAll('a').forEach(a=>{if(a.hash===selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+ }
+ nav.addEventListener('click',event=>{const a=event.target.closest('a');if(a){nav.querySelectorAll('a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')}})
+ addEventListener('hashchange',activeSection);activeSection()
+ for(const img of document.querySelectorAll('.gameCover img,.gameSimilarArt img')){
+  const fallback=()=>img.hidden=true
+  img.addEventListener('error',fallback,{once:true})
+  if(img.complete&&!img.naturalWidth)fallback()
+ }
 }
+
 const watchId=(/^\/(watch|articles)\//.test(location.pathname))?location.pathname.split('/')[2]:''
 const legacy=new URLSearchParams(location.search).get('video')
 if(!watchId&&legacy&&/^[\w-]{11}$/.test(legacy)){location.replace('/watch/'+legacy);return}
@@ -414,7 +446,7 @@ function profile(items){
   catch{window.prompt('Copy channel link',url)}
  }
 }
-const videos=()=>[...posts,...[...picks.slice(1),picks[0]].filter(v=>!posts.some(p=>p.id===v.id))]
+const videos=()=>[...posts,...[...picks.slice(1),picks[0]].filter(v=>v&&!posts.some(p=>p.id===v.id))]
 const find=id=>videos().find(v=>v.id===id)
 const avatar=v=>'<span class="avatar" style="--h:'+((v.channel.charCodeAt(0)*17+v.channel.length*53)%360)+'">'+esc(v.channel.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span>'
 function follow(v){
@@ -626,6 +658,12 @@ function homePostMeta(v){
  ${actions(v,'support')}
  </div></div>`
 }
+function gameItem(v){
+ const creator=channelUrl(v.channel)
+ const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(v.channel)}</a>${v.article?'<small>Article</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
+ const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}">${thumbnail(v)}</div>`
+ return `<div class="clip gameClip${v.article?' gameArticle':''}">${media}${meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
+}
 function item(v,paid){
  if(channel)return channelItem(v)
  const sponsored=paid?'<div class="sponsorLabel">Sponsored</div>':''
@@ -732,7 +770,29 @@ function setupFeedPlayback(){
  return schedule
 }
 const refreshPlayback=setupFeedPlayback()
+function renderGameHub(){
+ const query=$('videoSearch').value.trim().toLowerCase()
+ const items=videos().filter(matchesGame)
+ const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Guides','Guides'],['Articles','Articles']]
+ $('categories').innerHTML=kinds.map(([key,label])=>'<button type="button" data-type="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')
+ const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Articles'&&v.article
+ const filtered=items.filter(v=>match(v)&&[v.title,v.channel,v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.created-a.created)
+ if(gameFresh){$('gamePostCount').textContent=items.length+' '+(items.length===1?'post':'posts')+' on Aempy'}
+ else if(gameLoadFailed)$('gamePostCount').textContent=items.length?'Showing available posts':'Posts temporarily unavailable'
+ $('gameResultCount').textContent=filtered.length?filtered.length+' '+(filtered.length===1?'post':'posts'):''
+ $('videos').className='gamePostGrid'
+ if(filtered.length)$('videos').innerHTML=filtered.slice(0,gameLimit).map(gameItem).join('')
+ else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search or choose All posts.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
+ else{
+  const link='/create?type=video&game='+encodeURIComponent(gameInfo.name)
+  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'Be the first to post')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':'Share gameplay, a guide, review or highlight from '+esc(gameInfo.name)+'.')+'</p><div class="gameEmptyActions">'+(gameLoadFailed?'':'<a class="directoryCreate" href="'+link+'">＋ Create post</a>')+'<a href="#gameAbout">Game information →</a></div></div>'
+ }
+ $('gameShowMore').hidden=filtered.length<=gameLimit
+ for(const img of $('videos').querySelectorAll('.thumb img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
+ window.mountThreads()
+}
 function render(){
+ if(game){renderGameHub();return}
  const q=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(v=>game?matchesGame(v):!channel||v.channel===channel)
  if(channel)profile(items)
@@ -973,13 +1033,13 @@ function watch(v){
  }
 }
 panel.addEventListener('close',()=>content.replaceChildren())
-$('videoSearch').oninput=render
+$('videoSearch').oninput=()=>{if(game)gameLimit=18;render()}
 document.addEventListener('click',async e=>{
- if(cleanHome||watchId||channel){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
+ if(cleanHome||watchId||channel||game){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')
  if(!btn)return
  const d=btn.dataset
- if((cleanHome||watchId||channel)&&btn.closest('.postMore'))btn.closest('.postMore').open=false
+ if((cleanHome||watchId||channel||game)&&btn.closest('.postMore'))btn.closest('.postMore').open=false
  if((d.repost||d.toggle==='liked'||d.toggle==='videos')&&!window.memberToken())return window.signInToParticipate()
  if(btn.classList.contains('share')){share()}
  if(d.boost){sponsorPost(find(d.boost));return}
@@ -1000,8 +1060,9 @@ document.addEventListener('click',async e=>{
  if(d.section&&(channel||player)){location.href='/?feed='+d.section;return}
  if(d.section){reset(d.section);window.scrollTo(0,0);if(cleanHome)[...$('sections').querySelectorAll('[data-section]')].find(button=>button.dataset.section===d.section)?.focus({preventScroll:true})}
  if(d.layout){layout=d.layout;render()}
+ if(d.resetGame!==undefined){gameLimit=18;reset();return}
  if(d.resetChannel!==undefined){reset();return}
- if(d.type){selected=d.type;render();if(channel)document.querySelector('#categories [aria-pressed=true]')?.focus({preventScroll:true})}
+ if(d.type){selected=d.type;if(game)gameLimit=18;render();if(channel||game)document.querySelector('#categories [aria-pressed=true]')?.focus({preventScroll:true})}
  if(d.link){
   const url=location.origin+postPath(find(d.link))
   try{
@@ -1042,8 +1103,8 @@ async function init(){
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(Array.isArray(incoming)){posts=incoming;if(!watchId)render()}
- }catch{$('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+  if(Array.isArray(incoming)){posts=incoming;if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
+ }catch{if(game){gameLoadFailed=true;render()}else $('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
  await Promise.all([sync,boostReady])
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()

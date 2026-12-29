@@ -11,28 +11,32 @@
 <link rel="stylesheet" href="/gallery/discover.css">
 <!--header-->
 <main class="discoverMain">
-<div class="discoverHeading"><div><h1>Discover games<span>.</span></h1><p>Explore the game directory, official links, gameplay and creators.</p></div><div class="discoverHeadingActions"><a class="discoverSubmit" href="/games/submit">＋ Submit a game</a><button type="button" id="openCharts">Steam charts &amp; stats ↗</button></div></div>
-<div class="discoverSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="discoverQuery" type="search" placeholder="Search any game, genre or studio" aria-label="Search all games"></div>
-<nav class="discoverTabs" aria-label="Game categories">
-<button data-discover-mode="all" aria-pressed="true">All games</button>
-<a data-discover-mode="mobile" href="/games/mobile">Mobile games</a>
-<a data-discover-mode="console" href="/games/console">Console games</a>
-<a data-discover-mode="crypto" href="/games/crypto">Crypto games</a>
-<button data-discover-mode="twitch" aria-pressed="false">Popular on Twitch</button>
-<button data-discover-mode="mmorpg" aria-pressed="false">MMORPGs</button>
-<button data-discover-mode="indie" aria-pressed="false">Indie</button>
-<button data-discover-mode="free" aria-pressed="false">Free to play</button>
-<button data-discover-mode="community" aria-pressed="false">Community listings</button>
-<button data-discover-mode="saved" aria-pressed="false">Watchlist</button>
+<div class="discoverHeading"><div><div class="discoverEyebrow">GAME DIRECTORY</div><h1><!--discover-heading--></h1><p><!--discover-subtitle--></p></div><div class="discoverHeadingActions"><a class="discoverSubmit" href="/games/submit">＋ Submit a game</a><button class="discoverWatchlist" type="button" data-discover-mode="saved" aria-label="Watchlist" aria-pressed="false">☆ Watchlist <span id="watchlistCount"></span></button></div></div>
+<div class="discoverSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="discoverQuery" type="search" placeholder="Search games, genres or studios" aria-label="Search all games" autocomplete="off"><button id="clearDiscoverSearch" type="button" aria-label="Clear search" hidden>×</button></div>
+<nav class="discoverTabs platformTabs" aria-label="Game platforms">
+<button type="button" data-discover-mode="all" aria-label="All games" aria-pressed="true">All</button>
+<button type="button" data-discover-mode="pc" aria-label="PC games" aria-pressed="false">PC</button>
+<a data-discover-mode="console" href="/games/console" aria-label="Console games">Console</a>
+<a data-discover-mode="mobile" href="/games/mobile" aria-label="Mobile games">Mobile</a>
+<a data-discover-mode="crypto" href="/games/crypto" aria-label="Crypto games">Crypto</a>
 </nav>
+<div id="discoverInsights" class="discoverInsights"><!--discover-insights--></div>
 <div id="mobilePlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Mobile platforms" hidden><button type="button" data-mobile-platform="all" aria-pressed="true">All mobile</button><button type="button" data-mobile-platform="ios" aria-pressed="false">iOS</button><button type="button" data-mobile-platform="android" aria-pressed="false">Android</button></div>
 <div id="consolePlatformFilters" class="mobilePlatformFilters" role="group" aria-label="Console platforms" hidden><button type="button" data-console-platform="all" aria-pressed="true">All consoles</button><button type="button" data-console-platform="playstation" aria-pressed="false">PlayStation</button><button type="button" data-console-platform="xbox" aria-pressed="false">Xbox</button><button type="button" data-console-platform="switch" aria-pressed="false">Switch</button><button type="button" data-console-platform="switch2" aria-pressed="false">Switch 2</button></div>
 <div id="gameSponsors" role="region" aria-label="Sponsored games"></div>
-<div class="discoverListHeading"><div><h2 id="discoverTitle">Explore games</h2><p id="discoverInfo">Steam, console, mobile and independent games.</p></div><div id="discoverCount" aria-live="polite"><!--discover-count--></div></div>
-<div id="discoverCards" class="discoverCards"><!--discover-cards--></div>
-<p id="discoverEmpty" hidden>No games match your search. <a href="/games/submit">Submit a missing game →</a></p>
+<div class="discoverListHeading"><div><h2 id="discoverTitle"><!--discover-list-title--></h2><p id="discoverInfo"><!--discover-list-info--></p></div><div class="discoverListRight"><button type="button" id="toggleDiscoverFilters" aria-controls="discoverFilters" aria-expanded="false" hidden>Filters</button><button type="button" id="openCharts">Steam charts ↗</button><div id="discoverCount" aria-live="polite"><!--discover-count--></div><div class="discoverView" role="group" aria-label="Directory layout"><button type="button" data-discover-view="list" aria-label="List view" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h3m4 0h9M4 18h3m4 0h9"/></svg></button><button type="button" data-discover-view="grid" aria-label="Grid view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div></div></div>
+<div class="discoverFilters" id="discoverFilters" hidden>
+<label>Collection<select id="discoverCollection" aria-label="Game collection"><option value="all">All games</option><option value="twitch">Popular on Twitch</option><option value="steam">Most played on Steam</option><option value="content">Games with posts</option><option value="mmorpg">MMORPGs</option><option value="indie">Indie games</option><option value="free">Free to play</option><option value="community">Community listings</option><option value="saved">Watchlist</option></select></label>
+<label>Genre<select id="discoverGenre" aria-label="Filter game genre"><option value="">All genres</option><!--discover-genres--></select></label>
+<label>Price<select id="discoverPrice" aria-label="Filter game price"><option value="">Any price</option><option value="free">Free to start</option><option value="paid">Paid</option><option value="unknown">Not recorded</option></select></label>
+<label>Sort by<select id="discoverSort" aria-label="Sort games"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="posts">Most Aempy posts</option><option value="players">Steam players</option><option value="growth">Steam 24h change</option><option value="rating">Steam review rating</option></select></label>
+<button type="button" id="resetDiscoverFilters" hidden>Clear filters</button>
+</div>
+<div class="discoverTableHead" aria-hidden="true"><span>Game</span><span>Platforms</span><span>Steam sample</span><span>Aempy posts</span><span></span></div>
+<div id="discoverCards" class="discoverCards is-list"><!--discover-cards--></div>
+<div id="discoverEmpty" hidden><strong>No games match these filters.</strong><p>Try a different search or clear your filters.</p><button type="button" id="resetDiscoverEmpty">Clear filters</button><a href="/games/submit">Submit a missing game →</a></div>
 <button id="discoverMore" type="button" class="discoverMore" hidden>Show more games</button>
-<div class="discoverSources"><a href="/games/directory.json">Public game directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · 30-day snapshot, Dec 27, 2026</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
+<div class="discoverSources"><span>Steam counts and ratings are dated samples, not live. A dash means no data. Aempy post counts reflect public listings.</span><a href="/games/directory.json">Public directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · selected 30-day snapshot</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
 <div class="sponsorStrip"><div><strong>Promote a game</strong><small>Sponsored placements from $2 for 250 impressions</small></div><a href="/games/sponsor">Create ad</a></div>
 <details id="aiTools" class="discoverExpandable"><summary>Discover games made with AI tools</summary>
 <div class="aiShelf" role="region" aria-labelledby="aiTitle">
@@ -83,7 +87,8 @@
 </a></div></div>
 </details>
 <details id="steamTools" class="discoverExpandable"><summary>Steam charts and detailed filters</summary>
-<div class="heading"><h2>Daily charts</h2><div id="stamp"></div></div>
+<div class="heading"><h2>Steam charts</h2><div id="stamp"></div></div>
+<div id="chartLoadStatus" role="status">Open Steam charts to load detailed data.</div>
 <div id="leaders"></div>
 <div class="bar">
 <div class="modes" id="tabs"></div>
@@ -108,9 +113,7 @@
 <!--site-footer-->
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>
 <script id="discoverSnapshot" type="application/json"><!--discover-data--></script>
-<script id="snapshot" type="application/json"><!--games--></script>
 <script src="/gallery/app.js"></script>
-<script src="/gallery/games.js"></script>
 <script src="/gallery/post-navigation.js"></script>
 <script src="/gallery/discover.js"></script>
 <script src="/gallery/sponsors.js"></script>

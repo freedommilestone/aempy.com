@@ -1,70 +1,196 @@
-/* Discover: game-first navigation, an uncluttered card grid, optional detailed Steam data. */
+/* Discover directory: compact data-rich list, optional cover grid, real signals. */
 body.cleanPost{background:#0c1014}
-.discoverMain{width:min(100%,1320px);max-width:none;padding:24px 25px 56px;margin:0 auto;min-width:0;font:550 14px/1.45 M,Arial,sans-serif;letter-spacing:normal}
-.discoverHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
-.discoverHeading h1{font:830 clamp(28px,3vw,36px)/1.15 M;letter-spacing:-.04em;transform:none}
-.discoverHeading p{color:#a7b5c0;font:500 14px/1.4 M;margin:5px 0 0;letter-spacing:normal}
-#openCharts{flex:none;padding:10px 14px;border:1px solid #35424b;border-radius:22px;color:#c6d0d8;font:650 12px M;min-height:40px}
-#openCharts:hover{background:#232d31;color:var(--lime)}
-.discoverSearch{display:flex;align-items:center;gap:10px;background:#1b232a;border:1px solid #303e47;border-radius:12px;padding:0 14px;min-width:0;max-width:740px}
+.discoverMain{width:min(100%,1240px);max-width:none;padding:24px 24px 56px;margin:0 auto;min-width:0;font:550 14px/1.45 M,Arial,sans-serif;letter-spacing:normal;overflow:visible}
+.discoverMain [hidden]{display:none!important}
+.discoverHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:15px}
+.discoverEyebrow{font:740 10px M;letter-spacing:.14em;color:var(--lime);margin:0 0 6px}
+.discoverHeading h1{font:850 clamp(28px,3vw,37px)/1.15 M;letter-spacing:-.045em;transform:none;overflow-wrap:anywhere}
+.discoverHeading p{color:#a7b5c0;font:500 13px/1.4 M;margin:5px 0 0;letter-spacing:normal}
+.discoverHeadingActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.discoverSubmit,.discoverWatchlist{display:inline-flex;min-height:40px;align-items:center;justify-content:center;border-radius:9px;padding:10px 14px;font:750 13px M;text-decoration:none;white-space:nowrap}
+.discoverSubmit{background:var(--lime);color:#121809!important}
+.discoverSubmit:hover{background:#edffb0}
+.discoverWatchlist{background:#1c292f;border:1px solid #3e505b;color:#d3dfe6;gap:5px}
+.discoverWatchlist[aria-pressed=true]{background:#2a3828;border-color:#596f41;color:var(--lime)}
+#watchlistCount{font:650 11px M;color:#cbe5a8}
+.discoverSearch{display:flex;align-items:center;gap:10px;background:#1b232a;border:1px solid #3b4c56;border-radius:12px;padding:0 14px;min-width:0;max-width:none}
 .discoverSearch svg{width:21px;height:21px;color:#aab7c1;flex:none}
-.discoverSearch input{width:100%;min-width:0;height:48px;border:0;background:none;padding:0;color:#f1f4f5;font:550 15px M;letter-spacing:normal;outline:none}
+.discoverSearch input{width:100%;min-width:0;height:49px;border:0;background:none;padding:0;color:#f1f4f5;font:550 16px M;letter-spacing:normal;outline:none}
+.discoverSearch input:focus-visible{outline:none}
 .discoverSearch:focus-within{border-color:var(--lime)}
-.discoverTabs{display:flex;gap:9px;align-items:center;margin:16px 0 22px;overflow:auto;scrollbar-width:none}
-.discoverTabs button{flex:none;border-radius:9px;background:#20282e;color:#d2dce4;white-space:nowrap;font:650 13px M;padding:10px 15px;min-height:40px;letter-spacing:normal}
-.discoverTabs button[aria-pressed=true]{background:#edf1e7;color:#101510}
-.discoverTabs button:hover{background:#2c383b;color:var(--lime)}
-.discoverTabs button[aria-pressed=true]:hover{background:#edf1e7;color:#101510}
-.discoverListHeading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:17px 0 12px;min-width:0}
-.discoverListHeading h2{font:750 20px/1.25 M;letter-spacing:-.025em}
-.discoverListHeading p{font:500 12px/1.45 M;color:#9caab4;margin:4px 0 0;letter-spacing:normal}
-#discoverCount{white-space:nowrap;font:550 12px M;color:#9caab4;flex:none}
-.discoverCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}
-.discoverTile{position:relative;min-width:0;padding:0 0 6px}
-.discoverGameLink{display:block;text-decoration:none;color:#f3f6f7}
-.discoverGameLink strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#f3f6f7;font:750 14px/1.35 M;letter-spacing:-.01em;padding:8px 2px 0;overflow-wrap:anywhere}
-.discoverArt{position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:linear-gradient(135deg,#1e3039,#142025 55%,#202c21);overflow:hidden;border:1px solid #303b43;border-radius:11px}
-.discoverArt img{width:100%;height:100%;object-fit:cover;display:block}
-.discoverArt.portrait{background:radial-gradient(ellipse at center,#344338,#19232c 60%,#12181d)}
-.discoverArt.portrait img{object-fit:contain}
-.discoverArt span{padding:18px 14px;color:#d9edba;text-align:center;font:760 17px/1.2 M;overflow-wrap:anywhere}
-.discoverArt [hidden]{display:none!important}
-.discoverGameLink:hover .discoverArt{border-color:var(--lime)}
-.discoverMeta{font:500 12px/1.35 M;color:#a4b1bb;margin:4px 2px 0;overflow-wrap:anywhere}
-.discoverStar{position:absolute;right:6px;top:6px;display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#0c1015c9;color:#e3e9ed;font:24px Arial}
-.discoverStar[aria-pressed=true]{color:var(--lime)}
-.discoverMore{display:block;width:min(100%,320px);margin:23px auto 0;border-radius:22px;background:#242d34;color:#e1e9ef;font:700 14px M;padding:12px 18px;min-height:44px}
-.discoverMore[hidden],#discoverEmpty[hidden]{display:none!important}
-#discoverEmpty{font:550 15px M;text-align:center;padding:20px;color:#b9c7d1}
-.discoverSources{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px;color:#93a3af;font:500 11px/1.4 M;margin:18px 0}
-.discoverSources a{color:#9eb0bd}
-.discoverExpandable{border-top:1px solid #303b43;margin:22px 0;scroll-margin-top:75px}
-.discoverExpandable summary{font:700 15px M;color:#d8e2e9;cursor:pointer;padding:15px 0;min-height:44px}
+#clearDiscoverSearch{flex:none;width:32px;min-height:36px;border-radius:7px;color:#a9bcc8;font:500 23px M}
+#clearDiscoverSearch:hover{background:#2c373e;color:var(--lime)}
+.discoverTabs{display:flex;gap:8px;align-items:center;margin:12px 0 14px;scrollbar-width:none;overflow:auto}
+.discoverTabs button,.discoverTabs a{flex:1;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#202a32;color:#cbd9e2;white-space:nowrap;font:690 13px M;padding:11px 16px;min-height:42px;letter-spacing:normal;text-decoration:none;border:1px solid #34424c}
+.discoverTabs button[aria-pressed=true],.discoverTabs a[aria-current=page]{background:#e8efe0;color:#121a12;border-color:#e8efe0}
+.discoverTabs button:hover,.discoverTabs a:hover{color:var(--lime)}
+.discoverTabs button[aria-pressed=true]:hover,.discoverTabs a[aria-current=page]:hover{color:#121a12}
+.discoverInsights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.discoverInsight{display:grid;gap:8px;text-align:left;border:1px solid #384a54;border-radius:11px;background:linear-gradient(135deg,#192932,#172027);padding:11px 13px;min-width:0;color:#e5eef1}
+.discoverInsight:hover{border-color:var(--lime);background:#23342d}
+.insightLabel{display:flex;justify-content:space-between;gap:5px;align-items:center;font:720 12px/1.35 M;color:#baceba}
+.insightLabel span{font-size:17px;color:#a2b5ba}
+.insightBody{display:grid;grid-template-columns:53px minmax(0,1fr);align-items:center;gap:9px;min-width:0}
+.insightBody:has(>span:only-child){grid-template-columns:minmax(0,1fr)}
+.insightBody>span:last-child{display:grid;min-width:0;gap:3px}
+.insightBody strong{font:760 14px/1.3 M;color:#e9f0f4;overflow-wrap:anywhere}
+.insightBody small{font:500 11px/1.3 M;color:#9fb3c0;overflow-wrap:anywhere}
+.discoverArt,.insightArt{display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #354650;background:linear-gradient(135deg,#263843,#18242b);border-radius:7px;aspect-ratio:16/10;min-width:0;color:#c9dabe}
+.discoverArt.portrait,.insightArt.portrait{background:radial-gradient(ellipse at center,#344338,#19232c 60%,#12181d)}
+.discoverArt img,.insightArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.discoverArt.portrait img,.insightArt.portrait img{object-fit:contain}
+.artFallback{font:780 13px M;color:#d5e4cc;overflow-wrap:anywhere;text-align:center;padding:3px}
+.discoverMain .mobilePlatformFilters{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 0 13px}
+.mobilePlatformFilters button{flex:none;white-space:nowrap;border:1px solid #3c4c56;border-radius:20px;min-height:36px;padding:8px 13px;font:650 12px M;color:#d0dce4;background:#1b252c}
+.mobilePlatformFilters button[aria-pressed=true]{background:#2a392a;border-color:#6b824a;color:var(--lime)}
+.discoverListHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 11px;min-width:0}
+.discoverListHeading h2{font:800 22px/1.25 M;letter-spacing:-.03em;margin:0}
+.discoverListHeading p{font:500 12px/1.45 M;color:#9eafbc;margin:4px 0 0;letter-spacing:normal}
+.discoverListRight{display:flex;align-items:center;gap:10px;flex:none}
+#openCharts{min-height:38px;border:1px solid #41525d;background:#18232a;padding:8px 10px;border-radius:7px;color:#c8d8e0;font:670 12px M;white-space:nowrap}
+#openCharts:hover{color:var(--lime);border-color:var(--lime)}
+#discoverCount{white-space:nowrap;font:600 12px M;color:#b7c5cf}
+.discoverView{display:flex;align-items:center;border:1px solid #3c4d58;border-radius:8px;overflow:hidden}
+.discoverView button{display:grid;place-items:center;width:37px;height:36px;color:#9fb2bf;background:#151f26}
+.discoverView button[aria-pressed=true]{background:#2b3a34;color:var(--lime)}
+.discoverView svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7}
+.discoverFilters{display:grid;grid-template-columns:1.15fr 1fr .9fr 1.1fr auto;gap:9px;align-items:end;padding:10px 12px;background:#151e24;border:1px solid #33434c;border-radius:10px;margin:0 0 12px;min-width:0}
+.discoverFilters label{display:grid;gap:4px;min-width:0;color:#a5b8c5;font:600 11px M}
+.discoverFilters select{appearance:auto;width:100%;min-width:0;height:36px;border:1px solid #40525f;border-radius:7px;background:#1e2c34;color:#e4edf2;padding:0 7px;font:650 12px M;letter-spacing:normal}
+#resetDiscoverFilters,#resetDiscoverEmpty{min-height:36px;color:var(--lime);font:650 12px M;white-space:nowrap;padding:7px}
+#resetDiscoverFilters:hover,#resetDiscoverEmpty:hover{text-decoration:underline}
+.discoverTableHead{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,.7fr) 42px;gap:12px;color:#90a3b1;font:650 11px M;padding:8px 13px;border-bottom:1px solid #394a54}
+.discoverCards{display:grid;min-width:0;gap:6px}
+.discoverCards.is-list{grid-template-columns:minmax(0,1fr);gap:5px}
+.discoverTile{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;min-width:0;border:1px solid #32414b;background:#141e24;border-radius:9px;padding:7px 10px 7px 12px;gap:12px}
+.discoverTile:hover{border-color:#526671;background:#18252d}
+.discoverGameLink{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,.7fr);gap:12px;align-items:center;text-decoration:none;color:#edf3f5;min-width:0}
+.discoverIdentity{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+.discoverCards.is-list .discoverGameLink .discoverArt{width:84px}
+.discoverGameText{display:grid;gap:3px;min-width:0}
+.discoverGameText strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:760 15px/1.3 M;color:#edf3f5;letter-spacing:-.015em;overflow-wrap:anywhere}
+.discoverGameLink:hover .discoverGameText strong{color:var(--lime)}
+.discoverMeta{display:block;color:#91a6b5;font:500 11px/1.35 M;overflow-wrap:anywhere}
+.discoverDevice,.discoverMobileMeta{font:550 12px/1.4 M;color:#b2c2cd;overflow-wrap:anywhere}
+.discoverMobileMeta{display:none}
+.discoverSteam,.discoverPosts{display:grid;align-content:center;gap:2px;min-width:0}
+.discoverSteam strong,.discoverPosts strong{font:730 14px/1.3 M;color:#e8eff3;font-variant-numeric:tabular-nums}
+.discoverSteam small,.discoverPosts small{font:500 10px/1.35 M;color:#98acbb;overflow-wrap:anywhere}
+.discoverSteam small.discoverChange.positive{color:#b1e89f}
+.discoverSteam small.discoverChange.negative{color:#ffb09e}
+.discoverDash{font:550 13px M;color:#758995}
+.discoverStar{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:#1c2930;color:#ccd9e2;font:24px/1 Arial;justify-self:end}
+.discoverStar[aria-pressed=true],.discoverStar:hover{color:var(--lime);background:#27352b}
+.discoverCards.is-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.discoverCards.is-grid .discoverTile{position:relative;display:block;padding:0 0 9px;border-radius:10px;overflow:hidden}
+.discoverCards.is-grid .discoverGameLink{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 9px}
+.discoverCards.is-grid .discoverArt{grid-column:1/-1;width:100%;aspect-ratio:16/10;border:0;border-radius:9px 9px 0 0}
+.discoverCards.is-grid .discoverIdentity{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:6px}.discoverCards.is-grid .discoverGameText,.discoverCards.is-grid .discoverDevice{grid-column:1/-1;padding:0 10px}
+.discoverCards.is-grid .discoverGameText{margin-top:3px}
+.discoverCards.is-grid .discoverDevice{font-size:11px}
+.discoverCards.is-grid .discoverSteam{padding:0 10px}
+.discoverCards.is-grid .discoverPosts{padding:0 10px;text-align:right}
+.discoverCards.is-grid .discoverStar{position:absolute;right:6px;top:6px;background:#0b141be0;border:1px solid #465d66}
+.discoverMore{display:block;width:min(100%,320px);margin:18px auto 0;border-radius:10px;background:#25333c;color:#e1e9ef;font:700 13px M;padding:12px 18px;min-height:44px}
+.discoverMore:hover{color:var(--lime)}
+#discoverEmpty{font:550 14px M;text-align:center;padding:25px 14px;color:#aebfca;border:1px dashed #3f505b;border-radius:10px;background:#151f26}
+#discoverEmpty strong{font:750 16px M;color:#edf3f7}
+#discoverEmpty p{font:500 13px M;color:#a5b7c5;margin:8px 0}
+#discoverEmpty a{display:block;margin-top:7px;color:var(--lime)}
+.discoverSources{display:flex;flex-wrap:wrap;gap:8px 14px;color:#93a7b5;font:500 11px/1.45 M;margin:16px 0}
+.discoverSources>span{width:100%;color:#9eb0bc}
+.discoverSources a{color:#b9cbd4}
+.discoverExpandable{border-top:1px solid #303b43;margin:20px 0;scroll-margin-top:75px}
+.discoverExpandable summary{font:720 15px M;color:#d8e2e9;cursor:pointer;padding:15px 0;min-height:44px}
 .discoverExpandable .heading h2{font-size:19px}
 .discoverExpandable .grid{max-width:100%}
-#gameSponsors:not(:empty){margin:0 0 20px}
+#chartLoadStatus{font:550 13px M;color:#aabcc7;padding:10px 0}
+#gameSponsors:not(:empty){margin:0 0 13px}
 .discoverMain .sponsorStrip{background:#151d21;border-color:#35423b;margin:24px 0;padding:12px 15px}
 .discoverMain .sponsorStrip strong{font-size:15px}
 .discoverMain .sponsorStrip a{font-size:13px;padding:10px 14px}
-@media(max-width:1050px){.discoverCards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:800px){.discoverMain{padding:18px 16px 88px}.discoverCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.discoverHeading{gap:8px;align-items:flex-start}.discoverHeading p{font-size:12px}#openCharts{font-size:11px;padding:8px 10px}}
-@media(max-width:600px){.discoverMain{padding:18px 12px calc(90px + env(safe-area-inset-bottom))}.discoverHeading h1{font-size:27px}.discoverHeading{display:block;margin-bottom:13px}.discoverHeading p{margin-bottom:9px}#openCharts{min-height:32px;padding:6px 10px}.discoverSearch input{height:44px;font-size:16px}.discoverTabs{margin:12px -12px 15px;padding:0 12px;gap:6px}.discoverTabs button{font-size:12px;padding:8px 11px;min-height:36px}.discoverCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}.discoverListHeading{align-items:flex-start;margin:10px 0}.discoverListHeading h2{font-size:18px}.discoverListHeading p{font-size:11px}.discoverArt{border-radius:8px;aspect-ratio:16/10}.discoverGameLink strong{font-size:13px}.discoverMeta{font-size:11px}.discoverStar{min-width:32px;height:32px;font-size:22px}.discoverSources{display:grid}.discoverMain .sponsorStrip{gap:8px}}
-
 .cleanPost .postBottomNav a[aria-current=page]{color:var(--lime)}
+@media(max-width:1020px){
+ .discoverCards.is-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .discoverCards.is-list .discoverIdentity{grid-template-columns:68px minmax(0,1fr)}
+ .discoverCards.is-list .discoverGameLink .discoverArt{width:68px}
+ .discoverFilters{grid-template-columns:1.15fr 1fr .9fr 1.1fr}
+}
+@media(max-width:760px){
+ .discoverMain{padding:14px 12px calc(88px + env(safe-area-inset-bottom))}
+ .discoverHeading{align-items:flex-start;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+ .discoverHeading h1{font-size:30px}
+ .discoverHeading p{font-size:12px}
+ .discoverHeadingActions{justify-content:flex-start;gap:7px;margin-top:3px;flex-wrap:wrap}
+ .discoverSubmit,.discoverWatchlist{min-height:36px;padding:8px 11px;font-size:12px}
+ .discoverSearch input{height:44px;font-size:16px}
+ .discoverTabs{gap:5px;margin:10px 0 12px}
+ .discoverTabs a,.discoverTabs button{font-size:12px;padding:8px 6px;min-height:38px}
+ .discoverInsights{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+ .discoverInsight{padding:8px;gap:5px}
+ .insightLabel{font-size:10px;align-items:flex-start}
+ .insightLabel span{font-size:13px}
+ .insightBody{grid-template-columns:minmax(0,1fr);gap:5px}
+ .insightBody>.insightArt{width:100%;aspect-ratio:16/8}
+ .insightBody strong{font-size:11px;line-height:1.3}
+ .insightBody small{font-size:10px}
+ .discoverListHeading{flex-wrap:wrap;gap:8px;margin:12px 0 9px}
+ .discoverListHeading h2{font-size:20px}
+ .discoverListHeading p{font-size:11px}
+ .discoverListRight{justify-content:flex-end;gap:7px}
+ #openCharts{min-height:32px;font-size:11px;padding:5px 7px}
+ .discoverView button{width:33px;height:32px}
+ .discoverFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px;margin-bottom:9px}
+ .discoverFilters select{height:35px;font-size:12px}
+ .discoverTableHead{display:none!important}
+ .discoverCards.is-list .discoverTile{grid-template-columns:minmax(0,1fr) 34px;gap:6px;padding:8px}
+ .discoverCards.is-list .discoverGameLink{grid-column:1;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+ .discoverCards.is-list .discoverIdentity{grid-column:1/-1;grid-row:1;grid-template-columns:72px minmax(0,1fr);gap:8px}
+ .discoverCards.is-list .discoverGameLink .discoverArt{width:72px;aspect-ratio:16/11}
+ .discoverCards.is-list .discoverGameText{min-width:0}
+ .discoverCards.is-list .discoverGameText strong{font-size:14px}
+ .discoverCards.is-list .discoverDevice{display:none}
+ .discoverCards.is-list .discoverMobileMeta{display:block;color:#a7bac6;font-size:11px}
+ .discoverCards.is-list .discoverSteam{grid-column:2;grid-row:2;display:flex;gap:4px;flex-wrap:wrap}
+ .discoverCards.is-list .discoverSteam .discoverChange{display:none}
+ .discoverCards.is-list .discoverPosts{grid-column:3;grid-row:2;display:flex;align-items:center;gap:3px;white-space:nowrap}
+ .discoverSteam strong,.discoverPosts strong{font-size:11px}
+ .discoverSteam small,.discoverPosts small{font-size:10px}
+ .discoverStar{width:33px;height:35px;font-size:22px}
+ .discoverCards.is-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .discoverCards.is-grid .discoverGameText strong{font-size:13px}
+ .discoverCards.is-grid .discoverSteam,.discoverCards.is-grid .discoverPosts{padding:0 7px}
+}
+@media(max-width:390px){
+ .discoverMain{padding-inline:10px}
+ .discoverHeadingActions{width:100%}
+ .discoverListRight{justify-content:flex-start;flex-wrap:wrap}
+ .discoverTabs a,.discoverTabs button{font-size:11px;padding:8px 6px}
+ .discoverCards.is-list .discoverGameLink{grid-template-columns:62px minmax(0,1fr) auto}
+ .discoverCards.is-list .discoverIdentity{grid-template-columns:62px minmax(0,1fr)}
+ .discoverCards.is-list .discoverGameLink .discoverArt{width:62px}
+ .discoverCards.is-list .discoverSteam strong,.discoverCards.is-list .discoverPosts strong{font-size:11px}
+ .discoverCards.is-list .discoverSteam small{font-size:9px}
+}
+@media(max-width:760px){
+ .discoverCards.is-list .discoverSteam .discoverDash,.discoverCards.is-list .discoverPosts .discoverDash{display:none}
+ .discoverCards.is-list[data-sort=growth] .discoverSteam .discoverChange{display:block}
+ .discoverCards.is-list[data-sort=growth] .discoverSteam small:not(.discoverChange){display:none}
+}
 
-.discoverHeadingActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.discoverSubmit{display:inline-flex;min-height:40px;align-items:center;justify-content:center;border-radius:9px;padding:10px 14px;background:var(--lime);color:#121809!important;font:750 13px M;text-decoration:none;white-space:nowrap}
-.discoverSubmit:hover{background:#edffb0}
-#discoverEmpty a{color:var(--lime);text-decoration:underline}
-@media(max-width:600px){.discoverHeadingActions{justify-content:flex-start;margin-top:8px}.discoverSubmit{min-height:36px;padding:8px 12px;font-size:12px}}
-.discoverTabs a{flex:none;border-radius:9px;background:#20282e;color:#d2dce4;white-space:nowrap;font:650 13px M;padding:10px 15px;min-height:40px;letter-spacing:normal;display:inline-flex;align-items:center;text-decoration:none}
-.discoverTabs a[aria-current=page]{background:#edf1e7;color:#101510}
-.discoverTabs a:hover{color:var(--lime)}
-.discoverTabs a[aria-current=page]:hover{color:#101510}
-.mobilePlatformFilters{display:flex;align-items:center;gap:8px;margin:-9px 0 15px}
-.mobilePlatformFilters[hidden],#openCharts[hidden],.discoverExpandable[hidden]{display:none!important}
-.mobilePlatformFilters button{border:1px solid #37454b;border-radius:20px;min-height:36px;padding:8px 15px;font:650 12px M;color:#c8d6dd;background:#151d23}
-.mobilePlatformFilters button[aria-pressed=true]{background:#293b23;border-color:#607b43;color:var(--lime)}
-@media(max-width:600px){.discoverTabs a{font-size:12px;padding:8px 11px;min-height:36px}.mobilePlatformFilters{margin:0 0 10px}}
-
-.mobilePlatformFilters{overflow-x:auto;scrollbar-width:none}.mobilePlatformFilters button{flex:none;white-space:nowrap}
+.discoverFilters select{max-width:none}
+#toggleDiscoverFilters{min-height:34px;border:1px solid #41525d;background:#18232a;padding:7px 10px;border-radius:7px;color:#d7e5ed;font:700 12px M;white-space:nowrap}
+#toggleDiscoverFilters[aria-expanded=true]{border-color:var(--lime);color:var(--lime)}
+@media(max-width:760px){
+ .discoverEyebrow{display:none}
+ .discoverHeading p{font-size:12px;margin-top:4px}
+ .discoverHeadingActions{margin-top:0}
+ .discoverInsight{gap:6px;min-height:83px;padding:8px}
+ .insightBody>.insightArt{display:none}
+ .insightBody strong{font-size:11px;line-height:1.3}
+ .insightBody small{font-size:10px}
+ .discoverInsights{margin-bottom:9px}
+ .discoverMain[data-scope=all][data-collection=all] .discoverListHeading p{display:none}
+ .discoverListRight{flex-wrap:wrap;justify-content:flex-start}
+ .discoverListHeading{margin-top:9px;margin-bottom:8px;gap:8px}
+}

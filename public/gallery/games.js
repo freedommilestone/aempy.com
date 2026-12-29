@@ -361,10 +361,3 @@ function beginStats(){if(started)return;started=true;for(const endpoint of ['com
 $('steamTools').addEventListener('toggle',()=>{if($('steamTools').open)beginStats()})
 if($('steamTools').open)beginStats()
 })()
-
-document.getElementById('allAI').addEventListener('click', function () {
-  const list = document.getElementById('aiGames')
-  const expanded = list.classList.toggle('expanded')
-  this.setAttribute('aria-expanded', String(expanded))
-  this.textContent = expanded ? 'Show less' : 'View all ' + list.childElementCount
-})

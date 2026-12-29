@@ -3,7 +3,7 @@ import extra from '../app/games/discover-extra.json'
 import directoryProfiles from '../app/games/directory-profiles.json'
 import mobileDirectory from '../app/games/mobile-directory.json'
 import platformDirectory from '../app/games/platform-directory.json'
-export type DiscoverGame={id:string|number;name:string;genre:string;genres:string[];aliases:string[];art:string|null;portrait:boolean;official:string;twitch:string|null;steam:boolean;tracked:boolean;free:boolean|null;top:boolean;dev?:string;description?:string;platforms?:string[];modes?:string[];community?:boolean;sourceDate?:string;releaseStatus?:string;verifiedFacts?:boolean;sourceUrls?:string[];priceNote?:string;mobileStores?:{appStore?:string;googlePlay?:string;officialMobile?:string};mobilePublisher?:string;mobileSourceDate?:string;mobilePriceNote?:string;mobileListing?:boolean;blockchain?:boolean;platformSources?:string[];platformSourceDate?:string}
+export type DiscoverGame={id:string|number;name:string;genre:string;genres:string[];aliases:string[];art:string|null;portrait:boolean;official:string;twitch:string|null;steam:boolean;tracked:boolean;free:boolean|null;top:boolean;dev?:string;description?:string;platforms?:string[];modes?:string[];community?:boolean;sourceDate?:string;releaseStatus?:string;releaseDate?:string;verifiedFacts?:boolean;sourceUrls?:string[];priceNote?:string;mobileStores?:{appStore?:string;googlePlay?:string;officialMobile?:string};mobilePublisher?:string;mobileSourceDate?:string;mobilePriceNote?:string;mobileListing?:boolean;blockchain?:boolean;platformSources?:string[];platformSourceDate?:string}
 export const normalizeGame=(value:string)=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
 export const twitchSnapshot={asOf:extra.asOf,source:extra.source}
 const topIds=new Set(extra.top.map(String))
@@ -24,8 +24,8 @@ const steam:DiscoverGame[]=catalog.games.map(g=>{
 })
 const newGames:DiscoverGame[]=extra.games.map(g=>{
  const isSteam=typeof g.id==='number'
- const profile=(directoryProfiles as Record<string,{developer:string;description:string;platforms:string[];priceNote:string;sources:string[];checked:string}>)[String(g.id)]
- return {id:g.id,name:g.name,genre:g.genre,genres:[g.genre],aliases:[normalizeGame(g.name),...g.aliases.map(normalizeGame)],art:isSteam?steamArt(g.id as number):missingTwitchArt.has(g.twitch)?null:cover(g.twitch),portrait:!isSteam,official:g.official||(isSteam?steamUrl(g.id as number):twitchUrl(g.twitch)),twitch:twitchUrl(g.twitch),steam:isSteam,tracked:false,free:g.free,top:topIds.has(String(g.id)),...(profile?{dev:profile.developer,description:profile.description,platforms:profile.platforms,priceNote:profile.priceNote,sourceDate:profile.checked,sourceUrls:profile.sources,verifiedFacts:true}: {})}
+ const profile=(directoryProfiles as Record<string,{developer:string;description:string;platforms:string[];priceNote:string;sources:string[];checked:string;releaseStatus?:string;releaseDate?:string;free?:boolean}>)[String(g.id)]
+ return {id:g.id,name:g.name,genre:g.genre,genres:[g.genre],aliases:[normalizeGame(g.name),...g.aliases.map(normalizeGame)],art:isSteam?steamArt(g.id as number):missingTwitchArt.has(g.twitch)?null:cover(g.twitch),portrait:!isSteam,official:g.official||(isSteam?steamUrl(g.id as number):twitchUrl(g.twitch)),twitch:twitchUrl(g.twitch),steam:isSteam,tracked:false,free:g.free,top:topIds.has(String(g.id)),...(profile?{dev:profile.developer,description:profile.description,platforms:profile.platforms,priceNote:profile.priceNote,releaseStatus:profile.releaseStatus,releaseDate:profile.releaseDate,free:profile.free??g.free,sourceDate:profile.checked,sourceUrls:profile.sources,verifiedFacts:true}: {})}
 })
 const all=[...steam,...newGames]
 const originalGames=[...extra.top.map(id=>all.find(g=>String(g.id)===String(id))).filter((g):g is DiscoverGame=>!!g),...newGames.filter(g=>!g.top),...steam.filter(g=>!g.top)]

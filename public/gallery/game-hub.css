@@ -1,0 +1,159 @@
+/* Compact, game-first landing page. No generic feed sidebars or repeated navigation. */
+body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--hub-muted:#a5b4c1}
+.gameHubPage main.gameHub{display:block;width:min(100%,1180px);max-width:1180px;margin:auto;padding:16px 24px 64px;min-width:0;letter-spacing:normal}
+.gameHubPage .directoryBack{padding:8px 0 11px;min-height:36px;font:650 13px M;color:#b4c3ce;text-decoration:none}
+.gameHubPage .directoryBack:hover{color:var(--lime)}
+.gameHubPage .gameHubHero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px 22px;overflow:visible;background:linear-gradient(120deg,#1e2d35,#161e24 55%,#121b21);border:1px solid #35464e;border-radius:16px;padding:20px 24px;margin:0 0 12px;isolation:auto}
+.gameHubPage .gameHubHero:before{display:none}
+.gameHubPage .gameHubHero>div{padding:0;min-width:0}
+.gameHubPage .gameCover{display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#30433e,#18262e);border:1px solid #465760;border-radius:12px;width:168px;aspect-ratio:16/10;flex:none}
+.gameHubPage .gameCover.portrait{width:112px;aspect-ratio:3/4}
+.gameHubPage .gameCover img,.gameHubPage .gameSimilarArt img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover}
+.gameHubPage .gameCover img[hidden],.gameHubPage .gameSimilarArt img[hidden]{display:none!important}
+.gameArtFallback{font:800 22px/1 M;color:#d1e1cb;letter-spacing:-.03em}
+.gameHubPage .gameIdentity{align-self:center}
+.gameHubPage .gameEyebrow{font:750 11px M;letter-spacing:.13em;color:var(--lime);margin:0 0 6px}
+.gameHubPage .gameHubHero h1{font:850 clamp(27px,3.5vw,40px)/1.13 M;letter-spacing:-.045em;color:#f2f5f6;transform:none;overflow-wrap:anywhere;margin:0 0 7px}
+.gameHubPage .gameByline{margin:0;color:#bac9d2;font:600 13px/1.45 M;overflow-wrap:anywhere}
+.gameHubPage .gameByline span{color:#77909c;margin:0 3px}
+.gamePills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.gameHubPage .gamePills span,.gameHubPage .gamePills a{display:inline-flex;align-items:center;border:1px solid #41545e;background:#202d36;border-radius:20px;padding:5px 9px;font:550 11px/1.25 M;white-space:normal;color:#c6d5de}
+.gameHubPage .gamePills a{color:var(--lime)}
+.gameHubPage .gamePostCount{margin:9px 0 0;font:550 12px M;color:#9fb1bf}
+.gameHubPage .gameHeroActions{grid-column:1/-1;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.gameHubPage .gameHeroActions a,.gameHubPage .gameHeroActions button,.gameHubPage .gameEmptyActions a,.gameHubPage .gameReset{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;border:1px solid #475962;border-radius:9px;padding:10px 15px;background:#1b272f;color:#e3edf2;font:700 13px/1.3 M;letter-spacing:normal;text-decoration:none;white-space:nowrap}
+.gameHubPage .gameHeroActions .directoryCreate,.gameHubPage .gameEmptyActions .directoryCreate{background:var(--lime);border-color:var(--lime);color:#14190e}
+.gameHubPage .gameHeroActions button[aria-pressed=true]{border-color:#697e4a;background:#243527;color:var(--lime)}
+.gameHubPage .gameHeroActions button[hidden],.gameHubPage .gameControls[hidden],.gameHubPage .gameShowMore[hidden],.gameHubPage .gameLegacyHooks[hidden]{display:none!important}
+.gameHubPage .gameHeroActions a:hover,.gameHubPage .gameHeroActions button:hover,.gameHubPage .gameEmptyActions a:hover{border-color:var(--lime);color:var(--lime)}
+.gameHubPage .gameHeroActions .directoryCreate:hover,.gameHubPage .gameEmptyActions .directoryCreate:hover{background:#ebffad;color:#151b0d}
+.gameHubPage .gameSectionNav{position:sticky;top:62px;z-index:6;display:flex;align-items:center;gap:7px;border-bottom:1px solid #303b43;background:#0c1014f5;backdrop-filter:blur(12px);margin:0 0 18px;padding:4px 0}
+.gameHubPage .gameSectionNav a{padding:12px 20px;min-height:44px;display:flex;align-items:center;justify-content:center;color:#b1c1cd;font:720 14px M;white-space:nowrap;border-bottom:2px solid transparent;text-decoration:none}
+.gameHubPage .gameSectionNav a[aria-current=location],.gameHubPage .gameSectionNav a:hover{color:var(--lime);border-bottom-color:var(--lime)}
+.gameHubColumns{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,350px);align-items:start;gap:24px}
+.gameHubPage .gamePosts{border:0;min-width:0;scroll-margin-top:122px}
+.gameHubPage .gamePostsHeading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 11px;min-width:0}
+.gameHubPage .gamePostsHeading h2{font:800 23px/1.3 M;letter-spacing:-.03em;margin:0}
+.gameHubPage .gamePostsHeading p{font:500 12px/1.35 M;color:var(--hub-muted);margin:4px 0 0}
+.gameHubPage #gameResultCount{font:550 12px M;color:var(--hub-muted);white-space:nowrap;flex:none}
+.gameHubPage .gameControls{display:grid;gap:9px;margin-bottom:15px;min-width:0}
+.gameHubPage .gameSearch{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid #40505a;background:#182229;border-radius:11px;padding:0 12px;order:initial;grid-column:auto;grid-row:auto;max-width:none}
+.gameHubPage .gameSearch:focus-within{border-color:var(--lime)}
+.gameHubPage .gameSearch svg{width:19px;height:19px;flex:none;color:#93a8b7;fill:none;stroke:currentColor}
+.gameHubPage .gameSearch input{width:100%;height:43px;font:550 15px M;background:none;border:0;outline:0;border-radius:0;color:#f1f5f6;padding:0;min-width:0}
+.gameHubPage .gameSearch input:focus-visible{outline:0}
+.gameHubPage #categories{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:0;border:0}
+.gameHubPage #categories button{flex:none;white-space:nowrap;border-radius:8px;background:#202a31;border:1px solid #39474f;color:#c4d0d9;padding:9px 13px;min-height:40px;font:650 12px M}
+.gameHubPage #categories button[aria-pressed=true]{background:#e8eee0;color:#10190d;border-color:#e8eee0}
+.gameHubPage #categories button:hover:not([aria-pressed=true]){color:var(--lime)}
+.gameHubPage #videos.gamePostGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.gameHubPage #videos .gameClip{display:flex;flex-direction:column;min-width:0;padding:0;border:1px solid var(--hub-border);border-radius:12px;background:#121a20;overflow:visible}
+.gameHubPage .gameClip .media,.gameHubPage .gameClip .thumb{width:100%;border-radius:11px 11px 0 0}
+.gameHubPage .gameClip .media.portrait{width:min(100%,46svh);margin:0 auto;background:#0e151b}
+.gameHubPage .gameClip .media.portrait .thumb{aspect-ratio:9/16;max-height:64svh}
+.gameHubPage .gameClip .media.portrait .thumb img{object-fit:cover}
+.gameHubPage .gameClip .thumb em{font:650 11px M;bottom:9px;left:9px}
+.gameHubPage .gameClip .thumb span{width:50px;height:50px;font-size:20px}
+.gameHubPage .gameClipMeta{display:grid;grid-template-columns:auto minmax(0,1fr) 36px;align-items:start;gap:10px;padding:12px 14px 3px;min-width:0}
+.gameHubPage .gameClipMeta .avatar{width:37px;height:37px;border:1px solid #455b5c;font:800 12px M}
+.gameHubPage .gameClipText{min-width:0}
+.gameHubPage .gameClipText .title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#edf2f5;font:750 17px/1.32 M;letter-spacing:-.02em;word-break:break-word}
+.gameHubPage .gameClipByline{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;color:#9eafbd;font:550 12px/1.4 M;margin-top:5px;min-width:0}
+.gameHubPage .gameClipByline a{font:650 12px M;color:#d3dfe6;overflow-wrap:anywhere}
+.gameHubPage .gameClipByline small{font:500 11px M}
+.gameHubPage .gameClipByline .audience{padding:0;margin:0;gap:4px 7px;display:inline-flex;align-items:center;font:500 11px/1.4 M;flex-wrap:wrap}
+.gameHubPage .gameClipByline .audience:before{content:'·';color:#728794}
+.gameHubPage .gameClipByline .audience time{white-space:nowrap}
+.gameHubPage .gameClipMeta .postMore{margin:0;justify-self:end}
+.gameHubPage .gameClip .storyCard{margin:12px 12px 0;padding:15px;min-width:0;border-radius:9px}
+.gameHubPage .homeCommentArea{padding:7px 14px 10px;min-width:0}
+.gameHubPage .homeCommentArea .discussion{width:100%;display:block;border:none}
+.gameHubPage .homeCommentArea .threadToggle{width:100%;min-height:40px;display:flex;align-items:center;gap:8px;border-top:1px solid #2d3a43;color:#bac9d3;text-align:left;padding:9px 0;font:680 13px M}
+.gameHubPage .homeCommentArea .threadToggle[data-payable=true]{color:var(--lime)}
+.gameHubPage .homeCommentArea .threadToggle:hover,.gameHubPage .homeCommentArea .threadToggle[aria-expanded=true]{color:var(--lime)}
+.gameHubPage .homeCommentArea .threadArrow{margin-left:auto;font:700 20px/1 M}
+.gameHubPage .homeCommentArea .threadBody{min-width:0;padding:10px 0 0;margin:0}
+.gameHubPage .gameEmpty{grid-column:1/-1;min-height:216px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px dashed #42515b;background:#131c22;border-radius:12px;padding:26px 18px}
+.gameHubPage .gameEmptyIcon{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:#26352c;color:var(--lime);font:750 26px M;margin:0 0 10px}
+.gameHubPage .gameEmpty h3{font:760 19px M;margin:0 0 6px;color:#e9f0f3}
+.gameHubPage .gameEmpty p{font:500 13px/1.5 M;color:#aabcc7;max-width:340px;margin:0 0 15px}
+.gameHubPage .gameEmptyActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gameHubPage .gameShowMore{display:block;width:100%;min-height:44px;margin:16px 0;padding:10px;background:#202a32;border:1px solid #39474f;color:#d4e0e7;border-radius:9px;font:700 13px M}
+.gameHubPage .gameSide{display:flex;flex-direction:column;gap:15px;position:static;max-height:none;overflow:visible;margin:0;padding:0;min-width:0}
+.gameHubPage .gameSideCard{margin:0;padding:17px;background:var(--hub-panel);border:1px solid var(--hub-border);border-radius:13px;min-width:0;scroll-margin-top:122px}
+.gameHubPage .gameSideCard h2{font:760 18px/1.3 M;color:#eaf0f3;letter-spacing:-.025em;margin:0 0 10px}
+.gameHubPage .gameSideCard h3{font:720 13px/1.3 M;color:#d7e3e9;margin:16px 0 5px}
+.gameHubPage .gameSideCard .gameSummary{font:500 13px/1.6 M;color:#b9c9d2;overflow-wrap:anywhere;margin:0 0 13px}
+.gameHubPage .directoryFacts dl{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0}
+.gameHubPage .directoryFacts dl div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:9px;align-items:start;border:0;border-top:1px solid #334049;border-radius:0;background:transparent;padding:9px 0;min-width:0}
+.gameHubPage .directoryFacts dl dt{font:550 11px/1.4 M;color:#a7bac8;margin:0}
+.gameHubPage .directoryFacts dl dd{font:620 12px/1.45 M;color:#e5edf2;overflow-wrap:anywhere;margin:0}
+.gameHubPage .gameDirectoryActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.gameHubPage .gameDirectoryActions a{display:inline-flex;gap:4px;min-height:36px;align-items:center;padding:7px 9px;background:#1b2831;border:1px solid #415563;border-radius:7px;color:#dce6ec;font:650 11px/1.4 M;margin:0;text-decoration:none}
+.gameHubPage .gameSources{border-top:1px solid #35444d;margin-top:15px;padding-top:8px}
+.gameHubPage .gameSources summary{font:650 12px M;color:#b8c8d0;cursor:pointer;padding:8px 0}
+.gameHubPage .gameSources p{font:500 11px/1.6 M;color:#a7b7c2;margin:8px 0 0;overflow-wrap:anywhere}
+.gameHubPage .gameSources a{color:var(--lime);padding:3px}
+.gameHubPage .gameQuiet{font:500 12px/1.5 M;color:#9daeb9;margin:12px 0 0}
+.gameHubPage .gameSimilarList{display:grid;gap:9px}
+.gameHubPage .gameSimilarLink{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #34424a;text-decoration:none;color:#e4edf2;min-width:0}
+.gameHubPage .gameSimilarLink:first-child{border:0}
+.gameHubPage .gameSimilarArt{display:grid;place-items:center;position:relative;overflow:hidden;width:62px;aspect-ratio:16/11;border:1px solid #43525a;border-radius:6px;background:#23343a}
+.gameHubPage .gameSimilarArt.portrait img{object-fit:contain;background:#18262c}
+.gameHubPage .gameSimilarArt .gameArtFallback{font-size:12px}
+.gameHubPage .gameSimilarLink strong{display:block;font:680 13px/1.35 M;overflow-wrap:anywhere}
+.gameHubPage .gameSimilarLink small{font:500 11px M;color:#a2b3c0;margin-top:3px}
+.gameHubPage .gameSimilarLink>span:last-child{font-size:21px;color:#92a4af}
+.gameHubPage .gameSimilarLink:hover strong,.gameHubPage .gameBrowseMore:hover{color:var(--lime)}
+.gameHubPage .gameBrowseMore{display:block;margin-top:13px;color:var(--lime);font:650 12px M}
+.gameHubPage #videos>.seoClip{margin:0 0 9px}.gameHubPage #status:empty{display:none}
+.gameHubPage .postBottomNav a[aria-current=page],.gameHubPage header nav a[aria-current=page]{color:var(--lime)}
+@media(min-width:1160px){.gameHubPage #videos.gamePostGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.gameHubPage #videos.gamePostGrid:has(.gameClip:only-child){grid-template-columns:minmax(0,1fr)}.gameHubPage .gameClipText .title{font-size:15px}}
+@media(max-width:850px){.gameHubColumns{grid-template-columns:minmax(0,1fr);gap:22px}.gameHubPage main.gameHub{max-width:760px;padding:12px 16px 70px}.gameHubPage .gameSide{gap:14px}.gameHubPage .gameSideCard{scroll-margin-top:120px}}
+@media(max-width:760px){.gameHubPage main.gameHub{padding:10px 12px calc(90px + env(safe-area-inset-bottom))}
+ .gameHubPage .gameHubHero{gap:12px 13px;padding:14px;border-radius:13px;grid-template-columns:auto minmax(0,1fr)}
+ .gameHubPage .gameCover{width:96px;border-radius:8px}.gameHubPage .gameCover.portrait{width:76px}
+ .gameHubPage .gameHubHero h1{font:820 26px/1.15 M;margin-bottom:5px}
+ .gameHubPage .gameEyebrow{font-size:10px;margin-bottom:4px}
+ .gameHubPage .gameByline{font-size:11px;line-height:1.4}
+ .gamePills{margin-top:7px;gap:4px}
+ .gameHubPage .gamePills span,.gameHubPage .gamePills a{font-size:10px;padding:4px 6px}
+ .gameHubPage .gamePostCount{font-size:11px;margin-top:7px}
+ .gameHubPage .gameHeroActions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+ .gameHubPage .gameHeroActions a,.gameHubPage .gameHeroActions button{font-size:11px;padding:9px 6px;min-height:42px}
+ .gameHubPage .gameSectionNav{top:60px;justify-content:space-between;margin:0 0 13px;padding:2px 0;gap:0}
+ .gameHubPage .gameSectionNav a{flex:1;padding:10px 7px;font-size:13px}
+ .gameHubPage .gamePostsHeading h2{font-size:20px}
+ .gameHubPage .gameSearch input{font-size:16px}
+ .gameHubPage #categories button{padding:8px 11px;min-height:38px}
+ .gameHubPage .gameControls{margin-bottom:12px}
+ .gameHubPage .gameClipMeta{padding:10px 12px 3px}
+ .gameHubPage .gameClipText .title{font-size:16px}
+ .gameHubPage .gameClipByline{font-size:11px}
+ .gameHubPage .gameClip .media:not(.portrait),.gameHubPage .gameClip .media:not(.portrait) .thumb{border-radius:9px 9px 0 0}
+ .gameHubPage .homeCommentArea{padding:6px 12px 9px}
+ .gameHubPage .gameSideCard{padding:14px}
+ .gameHubPage .gameClip .thumb{aspect-ratio:16/9}
+}
+@media(max-width:350px){.gameHubPage .gameHubHero h1{font-size:22px}.gameHubPage .gameHeroActions{grid-template-columns:1fr 1fr}.gameHubPage .gameHeroActions .gameOfficial{grid-column:1/-1}.gameHubPage .gamePills{gap:4px}.gameHubPage .gameCover.portrait{width:66px}}
+
+@media(max-width:760px){.gameHubPage .gameHeroActions:not(:has(.gameOfficial)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The historic spotlight stylesheet positions every section absolutely on desktop.
+   Game hub sections are regular in-flow content at every viewport. */
+.gameHubPage main.gameHub section{position:relative;inset:auto;z-index:auto;text-shadow:none}
+.gameHubPage .gamePosts{padding:0;background:transparent}
+.gameHubPage .gameSimilarLink strong{color:#e5edf2}
+.gameHubPage .gameSimilarLink:hover strong{color:var(--lime)}
+.gameHubPage .gameSimilarLink>span:not(.gameSimilarArt){color:#dce6ec}
+.gameHubPage .gameSimilarLink>span:last-child{color:#92a4af}
+@media(max-width:760px){.gameHubPage #categories{gap:5px;flex-wrap:wrap}.gameHubPage #categories button{flex:1 0 auto;padding:8px 8px;min-height:36px;font-size:11px}}
+.gameHubPage #videos.gamePostGrid{align-items:start}
+.gameHubPage .gameClip .thumb img[hidden]{display:none!important}
+.gameHubPage .gameClip .thumb span{font-family:Arial,sans-serif;font-variant-emoji:text}
+@media(min-width:1160px){
+ .gameHubPage .gameHubHero{grid-template-columns:auto minmax(0,1fr) auto}
+ .gameHubPage .gameHeroActions{grid-column:auto;justify-content:flex-end;max-width:340px}
+ .gameHubPage .gameClip .media.portrait{width:100%}
+ .gameHubPage .gameClip .media.portrait .thumb{aspect-ratio:16/9;max-height:none}
+ .gameHubPage .gameClip .media.portrait .thumb img{object-fit:contain}
+}

@@ -22,14 +22,15 @@ with sync_playwright() as p:
  assert not tracked,'analytics requested before Steam tools opened'
  expect(page.locator('.postBottomNav')).to_be_visible()
  expect(page.locator('.postBottomNav a[href="/games"]')).to_have_attribute('aria-current','page')
- assert page.locator('.discoverCards').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==2
+ assert page.locator('.discoverCards').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
  page.screenshot(path='/tmp/aempy-discover-mobile.png',full_page=False)
  page.get_by_role('button',name='Popular on Twitch',exact=True).click()
  expect(page.locator('#discoverCount')).to_have_text('37 games')
- expect(page.locator('#discoverInfo')).to_contain_text('Not live rankings')
+ expect(page.locator('#discoverInfo')).to_contain_text('not live rankings')
  expect(page.locator('.discoverTile').first).to_contain_text('Grand Theft Auto VI')
  expect(page.locator('.discoverTile',has_text='Just Chatting')).to_have_count(0)
- page.get_by_role('button',name='MMORPGs',exact=True).click()
+ page.locator('#toggleDiscoverFilters').click()
+ page.locator('#discoverCollection').select_option('mmorpg')
  expect(page.locator('#discoverCount')).to_have_text('33 games')
  expect(page.locator('.discoverTile',has=page.locator('a[href="/game/world-of-warcraft"]'))).to_be_visible()
  page.locator('#discoverQuery').fill('OSRS')
@@ -49,7 +50,7 @@ with sync_playwright() as p:
  expect(page.locator('.gameBanner h1')).to_have_text('World of Warcraft')
  expect(page.locator('meta[name=robots]')).to_have_count(0)
  expect(page.locator('.directoryFacts')).to_contain_text('Official game sources')
- expect(page.locator('.gameBanner a').first).to_have_attribute('href','https://worldofwarcraft.blizzard.com/')
+ expect(page.locator('.gameBanner .gameOfficial')).to_have_attribute('href','https://worldofwarcraft.blizzard.com/')
  page.goto(BASE+'/games',wait_until='domcontentloaded')
  page.locator('#discoverQuery').fill('Guild Wars 2')
  expect(page.locator('.discoverTile')).to_have_count(1)
@@ -57,6 +58,7 @@ with sync_playwright() as p:
  page.locator('#discoverQuery').fill('')
  page.locator('#openCharts').click()
  expect(page.locator('#steamTools')).to_have_attribute('open','')
+ expect(page.locator('#chartLoadStatus')).to_be_hidden(timeout=20000)
  expect(page.locator('#rows tr').first).to_be_visible()
  assert tracked
  page.locator('#steamTools summary').click()

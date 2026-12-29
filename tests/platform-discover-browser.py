@@ -13,7 +13,7 @@ with sync_playwright() as p:
  page.get_by_role('link',name='Console games',exact=True).click()
  expect(page).to_have_url(BASE+'/games/console')
  expect(page.locator('h1')).to_have_text('Console games.')
- expect(page.locator('#discoverCount')).to_have_text('55 games')
+ expect(page.locator('#discoverCount')).to_have_text('56 games')
  expect(page.locator('#consolePlatformFilters')).to_be_visible()
  expect(page.locator('script[src="/gallery/games.js"]')).to_have_count(0)
  expect(page.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/games/console')
@@ -52,7 +52,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  nojs=browser.new_page(java_script_enabled=False)
  nojs.route('https://**/*',lambda route:route.abort())
- for path,count in [('/games/console',55),('/games/crypto',14)]:
+ for path,count in [('/games/console',56),('/games/crypto',14)]:
   nojs.goto(BASE+path,wait_until='domcontentloaded')
   expect(nojs.locator('#discoverCards .discoverTile')).to_have_count(count)
   schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
@@ -69,4 +69,4 @@ with sync_playwright() as p:
  llms=nojs.request.get(BASE+'/llms.txt').text()
  assert '/games/console' in llms and '/games/crypto' in llms
  browser.close()
- print('Console and crypto tests passed: 55 console titles, four console filters, 14 blockchain titles, canonical cross-platform pages, public JSON/sitemap, no-JS and responsive layout.')
+ print('Console and crypto tests passed: 56 console titles, four console filters, 14 blockchain titles, canonical cross-platform pages, public JSON/sitemap, no-JS and responsive layout.')
