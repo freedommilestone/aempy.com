@@ -34,7 +34,7 @@ with sync_playwright() as p:
  expect(page.locator('.homeBottomNav')).not_to_be_visible()
  expect(page.locator('.composer')).not_to_be_visible()
  expect(page.locator('.homeCreate')).to_be_visible()
- expect(page.locator('header nav a',has_text='Discover Games')).to_be_visible()
+ expect(page.locator('header nav a',has_text='Discover')).to_be_visible()
  meta=page.locator('.homeClip').filter(has=page.locator('[data-viewers="FYH9n37B7Yw"]')).locator('.homeMetaGrid')
  expect(meta.locator('.homeAvatarLink')).to_have_attribute('href','/channel/@Xbox')
  expect(meta.locator('.homePostTitle')).to_be_visible()
@@ -112,9 +112,9 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
  page.set_viewport_size({'width':390,'height':844})
  assert meta.locator('.homePostTitle').evaluate('(e)=>e.getBoundingClientRect().top < e.closest(".homeMetaGrid").querySelector(".homeChannelIdentity").getBoundingClientRect().top'),'title should come first'
- expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/games')
+ expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/discover')
  expect(page.locator('.homeBottomNav a',has_text='Account')).to_have_attribute('href','/account')
- assert page.locator('.homeBottomNav a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['/','/games','/create','/notifications','/account']
+ assert page.locator('.homeBottomNav a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['/','/discover','/create','/notifications','/account']
  page.locator('.homeBottomNav a[href="/account"]').click()
  expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_be_visible()

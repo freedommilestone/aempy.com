@@ -27,7 +27,7 @@ with sync_playwright() as p:
  expect(page.locator('.gameHeroActions .gameOfficial')).to_have_attribute('href','https://www.rockstargames.com/VI')
  expect(page.locator('.gameEmpty h3')).to_have_text('Be the first to post')
  expect(page.locator('#gamePostCount')).to_have_text('0 posts on Aempy')
- expect(page.locator('.postBottomNav a[href="/games"]')).to_have_attribute('aria-current','page')
+ expect(page.locator('.postBottomNav a[href="/discover"]')).to_have_attribute('aria-current','page')
  expect(page.locator('.gameLegacyHooks')).to_be_hidden()
  expect(page.locator('.gameHeroActions #gameSave')).to_be_visible()
  page.locator('#gameSave').click()
@@ -90,7 +90,7 @@ with sync_playwright() as p:
  page.evaluate('scrollTo(0,0)')
  page.screenshot(path='/tmp/aempy-game-hub-posts-desktop.png',full_page=False)
  # Save game is shared with the existing device-local Discover watchlist.
- page.goto(BASE+'/games',wait_until='domcontentloaded')
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
  page.get_by_role('button',name='Watchlist',exact=True).click()
  expect(page.locator('.discoverGameLink')).to_have_attribute('href',GAME)
  mode['posts']=[]

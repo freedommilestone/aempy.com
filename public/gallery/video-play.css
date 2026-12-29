@@ -10,10 +10,10 @@
  transition:background .15s ease,color .15s ease,border-color .15s ease
 }
 .aempyPlayMark svg{display:block;width:27px;height:27px;fill:currentColor;stroke:none;transform:translateX(-1px)}
-:where(.thumb,.seoThumb):focus-visible{outline:3px solid #d5ff64;outline-offset:3px}
-:where(.thumb,.seoThumb):focus-visible .aempyPlayMark,:where(.thumb,.seoThumb):active .aempyPlayMark{background:#d5ff64;color:#11180b;border-color:#d5ff64}
+:where(.thumb,.seoThumb,.entertainmentThumb):focus-visible{outline:3px solid #d5ff64;outline-offset:3px}
+:where(.thumb,.seoThumb,.entertainmentThumb):focus-visible .aempyPlayMark,:where(.thumb,.seoThumb,.entertainmentThumb):active .aempyPlayMark{background:#d5ff64;color:#11180b;border-color:#d5ff64}
 @media(hover:hover) and (pointer:fine){
- :where(.thumb,.seoThumb):hover .aempyPlayMark{background:#d5ff64;color:#11180b;border-color:#d5ff64}
+ :where(.thumb,.seoThumb,.entertainmentThumb):hover .aempyPlayMark{background:#d5ff64;color:#11180b;border-color:#d5ff64}
 }
 /* Related items and grid cards get a proportionally smaller mark. */
 .suggestion .aempyPlayMark,.seoRelated .aempyPlayMark,.grid .aempyPlayMark{width:40px;height:29px;border-radius:9px}

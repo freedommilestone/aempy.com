@@ -7,7 +7,7 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':390,'height':844})
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('https://**/*',lambda route:route.abort())
- page.goto(BASE+'/games',wait_until='domcontentloaded')
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('.discoverSubmit')).to_be_visible()
  page.locator('.discoverSubmit').click()
  expect(page).to_have_url(BASE+'/games/submit')

@@ -134,8 +134,8 @@ if(game){
  $('gameControls').hidden=false
  window.setupPostNavigation(()=>{input.scrollIntoView({block:'center'});input.focus({preventScroll:true})})
  for(const link of document.querySelectorAll('.postCreate,.postMobileCreate'))link.href=create
- document.querySelector('header nav a[href="/games"]')?.setAttribute('aria-current','page')
- document.querySelector('.postBottomNav a[href="/games"]')?.setAttribute('aria-current','page')
+ document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
+ document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
  const save=$('gameSave')
  const watchlist=()=>{try{return new Set(JSON.parse(localStorage.getItem('aempy-watch')||'[]').map(String))}catch{return new Set()}}
  function updateSaved(){
@@ -702,7 +702,7 @@ function setupCleanHome(){
  if(!cleanHome)return
  document.body.classList.add('cleanHome')
  const header=document.querySelector('header'),nav=header.querySelector('nav')
- nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/games">Discover Games</a><a href="/communities">Communities</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
+ nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
  const create=document.createElement('a')
  create.className='homeCreate'
  create.href='/create'
@@ -747,7 +747,7 @@ function setupCleanHome(){
  const mobile=document.createElement('nav')
  mobile.className='homeBottomNav'
  mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/games">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
+ mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/discover">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
  document.body.append(mobile)
  document.querySelector('.composer').hidden=true
 }

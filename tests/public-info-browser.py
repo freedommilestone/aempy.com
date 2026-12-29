@@ -53,7 +53,7 @@ with sync_playwright() as p:
  expect(page.locator('footer.siteFooter a[href="/how-it-works"]')).to_be_attached()
  page.goto(BASE+'/articles/ai-tools-for-indie-game-developers',wait_until='domcontentloaded')
  expect(page.locator('footer.siteFooter a[href="/advertise"]')).to_be_attached()
- page.goto(BASE+'/games',wait_until='domcontentloaded')
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('footer.siteFooter a[href="/advertise"]')).to_be_attached()
  page.goto(BASE+'/creator-spotlight',wait_until='domcontentloaded')
  expect(page.locator('footer.siteFooter a[href="/how-it-works"]')).to_be_attached()

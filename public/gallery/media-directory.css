@@ -29,3 +29,35 @@
 @media(max-width:760px){.mediaDirectory .mediaTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible}.mediaDirectory .mediaTabs a{min-width:0;padding-inline:3px}.mediaTitleGrid,.mediaPostGrid{grid-template-columns:1fr}.mediaHero{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:14px}.mediaHero .mediaArt{min-width:0}.mediaHero .mediaArt strong{font-size:22px}.mediaHero h1{font-size:26px}.mediaHero p{font-size:12px}.mediaHeroActions .entertainmentPrimary,.mediaHeroActions .entertainmentSecondary{white-space:normal;font-size:12px;min-height:38px;padding:8px 10px}.mediaDirectoryControls{gap:6px}}
 
 .mediaTitleTile .mediaTitleInfo strong{color:#edf3f6}.mediaTitleTile .mediaTitleLink:hover strong{color:var(--lime)}
+
+/* Match the game side of Discover: larger targets, clean title rows,
+   collapsed secondary controls, and consistent category navigation. */
+.entertainmentPage main.mediaBrowse{max-width:1040px}
+.mediaBrowse .mediaTitleGrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:0}
+.mediaBrowse .mediaTitleTile{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:7px;min-height:83px;padding:10px 0;background:none;border:0;border-bottom:1px solid #2c3941;border-radius:0}
+.mediaBrowse .mediaTitleTile:hover{background:#141d23}
+.mediaBrowse .mediaTitleLink{display:grid;grid-template-columns:88px minmax(0,1fr);gap:11px;min-width:0}
+.mediaBrowse .mediaArt{width:88px;min-width:0;aspect-ratio:4/3;background:linear-gradient(145deg,#263843,#18242b);border-color:#354650;border-radius:9px}
+.mediaBrowse .mediaArt.animeArt{background:linear-gradient(145deg,#3f3546,#202a35)}
+.mediaBrowse .mediaArt.filmArt{background:linear-gradient(145deg,#34473d,#1b2831)}
+.mediaBrowse .mediaArt small{display:none}
+.mediaBrowse .mediaArt strong{font:800 15px M}
+.mediaBrowse .mediaTitleInfo{gap:5px}
+.mediaBrowse .mediaTitleInfo strong{font:760 15px/1.3 M;letter-spacing:-.015em}
+.mediaBrowse .mediaTitleInfo small{font:500 11px/1.35 M;color:#a6b5bf}
+.mediaBrowse .mediaTitleTile .discoverStar{width:44px;height:44px;min-height:44px;justify-self:end;border-radius:50%}
+.mediaTitleTile .discoverStar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.mediaTitleTile .discoverStar[aria-pressed=true] svg{stroke:var(--lime);fill:var(--lime)}
+.mediaBrowse .discoverFilterFields.mediaFilterFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mediaBrowse #mediaCount{font:600 12px M;white-space:nowrap;color:#a3b5c1;flex:none}
+.mediaBrowse #mediaWatchlistCount{font:650 10px M;border-radius:8px;padding:2px 5px;background:#2d3b2d;color:var(--lime)}
+.mediaBrowse #mediaWatchlistCount:empty{display:none}
+@media(max-width:760px){
+ .mediaBrowse .mediaTitleGrid{grid-template-columns:minmax(0,1fr)}
+ .mediaBrowse .mediaTitleLink{grid-template-columns:82px minmax(0,1fr);gap:10px}
+ .mediaBrowse .mediaArt{width:82px}
+}
+@media(max-width:360px){
+ .mediaBrowse .mediaTitleLink{grid-template-columns:74px minmax(0,1fr)}
+ .mediaBrowse .mediaArt{width:74px}
+}

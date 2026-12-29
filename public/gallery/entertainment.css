@@ -66,3 +66,25 @@
  .entertainmentSeriesHero img{width:100%;max-height:180px}
  .entertainmentEmpty{padding:19px 12px}
 }
+
+/* Shared Discover controls on both entertainment browsing surfaces. */
+.entertainmentPage main.discoverDirectory.entertainmentMain{max-width:1040px}
+.entertainmentPage .discoverDirectory #mediaFilterToggle[aria-expanded=true],.entertainmentPage .discoverDirectory #aiFilterToggle[aria-expanded=true]{border-color:#748a52;color:var(--lime);background:#253326}
+.entertainmentPage .discoverDirectory .mediaFilterDone{min-height:44px;border-radius:8px;background:var(--lime);color:#121a10;font:750 13px M;padding:0 18px}
+.entertainmentPage .discoverDirectory .mediaFilterClear{min-height:44px;color:var(--lime);font:650 13px M;padding:7px 12px}
+.entertainmentPage #clearMediaSearch,.entertainmentPage #clearEntertainmentSearch{flex:none;width:36px;min-height:36px;border-radius:7px;color:#a9bcc8;font:500 23px M}
+.entertainmentPage #clearMediaSearch:hover,.entertainmentPage #clearEntertainmentSearch:hover{background:#2c373e;color:var(--lime)}
+.aiDirectory .discoverControlBar{grid-template-columns:max-content max-content;justify-content:start}
+.aiDirectory .discoverFilters .entertainmentTabs{display:flex;flex-wrap:wrap;overflow:visible;gap:7px;margin:0 0 10px}
+.aiDirectory .discoverFilters .entertainmentTabs button{flex:0 1 auto;min-height:44px;border-radius:8px;padding:9px 12px;font:650 13px M}
+.aiDirectory .discoverFilters .entertainmentTabs button[aria-pressed=true]{background:#2a392a;color:var(--lime);border-color:#526744}
+.aiDirectory .entertainmentAgeNotice{max-width:none;margin:10px 0 14px;padding:11px 13px;border:1px solid #34434e;border-radius:9px;background:#131d24;display:flex;align-items:center;gap:12px}
+.aiDirectory .entertainmentAgeNotice p{margin:0;flex:1}
+.aiDirectory .entertainmentAgeNotice a{flex:none;white-space:nowrap}
+.aiDirectory .entertainmentListHeading{margin:14px 0 10px}
+@media(max-width:760px){
+ .entertainmentPage .discoverDirectory .discoverHeading h1{font-size:clamp(23px,7vw,30px)}
+ .aiDirectory .discoverControlBar{grid-template-columns:max-content max-content}
+}
+.entertainmentEmpty a:not(.entertainmentPrimary):not(.entertainmentSecondary){color:var(--lime);font:700 13px/1.4 M;text-decoration:none;padding:12px 4px;min-height:44px}
+.entertainmentEmpty a:not(.entertainmentPrimary):not(.entertainmentSecondary):hover{text-decoration:underline}

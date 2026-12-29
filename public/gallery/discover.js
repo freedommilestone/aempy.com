@@ -45,16 +45,25 @@
  sort.value=params.get('sort')||'featured';if(!sort.value)sort.value='featured'
  try{layout=localStorage.getItem('aempy-directory-view')==='grid'?'grid':'list'}catch{}
  if(params.get('layout')==='grid'||params.get('layout')==='list')layout=params.get('layout')
- const narrow=matchMedia('(max-width:760px)')
+ const picker=$('discoverPlatformPicker'),platformLabel=$('discoverPlatformLabel'),filterButton=$('toggleDiscoverFilters')
+ const platformNames={all:'All platforms',pc:'PC',mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'}
  let filtersOpen=false
  function filterVisibility(){
-  $('discoverFilters').hidden=narrow.matches&&!filtersOpen
-  const button=$('toggleDiscoverFilters');button.hidden=!narrow.matches;button.setAttribute('aria-expanded',String(!narrow.matches||filtersOpen))
-  const active=Number(collection!=='all')+Number(!!genre.value)+Number(!!price.value)+Number(sort.value!=='featured')
-  button.textContent='Filters'+(active?' · '+active:'')
+  $('discoverFilters').hidden=!filtersOpen
+  filterButton.setAttribute('aria-expanded',String(filtersOpen))
+  const active=Number(collection!=='all'&&collection!=='saved')+Number(!!genre.value)+Number(!!price.value)+Number(sort.value!=='featured')+Number(scope==='mobile'&&mobilePlatform!=='all'||scope==='console'&&consolePlatform!=='all'||scope==='gameboy'&&gameBoyPlatform!=='all'||scope==='tcg'&&tcgFormat!=='all')
+  $('discoverFilterLabel').textContent='Filters'+(active?' · '+active:'')
  }
- $('toggleDiscoverFilters').onclick=()=>{filtersOpen=!filtersOpen;filterVisibility()}
- narrow.addEventListener('change',filterVisibility)
+ function closeFilters(){filtersOpen=false;filterVisibility();filterButton.focus({preventScroll:true})}
+ filterButton.onclick=()=>{picker.open=false;filtersOpen=!filtersOpen;filterVisibility()}
+ $('closeDiscoverFilters').onclick=closeFilters
+ picker.addEventListener('toggle',()=>{if(picker.open){filtersOpen=false;filterVisibility()}})
+ document.addEventListener('click',event=>{if(picker.open&&!picker.contains(event.target))picker.open=false})
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return
+  if(picker.open){picker.open=false;picker.querySelector('summary').focus({preventScroll:true})}
+  else if(filtersOpen){closeFilters()}
+ })
  filterVisibility()
  function saveUrl(){
   const url=new URL(location.href),p=url.searchParams
@@ -66,7 +75,7 @@
   history.replaceState(null,'',url.pathname+url.search)
  }
  function card(g,saved){
-  const on=saved.has(String(g.id)),devices=g.devices?.length?g.devices.slice(0,3).join(' · ')+(g.devices.length>3?' +'+(g.devices.length-3):''):'Platform unlisted'
+  const on=saved.has(String(g.id)),devices=g.devices?.length?g.devices.slice(0,2).join(' · ')+(g.devices.length>2?' +'+(g.devices.length-2):''):''
   const initials=g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase()
   const img='<span class="discoverArt'+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+esc(initials)+'</span>'+(g.art?'<img src="'+esc(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
   const sample=g.steamSample
@@ -78,7 +87,7 @@
    stat='<strong title="'+esc(sample.players.toLocaleString('en-US')+' Steam players, sampled '+new Date(sample.at).toISOString())+'">'+esc(compact(sample.players))+'</strong><small>Steam · '+esc(shortDate(sample.at))+'</small>'+(change==null?'':'<small class="discoverChange '+(change>=0?'positive':'negative')+'">'+(change>0?'+':'')+esc(change.toFixed(1))+'% / 24h</small>')
   }
   const count=g.postCount==null?'<span class="discoverDash" title="Post count unavailable">—</span>':'<strong>'+esc((g.partialPosts?'≥':'')+g.postCount)+'</strong><small>'+esc(g.postCount===1?'post':'posts')+'</small>'
-  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+(g.dev?' · '+esc(g.dev):'')+'</span><span class="discoverMobileMeta">'+esc(devices)+'</span></div></div><div class="discoverDevice">'+esc(devices)+'</div><div class="discoverSteam">'+stat+'</div><div class="discoverPosts">'+count+'</div></a><button type="button" class="discoverStar" data-discover-save="'+esc(g.id)+'" aria-label="'+(on?'Remove ':'Save ')+esc(g.name)+(on?' from watchlist':'')+'" aria-pressed="'+on+'">'+(on?'★':'☆')+'</button></div>'
+  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+(devices?' <span class="discoverDevice">· '+esc(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+stat+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+esc(g.id)+'" aria-label="'+(on?'Remove ':'Save ')+esc(g.name)+(on?' from watchlist':'')+'" aria-pressed="'+on+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button></div>'
  }
  function hideBrokenImages(root){
   for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -118,18 +127,19 @@
   document.querySelector('.discoverMain').dataset.collection=collection
   document.querySelector('.discoverMain').dataset.scope=scope
   filterVisibility()
+  platformLabel.textContent=platformNames[scope]
   $('discoverTitle').textContent=modes[mode][0]
   $('discoverInfo').textContent=mode==='twitch'?'Selected '+data.asOf+' snapshot; not live rankings.':modes[mode][1]
   $('discoverCount').textContent=items.length.toLocaleString()+(items.length===1?' game':' games')
-  $('watchlistCount').textContent=saved.size?String(saved.size):''
+  $('watchlistCount').textContent=saved.size?(saved.size>99?'99+':String(saved.size)):''
   $('discoverCards').className='discoverCards is-'+layout
   $('discoverCards').dataset.sort=sort.value
+  $('discoverCards').dataset.metric=['players','growth','rating'].includes(order)?'steam':order==='posts'?'posts':'none'
   $('discoverCards').innerHTML=items.slice(0,limit).map(g=>card(g,saved)).join('')
   hideBrokenImages($('discoverCards'))
   $('discoverEmpty').hidden=items.length!==0
   $('discoverMore').hidden=items.length<=limit
   $('discoverMore').textContent='Show more games · '+Math.min(items.length,limit)+' of '+items.length
-  $('discoverInsights').hidden=!!categoryPage||scope!=='all'||collection!=='all'||!!q||!!genre.value||!!price.value
   $('clearDiscoverSearch').hidden=!raw
   $('resetDiscoverFilters').hidden=!raw&&collection==='all'&&!genre.value&&!price.value&&sort.value==='featured'&&mobilePlatform==='all'&&consolePlatform==='all'&&gameBoyPlatform==='all'&&tcgFormat==='all'
   select.value=collection
@@ -147,18 +157,19 @@
   document.querySelectorAll('[data-tcg-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tcgFormat===tcgFormat)))
   document.querySelectorAll('[data-console-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consolePlatform===consolePlatform)))
   document.querySelectorAll('[data-mobile-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mobilePlatform===mobilePlatform)))
-  const header=document.querySelector('.discoverTableHead')
-  header.hidden=layout!=='list'
-  header.children[2].textContent=sort.value==='rating'?'Steam rating':'Steam sample'
   if(updateUrl)saveUrl()
  }
  function choose(next){
   if(scopes.includes(next)){
-   if(categoryPage&&next!==categoryPage){location.href='/games?category='+encodeURIComponent(next);return}
+   if(categoryPage&&next!==categoryPage){location.href=next==='all'?'/discover':'/discover?category='+encodeURIComponent(next);return}
+   picker.open=false;picker.querySelector('summary').focus({preventScroll:true})
    scope=next;collection='all';mobilePlatform='all';consolePlatform='all';gameBoyPlatform='all';tcgFormat='all'
   }else{
-   if(next==='saved'&&categoryPage){location.href='/games?category=saved';return}
-   collection=next
+   if(next==='saved'){
+    if(categoryPage){location.href='/discover?collection=saved';return}
+    if(collection==='saved')collection='all'
+    else{scope='all';collection='saved';query.value='';genre.value='';price.value='';sort.value='featured';mobilePlatform='all';consolePlatform='all';gameBoyPlatform='all';tcgFormat='all'}
+   }else collection=next
   }
   limit=24;render()
  }
@@ -205,13 +216,12 @@
  }
  const details=$('steamTools')
  function charts(){if(!details)return;details.open=true;details.scrollIntoView({block:'start'});loadCharts().then(()=>$('query')?.focus({preventScroll:true}))}
- $('openCharts').onclick=charts
+ $('openCharts')?.addEventListener('click',charts)
  if(details)details.addEventListener('toggle',()=>{if(details.open)loadCharts()})
  if(!categoryPage&&params.get('view')==='charts')requestAnimationFrame(charts)
  $('allAI')?.addEventListener('click',function(){const list=$('aiGames'),on=list.classList.toggle('expanded');this.setAttribute('aria-expanded',String(on));this.textContent=on?'Show less':'View all '+list.childElementCount})
  window.setupPostNavigation?.(()=>{query.scrollIntoView({block:'center'});query.focus({preventScroll:true})})
- document.querySelector('.postBottomNav a[href="/games"]')?.setAttribute('aria-current','page')
- document.querySelector('header nav a[href="/games"]')?.setAttribute('aria-current','page')
- hideBrokenImages($('discoverInsights'))
+ document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
+ document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  render(false)
 })()

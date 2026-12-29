@@ -88,6 +88,19 @@ async function test(){
  const map=load('app/sitemap.xml/route.ts')
  r=await map.GET();html=await r.text()
  assert.ok(html.includes(site+'/communities</loc>'));assert.ok(html.includes(site+'/communities/approved-community</loc>'));for(const name of ['pending-community','hidden-community','archived-community','create','api'])assert.ok(!html.includes(site+'/communities/'+name+'</loc>'));assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
+ // The former directory route keeps legacy bookmarks and campaigns, but never
+ // appears in canonical discovery/navigation or sitemap links.
+ assert.ok(html.includes(site+'/discover</loc>'))
+ assert.ok(!html.includes(site+'/games</loc>'))
+ for(const sub of ['mobile','console','crypto','gameboy','tcg'])assert.ok(html.includes(site+'/games/'+sub+'</loc>'))
+ const legacy=load('app/games/route.ts')
+ for(const query of ['', '?q=Elden%20Ring&category=all&view=charts', '?category=saved&tag=a%26b&tag=c']){
+  const redirected=await legacy.GET(new Request(site+'/games'+query))
+  assert.equal(redirected.status,308)
+  assert.equal(redirected.headers.get('location'),'/discover'+query)
+ }
+ const llms=await (await load('app/llms.txt/route.ts').GET()).text()
+ assert.ok(llms.includes('('+site+'/discover)'));assert.ok(!llms.includes('('+site+'/games)'));assert.ok(llms.includes('('+site+'/games/directory.json)'))
  const robots=load('app/robots.txt/route.ts')
  assert.ok((await (await robots.GET()).text()).includes('Sitemap: '+site+'/sitemap.xml'))
  fail=true

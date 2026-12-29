@@ -9,11 +9,13 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda r:r.abort())
  for endpoint,val in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():
   page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(val))
- page.goto(BASE+'/games',wait_until='domcontentloaded')
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('344 games')
+ page.locator('#discoverPlatformPicker summary').click()
  page.get_by_role('link',name='Game Boy games',exact=True).click()
  expect(page).to_have_url(BASE+'/games/gameboy')
  expect(page.locator('#discoverCount')).to_have_text('51 games')
+ page.locator('#toggleDiscoverFilters').click()
  expect(page.locator('#gameBoyPlatformFilters')).to_be_visible()
  for button,name,id in [('Game Boy','Pokemon Red','pokemon-red'),('Color','Oracle of Ages','zelda-oracle-of-ages'),('Advance','Pokemon Emerald','pokemon-emerald')]:
   page.locator('#gameBoyPlatformFilters').get_by_role('button',name=button,exact=True).click()
@@ -29,6 +31,7 @@ with sync_playwright() as p:
  expect(page.locator('.directoryCreate').first).to_have_attribute('href','/create?type=video&game=Pok%C3%A9mon%20Emerald%20Version')
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('24 games')
+ page.locator('#toggleDiscoverFilters').click()
  page.get_by_role('button',name='Physical cards',exact=True).click()
  expect(page.locator('#discoverCount')).to_have_text('15 games')
  expect(page).to_have_url(BASE+'/games/tcg?platform=tabletop')
@@ -43,6 +46,7 @@ with sync_playwright() as p:
  schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='Game' and 'gamePlatform' not in schema['mainEntity']
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')
+ page.locator('#toggleDiscoverFilters').click()
  page.get_by_role('button',name='Digital games',exact=True).click()
  expect(page.locator('#discoverCount')).to_have_text('9 games')
  page.locator('#discoverQuery').fill('Pokemon TCG Live')

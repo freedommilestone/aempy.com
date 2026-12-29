@@ -9,7 +9,7 @@ import path from "node:path"
 
 type Category='all'|'mobile'|'console'|'crypto'|'gameboy'|'tcg'
 const categoryInfo={
- all:{title:'Discover games',subtitle:'Find a game, see its activity and explore creator content.',listTitle:'All games',listInfo:'Browse across platforms and genres.'},
+ all:{title:'Discover',subtitle:'Explore games and entertainment.',listTitle:'All games',listInfo:'Browse across platforms and genres.'},
  mobile:{title:'Mobile games',subtitle:'Discover games for iOS and Android, official store links and gameplay.',listTitle:'Mobile games',listInfo:'Official mobile sources; US store links where verified.'},
  console:{title:'Console games',subtitle:'Find games for PlayStation, Xbox, Nintendo Switch and Switch 2.',listTitle:'Console games',listInfo:'Check official sources for compatible consoles and editions.'},
  gameboy:{title:'Game Boy games',subtitle:'Explore Game Boy, Game Boy Color and Game Boy Advance classics.',listTitle:'Game Boy games',listInfo:'Original handheld editions and official references; availability varies.'},
@@ -20,17 +20,10 @@ const compact=(n:number)=>new Intl.NumberFormat('en-US',{notation:'compact',maxi
 const date=(t:number)=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const art=(g:DirectoryEntry,cls='discoverArt')=>'<span class="'+cls+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+e(g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase())+'</span>'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
 function card(g:DirectoryEntry){
- const devices=g.devices.length?g.devices.slice(0,3).join(' · ')+(g.devices.length>3?' +'+(g.devices.length-3):''):'Platform unlisted'
+ const devices=g.devices.length?g.devices.slice(0,2).join(' · ')+(g.devices.length>2?' +'+(g.devices.length-2):''):''
  const steam=g.steamSample?'<strong title="'+e(g.steamSample.players.toLocaleString('en-US')+' Steam players, sampled '+new Date(g.steamSample.at).toISOString())+'">'+e(compact(g.steamSample.players))+'</strong><small>Steam · '+e(date(g.steamSample.at))+'</small>':'<span class="discoverDash" title="Steam data not available">—</span>'
  const count=g.postCount===null?'<span class="discoverDash" title="Post count unavailable">—</span>':'<strong>'+e((g.partialPosts?'≥':'')+g.postCount)+'</strong><small>'+e(g.postCount===1?'post':'posts')+'</small>'
- return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+(g.dev?' · '+e(g.dev):'')+'</span><span class="discoverMobileMeta">'+e(devices)+'</span></div></div><div class="discoverDevice">'+e(devices)+'</div><div class="discoverSteam">'+steam+'</div><div class="discoverPosts">'+count+'</div></a><button type="button" class="discoverStar" data-discover-save="'+e(g.id)+'" aria-label="Save '+e(g.name)+'" aria-pressed="false">☆</button></div>'
-}
-function spotlight(entries:DirectoryEntry[]){
- const twitch=entries.find(g=>g.top),steam=[...entries].filter(g=>g.steamSample).sort((a,b)=>b.steamSample!.players-a.steamSample!.players)[0]
- const withPosts=entries.filter(g=>(g.postCount||0)>0).sort((a,b)=>b.postCount!-a.postCount!)
- const top=withPosts[0]
- const tile=(mode:string,label:string,g:DirectoryEntry|undefined,detail:string)=>'<button class="discoverInsight" type="button" data-discover-mode="'+mode+'" aria-label="'+e(label)+'"><span class="insightLabel">'+e(label)+' <span aria-hidden="true">›</span></span><span class="insightBody">'+(g?art(g,'insightArt'):'')+'<span><strong>'+e(g?.name||'Explore games')+'</strong><small>'+e(detail)+'</small></span></span></button>'
- return tile('twitch','Popular on Twitch',twitch,'Selected · '+date(Date.parse(twitchSnapshot.asOf+'T00:00:00Z')))+tile('steam','Most played on Steam',steam,steam?.steamSample?compact(steam.steamSample.players)+' players · '+date(steam.steamSample.at):'No sample available')+tile('content','Games with posts',top,withPosts.length?withPosts.length+' games'+(top?.partialPosts?' · known posts':' on Aempy'):'Find creator content')
+ return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+(devices?' <span class="discoverDevice">· '+e(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+steam+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+e(g.id)+'" aria-label="Save '+e(g.name)+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button></div>'
 }
 export async function renderDiscover(category:Category='all'){
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")
@@ -38,19 +31,19 @@ export async function renderDiscover(category:Category='all'){
  const all=directory.games
  const listing=category==='mobile'?all.filter(isMobileGame):category==='console'?all.filter(isConsoleGame):category==='crypto'?all.filter(isBlockchainGame):category==='gameboy'?all.filter(isGameBoyGame):category==='tcg'?all.filter(isTCG).sort((a,b)=>Number(isTabletopGame(b))-Number(isTabletopGame(a))):all
  const entries=discoverMetrics(listing,publicCatalog.posts,publicCatalog.available)
- const pagePath=category==='all'?'/games':'/games/'+category
- const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverQuery').focus()").replace(">Discover Games<",' aria-current="page">Discover Games<')
+ const pagePath=category==='all'?'/discover':'/games/'+category
+ const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')
  const rows=steamSnapshot.games.map(g=>'<tr><td><a href="/game/'+g.id+'">'+e(g.name)+'</a></td><td>'+e(g.dev)+'</td><td>'+e(g.genres.join(', '))+'</td></tr>').join('')
  const genres=[...new Set(entries.flatMap(g=>[g.genre,...g.genres]))].filter(x=>!['Free To Play','Early Access'].includes(x)).sort()
  const infoCopy=categoryInfo[category]
  let template=page.replace('<!--discover-heading-->',e(infoCopy.title)+'<span>.</span>').replace('<!--discover-subtitle-->',e(infoCopy.subtitle)).replace('<!--discover-total-->',e(entries.length+' games'))
  .replace('<!--discover-list-title-->',e(infoCopy.listTitle)).replace('<!--discover-list-info-->',e(infoCopy.listInfo))
  .replace('<!--discover-genres-->',()=>genres.map(g=>'<option value="'+e(g)+'">'+e(g)+'</option>').join(''))
- .replace('<!--discover-insights-->',()=>category==='all'?spotlight(entries):'')
+ .replace('<!--discover-platform-label-->',e(category==='all'?'All platforms':({mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'} as const)[category]))
  .replace('<!--discover-cards-->',()=>entries.map(card).join(''))
  .replace('<!--discover-count-->',e(entries.length+' games'))
  .replace('<!--discover-data-->',()=>jsonScript({games:entries,...twitchSnapshot,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
- if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace('id="discoverInsights"','id="discoverInsights" hidden').replace('id="openCharts"','id="openCharts" hidden').replace(/<details id="aiTools"[\s\S]*?<\/main>/,'</main>')
+ if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace('id="openCharts"','id="openCharts" hidden').replace(/<details id="aiTools"[\s\S]*?<\/main>/,'</main>')
  else template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
  const html=await withGalleryFooter(template.replace("<!--header-->",header))
  const info=publicPages[pagePath]

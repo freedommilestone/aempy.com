@@ -1,5 +1,6 @@
 """Check live local HTTP responses and server-rendered pages with JS disabled; no external requests."""
 import os,json
+from urllib.parse import urljoin,urlsplit,parse_qs
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 SITE='https://www.aempy.com'
@@ -12,7 +13,7 @@ with sync_playwright() as p:
  context=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844})
  page=context.new_page()
  page.route('https://**/*',lambda route:route.abort())
- for route,title in [('/', 'Aempy | Gaming videos'),('/watch/'+POST,'Official announce trailer'),('/channel/@Xbox','Xbox videos and posts'),('/game/1245620','Elden Ring | Game directory'),('/articles/ai-tools-for-indie-game-developers','5 AI tools'),('/games','Game directory'),('/advertise','Advertise on Aempy'),('/how-it-works','How Aempy works'),('/about','About Aempy'),('/privacy','Privacy notice'),('/terms','Terms of use')]:
+ for route,title in [('/', 'Aempy | Gaming videos'),('/watch/'+POST,'Official announce trailer'),('/channel/@Xbox','Xbox videos and posts'),('/game/1245620','Elden Ring | Game directory'),('/articles/ai-tools-for-indie-game-developers','5 AI tools'),('/discover','Game directory'),('/advertise','Advertise on Aempy'),('/how-it-works','How Aempy works'),('/about','About Aempy'),('/privacy','Privacy notice'),('/terms','Terms of use')]:
   response=page.goto(BASE+route,wait_until='domcontentloaded')
   assert response.status==200,route
   assert title in page.title(),(route,page.title())
@@ -34,7 +35,7 @@ with sync_playwright() as p:
    expect(page.locator('.directoryFacts')).to_contain_text('Windows, PlayStation')
    expect(page.locator('.gameBanner h1')).to_have_text('Elden Ring')
    expect(page.locator('a[href="/watch/E3Huy2cdih0"]')).to_have_count(0)
-  elif route=='/games':
+  elif route=='/discover':
    expect(page.locator('#rows a[href="/game/1245620"]')).to_be_attached()
    expect(page.locator('#discoverCards a[href="/game/world-of-warcraft"]')).to_be_visible()
    expect(page.locator('#discoverCards .discoverTile')).to_have_count(344)
@@ -50,6 +51,17 @@ with sync_playwright() as p:
  assert SITE+'/game/world-of-warcraft</loc>' in response.text()
  assert SITE+'/game/world-of-warcraft-classic</loc>' not in response.text()
  assert '/games/submit</loc>' not in response.text()
+ assert SITE+'/discover</loc>' in response.text()
+ assert SITE+'/games</loc>' not in response.text()
+ for category in ('mobile','console','crypto','gameboy','tcg'):
+  assert SITE+'/games/'+category+'</loc>' in response.text()
+ query='?q=Elden%20Ring&category=all&view=charts'
+ legacy=context.request.get(BASE+'/games'+query,max_redirects=0)
+ assert legacy.status==308,(legacy.status,legacy.headers)
+ target=urlsplit(urljoin(BASE,legacy.headers['location']))
+ assert target.path=='/discover' and parse_qs(target.query)==parse_qs(query[1:]),legacy.headers
+ final=urlsplit(context.request.get(BASE+'/games'+query).url)
+ assert final.path=='/discover' and parse_qs(final.query)==parse_qs(query[1:]),final
  assert context.request.get(BASE+'/games/directory.json').json()['count']==344
  assert '/games/directory.json' in context.request.get(BASE+'/llms.txt').text()
  assert 'application/xml' in response.headers['content-type']
