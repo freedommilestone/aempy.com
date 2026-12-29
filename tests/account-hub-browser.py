@@ -1,6 +1,7 @@
 """Mocked account/browser test. Run against a local server with
 NEXT_PUBLIC_SUPABASE_URL=https://account-test.supabase.co and a test-only key.
 Never points at production or creates real accounts."""
+from age_browser_helper import set_audience
 import hashlib, json, os, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -30,6 +31,8 @@ with sync_playwright() as p:
         if route.request.method=="OPTIONS": route.fulfill(status=200,headers=cors,body="")
         else: route.fulfill(status=200,headers=cors,json=USER)
     page.route("https://account-test.supabase.co/**",auth_mock)
+    page.route(BASE+'/age',handler_for({'status':'adult'}))
+    set_audience(page,BASE,'adult','mock-access-token')
     for endpoint,value in DATA.items(): page.route(BASE+"/"+endpoint,handler_for(value))
     page.goto(BASE+"/account",wait_until="domcontentloaded")
     expect(page.get_by_role("heading",name="Your gaming library")).to_be_visible(timeout=25000)

@@ -2,6 +2,7 @@
  const $=id=>document.getElementById(id),query=new URLSearchParams(location.search)
  const videoForm=$('videoForm'),articleForm=$('articleForm')
  const token=()=>window.memberToken()
+ const eligible=()=>!!token()&&window.AEMPY_AUDIENCE==='adult'
  const signIn=()=>'/account?returnTo='+encodeURIComponent('/create?type=article'+($('articleGame').value?'&game='+encodeURIComponent($('articleGame').value):''))
  let type='video',topic='gaming',busy=false,previewId=''
  window.setupPostNavigation()
@@ -50,14 +51,16 @@
   for(const el of gamingFields.querySelectorAll('input,select'))el.disabled=ai
   for(const el of aiFields.querySelectorAll('input,select'))el.disabled=!ai
   $('videoGame').required=!ai;$('aiUse').required=ai;$('aiType').required=ai;$('aiRights').required=ai
-  $('aiGate').hidden=!ai||!!token();videoForm.hidden=ai&&!token()
-  const nextSignIn='/account?returnTo='+encodeURIComponent('/create?topic=ai&type='+type)
+  $('aiGate').hidden=eligible();videoForm.hidden=!eligible()
+  if(window.AEMPY_AUDIENCE==='teen'){$('aiGate').querySelector('h3').textContent='Publishing is not available for this account';$('aiGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
+  const nextSignIn='/account?returnTo='+encodeURIComponent('/create?type='+type+(ai?'&topic=ai':''))
   $('aiSignIn').href=nextSignIn;$('aiSignUp').href=nextSignIn+'&signup=1'
   $('videoOwnership').textContent=ai?'Your Aempy account owns this listing. The original YouTube channel is credited; payout eligibility and rights still apply.':'Shared YouTube posts retain their source channel; management is tied to this browser.'
   choices.find(b=>b.dataset.createType==='article').hidden=ai
   topicChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.createTopic===topic)))
-  $('articleGate').hidden=!!token()
-  articleForm.hidden=!token()
+  $('articleGate').hidden=eligible()
+  articleForm.hidden=!eligible()
+  if(window.AEMPY_AUDIENCE==='teen'){$('articleGate').querySelector('h3').textContent='Publishing is not available for this account';$('articleGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
   $('articleSignIn').href=signIn()
   $('articleSignUp').href=signIn()+'&signup=1'
   $('videoTitle').textContent=type==='short'?'Share a Short':'Share a video'
@@ -95,11 +98,12 @@
   event.preventDefault()
   const values=Object.fromEntries(new FormData(videoForm)),parsed=videoLink(values.url)
   const status=$('videoStatus')
+  if(!eligible())return fail(status,'Sign in and confirm your age to publish.')
   if(!parsed)return fail(status,'Enter a valid public YouTube video or Shorts link.')
   if(topic==='gaming'&&!values.game?.trim())return fail(status,'Enter a game title.')
   const tagError=errorFor(values.tags);if(tagError)return fail(status,tagError)
   const body={action:'post',id:parsed.id,short:type==='short',game:values.game,category:values.category,description:values.description,tags:values.tags}
-  const headers={'Content-Type':'application/json'}
+  const headers={'Content-Type':'application/json',...(token()?{Authorization:'Bearer '+token()}:{})}
   if(topic==='ai'){
    const accessToken=token();if(!accessToken)return fail(status,'Sign in to publish AI entertainment.')
    const seriesTitle=values.aiSeries?.trim()||'',episode=values.aiEpisode?Number(values.aiEpisode):undefined

@@ -16,6 +16,7 @@ function load(file){
  const output={},code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
  modules.set(file,output)
  new Function('require','exports',code)(id=>{
+  if(id.endsWith('/age-session'))return {adultMember:async()=>!!member,readAudience:()=> 'adult'}
   if(id==='@vercel/blob')return blob
   if(id==='server-only')return {}
   if(id.endsWith('/member'))return {verifiedMember:async()=>member}
@@ -30,7 +31,7 @@ const base='https://www.aempy.com'
 const req=(body=input,origin=base)=>new Request(base+'/game-submissions',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)})
 const review=(id,status)=>studio.POST(new Request(base+'/studio/game-submissions',{method:'POST',headers:{origin:base},body:new URLSearchParams({id,status})}))
 async function test(){
- assert.equal((await api.POST(req())).status,401)
+ assert.equal((await api.POST(req())).status,403)
  assert.equal((await studio.GET()).status,303)
  member={id:'private-user-one'}
  assert.equal((await api.POST(req(input,'https://unrelated.test'))).status,403)

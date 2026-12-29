@@ -19,6 +19,7 @@ function load(f){
  const output={},code=ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
  cache.set(f,output)
  new Function('require','exports',code)(name=>{
+  if(name.endsWith('/age-session'))return {readAudience:()=> 'adult',adultMember:async req=>!!req.headers.get('authorization')}
   if(name==='@vercel/blob')return blob
   if(name==='next/headers')return {cookies:async()=>({get:k=>cookieJar.has(k)?{value:cookieJar.get(k)}:undefined,set:(k,v)=>cookieJar.set(k,v)})}
   if(name==='server-only')return {}
@@ -35,7 +36,7 @@ const send=(key=id,reason='copyright',details='Original work: fake.example <scri
 const review=(key,action,note='Reviewed source',source=origin)=>studio.POST(new Request(origin+'/studio/post-reports',{method:'POST',headers:{origin:source},body:new URLSearchParams({id:key,action,note,view:'all'})}))
 const queue=(view='open')=>studio.GET(new Request(origin+'/studio/post-reports?view='+view))
 const publicList=async()=>await(await videos.GET(new Request(origin+'/videos?catalog=1'))).json()
-const watch=key=>feed.galleryFeed({kind:key===article?'article':'watch',id:key})
+const watch=key=>feed.galleryFeed({audience:'adult',kind:key===article?'article':'watch',id:key})
 async function test(){
  process.env.STUDIO_SESSION_SECRET='test-only'
  process.env.VERCEL_ENV='production'
@@ -73,7 +74,7 @@ async function test(){
  assert.ok(!(await(await sitemap.GET()).text()).includes('/watch/'+id))
  assert.equal((await review(pick,'hide')).status,303)
  assert.equal((await watch(pick)).status,404)
- h=await(await feed.galleryFeed({kind:'home'})).text();assert.ok(!h.includes(pick),'hidden curated seed must not leak into home HTML')
+ h=await(await feed.galleryFeed({audience:'adult',kind:'home'})).text();assert.ok(!h.includes(pick),'hidden curated seed must not leak into home HTML')
  assert.ok(!(await publicList()).some(p=>p.id===pick))
  assert.equal(await paid.subject(pick),null)
  assert.ok(await paid.subject(pick,undefined,true),'Already-paid webhook can settle without republishing hidden content')

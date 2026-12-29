@@ -1,5 +1,6 @@
 """Dedicated Create page tested against mocked publishing; no real account or posts."""
 import json,os,time
+from age_browser_helper import set_audience
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 ID='Video000001'
@@ -12,7 +13,7 @@ def publish(route):
  if data['action']=='article':
   assert route.request.headers.get('authorization')=='Bearer mock-token'
   return route.fulfill(json=[{'id':'Article0001','article':True,'mine':True,'title':data['title'],'game':data['game']}])
- assert 'authorization' not in route.request.headers
+ assert route.request.headers.get('authorization')=='Bearer mock-token'
  return route.fulfill(json=[{'id':data['id'],'mine':True,'title':'Example clip','short':data['short'],'channel':'Example creator'}])
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
@@ -22,7 +23,8 @@ with sync_playwright() as p:
  page.route('https://i.ytimg.com/**',lambda route:route.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#324c47"/></svg>',content_type='image/svg+xml'))
  page.goto(BASE+'/create',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='Create a post')).to_be_visible()
- expect(page.locator('#videoForm')).to_be_visible()
+ expect(page.locator('#videoForm')).to_be_hidden()
+ expect(page.locator('#aiGate')).to_be_visible()
  expect(page.locator('header .postCreate')).to_have_attribute('href','/create')
  assert page.locator('#createGames option').count()>=274
  page.screenshot(path='/tmp/aempy-create-desktop.png',full_page=True)
@@ -30,7 +32,11 @@ with sync_playwright() as p:
  expect(page.locator('#articleGate')).to_be_visible()
  expect(page.locator('#articleSignIn')).to_have_attribute('href','/account?returnTo=%2Fcreate%3Ftype%3Darticle')
  expect(page.locator('#articleForm')).not_to_be_visible()
- page.get_by_role('button',name='Video Public YouTube link').click()
+ page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps({'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':time.time()+1000}))+")")
+ page.route(BASE+'/age',lambda route:route.fulfill(json={'status':'adult'}))
+ set_audience(page,BASE,'adult')
+ page.goto(BASE+'/create?type=video',wait_until='domcontentloaded')
+ expect(page.locator('#videoForm')).to_be_visible()
  page.locator('#videoUrl').fill('https://example.com/'+ID)
  page.locator('#videoGame').fill('Elden Ring')
  page.get_by_role('button',name='Publish video',exact=False).click()

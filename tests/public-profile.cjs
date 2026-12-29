@@ -10,6 +10,7 @@ function load(file){
  const out={};cache.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
   if(name==='@supabase/supabase-js')return fake
+  if(name.endsWith('/age-session'))return {readAudience:()=> 'adult',adultMember:async req=>!!req.headers.get('authorization')}
   if(name==='@vercel/blob')return {get:async key=>key==='community/videos.json'?{stream:JSON.stringify([post])}:null}
   if(name==='next/headers')return {cookies:async()=>({get:()=>undefined})}
   if(name.startsWith('.')){const target=path.resolve(path.dirname(file),name);return target.endsWith('.json')?require(target):load(target+'.ts')}
@@ -27,7 +28,7 @@ function load(file){
  assert.equal(response.status,200);assert.ok(html.includes('New Name'));assert.ok(html.includes('New Channel'));assert.ok(html.includes('2 changes'));assert.ok(html.includes('Dec 29, 2026'));assert.ok(html.includes('/channel/@'+encodeURIComponent(channel)));assert.ok(!html.includes(uid));assert.ok(!html.includes(owner));assert.ok(html.includes('noindex'))
  fs.writeFileSync('/tmp/aempy-public-profile-fixture.html',html)
  assert.equal((await profile.GET(new Request('https://www.aempy.com/profile/not-real'),{params:Promise.resolve({id:'not-real'})})).status,404)
- const watch=await (await feed.galleryFeed({kind:'article',id:post.id})).text()
+ const watch=await (await feed.galleryFeed({audience:'adult',kind:'article',id:post.id})).text()
  assert.ok(watch.includes('New Channel'));assert.ok(watch.includes('/profile/'+id));assert.ok(!watch.includes(owner))
  console.log('Public profile passed: stable channel link, current label, trustworthy public dates, no owner IDs, safe unavailable state.')
 })().catch(e=>{console.error(e);process.exitCode=1})

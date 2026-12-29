@@ -109,7 +109,7 @@ const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,
 const gameInfo=window.AEMPY_GAME
 const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
 const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
-const matchesGame=v=>gameInfo.aliases.includes(normalizedGame(v.game))
+const matchesGame=v=>!v.ai&&gameInfo.aliases.includes(normalizedGame(v.game))
 let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false
 if(game){
  const [id,name]=game
@@ -466,7 +466,7 @@ let boosts={active:[],plans:{},enabled:false}
 const rotation=Math.random()
 const boostReady=fetch('/boosts').then(async r=>{if(r.ok)boosts=await r.json()}).catch(()=>{})
 const boostRequest=async fields=>{
- const response=await fetch('/boosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)})
+ const response=await fetch('/boosts',{method:'POST',headers:memberHeaders(),body:JSON.stringify(fields)})
  const result=await response.json()
  if(!response.ok)throw Error(result?.error||'Please try again.')
  return result
@@ -963,6 +963,8 @@ function watch(v){
  window.setupPostNavigation()
  document.body.classList.add('cleanWatch')
  if(!v){
+  const gate=main.querySelector('.seoWatch')
+  if(gate?.querySelector('h1')?.textContent==='Age-restricted content'){main.replaceChildren(gate);return}
   main.innerHTML='<div class="empty">This post is unavailable. <a href="/">Return to Home</a></div>'
   return
  }
@@ -1106,6 +1108,7 @@ saveSubscription('read')
 async function init(){
  const sync=timeline().catch(error=>{social.me='';if(member&&$('status'))$('status').textContent=error.message})
  try{
+  await window.aempyAgeReady
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()
   const incoming=await r.json()

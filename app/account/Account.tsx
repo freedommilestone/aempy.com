@@ -3,6 +3,7 @@
 import { createClient, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
 import AccountHub from './AccountHub'
+import {ageAt,type Audience} from '../../lib/age'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -27,6 +28,11 @@ export default function Account() {
   const [user, setUser] = useState<User | null>(null)
   const [busy, setBusy] = useState(true)
   const [message, setMessage] = useState('')
+  const [birthDate,setBirthDate]=useState('')
+  const [ageScreen,setAgeScreen]=useState<'entry'|'passed'|'ineligible'>('entry')
+  const [ageRecord,setAgeRecord]=useState<{userId:string;status:'required'|'teen'|'adult'|'ineligible'}|null>(null)
+  const [ageError,setAgeError]=useState('')
+  const activeAge=ageRecord?.userId===user?.id?ageRecord?.status:undefined
   const [email, setEmail] = useState('')
   const [username,setUsername]=useState('')
   const [displayName,setDisplayName]=useState('')
@@ -34,6 +40,43 @@ export default function Account() {
   const [profileError,setProfileError]=useState('')
   const [profileAttempt,retryProfile]=useState(0)
   const activeProfile=record?.userId===user?.id?record?.profile:undefined
+
+  async function ageRequest(date?:string,signal?:AbortSignal){
+    const token=(await auth?.getSession())?.data.session?.access_token
+    if(!token)throw Error('Sign in again.')
+    const r=await fetch('/age',{method:date?'POST':'GET',headers:{Authorization:'Bearer '+token,...(date?{'Content-Type':'application/json'}:{})},body:date?JSON.stringify({birthDate:date}):undefined,signal,cache:'no-store'})
+    const data=await r.json()
+    if(data.ineligible||data.status==='ineligible')return 'ineligible'
+    if(!r.ok)throw Error(data.error||'Age check unavailable.')
+    if(!['required','teen','adult'].includes(data.status))throw Error('Age check unavailable.')
+    return data.status as 'required'|'teen'|'adult'
+  }
+
+  useEffect(()=>{
+    if(mode!=='profile'||!user||busy||ageRecord?.userId===user.id)return
+    const controller=new AbortController()
+    setAgeError('')
+    ageRequest(undefined,controller.signal).then(status=>{if(!controller.signal.aborted)setAgeRecord({userId:user.id,status})}).catch(error=>{if(!controller.signal.aborted)setAgeError(error.message)})
+    return ()=>controller.abort()
+  },[mode,user?.id,busy,ageRecord?.userId,profileAttempt])
+
+  async function completeAge(event:FormEvent<HTMLFormElement>){
+    event.preventDefault()
+    if(!user||busy)return
+    if(ageAt(birthDate)===null){setAgeError('Enter your valid date of birth.');return}
+    setBusy(true);setAgeError('')
+    try{const status=await ageRequest(birthDate);setAgeRecord({userId:user.id,status});setBirthDate('')}
+    catch(error){setAgeError(error instanceof Error?error.message:'Age check unavailable.')}
+    finally{setBusy(false)}
+  }
+  function screenSignup(event:FormEvent<HTMLFormElement>){
+    event.preventDefault()
+    const age=ageAt(birthDate)
+    if(age===null){setAgeError('Enter your valid date of birth.');return}
+    setAgeError('')
+    if(age<13){setBirthDate('');setAgeScreen('ineligible');return}
+    setAgeScreen('passed')
+  }
 
   async function profileRequest(action?:'claim'|'display'|'edit',fields?:Record<string,string|null>,signal?:AbortSignal) {
     const token=(await auth?.getSession())?.data.session?.access_token
@@ -45,28 +88,29 @@ export default function Account() {
   }
 
   useEffect(()=>{
-    if(mode!=='profile'||!user||busy||record?.userId===user.id)return
+    if(mode!=='profile'||!user||busy||!['teen','adult'].includes(activeAge||'')||record?.userId===user.id)return
     const controller=new AbortController()
     setProfileError('')
     profileRequest(undefined,undefined,controller.signal).then(profile=>{
       if(!controller.signal.aborted)setRecord({userId:user.id,profile})
     }).catch(error=>{if(!controller.signal.aborted)setProfileError(error.message||'Profile service temporarily unavailable.')})
     return()=>controller.abort()
-  },[mode,user?.id,busy,profileAttempt,record?.userId])
+  },[mode,user?.id,busy,profileAttempt,record?.userId,activeAge])
 
 
   useEffect(() => {
-    if (mode !== 'profile' || !user || !activeProfile || busy) return
+    if (mode !== 'profile' || !user || !activeProfile || busy || !['teen','adult'].includes(activeAge||'')) return
     const path = new URLSearchParams(location.search).get('returnTo')
     if (path?.startsWith('/') && !path.startsWith('//')) {
       const target = new URL(path, location.origin)
       if (target.origin === location.origin && target.pathname !== '/account') location.replace(target.href)
     }
-  }, [mode, user, activeProfile, busy])
+  }, [mode, user, activeProfile, busy,activeAge])
 
   function go(next: Mode, text = '') {
     setMode(next)
     setMessage(text)
+    if(next==='signup'&&ageScreen!=='ineligible'){setAgeScreen('entry');setBirthDate('');setAgeError('')}
   }
 
   useEffect(() => {
@@ -80,7 +124,8 @@ export default function Account() {
     setSponsoring(params.get('next') === 'sponsor')
     const { data } = client.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
-      if (event === 'SIGNED_OUT') { setRecord(null);go('login') }
+      if (event === 'SIGNED_OUT') { setRecord(null);setAgeRecord(null);fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{});go('login') }
+      if((event==='TOKEN_REFRESHED'||event==='SIGNED_IN')&&session)fetch('/age',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'}).catch(()=>{})
       if (event === 'SIGNED_IN') setMode(old => old === 'change' ? old : 'profile')
       try {
         if (session) localStorage.setItem('aempy-member', '1')
@@ -132,10 +177,12 @@ export default function Account() {
         if (error) throw error
         go('profile','Password updated.')
       } else if (mode === 'signup') {
+        if(ageScreen!=='passed'||(ageAt(birthDate)??-1)<13)throw Error('Complete the date of birth check.')
         const identity=parseIdentity({username,displayName})
         if(!identity)throw Error('Choose a valid username (3–20 letters, numbers or underscores) and display name (1–40 characters).')
-        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search,data:{aempy_username:identity.username,aempy_display_name:identity.displayName} } })
+        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search,data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate} } })
         if (error) throw Error(/database error saving new user/i.test(error.message)?'Could not register with that username. It may be taken; choose another and try again.':error.message)
+        setBirthDate('')
         if (data.session) go('profile')
         else go('login','Check your email for a confirmation link. Open it in this browser, then sign in.')
       } else {
@@ -156,7 +203,8 @@ export default function Account() {
     try {
       const { error }=await auth.signOut({scope:'local'})
       if(error)throw error
-      setUser(null);setRecord(null);setEmail('');go('login','Signed out on this device.')
+      await fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{})
+      setUser(null);setRecord(null);setAgeRecord(null);setEmail('');setBirthDate('');go('login','Signed out on this device.')
     } catch(error) {
       go('profile',error instanceof Error?error.message:'Could not sign out.')
     } finally {setBusy(false)}
@@ -190,10 +238,19 @@ export default function Account() {
     <p className="identityHint">Choose a unique username using 3–20 letters, numbers or underscores. Your display name and @username are public on comments; your email is private.</p>
   </>
 
+  const birthdayField=<label>Date of birth<input type="date" name="birthDate" autoComplete="bday" max={new Date().toISOString().slice(0,10)} required value={birthDate} onChange={e=>setBirthDate(e.target.value)}/></label>
+  if(mode==='signup'&&ageScreen!=='passed')return <form method="post" onSubmit={screenSignup}>
+    <h1>{ageScreen==='ineligible'?'Account unavailable':'Before you create an account'}</h1>
+    {ageScreen==='ineligible'?<p>An Aempy account cannot be created for the date of birth provided. You can browse available content or contact <a href="/help">Help &amp; Safety</a>.</p>:<><p>Enter your date of birth so we can show content and features appropriate for you. Your birthday is private and never appears on your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Continue</button></>}
+    <button type="button" onClick={()=>go('login')}>Back to sign in</button>
+  </form>
   if(mode==='profile'&&user) {
+    if(activeAge==='ineligible')return <form onSubmit={e=>e.preventDefault()}><h1>Account unavailable</h1><p>Contact <a href="/help">Help &amp; Safety</a> for assistance.</p><button type="button" onClick={signOut}>Sign out</button></form>
+    if(activeAge==='required')return <form onSubmit={completeAge}><h1>Confirm your date of birth</h1><p>We need your birthday to personalize content safely. This is private and cannot be changed in your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Save and continue</button><button type="button" onClick={signOut}>Sign out</button></form>
+    if(!activeAge)return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{ageError||'Checking content preferences…'}</p>{ageError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
-      <AccountHub key={user.id} user={user} identity={activeProfile} onProfile={updateProfile} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+      <AccountHub key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
     </>
     if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
     return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{profileError||'Loading your Aempy profile…'}</p>{profileError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>
@@ -202,7 +259,7 @@ export default function Account() {
   return <form key={mode} onSubmit={submit} method="post">
     <h1>{titles[mode]}</h1>
     <>
-      {mode === 'signup' && identityFields}
+      {mode === 'signup' && <><p className="identityHint">Date of birth recorded for age-appropriate content. It stays private.</p>{identityFields}</>}
       {mode !== 'change' && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
       {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least 8 characters'} /></label>}
     </>

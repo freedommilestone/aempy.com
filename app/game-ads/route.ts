@@ -1,3 +1,4 @@
+import {adultMember} from '../../lib/age-session'
 import {get,put} from '@vercel/blob'
 import {createClient} from '@supabase/supabase-js'
 import {randomUUID} from 'node:crypto'
@@ -12,6 +13,7 @@ export async function POST(req:Request){
  const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})
  const user=(await client.auth.getUser(token)).data.user
  if(!user||user.is_anonymous)return reply(null,401)
+ if(!await adultMember(req))return reply({error:'Advertising requires an eligible adult account.'},403)
  const input=await req.json().catch(()=>null)
  const path='game-ad-drafts/'+user.id+'.json'
  if(input?.action==='read'){

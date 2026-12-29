@@ -83,6 +83,7 @@
     .then(async response=>{
      if(!response.ok)return null
      const data=await response.json()
+     if(data?.ageRestricted){const label=box.querySelector('.threadLabel');if(label)label.textContent='Comments · age restricted';return null}
      if(!Number.isInteger(data?.count)||data.count<0)return null
      const fresh=previewCache.get(id)
      if(fresh&&fresh.at>=started)return fresh.data
@@ -130,7 +131,7 @@
    const response=await fetch('/comments',{method:'POST',headers,body:upload?data:payload})
    if(response.status===401&&action==='checkout')return window.signInToParticipate(id)
    const result=await response.json()
-   if(!response.ok){if(result.needsProfile)return window.signInToParticipate(id);throw Error(result.error)}
+   if(!response.ok){if(response.status===403&&result.error?.includes('eligible adult account')&&!window.memberToken())return window.signInToParticipate(id);if(result.needsProfile)return window.signInToParticipate(id);throw Error(result.error)}
    if(result.url){location.assign(result.url);return}
    const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable}=result
    const payable=enabled&&Number.isInteger(price)&&price>=100

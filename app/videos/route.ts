@@ -1,3 +1,5 @@
+import {adultMember,readAudience} from '../../lib/age-session'
+import {contentAllowed,type Audience} from '../../lib/age'
 import {decorateProfiles,profileIdFromPost} from '../../lib/public-profile'
 import {articleAuthor} from '../../lib/member'
 import {get,put} from '@vercel/blob';
@@ -6,7 +8,7 @@ import {cookies} from 'next/headers';
 import {hasStudioSession} from '../../lib/studio-auth';
 
 import {picks} from '../../lib/paid-comments';
-import {hiddenPost,readVisibility} from '../../lib/post-moderation';
+import {hiddenPost,readVisibility,ageSuitable} from '../../lib/post-moderation';
 import curated from '../../lib/curated-posts.json';
 import {AI_TOPIC,aiKinds,parseAIInput,publicAI,seriesKey,seriesSlug,type AIPost} from '../../lib/entertainment';
 export const dynamic='force-dynamic';
@@ -19,27 +21,29 @@ async function read(){
  return {posts,etag:result?.blob.etag};
 }
 function hash(value:string){return createHash('sha256').update(value).digest('hex')}
-async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string,includeCurated=false,decisions?:Awaited<ReturnType<typeof readVisibility>>){
+async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string,includeCurated=false,audience:Audience='guest',decisions?:Awaited<ReturnType<typeof readVisibility>>){
  const moderation=decisions??await readVisibility();
  const owns=(p:Clip)=>p.owner===((p.article||p.ai)?member:owner);
- const result=await decorateProfiles(posts.filter(p=>!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
-  id:p.id,article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),category:p.category,game:p.game,created:p.created,
+ const result=await decorateProfiles(posts.filter(p=>contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
+  id:p.id,ageSuitable:ageSuitable(p,moderation),article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),category:p.category,game:p.game,created:p.created,
   mine:owns(p),canDelete:owns(p)||admin,reported:false,...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
  })));
- return Response.json(includeCurated?[...result,...curated.filter(p=>!hiddenPost(p.id,0,moderation))]:result,{headers:{'Cache-Control':'private, no-store'}});
+ return Response.json(includeCurated?[...result,...curated.filter(p=>contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,0,moderation)).map(p=>({...p,ageSuitable:ageSuitable(p,moderation)}))]:result,{headers:{'Cache-Control':'private, no-store'}});
 }
 const error=(message:string,status=400)=>Response.json({message},{status});
 export async function GET(req:Request){
  try{
+  const audience=readAudience(req)
   const pick=new URL(req.url).searchParams.get('pick')
   if(pick){
-   if(!picks.has(pick)||hiddenPost(pick,0,await readVisibility()))return error('Unknown pick.',404)
+   const decisions=await readVisibility()
+   if(!picks.has(pick)||!curated.some(p=>p.id===pick&&contentAllowed({...p,ageSuitable:ageSuitable(p,decisions)},audience))||hiddenPost(pick,0,decisions))return error('Unknown pick.',404)
    const blob=await get('editorial/'+pick+'.json',{access:'private',useCache:false})
    const details=blob?.stream?await new Response(blob.stream).json():{}
    return Response.json({...details,editable:await hasStudioSession()},{headers:{'Cache-Control':'private, no-store'}})
   }
   const key=(await cookies()).get('aempy_clips')?.value||'';
-  return await publicList((await read()).posts,hash(key),await hasStudioSession(),(await articleAuthor(req))?.owner,new URL(req.url).searchParams.get('article')||'',new URL(req.url).searchParams.get('catalog')==='1');
+  return await publicList((await read()).posts,hash(key),await hasStudioSession(),(await articleAuthor(req))?.owner,new URL(req.url).searchParams.get('article')||'',new URL(req.url).searchParams.get('catalog')==='1',audience);
  }catch{return error('Community videos are temporarily unavailable.',503)}
 }
 async function metadata(id:string){
@@ -58,6 +62,7 @@ async function metadata(id:string){
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return error('Invalid request.',403);
  const input=await req.json().catch(()=>null);
+ if(!await hasStudioSession()&&!await adultMember(req))return error('Sign in and confirm an eligible adult account before publishing or editing content.',403);
  const writing=input?.action==='article'||input?.action==='editArticle'
  const author=await articleAuthor(req)
  if(writing&&!author)return error('Sign in to write an article.',401)
@@ -128,7 +133,7 @@ export async function POST(req:Request){
     posts.splice(posts.indexOf(item),1);
    }else return error('Invalid action.');
    await put(path,JSON.stringify(posts),{access:'private',allowOverwrite:!!etag,ifMatch:etag,addRandomSuffix:false,contentType:'application/json'});
-   return await publicList(posts,owner,admin,author?.owner,id,false,moderation);
+   return await publicList(posts,owner,admin,author?.owner,id,false,'adult',moderation);
   }catch{if(attempt===2)return error('Could not save. Please retry.',503)}
  }
  return error('Please retry.',503);

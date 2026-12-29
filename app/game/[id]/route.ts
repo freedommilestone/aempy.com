@@ -1,6 +1,7 @@
+import {readAudience} from '../../../lib/age-session'
 import {galleryFeed} from '../../../lib/gallery-feed'
 export const dynamic='force-dynamic'
-export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){
+export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params
- return galleryFeed({kind:'game',id})
+ return galleryFeed({audience:readAudience(req),kind:'game',id})
 }

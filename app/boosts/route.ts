@@ -1,3 +1,4 @@
+import {readAudience,adultMember} from '../../lib/age-session'
 import {cookies} from 'next/headers'
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto'
 import Stripe from 'stripe'
@@ -10,6 +11,7 @@ function sign(visitor:string,campaign:string,key:string,issued:number){
  return createHmac('sha256',process.env.STUDIO_SESSION_SECRET!).update(JSON.stringify(['placement',visitor,campaign,key,issued])).digest('hex')
 }
 export async function GET(req:Request){
+ if(readAudience(req)!=='adult')return reply({active:[],plans:{},enabled:false})
  const games=new URL(req.url).searchParams.get("placement")==="games"
  const jar=await cookies()
  const visitor=jar.get('aempy_ad')?.value||randomUUID()
@@ -29,6 +31,7 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
  const input=await req.json().catch(()=>null)
+ if(input?.action==='progress'||input?.action==='impression'){if(readAudience(req)!=='adult')return reply(null,403)}else if(!await adultMember(req))return reply({error:'Boosts require an eligible adult account.'},403)
  if(input?.action==='progress'&&typeof input.session==='string')return reply(await progress(input.session))
  if(input?.action==='impression'){
   const visitor=(await cookies()).get('aempy_ad')?.value

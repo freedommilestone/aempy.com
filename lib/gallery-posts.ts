@@ -1,11 +1,11 @@
 import {decorateProfiles,profileIdFromPost} from './public-profile'
 import {get} from '@vercel/blob'
-import {hiddenPost,readVisibility} from './post-moderation'
+import {hiddenPost,readVisibility,ageSuitable} from './post-moderation'
 import curated from './curated-posts.json'
 import {publicAI,aiKinds,aiUses,type AIPost} from './entertainment'
 import {canonical,htmlEscape as e,summary} from './gallery-seo'
 
-export type PublicPost={id:string;title:string;channel:string;game:string;category:string;created:number;article?:boolean;short?:boolean;description?:string;tags?:string[];art?:string;minutes?:number;ai?:AIPost;profileId?:string;channelLabel?:string;channelAvatar?:string}
+export type PublicPost={id:string;title:string;channel:string;game:string;category:string;created:number;article?:boolean;short?:boolean;description?:string;tags?:string[];art?:string;minutes?:number;ai?:AIPost;profileId?:string;channelLabel?:string;channelAvatar?:string;ageSuitable?:boolean}
 type StoredPost=PublicPost&{owner:string;reports:string[]}
 import {discoverGames,normalizeGame,DiscoverGame} from './discover-catalog'
 export const gamePages=discoverGames
@@ -28,13 +28,13 @@ export async function readPublicCatalog(){
   const result=await get('community/videos.json',{access:'private',useCache:false})
   const stored:StoredPost[]=result?.stream?await new Response(result.stream).json():[]
   posts=stored.filter(p=>Array.isArray(p.reports)&&!hiddenPost(p.id,p.reports.length,moderation)&&/^[\w-]{11}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string'&&typeof p.game==='string'&&typeof p.category==='string'&&Number.isFinite(p.created)).map(p=>({
-   id:p.id,title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),game:p.game,category:p.category,created:p.created,article:p.article===true,short:p.short===true,
+   id:p.id,title:p.title,channel:p.channel,ageSuitable:ageSuitable(p,moderation),...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),game:p.game,category:p.category,created:p.created,article:p.article===true,short:p.short===true,
    description:typeof p.description==='string'?p.description:'',tags:Array.isArray(p.tags)?p.tags.filter(t=>typeof t==='string'):[],minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
   }))
   posts=await decorateProfiles(posts)
  }catch{available=false}
  const ids=new Set(posts.map(p=>p.id))
- return {posts:[...posts,...curatedPosts.filter(p=>!ids.has(p.id)&&!hiddenPost(p.id,0,moderation))],community:posts,available,moderationAvailable:true}
+ return {posts:[...posts,...curatedPosts.filter(p=>!ids.has(p.id)&&!hiddenPost(p.id,0,moderation)).map(p=>({...p,ageSuitable:ageSuitable(p,moderation)}))],community:posts,available,moderationAvailable:true}
 }
 export async function detailsFor(post:PublicPost){
  if(!post.art)return post

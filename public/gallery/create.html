@@ -26,7 +26,7 @@
    </div>
    <div class="createCard createFormCard" id="videoEditor">
     <div class="createStep"><span>2</span><h2 id="videoTitle">Share a video</h2></div><p class="createHint">Paste a public, embeddable YouTube link. The original title and channel are filled in when published.</p>
-    <div class="createSignIn" id="aiGate" hidden><h3>Sign in to publish AI entertainment</h3><p>AI entertainment is published under your Aempy account. Your original YouTube source channel will be credited.</p><div class="createActions"><a id="aiSignIn" class="createPrimary" href="/account">Sign in →</a><a id="aiSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
+    <div class="createSignIn" id="aiGate" hidden><h3>Sign in to publish</h3><p>Sign in and confirm your age. Publishing is available to eligible adults; the original YouTube source channel will be credited.</p><div class="createActions"><a id="aiSignIn" class="createPrimary" href="/account">Sign in →</a><a id="aiSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
     <form id="videoForm" method="post">
      <label for="videoUrl">YouTube link <span class="required">Required</span></label>
      <input id="videoUrl" type="url" name="url" required maxlength="600" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" inputmode="url">
@@ -47,7 +47,7 @@
    </div>
    <div class="createCard createFormCard" id="articleEditor" hidden>
     <div class="createStep"><span>2</span><h2>Write your article</h2></div><p class="createHint">Give your guide, review, or story a title, choose the game, and write your content.</p>
-    <div class="createSignIn" id="articleGate" hidden><h3>Sign in to publish articles</h3><p>Articles are associated with your Aempy account. Sign in or create a free account to begin.</p><div class="createActions"><a id="articleSignIn" class="createPrimary" href="/account">Sign in →</a><a id="articleSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
+    <div class="createSignIn" id="articleGate" hidden><h3>Sign in to publish articles</h3><p>Articles are associated with your Aempy account. Confirm your age to publish.</p><div class="createActions"><a id="articleSignIn" class="createPrimary" href="/account">Sign in →</a><a id="articleSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
     <form id="articleForm" method="post" hidden>
      <label for="articleTitle">Title <span class="required">Required</span></label><input id="articleTitle" name="title" required maxlength="150" placeholder="Give your article a clear title">
      <label for="articleGame">Game <span class="required">Required</span></label><input id="articleGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game">
@@ -68,5 +68,5 @@
 <!--site-footer-->
 <script src="/gallery/post-navigation.js"></script>
 <script src="/gallery/comments.js"></script>
-<script src="/gallery/create.js"></script>
+<!--age-context--><script src="/gallery/create.js"></script>
 </body></html>

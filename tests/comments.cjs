@@ -8,7 +8,8 @@ function load(path){
  return out
 }
 let admin=false,checkout,verified,member=true,hasProfile=true
-mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>admin}
+mock['../../lib/age-session']=mock['../../../lib/age-session']={readAudience:()=> 'adult',adultMember:async()=>member}
+mock['../../../lib/studio-auth']=mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>admin}
 mock['next/headers']={cookies:()=>new Map()}
 mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null,verifiedProfile:async()=>member?{user:{id:'test-user'},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
 mock['./profile']=load('lib/profile.ts')
@@ -39,7 +40,7 @@ async function test(){
  process.env.VERCEL_ENV='preview'
  assert.equal((await (await send('read')).json()).creditsPreview,true)
  member=false
- assert.equal((await send('checkout')).status,401)
+ assert.equal((await send('checkout')).status,403)
  member=true
  hasProfile=false
  const missing=await send('checkout')

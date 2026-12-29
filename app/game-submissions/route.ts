@@ -1,3 +1,4 @@
+import {adultMember} from '../../lib/age-session'
 import {verifiedMember} from '../../lib/member'
 import {loginConfigured} from '../../lib/studio-auth'
 import {submitGame,validateGameSubmission,myGameSubmissions} from '../../lib/game-directory'
@@ -8,6 +9,7 @@ export async function POST(req:Request){
  if(Number(req.headers.get('content-length'))>6000)return json({error:'Request too large.'},413)
  if(!loginConfigured())return json({error:'Game submissions are temporarily unavailable.'},503)
  try{
+  if(!await adultMember(req))return Response.json({error:'Game submissions require an eligible adult account.'},{status:403})
   const user=await verifiedMember(req)
   if(!user)return json({error:'Sign in to submit a game.'},401)
   const text=await req.text()

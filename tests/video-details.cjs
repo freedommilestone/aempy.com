@@ -10,7 +10,9 @@ const mock={
  '../../lib/paid-comments':{picks:new Set(['E3Huy2cdih0'])}
 }
 mock['../../lib/public-profile']={decorateProfiles:async posts=>posts,profileIdFromPost:()=>undefined}
-mock['../../lib/post-moderation']={readVisibility:async()=>({}),hiddenPost:(_id,legacy)=>legacy>=3}
+mock['../../lib/age-session']={readAudience:()=> 'adult',adultMember:async()=>true}
+const age={};new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/age.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(age);mock['../../lib/age']=age
+mock['../../lib/post-moderation']={ageSuitable:()=>undefined,readVisibility:async()=>({}),hiddenPost:(_id,legacy)=>legacy>=3}
 mock['../../lib/curated-posts.json']=require('../lib/curated-posts.json')
 const entertainment={}
 new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/entertainment.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(entertainment)

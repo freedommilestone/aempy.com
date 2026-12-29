@@ -12,7 +12,7 @@ function load(file){
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
  const out={};cache.set(file,out)
  const dependency=id=>{
-  if(id==='@vercel/blob')return {get:async key=>{if(fail)throw Error('temporary');return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
+  if(id==='@vercel/blob')return {get:async key=>{if(fail)throw Error('temporary');if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of fixture.slice(0,2))decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
   if(id.startsWith('.')){const abs=path.resolve(path.dirname(file),id);if(abs.endsWith('.json'))return require(abs);return load(abs+'.ts')}
   return require(id)
  }
@@ -21,7 +21,7 @@ function load(file){
 const feed=load('lib/gallery-feed.ts'),seo=load('lib/gallery-seo.ts')
 const site='https://www.aempy.com'
 async function test(){
- let r=await feed.galleryFeed({kind:'home'}),html=await r.text()
+ let r=await feed.galleryFeed({audience:'adult',kind:'home'}),html=await r.text()
  assert.equal(r.status,200)
  assert.ok(html.includes('<link rel="canonical" href="'+site+'/">'))
  assert.ok(html.includes('/watch/DemoVideo01'))
@@ -30,7 +30,7 @@ async function test(){
  assert.ok(html.includes('application/ld+json'))
  for(const x of ['PRIVATE_OWNER','HiddenPost1','Hidden channel','<script>alert(1)</script>'])assert.ok(!html.includes(x),x)
  assert.ok(html.includes('Guide &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;tips&quot;'))
- r=await feed.galleryFeed({kind:'watch',id:'DemoVideo01',origin:site});html=await r.text()
+ r=await feed.galleryFeed({audience:'adult',kind:'watch',id:'DemoVideo01',origin:site});html=await r.text()
  assert.equal(r.status,200)
  assert.ok(html.includes('<iframe src="https://www.youtube-nocookie.com/embed/DemoVideo01?autoplay=1'))
  assert.ok(html.includes('A public walkthrough.'))
@@ -39,21 +39,21 @@ async function test(){
  assert.ok(html.includes('og:image'))
  assert.ok(html.includes('href="'+site+'/watch/DemoVideo01"'))
  assert.ok(!html.includes('PRIVATE_OWNER'))
- r=await feed.galleryFeed({kind:'article',id:'DemoArt0001'});html=await r.text()
+ r=await feed.galleryFeed({audience:'adult',kind:'article',id:'DemoArt0001'});html=await r.text()
  assert.equal(r.status,200)
  assert.ok(html.includes(fixture[1].description))
  assert.ok(html.includes('"@type":"Article"'))
- r=await feed.galleryFeed({kind:'watch',id:'DemoArt0001'})
+ r=await feed.galleryFeed({audience:'adult',kind:'watch',id:'DemoArt0001'})
  assert.equal(r.status,308);assert.equal(r.headers.get('location'),site+'/articles/DemoArt0001')
- r=await feed.galleryFeed({kind:'watch',id:'HiddenPost1'});html=await r.text()
+ r=await feed.galleryFeed({audience:'adult',kind:'watch',id:'HiddenPost1'});html=await r.text()
  assert.equal(r.status,404)
  assert.equal(r.headers.get('x-robots-tag'),'noindex, follow')
  assert.ok(!html.includes('Hidden flagged material'))
- r=await feed.galleryFeed({kind:'watch',id:'Unknown0001'});assert.equal(r.status,404)
- r=await feed.galleryFeed({kind:'channel',id:'Demo & channel'});html=await r.text()
+ r=await feed.galleryFeed({audience:'adult',kind:'watch',id:'Unknown0001'});assert.equal(r.status,404)
+ r=await feed.galleryFeed({audience:'adult',kind:'channel',id:'Demo & channel'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'));assert.ok(html.includes('/articles/DemoArt0001'))
- r=await feed.galleryFeed({kind:'channel',id:'No posts'});assert.equal(r.status,404)
- r=await feed.galleryFeed({kind:'game',id:'1245620'});html=await r.text()
+ r=await feed.galleryFeed({audience:'adult',kind:'channel',id:'No posts'});assert.equal(r.status,404)
+ r=await feed.galleryFeed({audience:'adult',kind:'game',id:'1245620'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'))
  const catalog=load('lib/discover-catalog.ts'),games=catalog.discoverGames
  assert.equal(games.length,274);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
@@ -64,18 +64,18 @@ async function test(){
  assert.equal(catalog.gameById('413150').mobileStores.appStore.includes('id1406710800'),true)
  assert.equal(games.filter(g=>g.name==='Stardew Valley').length,1)
  assert.ok(catalog.gameById('black-desert-mobile').sourceUrls.every(u=>u.startsWith('https://')))
- r=await feed.galleryFeed({kind:'game',id:'world-of-warcraft'});assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null)
- r=await feed.galleryFeed({kind:'game',id:'world-of-warcraft-classic'});assert.equal(r.status,200);assert.ok(r.headers.get('x-robots-tag').includes('noindex'))
+ r=await feed.galleryFeed({audience:'adult',kind:'game',id:'world-of-warcraft'});assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null)
+ r=await feed.galleryFeed({audience:'adult',kind:'game',id:'world-of-warcraft-classic'});assert.equal(r.status,200);assert.ok(r.headers.get('x-robots-tag').includes('noindex'))
  fixture.push({id:'WowVideo001',title:'Raid walkthrough',channel:'MMO guide',game:'WoW',category:'Guides',created:1798412522000,owner:'private',reports:[]})
- r=await feed.galleryFeed({kind:'game',id:'world-of-warcraft'});html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);assert.ok(html.includes('/watch/WowVideo001'))
+ r=await feed.galleryFeed({audience:'adult',kind:'game',id:'world-of-warcraft'});html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);assert.ok(html.includes('/watch/WowVideo001'))
  const map=load('app/sitemap.xml/route.ts')
  r=await map.GET();html=await r.text()
  assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
  const robots=load('app/robots.txt/route.ts')
  assert.ok((await (await robots.GET()).text()).includes('Sitemap: '+site+'/sitemap.xml'))
  fail=true
- assert.equal((await feed.galleryFeed({kind:'watch',id:'Unknown0001'})).status,503)
- assert.equal((await feed.galleryFeed({kind:'watch',id:'E3Huy2cdih0'})).status,200)
+ assert.equal((await feed.galleryFeed({audience:'adult',kind:'watch',id:'Unknown0001'})).status,503)
+ assert.equal((await feed.galleryFeed({audience:'adult',kind:'watch',id:'E3Huy2cdih0'})).status,200)
  for(const [url,info] of Object.entries(seo.publicPages)){
   const output=seo.publicPage('<html><meta name="description" content="old"><title>old</title></html>',url)
   assert.ok(output.includes(info.title.replaceAll('&','&amp;')))

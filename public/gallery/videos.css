@@ -864,3 +864,5 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .aiPostDisclosure span{color:#a8bbc6;overflow-wrap:anywhere}
 .aiPostDisclosure a{color:var(--lime);font:680 13px M;text-decoration:none}
 .publicIdentityLink{font-size:12px;color:#56796b;text-decoration:underline;font-weight:500;display:inline-block;margin:3px 0}
+
+.ageFeedNotice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px auto;padding:12px 16px;background:#17231f;border:1px solid #35483c;color:#dce8df;font:550 12px/1.45 M;border-radius:10px;max-width:840px}.ageFeedNotice strong{font-weight:740}.ageFeedNotice span{color:#b7c8bf;flex:1;min-width:150px}.ageFeedNotice a{color:var(--lime);font-weight:700}

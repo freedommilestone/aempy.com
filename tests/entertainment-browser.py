@@ -1,6 +1,7 @@
 """Test real local Create/Discover UI plus server-rendered mocked AI fixture.
 No production posts, payments, signups, or media playback."""
 import os,json,time
+from age_browser_helper import set_audience
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
@@ -31,8 +32,10 @@ with sync_playwright() as p:
  expect(page.locator('#videoForm')).to_be_hidden()
  expect(page.get_by_role('button',name='AI Entertainment',exact=True)).to_have_attribute('aria-pressed','true')
  expect(page.locator('button[data-create-type="article"]')).to_be_hidden()
- expect(page.locator('#aiSignIn')).to_have_attribute('href','/account?returnTo=%2Fcreate%3Ftopic%3Dai%26type%3Dvideo')
+ expect(page.locator('#aiSignIn')).to_have_attribute('href','/account?returnTo=%2Fcreate%3Ftype%3Dvideo%26topic%3Dai')
  page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps({'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':time.time()+1000}))+")")
+ page.route(BASE+"/age",lambda route:route.fulfill(json={"status":"adult"}))
+ set_audience(page,BASE,"adult")
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#aiGate')).to_be_hidden()
  expect(page.locator('#videoAIFields')).to_be_visible()

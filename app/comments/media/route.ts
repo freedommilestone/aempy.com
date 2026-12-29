@@ -1,7 +1,10 @@
+import {readAudience} from '../../../lib/age-session'
+import {hasStudioSession} from '../../../lib/studio-auth'
 import {get} from '@vercel/blob'
 import {formats,read,subject,validUpload} from '../../../lib/paid-comments'
 
 export async function GET(req:Request){
+ if(readAudience(req)!=='adult'&&!await hasStudioSession())return new Response(null,{status:403})
  const query=new URL(req.url).searchParams
  const item=await subject(query.get('id')||'')
  const missing=()=>new Response(null,{status:404})

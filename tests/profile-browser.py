@@ -1,3 +1,4 @@
+from age_browser_helper import set_audience
 """Local mocked signup, existing-account onboarding and public-comment UI tests.
 Start with test-only Supabase URL/key; all auth, account, and comment calls are mocked."""
 import json, os, time
@@ -12,7 +13,7 @@ def auth_mock(route):
     if route.request.method=='OPTIONS':route.fulfill(status=200,headers=CORS,body='')
     elif '/signup' in route.request.url:
         payload=route.request.post_data_json
-        assert payload['data']=={'aempy_username':'game_explorer','aempy_display_name':'Game Explorer'},payload
+        assert payload['data']=={'aempy_username':'game_explorer','aempy_display_name':'Game Explorer','aempy_birth_date':'1990-02-28'},payload
         route.fulfill(status=200,headers=CORS,json={'user':USER,'session':None})
     else:route.fulfill(status=200,headers=CORS,json=USER)
 with sync_playwright() as p:
@@ -22,7 +23,11 @@ with sync_playwright() as p:
     signup=browser.new_page(viewport={'width':390,'height':844})
     signup.route('https://account-test.supabase.co/**',auth_mock)
     signup.goto(BASE+'/account?signup=1',wait_until='domcontentloaded')
-    expect(signup.get_by_role('heading',name='Create account')).to_be_visible(timeout=25000)
+    expect(signup.get_by_role('heading',name='Before you create an account')).to_be_visible(timeout=25000)
+    expect(signup.get_by_label('Email address')).not_to_be_visible()
+    signup.get_by_label('Date of birth').fill('1990-02-28')
+    signup.get_by_role('button',name='Continue').click()
+    expect(signup.get_by_role('heading',name='Create account')).to_be_visible()
     signup.get_by_label('Display name').fill('Game Explorer')
     signup.get_by_label('Username').fill('Game_Explorer')
     signup.get_by_label('Email address').fill(USER['email'])
@@ -32,12 +37,32 @@ with sync_playwright() as p:
     assert signup.evaluate('document.documentElement.scrollWidth<=innerWidth')
     browser.close()
     browser=p.chromium.launch(**kwargs)
+    child=browser.new_page(viewport={'width':390,'height':844})
+    requested=[]
+    child.route('https://account-test.supabase.co/**',lambda route:(requested.append(route.request.url),route.abort()))
+    child.goto(BASE+'/account?signup=1',wait_until='domcontentloaded')
+    expect(child.get_by_role('heading',name='Before you create an account')).to_be_visible(timeout=25000)
+    child.get_by_label('Date of birth').fill('2022-01-01')
+    child.get_by_role('button',name='Continue').click()
+    expect(child.get_by_role('heading',name='Account unavailable')).to_be_visible()
+    expect(child.get_by_label('Email address')).not_to_be_visible()
+    assert not any('/signup' in x for x in requested)
+    browser.close()
+    browser=p.chromium.launch(**kwargs)
     page=browser.new_page(viewport={'width':1280,'height':900})
     session_json=json.dumps(json.dumps(SESSION))
     page.add_init_script("localStorage.setItem('sb-account-test-auth-token',"+session_json+");localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+session_json+");")
     page.route('https://account-test.supabase.co/**',auth_mock)
     for endpoint,value in {'videos':[],'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{}}.items():
         page.route(BASE+'/'+endpoint,constant(value))
+    set_audience(page,BASE,'adult','mock-access-token')
+    age={'status':'required'}
+    def age_mock(route):
+        if route.request.method=='POST':
+            assert route.request.post_data_json=={'birthDate':'1990-02-28'}
+            age['status']='adult'
+        route.fulfill(json=age)
+    page.route(BASE+'/age',age_mock)
     identity={'profile':None}
     def profile_mock(route):
         if route.request.method=='POST':
@@ -55,7 +80,10 @@ with sync_playwright() as p:
         route.fulfill(json=identity)
     page.route(BASE+'/profiles',profile_mock)
     page.goto(BASE+'/account',wait_until='domcontentloaded')
-    expect(page.get_by_role('heading',name='Complete your profile')).to_be_visible(timeout=25000)
+    expect(page.get_by_role('heading',name='Confirm your date of birth')).to_be_visible(timeout=25000)
+    page.get_by_label('Date of birth').fill('1990-02-28')
+    page.get_by_role('button',name='Save and continue').click()
+    expect(page.get_by_role('heading',name='Complete your profile')).to_be_visible(timeout=15000)
     page.get_by_label('Display name').fill('Game Explorer')
     page.get_by_label('Username').fill('Game_Explorer')
     page.get_by_role('button',name='Save profile').click()

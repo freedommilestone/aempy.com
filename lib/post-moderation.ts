@@ -14,17 +14,18 @@ export const reportReasons={
  scam:'Scam, fraud or misleading promotion',
  spam:'Spam or repetitive content',
  harmful:'Dangerous content or self-harm concern',
+ age:'Wrong age rating or content inappropriate for younger viewers',
  other:'Other community guideline violation'
 } as const
 export type Reason=keyof typeof reportReasons
 type ReportStatus='new'|'reviewing'|'resolved'|'dismissed'
 type Visibility='hidden'|'visible'
-type ReviewAction='reviewing'|'hide'|'restore'|'dismiss'
+type ReviewAction='reviewing'|'hide'|'restore'|'dismiss'|'age-teen'|'age-adult'
 export type Report={id:string;postId:string;reason:Reason;details:string;created:number;updated:number;status:ReportStatus;reporter:string;rateKey?:string;postTitle?:string;postChannel?:string;postPath?:string}
-type Decision={visibility?:Visibility;history:{action:ReviewAction;at:number;note:string}[]}
+type Decision={visibility?:Visibility;ageReview?:{audience:'teen'|'adult';version:string};history:{action:ReviewAction;at:number;note:string}[]}
 type State={reports:Report[];decisions:Record<string,Decision>}
-type StoredPost={id:string;title:string;channel:string;article?:boolean;created:number;description?:string;reports?:string[]}
-export type ModerationPost={id:string;title:string;channel:string;article?:boolean;description?:string;legacyReports:number;path:string;curated?:boolean;editorial?:boolean}
+type StoredPost={id:string;title:string;channel:string;article?:boolean;created:number;description?:string;reports?:string[];game?:string;category?:string;tags?:string[];ai?:unknown;short?:boolean}
+export type ModerationPost={id:string;title:string;channel:string;article?:boolean;description?:string;legacyReports:number;path:string;curated?:boolean;editorial?:boolean;ageVersion?:string;ageSuitable?:boolean}
 const store='moderation/post-reports.json'
 const empty=():State=>({reports:[],decisions:{}})
 const uuid=/^[a-f0-9-]{36}$/
@@ -46,12 +47,22 @@ export function hiddenPost(id:string,legacyCount:number,decisions:State['decisio
  const visibility=Object.hasOwn(decisions,id)?decisions[id].visibility:undefined
  return visibility==='hidden'||(visibility!=='visible'&&legacyCount>=3)
 }
+// An approval is tied to the exact stored version, so edits and reuploads
+// must be reviewed again. Restriction always overrides the starter allowlist.
+export function ageVersion(p:{id:string;created?:number;title?:string;description?:string;game?:string;category?:string;tags?:string[];ai?:unknown;article?:boolean;short?:boolean}){
+ return createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short])).digest('hex')
+}
+export function ageSuitable(p:Parameters<typeof ageVersion>[0],decisions:State['decisions']):boolean|undefined{
+ const review=decisions[p.id]?.ageReview
+ if(!review)return undefined
+ return review.audience==='teen'&&review.version===ageVersion(p)
+}
 export async function readModerationPosts(){
  let rows:StoredPost[]=[]
  try{const blob=await get('community/videos.json',{access:'private',useCache:false});rows=blob?.stream?await new Response(blob.stream).json():[]}catch(e){if(process.env.VERCEL_ENV==='production')throw e}
  if(!Array.isArray(rows))throw Error('Invalid post store')
- const community:ModerationPost[]=rows.filter(p=>validPostId(p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,article:p.article===true,description:p.description,legacyReports:Array.isArray(p.reports)?p.reports.length:0,path:(p.article?'/articles/':'/watch/')+p.id}))
- const picks:ModerationPost[]=curated.filter(p=>!community.some(x=>x.id===p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,legacyReports:0,path:'/watch/'+p.id,curated:true}))
+ const community:ModerationPost[]=rows.filter(p=>validPostId(p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,article:p.article===true,description:p.description,legacyReports:Array.isArray(p.reports)?p.reports.length:0,ageVersion:ageVersion(p),path:(p.article?'/articles/':'/watch/')+p.id}))
+ const picks:ModerationPost[]=curated.filter(p=>!community.some(x=>x.id===p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,legacyReports:0,ageVersion:ageVersion(p),path:'/watch/'+p.id,curated:true}))
  return [...community,...picks,{id:editorialId,title:'5 AI tools every indie game developer should know',channel:'Aempy',article:true,editorial:true,path:'/articles/'+editorialId,legacyReports:0}]
 }
 export function parseReport(reason:unknown,details:unknown,honey:unknown){
@@ -85,8 +96,10 @@ export async function submitPostReport(postId:string,input:NonNullable<ReturnTyp
  throw Error('Unable to save report')
 }
 export async function reviewReportedPost(postId:string,action:string,note:string){
- if(!validPostId(postId)||!['reviewing','hide','restore','dismiss'].includes(action)||note.trim().length>1000)return false
- const known=(await readModerationPosts()).some(p=>p.id===postId)
+ if(!validPostId(postId)||!['reviewing','hide','restore','dismiss','age-teen','age-adult'].includes(action)||note.trim().length>1000)return false
+ const post=(await readModerationPosts()).find(p=>p.id===postId),known=!!post
+ const ageAction=action==='age-teen'||action==='age-adult'
+ if(ageAction&&(!post?.ageVersion||!note.trim()))return false
  for(let i=0;i<4;i++){
   const {state,etag}=await readModeration()
   if(!known&&!state.reports.some(r=>r.postId===postId))return false
@@ -94,11 +107,12 @@ export async function reviewReportedPost(postId:string,action:string,note:string
   const record=Object.hasOwn(state.decisions,postId)?state.decisions[postId]:{history:[]}
   if(action==='hide')record.visibility='hidden'
   if(action==='restore')record.visibility='visible'
+  if(ageAction)record.ageReview={audience:action==='age-teen'?'teen':'adult',version:post!.ageVersion!}
   const at=Date.now()
   record.history=[{action:action as ReviewAction,at,note:note.trim()},...record.history].slice(0,100)
   // Report review and visibility are recorded atomically. No report count can hide a post.
   const status:ReportStatus=action==='reviewing'?'reviewing':action==='dismiss'?'dismissed':'resolved'
-  for(const r of state.reports)if(r.postId===postId&&(r.status==='new'||r.status==='reviewing')){r.status=status;r.updated=at}
+  for(const r of state.reports)if(!ageAction&&r.postId===postId&&(r.status==='new'||r.status==='reviewing')){r.status=status;r.updated=at}
   state.decisions[postId]=record
   try{await save(state,etag);return true}catch(e){if(i===3)throw e}
  }

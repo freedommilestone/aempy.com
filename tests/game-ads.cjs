@@ -1,6 +1,6 @@
 const ts=require('typescript'),assert=require('node:assert/strict')
 const storage=new Map()
-const mock={
+const mock={'../../lib/age-session':{adultMember:async()=>true},
  '@vercel/blob':{get:async path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'1'}}:null,put:async(path,data)=>storage.set(path,data)},
  '@supabase/supabase-js':{createClient:()=>({auth:{getUser:async id=>({data:{user:{id}}})}})}
 }

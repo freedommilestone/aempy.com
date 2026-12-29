@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
+import type {Audience} from '../../lib/age'
 import {parseIdentity,validChannelName,type ProfileDetails} from '../../lib/profile'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
@@ -45,7 +46,7 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
  return <div className="hubEmpty"><strong>{title}</strong><p>{description}</p><a className="hubSecondary" href={href}>{cta} →</a></div>
 }
 
-export default function AccountHub({user,identity,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
+export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const [tab,setTab]=useState<Tab>('viewer')
  const [draftName,setDraftName]=useState(identity.displayName)
  const [draftHandle,setDraftHandle]=useState(identity.username)
@@ -220,7 +221,7 @@ export default function AccountHub({user,identity,onProfile,getToken,onSignOut,o
       </section>
       <div className="hubCreatorGrid" id="hubMonetization">
        <section className="hubPanel hubEarnPanel">
-        <p className="hubEyebrow">EARN FROM SUPPORTERS</p><h2>Monetization</h2><p>No minimum followers, views or watch hours. Paid comments require an eligible payout account and active checkout.</p>
+        <p className="hubEyebrow">EARN FROM SUPPORTERS</p><h2>Monetization</h2><p>{audience==='adult'?'No minimum followers, views or watch hours. Paid comments require an eligible payout account and active checkout.':'Paid comments, creator payouts and advertising are available to eligible adult accounts.'}</p>
         <div className="hubEarnStatus"><Glyph name="wallet"/><div><strong>Paid earnings &amp; payouts</strong><small>Not available in this dashboard yet</small></div></div>
         {creator[0]?<a className="hubPrimary" href={postHref(creator[0])}>Manage paid comments <Glyph name="arrow"/></a>:<a className="hubPrimary" href="/create?type=article">Publish your first post <Glyph name="arrow"/></a>}
         <a className="hubTextButton" href="/why-aempy">See how Aempy compares →</a>
@@ -247,7 +248,7 @@ export default function AccountHub({user,identity,onProfile,getToken,onSignOut,o
        </form>
        <div className="hubProfileHistory"><h3>Public change history</h3><p>{identity.trackingSince?'Recorded since '+new Date(identity.trackingSince).toLocaleDateString('en-US',{timeZone:'UTC'}):'Change history will appear once tracking is available.'}</p>{identity.history&&Object.entries({username:'Username',displayName:'Display name',channelName:'Channel name',avatar:'Profile picture'}).map(([key,label])=>{const dates=identity.history![key as keyof NonNullable<ProfileDetails['history']>];return <div className="hubSetting" key={key}><span>{label}</span><strong>{dates.length} {dates.length===1?'change':'changes'}{dates.length?' · '+new Date(dates.at(-1)!).toLocaleDateString('en-US',{timeZone:'UTC'}):''}</strong></div>})}{identity.publicId&&<a className="hubSecondary" href={"/profile/"+identity.publicId}>View public change history →</a>}</div>
       </section>
-      <section className="hubPanel"><h2>Sign-in &amp; security</h2><p>These details are private.</p><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; channel access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external channel.</p></details></section>
+      <section className="hubPanel"><h2>Sign-in &amp; security</h2><p>These details are private.</p><div className="hubSetting"><span>Content preferences</span><strong>{audience==='adult'?'Standard content':'Teen-appropriate content'}</strong></div><div className="hubSetting"><span>Date of birth</span><strong>Confirmed privately</strong></div><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; channel access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external channel.</p></details></section>
       <section className="hubPanel"><h2>Activity &amp; preferences</h2><div className="hubSetting"><span>Viewing history on this device</span><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div></section>
       <section className="hubPanel"><h2>Creator &amp; business tools</h2><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits">No-money demo →</a></div><div className="hubSetting"><span>Creator monetization</span><a className="hubTextButton" href="/why-aempy">Why Aempy →</a></div></section>
       <section className="hubPanel hubSupport"><h2>Support &amp; privacy</h2><div className="hubSetting"><span>Need help?</span><a className="hubTextButton" href="/help">Help &amp; safety →</a></div><div className="hubSetting"><span>Your privacy</span><a className="hubTextButton" href="/privacy">Privacy policy →</a></div><button type="button" className="hubSignOut" onClick={onSignOut}>Sign out</button></section>

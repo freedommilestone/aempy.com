@@ -1,3 +1,5 @@
+import {readAudience,adultMember} from '../../lib/age-session'
+import {hasStudioSession} from '../../lib/studio-auth'
 import {creditsPreviewEnabled} from '../../lib/credits-preview'
 import {profileIdFromUser} from '../../lib/public-profile'
 import {verifiedProfile} from '../../lib/member'
@@ -15,6 +17,11 @@ export async function POST(req:Request){
   const form=multipart?await req.formData():null
   const input=form?JSON.parse(String(form.get('payload'))):await req.json()
   const {id,action,price,message,receipt,youtube}=input
+  const studioAccess=await hasStudioSession()
+  if(!studioAccess){
+   const adult=action==='preview'||action==='read'?readAudience(req)==='adult':await adultMember(req)
+   if(!adult)return action==='preview'?reply({ageRestricted:true,enabled:false}):fail('Comments and paid interactions require an eligible adult account.',403)
+  }
   // The signed-in profile is authoritative; a client cannot choose a different
   // name or username for a checkout. On read, preserve access to old comments
   // even if the account profile service is temporarily unavailable.
