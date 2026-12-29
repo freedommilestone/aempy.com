@@ -102,6 +102,19 @@ for(const name of ['videos','following','liked','watched','opened','interests'])
  sets[name]=new Set()
  try{sets[name]=new Set(JSON.parse(localStorage.getItem(storageKey(name))||'[]'))}catch{}
 }
+let interestSignals=window.aempyInterestSignals?.(null)
+if(member&&window.aempyInterestSignals)try{interestSignals=window.aempyInterestSignals(JSON.parse(localStorage.getItem(storageKey('preferences'))||'null'))}catch{}
+async function loadInterestPreferences(){
+ if(!cleanHome||!member||!window.aempyInterestSignals)return
+ try{
+  const r=await fetch('/preferences',{headers:memberHeaders(),cache:'no-store'})
+  if(!r.ok)return
+  const data=await r.json()
+  interestSignals=window.aempyInterestSignals(data.signals)
+  try{localStorage.setItem(storageKey('preferences'),JSON.stringify(data.signals||{}))}catch{}
+  if(cleanHome&&source==='all'&&!document.querySelector('.threadBody'))render()
+ }catch{}
+}
 let posts=window.AEMPY_INITIAL_POSTS||[],selected='All',source='all',layout='list'
 const feedParam=new URLSearchParams(location.search).get('feed')
 if(location.pathname==='/'&&Object.hasOwn(labels,feedParam))source=feedParam
@@ -251,7 +264,7 @@ function rank(items){
   const recent=shares[0]?.time||0
   const totals=social.totals?.[videoKey(v)]
   const engagement=Math.min(8,2*Math.log2(1+(totals?.liked||0)+3*shares.length+0.5*(totals?.videos||0)))
-  return engagement+ (sets.following.has(v.channel)?12:0)+(viaFriend(v)?14:0)
+  return engagement+(interestSignals&&window.aempyInterestScore?window.aempyInterestScore(v,interestSignals):0)+ (sets.following.has(v.channel)?12:0)+(viaFriend(v)?14:0)
    +(sets.interests.has(v.game)?12:0)+(sets.interests.has(v.category)?7:0)
    +Math.min(8,gameScores.get(norm(v))||0)+Math.min(4,(typeScores.get(v.category)||0)/2)
    +(sets.watched.has(v.id)?-5:0)+(v.mine?2:0)
@@ -418,7 +431,7 @@ function saveSubscription(action,name,value){
   if(action!=='read')alert('Could not save this change. Check your connection or account permissions and try again.')
  })
 }
-window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}saveSubscription('read');timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
+window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}saveSubscription('read');loadInterestPreferences();timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
 
 function profile(items){
  const box=$('profile')
@@ -1114,7 +1127,7 @@ async function init(){
   const incoming=await r.json()
   if(Array.isArray(incoming)){posts=incoming;if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
  }catch{if(game){gameLoadFailed=true;render()}else $('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
- await Promise.all([sync,boostReady])
+ await Promise.all([sync,boostReady,loadInterestPreferences()])
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{

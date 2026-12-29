@@ -73,7 +73,7 @@ export async function galleryFeed(page:Page){
   .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available}:null)+';</script>')
  if(page.kind==='game')html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage"><header>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
- html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/videos.js">')
+ html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/videos.js">')
  html=seoHtml(await withGalleryFooter(html),{path:url,title,description,image,schema,noindex,type:page.kind==='article'?'article':page.kind==='watch'?'video.other':'website'})
  const response=htmlResponse(html,status,noindex)
  response.headers.set('Cache-Control','private, no-store');response.headers.set('Vary','Cookie, Authorization')

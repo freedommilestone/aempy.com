@@ -1,3 +1,6 @@
+import {memberAudience} from '../../lib/age-session'
+import {contentAllowed} from '../../lib/age'
+import {readPublicCatalog} from '../../lib/gallery-posts'
 import {parseProfile,publicProfile,type ChannelProfile} from '../../lib/channel-profile'
 import { get, put } from '@vercel/blob'
 import { cookies } from 'next/headers'
@@ -24,12 +27,24 @@ async function identity(req:Request){
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
  const input=await req.json().catch(()=>null)
- if(!input||!['read','follow','visibility','manager','profile'].includes(input.action))return reply(null,400)
+ if(!input||!['read','follow','followMany','visibility','manager','profile'].includes(input.action))return reply(null,400)
  const {action,name,value}=input
  const studio=await hasStudioSession()
  const user=await identity(req)
  const jar=await cookies()
  if(req.headers.has('authorization')&&!user)return reply(null,401)
+ let selected:string[]=[]
+ if(action==='followMany'){
+  if(!user)return reply({error:'Sign in to follow creators.'},401)
+  if(!Array.isArray(input.names)||input.names.length>12||!input.names.every((v:unknown)=>typeof v==='string'&&v.length<=90))return reply({error:'Select up to 12 creators.'},400)
+  const audience=await memberAudience(req)
+  if(audience==='guest')return reply({error:'Confirm your age first.'},403)
+  const catalog=await readPublicCatalog()
+  if(!catalog.available)return reply({error:'Creator suggestions temporarily unavailable.'},503)
+  const eligible=new Set(catalog.posts.filter(p=>contentAllowed(p,audience)).map(p=>p.channel))
+  selected=[...new Set<string>(input.names)]
+  if(selected.some(name=>!eligible.has(name)))return reply({error:'A selected creator is no longer available. Refresh suggestions.'},409)
+ }
  const guest=jar.get('aempy_subscriber')?.value||randomUUID()
  const browser=user?'member:'+user:guest
  if(!user)jar.set('aempy_subscriber',guest,{httpOnly:true,secure:true,sameSite:'lax',path:'/subscriptions',maxAge:31536000})
@@ -37,7 +52,7 @@ export async function POST(req:Request){
  const memberOwner=user?'member:'+hash('aempy-player:user:'+user):''
  const playerChannel=user?'Player '+memberOwner.slice(7,14):''
  const checkOwn=!!user&&(input.accountOverview===true||input.profileChannel===playerChannel||name===playerChannel)
- const posts=action!=='read'||legacy.length||checkOwn?await channelPosts():[]
+ const posts=(action!=='read'&&action!=='followMany')||legacy.length||checkOwn?await channelPosts():[]
  const decisions=posts.length?await readVisibility():{}
  const visiblePosts=posts.filter(p=>!hiddenPost(p.id,p.reports?.length??0,decisions))
  const channels=new Set([...curated,...visiblePosts.map(p=>p.channel)])
@@ -45,7 +60,7 @@ export async function POST(req:Request){
  // ownership of similarly named external channels or override assigned managers.
  const sameName=checkOwn?posts.filter(p=>p.channel===playerChannel):[]
  const selfChannel=sameName.some(p=>(p.article||p.ai)&&p.owner===memberOwner&&!hiddenPost(p.id,p.reports?.length??0,decisions))&&sameName.every(p=>(p.article||p.ai)&&p.owner===memberOwner)?playerChannel:''
- if(action!=='read'&&!channels.has(name))return reply(null,404)
+ if(action!=='read'&&action!=='followMany'&&!channels.has(name))return reply(null,404)
  for(let attempt=0;attempt<5;attempt++){
   const blob=await get(path,{access:'private',useCache:false})
   const rows=new Map<string,Row>(blob?.stream?await new Response(blob.stream).json():[])
@@ -60,7 +75,8 @@ export async function POST(req:Request){
    changed=true
   }
   for(const channel of legacy)if(channels.has(channel))follow(channel,true)
-  if(action!=='read'){
+  if(action==='followMany'){for(const channel of selected)follow(channel,true)}
+  else if(action!=='read'){
    const row=rows.get(name)||{members:[],visible:false}
    if(action==='profile'){
     if(!manages(row,name)&&!(studio&&!row.manager))return reply(null,403)

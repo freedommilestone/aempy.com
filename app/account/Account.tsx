@@ -3,6 +3,8 @@
 import { createClient, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
 import AccountHub from './AccountHub'
+import Onboarding from './Onboarding'
+import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 
@@ -40,6 +42,32 @@ export default function Account() {
   const [profileError,setProfileError]=useState('')
   const [profileAttempt,retryProfile]=useState(0)
   const activeProfile=record?.userId===user?.id?record?.profile:undefined
+  const [preferenceRecord,setPreferenceRecord]=useState<{userId:string;value:Preferences}|null>(null)
+  const [editingInterests,setEditingInterests]=useState(false)
+  const activePreferences=preferenceRecord?.userId===user?.id?preferenceRecord?.value:undefined
+  const getToken=async()=>((await auth?.getSession())?.data.session?.access_token??null)
+  useEffect(()=>{
+    if(mode!=='profile'||!user||!activeProfile||!['teen','adult'].includes(activeAge||'')||busy||preferenceRecord?.userId===user.id)return
+    const controller=new AbortController()
+    async function load(){
+      const token=await getToken()
+      if(!token)throw Error()
+      const r=await fetch('/preferences?status=1',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
+      if(!r.ok)throw Error()
+      const result=await r.json()
+      if(!controller.signal.aborted)setPreferenceRecord({userId:user!.id,value:result.preferences})
+    }
+    load().catch(()=>{if(!controller.signal.aborted)setPreferenceRecord({userId:user.id,value:{topics:[],games:[],completed:true}})})
+    return()=>controller.abort()
+  },[mode,user?.id,activeProfile,activeAge,busy,preferenceRecord?.userId])
+
+  function finishInterests(value:Preferences){
+    if(!user)return
+    setPreferenceRecord({userId:user.id,value})
+    if(editingInterests){setEditingInterests(false);history.replaceState(null,'','/account');return}
+    const dest=new URLSearchParams(location.search).get('returnTo')
+    if(!dest){location.replace('/');return}
+  }
 
   async function ageRequest(date?:string,signal?:AbortSignal){
     const token=(await auth?.getSession())?.data.session?.access_token
@@ -99,13 +127,13 @@ export default function Account() {
 
 
   useEffect(() => {
-    if (mode !== 'profile' || !user || !activeProfile || busy || !['teen','adult'].includes(activeAge||'')) return
+    if (mode !== 'profile' || !user || !activeProfile || busy || !activePreferences?.completed || editingInterests || !['teen','adult'].includes(activeAge||'')) return
     const path = new URLSearchParams(location.search).get('returnTo')
     if (path?.startsWith('/') && !path.startsWith('//')) {
       const target = new URL(path, location.origin)
       if (target.origin === location.origin && target.pathname !== '/account') location.replace(target.href)
     }
-  }, [mode, user, activeProfile, busy,activeAge])
+  }, [mode, user, activeProfile, busy,activeAge,activePreferences?.completed,editingInterests])
 
   function go(next: Mode, text = '') {
     setMode(next)
@@ -121,10 +149,10 @@ export default function Account() {
     }
     const client = auth
     const params = new URLSearchParams(location.search)
-    setSponsoring(params.get('next') === 'sponsor')
+    setSponsoring(params.get('next') === 'sponsor');setEditingInterests(params.get('interests')==='1')
     const { data } = client.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
-      if (event === 'SIGNED_OUT') { setRecord(null);setAgeRecord(null);fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{});go('login') }
+      if (event === 'SIGNED_OUT') { setRecord(null);setAgeRecord(null);setPreferenceRecord(null);fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{});go('login') }
       if((event==='TOKEN_REFRESHED'||event==='SIGNED_IN')&&session)fetch('/age',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'}).catch(()=>{})
       if (event === 'SIGNED_IN') setMode(old => old === 'change' ? old : 'profile')
       try {
@@ -204,7 +232,7 @@ export default function Account() {
       const { error }=await auth.signOut({scope:'local'})
       if(error)throw error
       await fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{})
-      setUser(null);setRecord(null);setAgeRecord(null);setEmail('');setBirthDate('');go('login','Signed out on this device.')
+      setUser(null);setRecord(null);setAgeRecord(null);setPreferenceRecord(null);setEmail('');setBirthDate('');go('login','Signed out on this device.')
     } catch(error) {
       go('profile',error instanceof Error?error.message:'Could not sign out.')
     } finally {setBusy(false)}
@@ -248,9 +276,11 @@ export default function Account() {
     if(activeAge==='ineligible')return <form onSubmit={e=>e.preventDefault()}><h1>Account unavailable</h1><p>Contact <a href="/help">Help &amp; Safety</a> for assistance.</p><button type="button" onClick={signOut}>Sign out</button></form>
     if(activeAge==='required')return <form onSubmit={completeAge}><h1>Confirm your date of birth</h1><p>We need your birthday to personalize content safely. This is private and cannot be changed in your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Save and continue</button><button type="button" onClick={signOut}>Sign out</button></form>
     if(!activeAge)return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{ageError||'Checking content preferences…'}</p>{ageError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>
+    if(activeProfile&&!activePreferences)return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">Loading your content preferences…</p><button type="button" onClick={signOut}>Sign out</button></form>
+    if(activeProfile&&(!activePreferences?.completed||editingInterests))return <Onboarding key={user.id} getToken={getToken} editing={editingInterests} onComplete={finishInterests}/>
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
-      <AccountHub key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={async()=>((await auth?.getSession())?.data.session?.access_token??null)} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+      <AccountHub key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={getToken} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
     </>
     if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
     return <form onSubmit={e=>e.preventDefault()}><h1>Your account</h1><p role="status">{profileError||'Loading your Aempy profile…'}</p>{profileError&&<button type="button" onClick={()=>retryProfile(n=>n+1)}>Try again</button>}<button type="button" onClick={signOut}>Sign out</button></form>

@@ -63,6 +63,7 @@ with sync_playwright() as p:
             age['status']='adult'
         route.fulfill(json=age)
     page.route(BASE+'/age',age_mock)
+    page.route(BASE+'/preferences*',constant({'preferences':{'topics':[],'games':[],'completed':True},'signals':{}}))
     identity={'profile':None}
     def profile_mock(route):
         if route.request.method=='POST':

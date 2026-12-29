@@ -32,6 +32,7 @@ with sync_playwright() as p:
         else: route.fulfill(status=200,headers=cors,json=USER)
     page.route("https://account-test.supabase.co/**",auth_mock)
     page.route(BASE+'/age',handler_for({'status':'adult'}))
+    page.route(BASE+'/preferences*',handler_for({'preferences':{'topics':[],'games':[],'completed':True},'signals':{}}))
     set_audience(page,BASE,'adult','mock-access-token')
     for endpoint,value in DATA.items(): page.route(BASE+"/"+endpoint,handler_for(value))
     page.goto(BASE+"/account",wait_until="domcontentloaded")

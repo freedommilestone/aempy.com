@@ -1,6 +1,6 @@
 const ts=require('typescript'),assert=require('node:assert/strict')
 let stored,studio=false,user,visitor='one',posts=[]
-const mock={
+const mock={'../../lib/age-session':{memberAudience:async()=> 'adult'},'../../lib/age':{contentAllowed:()=>true},'../../lib/gallery-posts':{readPublicCatalog:async()=>({posts:[],available:true})},
  '@vercel/blob':{get:async path=>path.includes('subscriptions')&&stored?{stream:stored,blob:{etag:'v'}}:path.includes('videos')?{stream:JSON.stringify(posts)}:null,put:async(_,body)=>{stored=body}},
  'next/headers':{cookies:async()=>({get:()=>({value:visitor}),set(){}})},
  '../../lib/studio-auth':{hasStudioSession:async()=>studio},
