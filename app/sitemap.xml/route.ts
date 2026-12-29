@@ -1,4 +1,5 @@
 import {editorialId,hiddenPost,readVisibility} from '../../lib/post-moderation'
+import {seriesGroups} from '../../lib/entertainment'
 import {readDirectory,detailedGame} from '../../lib/game-directory'
 import {popularGamePages} from '../../lib/discover-catalog'
 import {canonical,htmlEscape as e,publicPages,summary} from '../../lib/gallery-seo'
@@ -11,6 +12,7 @@ export async function GET(){
  try{decisions=await readVisibility()}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
  for(const path of Object.keys(publicPages))if(path!=='/articles/'+editorialId||!hiddenPost(editorialId,0,decisions))urls.set(path,'')
  for(const g of directory.games)if(detailedGame(g)||popularGamePages.some(p=>p.id===g.id)||posts.some(p=>gameMatch(p,g)))urls.set('/game/'+g.id,'')
+ for(const series of seriesGroups(posts))urls.set('/series/'+series.id,'')
  for(const p of posts){
   urls.set(channelPath(p.channel),'')
   const video=p.article?'':'<video:video><video:thumbnail_loc>'+e(thumb(p))+'</video:thumbnail_loc><video:title>'+e(summary(p.title,100))+'</video:title><video:description>'+e(postDescription(p))+'</video:description><video:player_loc>'+e(player(p))+'</video:player_loc></video:video>'

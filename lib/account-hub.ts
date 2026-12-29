@@ -1,4 +1,4 @@
-export type Post = { id: string; title: string; channel: string; game: string; category: string; created: number; art?: string; article?: boolean; short?: boolean; mine?: boolean; description?: string; flags?: number }
+export type Post = { id: string; title: string; channel: string; game: string; category: string; created: number; art?: string; article?: boolean; short?: boolean; mine?: boolean; description?: string; flags?: number; ai?: unknown }
 export type Reaction = { liked: number; videos: number; myLike?: boolean; mySave?: boolean }
 export type Channel = { channel: string; count: number; following: boolean; managedByMe?: boolean; profile?: {bio?:string;location?:string;links?:string[]} }
 export type History = { opened: string[]; watched: string[]; liked: string[]; videos: string[] }
@@ -21,7 +21,7 @@ export function selection(posts:Post[], totals:Record<string,Reaction>|null, his
 }
 export function creatorPosts(posts:Post[],channels:Channel[],playerName:string) {
   const managed=new Set(channels.filter(c=>c.managedByMe).map(c=>c.channel))
-  return posts.filter(p=>p.mine&&p.article&&p.channel===playerName||managed.has(p.channel))
+  return posts.filter(p=>p.mine&&(p.article||p.ai)&&p.channel===playerName||managed.has(p.channel))
 }
 export function aggregate(posts:Post[],totals:Record<string,Reaction>|null,counts:Record<string,number>|null) {
   return {

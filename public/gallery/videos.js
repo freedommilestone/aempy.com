@@ -638,10 +638,14 @@ function setupCleanHome(){
  document.querySelector('.composer').hidden=true
 }
 setupCleanHome()
+const aiKindLabels={anime:'Anime',show:'Shows',film:'Films',clip:'Clips'}
+const aiUseLabels={generated:'AI-generated',assisted:'AI-assisted'}
+function aiDisclosure(v){return v.ai?`<div class="aiPostDisclosure"><strong>${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')} · ${esc(aiKindLabels[v.ai.type]||'Entertainment')}</strong><span>Creator disclosed AI use · YouTube source: ${esc(v.ai.sourceChannel)}</span>${v.ai.seriesId?`<a href="/series/${esc(v.ai.seriesId)}">${esc(v.ai.seriesTitle)} · Episode ${esc(v.ai.episode)} →</a>`:''}</div>`:''}
+function aiBadge(v){return v.ai?`<span class="aiBadge">${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')}</span>`:''}
 function channelItem(v){
  const meta=`<div class="channelClipMeta"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
  ${actions(v,'support')}
- <div class="channelPostFacts">${v.short?'<span class="channelType">Short</span>':''}${audience(v,!!v.article,true)}</div></div>`
+ <div class="channelPostFacts">${aiBadge(v)}${v.short?'<span class="channelType">Short</span>':''}${audience(v,!!v.article,true)}</div></div>`
  return `<div class="clip channelClip${v.article?' channelArticle':''}">
  ${v.article?meta+articlePreview(v):`<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>`+meta}
  <div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
@@ -653,7 +657,7 @@ function homePostMeta(v){
  <div class="homeMetaGrid">
  <a class="homeAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a>
  <a class="title homePostTitle" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
- <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
+ <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(v.channel)}</a>${badge(v.channel)}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
  <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div></div>
  ${actions(v,'support')}
  </div></div>`
@@ -909,7 +913,7 @@ async function videoDetails(v){
    const buttons=form.querySelectorAll('button')
    buttons.forEach(b=>b.disabled=true)
    try{
-    const r=await fetch('/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,short:v.art?undefined:form.elements.format.value==='short'})})
+    const r=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,short:v.art?undefined:form.elements.format.value==='short'})})
     const result=await r.json()
     if(!r.ok)throw Error(result.message)
     const saved=v.art?result:result.find(p=>p.id===v.id)
@@ -937,7 +941,7 @@ async function change(body,button){
  button.disabled=true
  message.textContent='Saving…'
  try{
-  const response=await fetch('/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const response=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify(body)})
   const result=await response.json()
   if(!response.ok)throw Error(result.message||'Could not save. Please try again.')
   if(watchId){
@@ -980,6 +984,7 @@ function watch(v){
  </div>
  <div class="watchTextArea">
  <div id="message" role="status"></div>
+ ${aiDisclosure(v)}
  <div id="videoDetails" hidden></div>
  ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
  </div>

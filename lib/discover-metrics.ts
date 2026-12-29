@@ -34,7 +34,7 @@ export function deviceLabels(g:DiscoverGame){
 export function discoverMetrics(games:DiscoverGame[],posts:PublicPost[],available:boolean){
  // Public and moderated catalog only. Do not expose report details, creators' account IDs or revenue.
  const byAlias=new Map<string,number>()
- for(const p of posts){const key=normalizeGame(p.game);byAlias.set(key,(byAlias.get(key)||0)+1)}
+ for(const p of posts){if(p.ai)continue;const key=normalizeGame(p.game);byAlias.set(key,(byAlias.get(key)||0)+1)}
  return games.map(g=>{
   const s=steamRows.get(String(g.id)),count=[...new Set(g.aliases)].reduce((n,a)=>n+(byAlias.get(a)||0),0)
   const sample=s?measureSteam(s.history):null

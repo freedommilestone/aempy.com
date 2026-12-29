@@ -11,6 +11,9 @@ const mock={
 }
 mock['../../lib/post-moderation']={readVisibility:async()=>({}),hiddenPost:(_id,legacy)=>legacy>=3}
 mock['../../lib/curated-posts.json']=require('../lib/curated-posts.json')
+const entertainment={}
+new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/entertainment.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(entertainment)
+mock['../../lib/entertainment']=entertainment
 const code=ts.transpileModule(require('fs').readFileSync('app/videos/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)

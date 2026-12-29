@@ -21,11 +21,11 @@ export async function subject(id:string,req?:Request,allowHidden=false){
  if(article||picks.has(id))return {key:id,owner:studio,studio,back,payee:'studio-'+id}
  const blob=await get('community/videos.json',{access:'private',useCache:false})
  if(!blob?.stream)return null
- const posts:{article?:boolean,id:string,created:number,owner:string,reports:string[]}[]=await new Response(blob.stream).json()
+ const posts:{article?:boolean,ai?:unknown,id:string,created:number,owner:string,reports:string[]}[]=await new Response(blob.stream).json()
  const post=posts.find(p=>p.id===id)
  if(!post||!allowHidden&&hiddenPost(id,post.reports.length,moderation))return null
  const cookie=(await cookies()).get('aempy_clips')?.value
- const owner=post.article?!!req&&(await articleAuthor(req))?.owner===post.owner:!!cookie&&digest(cookie)===post.owner
+ const owner=(post.article||post.ai)?!!req&&(await articleAuthor(req))?.owner===post.owner:!!cookie&&digest(cookie)===post.owner
  return {key:id+'-'+post.created,owner,studio,back:post.article?'/articles/'+id:back,payee:digest('comments:'+post.owner)}
 }
 export async function read(key:string){

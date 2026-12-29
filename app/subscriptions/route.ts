@@ -13,7 +13,7 @@ const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 const curated=['DKGames','BANDAI NAMCO Europe','Xbox','Cyberpunk 2077','ConcernedApe','Team Cherry','PlayStation','GameSpot','dota2','PUBG: BATTLEGROUNDS']
 async function channelPosts(){
  const blob=await get('community/videos.json',{access:'private',useCache:false})
- return (blob?.stream?await new Response(blob.stream).json():[]) as {id:string,channel:string,owner?:string,article?:boolean,reports?:string[]}[]
+ return (blob?.stream?await new Response(blob.stream).json():[]) as {id:string,channel:string,owner?:string,article?:boolean,ai?:unknown,reports?:string[]}[]
 }
 async function identity(req:Request){
  const bearer=req.headers.get('authorization')
@@ -41,10 +41,10 @@ export async function POST(req:Request){
  const decisions=posts.length?await readVisibility():{}
  const visiblePosts=posts.filter(p=>!hiddenPost(p.id,p.reports?.length??0,decisions))
  const channels=new Set([...curated,...visiblePosts.map(p=>p.channel)])
- // Only article authors may self-manage their generated channel. Never infer
+ // Only account-owned content publishers may self-manage their generated channel. Never infer
  // ownership of similarly named external channels or override assigned managers.
  const sameName=checkOwn?posts.filter(p=>p.channel===playerChannel):[]
- const selfChannel=sameName.some(p=>p.article&&p.owner===memberOwner&&!hiddenPost(p.id,p.reports?.length??0,decisions))&&sameName.every(p=>p.article&&p.owner===memberOwner)?playerChannel:''
+ const selfChannel=sameName.some(p=>(p.article||p.ai)&&p.owner===memberOwner&&!hiddenPost(p.id,p.reports?.length??0,decisions))&&sameName.every(p=>(p.article||p.ai)&&p.owner===memberOwner)?playerChannel:''
  if(action!=='read'&&!channels.has(name))return reply(null,404)
  for(let attempt=0;attempt<5;attempt++){
   const blob=await get(path,{access:'private',useCache:false})

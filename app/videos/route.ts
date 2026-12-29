@@ -7,10 +7,11 @@ import {hasStudioSession} from '../../lib/studio-auth';
 import {picks} from '../../lib/paid-comments';
 import {hiddenPost,readVisibility} from '../../lib/post-moderation';
 import curated from '../../lib/curated-posts.json';
+import {AI_TOPIC,aiKinds,parseAIInput,publicAI,seriesKey,seriesSlug,type AIPost} from '../../lib/entertainment';
 export const dynamic='force-dynamic';
 const path='community/videos.json';
 const types=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers'];
-type Clip={article?:boolean;short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[]};
+type Clip={article?:boolean;short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[];ai?:AIPost;rightsConfirmed?:boolean};
 async function read(){
  const result=await get(path,{access:'private',useCache:false});
  const posts:Clip[]=result?.stream?await new Response(result.stream).json():[];
@@ -19,10 +20,10 @@ async function read(){
 function hash(value:string){return createHash('sha256').update(value).digest('hex')}
 async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string,includeCurated=false,decisions?:Awaited<ReturnType<typeof readVisibility>>){
  const moderation=decisions??await readVisibility();
- const owns=(p:Clip)=>p.owner===(p.article?member:owner);
+ const owns=(p:Clip)=>p.owner===((p.article||p.ai)?member:owner);
  const result=posts.filter(p=>!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
   id:p.id,article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,category:p.category,game:p.game,created:p.created,
-  mine:owns(p),canDelete:owns(p)||admin,reported:false
+  mine:owns(p),canDelete:owns(p)||admin,reported:false,...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
  }));
  return Response.json(includeCurated?[...result,...curated.filter(p=>!hiddenPost(p.id,0,moderation))]:result,{headers:{'Cache-Control':'private, no-store'}});
 }
@@ -73,9 +74,12 @@ export async function POST(req:Request){
   await put('editorial/'+id+'.json',JSON.stringify(details),{access:'private',allowOverwrite:true,addRandomSuffix:false,contentType:'application/json'})
   return Response.json(details)
  }
+ const aiInput=input.ai!==undefined?parseAIInput(input.ai):null;
+ if(input.ai!==undefined&&(action!=='post'||!aiInput))return error('Choose an AI entertainment type, disclosure and confirm your rights.',400);
+ if(aiInput&&!author)return error('Sign in to publish AI entertainment.',401);
  if(action==='post'&&picks.has(id))return error('This video is already an Aempy pick.',409)
- const game=typeof input.game==='string'?input.game.trim():'';
- if(action==='post'&&(!types.includes(category)||!game||game.length>65||/https?:|www\.|[<>]/i.test(game)))return error('Enter the game name and a category.');
+ const game=aiInput?AI_TOPIC:typeof input.game==='string'?input.game.trim():'';
+ if(action==='post'&&!aiInput&&(!types.includes(category)||!game||game.length>65||/https?:|www\.|[<>]/i.test(game)))return error('Enter the game name and a category.');
  const title=typeof input.title==='string'?input.title.trim():''
  if(writing&&(!title||title.length>150||!details.description||!game||game.length>65||/[<>]/.test(game)))return error('Enter a title, game and article text.')
  let moderation:Awaited<ReturnType<typeof readVisibility>>;
@@ -91,7 +95,7 @@ export async function POST(req:Request){
   try{
    const {posts,etag}=await read();
    const item=posts.find(p=>p.id===id);
-   const mine=item?.article?item.owner===author?.owner:item?.owner===owner
+   const mine=(item?.article||item?.ai)?item.owner===author?.owner:item?.owner===owner
    if(writing&&author){
     if(action==='article'){
      if(item||picks.has(id))return error('Please try publishing again.',409)
@@ -103,12 +107,19 @@ export async function POST(req:Request){
     }
    }else if(action==='post'&&info){
     if(item)return error('This video is already in the community feed.',409);
-    if(posts.filter(p=>p.owner===owner&&Date.now()-p.created<3600000).length>=5)return error('You can share five videos per hour. Please try again later.',429);
+    const publisher=aiInput&&author?author.owner:owner
+    if(posts.filter(p=>p.owner===publisher&&Date.now()-p.created<3600000).length>=5)return error('You can share five videos per hour. Please try again later.',429);
     if(posts.length>=2000)return error('The feed is full. Please try again later.',503);
-    posts.unshift({id,short:input.short===true,...info,...details,game,category,owner,created:Date.now(),reports:[]});
+    if(aiInput&&author){
+     const seriesId=aiInput.seriesTitle?seriesSlug(aiInput.seriesTitle)+'-'+hash('aempy-ai-series:'+author.owner+':'+seriesKey(aiInput.seriesTitle)).slice(0,16):undefined
+     if(seriesId&&posts.some(p=>p.ai?.seriesId===seriesId&&p.ai.episode===aiInput.episode))return error('This episode number is already published in your series.',409)
+     const ai:AIPost={...aiInput,sourceChannel:info.channel.replace(/[\x00-\x1f]/g,' ').trim(),...(seriesId?{seriesId}:{})}
+     if(!publicAI(ai))return error('Could not verify source attribution. Try another video.');
+     posts.unshift({id,short:input.short===true,title:info.title,channel:author.channel,...details,game,category:aiKinds[ai.type],owner:author.owner,ai,rightsConfirmed:true,created:Date.now(),reports:[]})
+    }else posts.unshift({id,short:input.short===true,...info,...details,game,category,owner,created:Date.now(),reports:[]});
    }else if(!item)return error('Post no longer available.',404);
    else if(action==='edit'){
-    if(item.article||item.owner!==owner)return error('Only the original poster can edit this video.',403)
+    if(item.article||!mine)return error('Only the original poster can edit this video.',403)
     if(typeof input.short==='boolean')item.short=input.short
     Object.assign(item,details)
    }else if(action==='remove'){

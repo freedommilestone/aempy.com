@@ -857,3 +857,9 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 @media(max-width:760px){.directoryGame .gameBanner{border-radius:10px}.directoryGame .gameBanner>div{padding:20px 14px}.directoryGame .directoryFacts{padding:13px}.directoryGame .directoryFacts dl{gap:6px}.directoryGame .directoryFacts dd{font-size:12px}.directoryGame .gameDirectoryActions a{font-size:11px;min-height:38px}}
 
 .reportPostLink{display:inline-flex;align-items:center;min-height:38px;padding:8px;color:#d4dee6;font:650 13px M;text-decoration:none;border-radius:7px}.reportPostLink:hover,.reportPostLink:focus-visible{background:#29363b;color:var(--lime);text-decoration:none}
+
+.aiBadge{font:680 10px/1.3 M!important;display:inline-flex;color:#cbd9b8;background:#29392d;border:1px solid #4a6050;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.aiPostDisclosure{display:grid;gap:5px;background:#17262a;border:1px solid #3e545b;border-radius:9px;padding:12px;margin:10px 0;color:#cbdadf;font:550 12px/1.45 M}
+.aiPostDisclosure strong{color:#dceccb;font:730 13px M}
+.aiPostDisclosure span{color:#a8bbc6;overflow-wrap:anywhere}
+.aiPostDisclosure a{color:var(--lime);font:680 13px M;text-decoration:none}

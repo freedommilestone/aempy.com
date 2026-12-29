@@ -83,3 +83,14 @@
  .mobileLinkPreview small{font:500 11px/1.4 M;color:#a9b7c1;margin-top:4px}
  .createAside .createPreview{display:none}
 }
+
+.createTopics{display:flex;gap:8px;margin:0 0 14px}
+.createTopics button{display:flex;flex:1;justify-content:center;align-items:center;min-height:44px;border:1px solid #40525e;border-radius:9px;background:#1c2932;color:#d6e2e9;font:700 13px M;padding:9px 12px}
+.createTopics button[aria-pressed=true]{border-color:var(--lime);background:#293727;color:var(--lime)}
+.createAIFields{display:grid;gap:12px;min-width:0}
+.createAIFields[hidden],.createFields[hidden],.createTypes button[hidden],#videoForm[hidden]{display:none!important}
+.createAIFields .createRights{display:flex;gap:10px;align-items:flex-start;line-height:1.5;color:#d7e1e7;font:600 13px/1.45 M;padding:12px;background:#18262b;border:1px solid #3b4a53;border-radius:9px}
+.createAIFields .createRights input{appearance:auto;accent-color:var(--lime);width:18px;height:18px;flex:none;margin:2px 0 0}
+.createAIFields .createRights span{color:inherit}
+
+#successSeries[hidden]{display:none!important}

@@ -1,0 +1,68 @@
+.entertainmentPage{background:#0c1014;color:#edf3f6}
+.entertainmentPage main.entertainmentMain{height:auto;overflow:visible;max-width:1180px;position:relative}
+.entertainmentPage main section{position:relative;inset:auto;z-index:auto;text-shadow:none}
+.entertainmentHeading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 17px}
+.entertainmentHeading h1,.entertainmentSeriesHero h1{font:850 clamp(28px,3.6vw,40px)/1.15 M;letter-spacing:-.045em;transform:none;color:#f1f5f6;margin:4px 0 6px}
+.entertainmentHeading p,.entertainmentSeriesHero p{font:500 14px/1.5 M;letter-spacing:normal;color:#a9bac6;margin:4px 0 0}
+.entertainmentPrimary,.entertainmentSecondary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:11px 14px;border-radius:9px;gap:5px;font:750 13px M;background:var(--lime);color:#14200c;text-decoration:none;white-space:nowrap;border:1px solid var(--lime)}
+.entertainmentPrimary:hover{background:#e8ffac;color:#14200c}
+.entertainmentSecondary{background:#25333e;color:#dce8ee;border:1px solid #465e6b}
+.entertainmentSearch{margin:0 0 12px}
+.entertainmentTabs{display:flex;gap:7px;overflow:auto;scrollbar-width:none;margin:0 0 20px}
+.entertainmentTabs button{flex:1 0 auto;padding:10px 13px;min-height:40px;color:#cbd9e2;border:1px solid #3c4d58;background:#202b33;border-radius:8px;font:680 13px M;white-space:nowrap;letter-spacing:normal}
+.entertainmentTabs button[aria-pressed=true]{background:#e7efe0;color:#142015;border-color:#e7efe0}
+.entertainmentListHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 11px;border-bottom:1px solid #34434d;padding:0 0 9px}
+.entertainmentListHeading h2{font:780 21px/1.3 M;letter-spacing:-.025em;color:#edf2f5;margin:0}
+.entertainmentListHeading span{font:550 12px M;color:#abbaC5;white-space:nowrap}
+.entertainmentGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:13px;min-width:0}
+.entertainmentGrid .entertainmentCard{border:1px solid #33424c;border-radius:11px;background:#151e25;overflow:visible;min-width:0;margin:0;padding:0}
+.entertainmentThumb{display:block;position:relative;aspect-ratio:16/9;border-radius:10px 10px 0 0;overflow:hidden;min-width:0;background:linear-gradient(120deg,#192b34,#26362d)}
+.entertainmentThumb img,.entertainmentSeriesHero img{width:100%;height:100%;display:block;object-fit:cover}
+.entertainmentThumb.short img{object-fit:contain;background:#111a20}
+.entertainmentTag{position:absolute;left:8px;top:8px;border-radius:6px;padding:5px 8px;background:#0e181fe5;border:1px solid #546770;color:#c7dfba;font:650 11px M;max-width:calc(100% - 16px)}
+.entertainmentPlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;color:#f0f4f6;background:#10171bba;border:1px solid #e9f1f67a;border-radius:50%;font:650 16px Arial,sans-serif}
+.entertainmentCardBody{padding:11px 13px 10px;display:grid;gap:5px;min-width:0}
+.entertainmentGrid .entertainmentTitle{font:740 16px/1.35 M;letter-spacing:-.02em;color:#eaf0f4;text-decoration:none;overflow-wrap:anywhere}
+.entertainmentGrid .entertainmentCreator{font:620 12px M;color:#d1dce4;text-decoration:none;overflow-wrap:anywhere}
+.entertainmentTitle:hover,.entertainmentCreator:hover{color:var(--lime)}
+.entertainmentMeta,.entertainmentSource{font:500 11px/1.4 M;color:#a1b4c2;overflow-wrap:anywhere}
+.entertainmentMeta a{font:650 11px M;color:var(--lime);text-decoration:none}
+.entertainmentGrid .discussion{margin:5px 0 0;padding:6px 0 0;border-top:1px solid #35454e;width:100%;min-width:0}
+.entertainmentGrid .discussion .threadToggle{display:flex;align-items:center;gap:7px;width:100%;min-height:38px;padding:8px 0;text-align:left;font:690 12px M;color:#bfcdd7}
+.entertainmentGrid .discussion .threadToggle[data-payable=true]{color:var(--lime)}
+.entertainmentGrid .threadArrow{margin-left:auto;color:inherit}
+.entertainmentEmpty{margin:10px 0 16px;border:1px dashed #46565f;border-radius:14px;background:#151f26;padding:25px 18px;min-height:205px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.entertainmentEmptyIcon{display:grid;place-items:center;width:43px;height:43px;border-radius:10px;background:#2c3c2e;color:var(--lime);font:700 25px M;margin:0 0 11px}
+.entertainmentEmpty h2,.entertainmentEmpty h1{font:780 20px/1.3 M;color:#edf3f7;letter-spacing:-.025em;margin:0 0 7px;transform:none}
+.entertainmentEmpty p{font:500 13px/1.5 M;color:#a8bac7;max-width:470px;margin:0 0 14px;letter-spacing:normal}
+.entertainmentMore{display:block;width:min(100%,320px);min-height:42px;border-radius:9px;color:#e3edf2;background:#25343e;font:700 13px M;padding:10px;margin:14px auto 0}
+.entertainmentInfo{border-top:1px solid #34434e;padding:18px 0 0;margin:24px 0 0;max-width:850px}
+.entertainmentInfo h2{font:750 17px/1.3 M;color:#dce6eb;letter-spacing:-.015em;margin:0 0 8px}
+.entertainmentInfo p{font:500 12px/1.6 M;color:#a6b8c4;letter-spacing:normal;margin:0 0 10px}
+.entertainmentInfoLinks{display:flex;flex-wrap:wrap;gap:15px}
+.entertainmentInfo a{color:var(--lime);font:650 12px M;text-decoration:none}
+.entertainmentBack{display:block;font:650 13px M;color:#c3d0d8;margin:0 0 12px;text-decoration:none}
+.entertainmentSeriesHero{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr);align-items:center;gap:20px;padding:18px;background:#18262d;border:1px solid #40525c;border-radius:13px;margin:0 0 19px}
+.entertainmentSeriesHero img{aspect-ratio:16/9;border-radius:9px}
+.entertainmentSeriesHero>div{min-width:0}
+.entertainmentSeriesHero h1{overflow-wrap:anywhere}
+.entertainmentSeriesHero p a{color:var(--lime)}
+.entertainmentSeriesHero .entertainmentPrimary{margin-top:12px}
+.entertainmentPage .postBottomNav a[aria-current=page]{color:var(--lime)}
+@media(max-width:850px){.entertainmentGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .entertainmentHeading{display:grid;gap:11px;margin:0 0 13px}
+ .entertainmentHeading h1,.entertainmentSeriesHero h1{font-size:29px}
+ .entertainmentHeading p,.entertainmentSeriesHero p{font-size:12px}
+ .entertainmentHeading .entertainmentPrimary{justify-self:start;min-height:39px}
+ .entertainmentTabs{gap:5px;margin-bottom:15px}
+ .entertainmentTabs button{font-size:11px;padding:8px 10px;min-height:36px}
+ .entertainmentListHeading h2{font-size:18px}
+ .entertainmentGrid{grid-template-columns:minmax(0,1fr);gap:13px}
+ .seriesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .seriesGrid .entertainmentCardBody{padding:9px}
+ .seriesGrid .entertainmentTitle{font-size:13px}
+ .entertainmentSeriesHero{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+ .entertainmentSeriesHero img{width:100%;max-height:180px}
+ .entertainmentEmpty{padding:19px 12px}
+}

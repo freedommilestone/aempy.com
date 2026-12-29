@@ -28,6 +28,7 @@ export function htmlResponse(html:string,status=200,privatePage=false){
 }
 export const publicPages:Record<string,{title:string;description:string;image?:string}>={
  '/':{title:siteTitle,description:siteDescription},
+ '/entertainment':{title:'AI Entertainment | Original anime, shows, films and clips | Aempy',description:'Discover creator-disclosed original AI-generated and AI-assisted entertainment, anime, shows, films, clips and episodic series. Support eligible independent creators.'},
  '/games/console':{title:'Console game directory | PlayStation, Xbox and Nintendo | Aempy',description:'Discover PlayStation, Xbox, Nintendo Switch and Switch 2 games. Browse official console game listings, platforms, gameplay videos and creator content.'},
  '/games/crypto':{title:'Crypto game directory | Blockchain and Web3 games | Aempy',description:'Discover blockchain and Web3 video games, verified official information, gameplay videos and creator content. Informational listings, not investment advice.'},
  '/games/mobile':{title:'Mobile game directory | iOS and Android games | Aempy',description:'Discover mobile games for iOS and Android, including MMORPGs, RPGs, strategy and multiplayer titles. Explore official US app store links and gaming creators.'},

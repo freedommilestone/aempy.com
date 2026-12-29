@@ -12,11 +12,12 @@
 <!--header-->
 <main class="createMain" id="createMain">
  <a class="backHome" href="/">← Back to Home</a>
- <div class="createHeading"><div><div class="createEyebrow">CREATOR WORKSPACE</div><h1>Create a post</h1><p>Share a gaming moment, guide, review or story.</p></div><a class="createSecondary" href="/account">Your account →</a></div>
+ <div class="createHeading"><div><div class="createEyebrow">CREATOR WORKSPACE</div><h1>Create a post</h1><p>Share gameplay, an original AI show, a clip or a story.</p></div><a class="createSecondary" href="/account">Your account →</a></div>
  <div class="createLayout" id="createLayout">
   <div class="createEditor">
    <div class="createCard createTypeCard">
-    <div class="createStep"><span>1</span><h2>Choose a format</h2></div>
+    <div class="createStep"><span>1</span><h2>Choose content and format</h2></div>
+    <div class="createTopics" role="group" aria-label="Content category"><button type="button" data-create-topic="gaming" aria-pressed="true">Gaming</button><button type="button" data-create-topic="ai" aria-pressed="false">AI Entertainment</button></div>
     <div class="createTypes" role="group" aria-label="Content format">
      <button type="button" data-create-type="video" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Video</strong><small>Public YouTube link</small></button>
      <button type="button" data-create-type="short" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Short</strong><small>Vertical video</small></button>
@@ -25,17 +26,23 @@
    </div>
    <div class="createCard createFormCard" id="videoEditor">
     <div class="createStep"><span>2</span><h2 id="videoTitle">Share a video</h2></div><p class="createHint">Paste a public, embeddable YouTube link. The original title and channel are filled in when published.</p>
+    <div class="createSignIn" id="aiGate" hidden><h3>Sign in to publish AI entertainment</h3><p>AI entertainment is published under your Aempy account. Your original YouTube source channel will be credited.</p><div class="createActions"><a id="aiSignIn" class="createPrimary" href="/account">Sign in →</a><a id="aiSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
     <form id="videoForm" method="post">
      <label for="videoUrl">YouTube link <span class="required">Required</span></label>
      <input id="videoUrl" type="url" name="url" required maxlength="600" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" inputmode="url">
      <div id="videoLinkHint" class="createFieldHint">YouTube videos, Shorts and public recordings are supported.</div>
      <div id="mobileLinkPreview" class="mobileLinkPreview" hidden><img id="mobileThumb" alt="YouTube thumbnail preview"><div><strong>Thumbnail preview</strong><small>Title and channel are verified at publish.</small></div></div>
-     <div class="createFields">
+     <div class="createFields" id="videoGameFields">
       <div><label for="videoGame">Game <span class="required">Required</span></label><input id="videoGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
       <div><label for="videoCategory">Category</label><select id="videoCategory" name="category"><option>Gameplay</option><option>Highlights</option><option>Guides</option><option>Speedruns</option><option>Reviews</option><option>Trailers</option></select></div>
      </div>
+     <div id="videoAIFields" class="createAIFields" hidden>
+      <div class="createFields"><div><label for="aiType">Entertainment type <span class="required">Required</span></label><select id="aiType" name="aiType" disabled><option value="anime">Anime</option><option value="show">Show / series</option><option value="film">Short film</option><option value="clip">Clip</option></select></div><div><label for="aiUse">AI disclosure <span class="required">Required</span></label><select id="aiUse" name="aiUse" disabled><option value="">Choose disclosure</option><option value="generated">AI-generated</option><option value="assisted">AI-assisted</option></select></div></div>
+      <details class="createOptional"><summary>Series &amp; episode <span>Optional</span></summary><label for="aiSeries">Series title</label><input id="aiSeries" name="aiSeries" maxlength="80" placeholder="Name your original series" disabled><label for="aiEpisode">Episode number</label><input id="aiEpisode" name="aiEpisode" type="number" min="1" max="9999" step="1" placeholder="1" inputmode="numeric" disabled><small class="createFieldHint">Enter both fields to group episodes on a dedicated series page.</small></details>
+      <label class="createRights"><input id="aiRights" name="aiRights" type="checkbox" disabled><span>I confirm I created this work or have permission to publish and monetize all included content, and that my AI disclosure is accurate.</span></label><small class="createFieldHint">Include only original or authorized work. Rights confirmation does not replace moderation or payout eligibility.</small>
+     </div>
      <details class="createOptional"><summary>Additional details <span>Optional</span></summary><label for="videoDescription">Description</label><textarea id="videoDescription" name="description" rows="4" maxlength="5000" placeholder="Tell viewers what makes this video worth watching…"></textarea><label for="videoTags">Tags</label><input id="videoTags" name="tags" maxlength="600" placeholder="Gameplay, tips, boss fight"><small class="createFieldHint">Up to 12 comma-separated tags (40 characters each).</small></details>
-     <div class="createPublish"><div class="createStep"><span>3</span><h2>Publish</h2></div><p class="createHint">Your video will be public. Only share content you own or have permission to share.</p><p class="createFieldHint">Shared YouTube posts retain their source channel; management is tied to this browser.</p><div id="videoStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary" id="publishVideo">Publish video →</button></div>
+     <div class="createPublish"><div class="createStep"><span>3</span><h2>Publish</h2></div><p class="createHint">Your video will be public. Only share content you own or have permission to share.</p><p class="createFieldHint" id="videoOwnership">Shared YouTube posts retain their source channel; management is tied to this browser.</p><div id="videoStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary" id="publishVideo">Publish video →</button></div>
     </form>
    </div>
    <div class="createCard createFormCard" id="articleEditor" hidden>
@@ -56,7 +63,7 @@
    <div class="createCard createTips"><div class="createEyebrow">EARN FROM YOUR CONTENT</div><h3>Every supporter counts.</h3><p>No follower or watch-time minimum to qualify for paid comments. After publishing, eligible owners can set a comment price and complete payout setup when available.</p><a href="/why-aempy">Why Aempy →</a></div>
   </aside>
  </div>
- <div class="createCard createSuccess" id="createSuccess" hidden tabindex="-1" role="status"><span class="createSuccessIcon" aria-hidden="true">✓</span><h2 id="successTitle">Post published</h2><p id="successText">Your content is now public on Aempy.</p><div class="createActions"><a id="successLink" class="createPrimary" href="/">View your post →</a><button type="button" id="createAnother" class="createSecondary">Create another</button><a class="createSecondary" href="/account">Your account</a></div></div>
+ <div class="createCard createSuccess" id="createSuccess" hidden tabindex="-1" role="status"><span class="createSuccessIcon" aria-hidden="true">✓</span><h2 id="successTitle">Post published</h2><p id="successText">Your content is now public on Aempy.</p><div class="createActions"><a id="successLink" class="createPrimary" href="/">View your post →</a><a id="successSeries" class="createSecondary" href="/entertainment" hidden>View series →</a><button type="button" id="createAnother" class="createSecondary">Create another</button><a class="createSecondary" href="/account">Your account</a></div></div>
 </main>
 <!--site-footer-->
 <script src="/gallery/post-navigation.js"></script>

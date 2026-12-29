@@ -46,7 +46,7 @@ with sync_playwright() as p:
  expect(page.locator('#videoUrl')).to_have_value('https://www.youtube.com/shorts/'+ID)
  page.locator('#videoGame').fill('Elden Ring')
  page.locator('#videoCategory').select_option('Highlights')
- page.locator('#videoForm summary').click()
+ page.locator('#videoForm summary').filter(has_text='Additional details').click()
  page.locator('#videoDescription').fill('An original gaming clip.')
  page.locator('#videoTags').fill('elden ring, gameplay')
  page.get_by_role('button',name='Publish Short',exact=False).click()
