@@ -330,13 +330,6 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .cleanHome #sections [aria-pressed=true]{background:#222d22;color:var(--lime)}
 .cleanHome #homeScope{font-weight:650;color:var(--lime);font-size:12px;padding:5px 8px;border:1px solid #475a36;border-radius:8px}
 .cleanHome #homeScope[hidden]{display:none}
-/* Viewing preferences are available from the existing menu only. */
-.cleanHome header nav.open .homePreferences{display:grid;gap:10px;border-top:1px solid #34424b;padding-top:13px}
-.cleanHome .homePreferences>span{font:600 12px M;color:#aebbc7}
-.cleanHome .homePreferences #layouts{display:flex;justify-content:space-around}
-.cleanHome .homePreferences #layouts button{padding:9px 16px}
-.cleanHome .homePreferences #layouts svg{width:18px;height:18px}
-.cleanHome .homePreferences>button{display:block;padding:9px 8px;text-align:left;font-size:13px;font-weight:640;border-radius:7px;color:#c6d2dc;background:#20292e}
 .cleanHome .postMore summary::-webkit-details-marker{display:none}
 .cleanHome .homeLookup{width:100%;padding:0!important}
 .cleanHome .homeLookup[hidden]{display:none!important}
@@ -611,3 +604,59 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 @media(min-width:761px) and (min-aspect-ratio:6/5){
  .cleanHome main{width:min(100%,1180px,max(760px,calc((100svh - 340px)*1.77778 + 36px)))}
 }
+
+/* Compact Home metadata: title first, creator identity second, facts in a single quiet row. */
+.cleanHome .homeClip .homePostMeta{padding:14px 18px 4px}
+.cleanHome .homeMetaGrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:3px 12px;align-items:center;min-width:0}
+.cleanHome .homeMetaGrid .homeAvatarLink{grid-column:1;grid-row:1/4;align-self:start;display:block;margin-top:2px;border-radius:50%;flex:none;text-decoration:none}
+.cleanHome .homeMetaGrid .avatar{width:42px;height:42px;border:2px solid #34423c;font:800 13px M}
+.cleanHome .homeMetaGrid .homePostTitle{grid-row:1;grid-column:2/-1;margin:0;font:750 19px/1.3 M;letter-spacing:-.025em;overflow-wrap:anywhere}
+.cleanHome .homeChannelIdentity{grid-row:2;grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-width:0;color:#aebcc7;line-height:1.35}
+.cleanHome .homeChannelIdentity .homeChannelLink{font:650 13px/1.35 M;color:#e1e7ed;overflow-wrap:anywhere;max-width:100%;letter-spacing:-.01em}
+.cleanHome .homeChannelIdentity .homeChannelLink:hover{color:var(--lime)}
+.cleanHome .homeChannelIdentity .subscriberBadge{font:500 11px/1.3 M;color:#9fadb9;margin:0;white-space:nowrap}
+.cleanHome .homeChannelIdentity .subscriberBadge:not(:empty):before{content:'·';margin-right:6px;color:#70818d}
+.cleanHome .homeChannelIdentity .curatedTag{font:600 10px M;color:#afbec9;background:#202a30;border-radius:5px;padding:3px 6px;white-space:nowrap}
+.cleanHome .homeChannelIdentity .reportTag{font:600 11px M;color:#f0b0a8}
+.cleanHome .homeMetaGrid>.follow{grid-row:2;grid-column:3;justify-self:end;align-self:center;padding:6px 11px;font:700 12px M;min-height:34px;border-radius:8px;white-space:nowrap}
+.cleanHome .homeMetaGrid .homePostFacts{grid-row:3;grid-column:2/-1;display:flex;gap:3px 8px;align-items:center;flex-wrap:wrap;color:#a2b0bc;font:500 12px/1.4 M;margin:0;min-width:0;padding:0}
+.cleanHome .homePostFacts:before{display:none!important}
+.cleanHome .homePostFacts .homeGame{font:650 11px M;color:#b8c6d0;border:1px solid #36434b;border-radius:6px;padding:3px 7px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.cleanHome .homePostFacts [data-viewers]{white-space:nowrap}
+.cleanHome .homePostFacts [data-viewers]:not(:empty):after{content:''}
+.cleanHome .homePostFacts time{white-space:nowrap}
+.cleanHome .homePostFacts time:before{content:'·';margin-right:7px;color:#71818e}
+.cleanHome .homePostFacts [data-viewers]:empty+time:before,.cleanHome .homePostFacts .homeGame+time:before{content:none}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ .cleanHome .homeClip .homePostMeta{padding:11px 14px 4px}
+ .cleanHome .homeMetaGrid{gap:3px 9px}
+ .cleanHome .homeMetaGrid .avatar{width:36px;height:36px;font-size:12px}
+ .cleanHome .homeMetaGrid .homePostTitle{font:750 16px/1.3 M}
+ .cleanHome .homeChannelIdentity{gap:3px 6px}
+ .cleanHome .homeChannelIdentity .homeChannelLink{font-size:12px}
+ .cleanHome .homeChannelIdentity .subscriberBadge{font-size:10px}
+ .cleanHome .homeMetaGrid>.follow{font:700 11px M;padding:5px 9px;min-height:32px}
+ .cleanHome .homeMetaGrid .homePostFacts{font-size:11px;gap:3px 6px}
+ .cleanHome .homePostFacts .homeGame{font-size:10px;padding:3px 6px}
+}
+
+/* Reposter credit is separate from the creator identity and its primary Follow action. */
+.repostAttribution.via{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin:0 0 10px;padding:0 0 7px;border-bottom:1px solid #2b353d;font:550 12px/1.4 M;color:#92a3b1}
+.repostAttribution .repostCredit{display:flex;gap:7px;align-items:center;flex:1;min-width:0}
+.repostAttribution .repostCredit svg{width:16px;height:16px;color:#879ba9;flex:none}
+.repostAttribution .repostBy{min-width:0;overflow-wrap:anywhere;font-size:12px}
+.repostAttribution .repostBy a{font:700 12px/1.4 M;color:#d5dee6;text-decoration:none}
+.repostAttribution .repostBy a:hover{color:var(--lime);text-decoration:underline}
+.repostAttribution .repostOthers{font:500 10px M;color:#93a4b2;white-space:nowrap}
+.repostAttribution .reposterFollow{font:650 11px M;min-height:36px;padding:6px 10px;margin:0;border:1px solid #3a4953;border-radius:8px;color:#b9c8d3;white-space:nowrap;background:#172027;flex:none}
+.repostAttribution .reposterFollow:hover{border-color:#738b87;color:#f0f5f7}
+.repostAttribution .reposterFollow[aria-pressed=true]{color:#bdd0c6;background:#1e2b27;border-color:#415b4f}
+.cleanHome .homeClip .repostAttribution.via{margin-bottom:9px}
+@media(max-width:390px){
+ .repostAttribution .repostCredit{gap:5px}
+ .repostAttribution .repostBy,.repostAttribution .repostBy a{font-size:11px}
+ .repostAttribution .reposterFollow{font-size:10px;padding:5px 7px}
+ .repostAttribution .repostOthers{font-size:10px}
+}
+
+.repostAttribution .repostOthers{margin-left:3px}

@@ -7,7 +7,7 @@ POSTS=[
  {'id':'Article0001','title':'Indie creator guide','channel':'Example channel','game':'Indie game','category':'Articles','created':1798412522000,'article':True,'description':'A short guide to building games.','minutes':1},
  {'id':'Short000001','title':'Quick gaming clip','channel':'Example channel','game':'Elden Ring','category':'Highlights','created':1798412522001,'short':True}
 ]
-DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[{'channel':'Xbox','count':4,'following':True,'visible':True}]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[]}}
+DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[{'channel':'Xbox','count':4,'following':True,'visible':True}]},'viewers':{'FYH9n37B7Yw':24},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[]}}
 def handler(value):return lambda route:route.fulfill(json=value)
 with sync_playwright() as p:
  kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
@@ -28,6 +28,16 @@ with sync_playwright() as p:
  expect(page.locator('.composer')).not_to_be_visible()
  expect(page.locator('.homeCreate')).to_be_visible()
  expect(page.locator('header nav a',has_text='Discover Games')).to_be_visible()
+ meta=page.locator('.homeClip').filter(has=page.locator('[data-viewers="FYH9n37B7Yw"]')).locator('.homeMetaGrid')
+ expect(meta.locator('.homeAvatarLink')).to_have_attribute('href','/channel/@Xbox')
+ expect(meta.locator('.homePostTitle')).to_be_visible()
+ expect(meta.locator('.homeChannelLink')).to_have_text('Xbox')
+ expect(meta.locator('.subscriberBadge')).to_have_text('4 subscribers')
+ expect(meta.locator('.homeGame')).to_have_text('Forza Horizon 5')
+ expect(meta.locator('[data-viewers]')).to_have_text('24 views')
+ expect(meta.locator('time')).to_have_attribute('datetime',__import__('re').compile('^20'))
+ expect(page.locator('.homeClip [data-viewers="Short000001"]')).to_have_text('0 views')
+ expect(page.locator('.homeArticle [data-viewers]')).to_have_count(0)
  assert page.locator('.homeClip .threadToggle').first.evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight'), 'primary support action should remain visible beneath a wide video'
  page.screenshot(path='/tmp/aempy-clean-home-desktop.png',full_page=False)
  page.get_by_role('button',name='Search',exact=True).click()
@@ -46,16 +56,16 @@ with sync_playwright() as p:
  expect(page.get_by_text('Xbox',exact=True)).to_be_visible()
  page.get_by_role('button',name='For you',exact=True).click()
  expect(page.locator('#videos .clip')).to_have_count(13)
- # Existing deep links still work; optional preferences live in the header menu.
+ # Retired Picks deep link falls back to the full feed.
  page.goto(BASE+'/?feed=picks',wait_until='domcontentloaded')
- expect(page.locator('#videos .clip')).to_have_count(11)
- expect(page.locator('#homeScope')).to_have_text('Aempy picks')
- page.get_by_role('button',name='For you',exact=True).click()
  expect(page.locator('#videos .clip')).to_have_count(13)
+ expect(page.locator('#homeScope')).not_to_be_visible()
  expect(page.locator('#autoplayToggle')).to_have_count(0)
  page.get_by_role('button',name='Menu',exact=True).click()
  expect(page.locator('#autoplayToggle')).to_have_count(0)
  expect(page.get_by_role('button',name='grid view')).to_have_count(0)
+ expect(page.locator('header nav')).not_to_contain_text('Personalize feed')
+ expect(page.locator('header nav')).not_to_contain_text('Aempy picks')
  expect(page.locator('#videos')).to_have_class('list')
  page.get_by_role('button',name='Menu',exact=True).click()
  page.locator('.homeCreate').click()
@@ -71,7 +81,11 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844})
  expect(page.locator('.homeBottomNav')).to_be_visible()
  expect(page.locator('header .homeCreate')).not_to_be_visible()
- assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'mobile overflow'
+ for width in (320,390,768,1024):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
+ page.set_viewport_size({'width':390,'height':844})
+ assert meta.locator('.homePostTitle').evaluate('(e)=>e.getBoundingClientRect().top < e.closest(".homeMetaGrid").querySelector(".homeChannelIdentity").getBoundingClientRect().top'),'title should come first'
  expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/games')
  expect(page.locator('.homeBottomNav a',has_text='Account')).to_have_attribute('href','/account')
  page.evaluate('window.scrollTo(0,0)')
@@ -87,6 +101,9 @@ with sync_playwright() as p:
  expect(page.locator('.related h2')).to_have_text('More to explore')
  expect(page.locator('.postBottomNav')).to_be_visible()
  assert page.locator('.homeBottomNav').count()==0
+ page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
+ expect(page.locator('#sections')).not_to_contain_text('Aempy picks')
+ expect(page.locator('#socialBar')).not_to_contain_text('Tune your feed')
  assert not errors,errors
  # Autoplay remains enabled even for a legacy browser that previously turned it off.
  auto=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='no-preference')
