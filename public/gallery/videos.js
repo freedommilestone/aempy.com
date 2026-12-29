@@ -936,6 +936,7 @@ function watch(v){
  const main=document.querySelector('main')
  let searchPosts
  window.setupPostNavigation(()=>searchPosts?searchPosts():location.assign('/?search=1'))
+ document.body.classList.add('cleanWatch')
  if(!v){
   main.innerHTML='<div class="empty">This post is unavailable. <a href="/">Return to Home</a></div>'
   return
@@ -945,21 +946,28 @@ function watch(v){
  main.classList.toggle('articlePost',!!v.article)
  const relevance=o=>Number(o.channel===v.channel)*4+Number(o.game.toLowerCase()===v.game.toLowerCase())*2+Number(!!o.article===!!v.article&&!!o.short===!!v.short)
  const more=videos().filter(o=>o.id!==v.id).sort((a,b)=>relevance(b)-relevance(a))
- const manage=v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'<small>Reported</small>':'<button id="report">Report post</button>'
- const postActions=actions(v,true).replace('</div></details>',manage+'</div></details>')
+ const manage=(v.art?'':v.canDelete?'<button id="remove">Remove post</button>':v.reported?'<small>Reported</small>':'<button id="report">Report post</button>')+'<a class="postSafetyLink" href="/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath(v)})+'#contact">Report or request removal</a>'
+ const postActions=actions(v,'support').replace('</div></details>',manage+'</div></details>')
+ const channelHref=channelUrl(v.channel)
  main.innerHTML=`<div class="postTop"><a class="backHome" href="/">← Back to Home</a><span>${v.article?'Article':v.short?'Short':'Video'}</span></div>
  <div class="watchBody">
  ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
- <h1>${esc(v.title)}</h1>${audience(v,v.article)}
- ${author(v)}
- <div class="tools postToolRow">${postActions}</div>
+ <div class="watchMetaGrid">
+ <a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(v.channel)} channel">${avatar(v)}</a>
+ <h1>${esc(v.title)}</h1>
+ <div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(v.channel)}</a>${audience(v,v.article,true)}</div>
+ ${postActions}
+ <div class="watchGame">${esc(v.game)}${v.flags?' · Reports: '+v.flags:''}</div>
+ </div>
+ <div class="watchTextArea">
  ${v.article?'<button type="button" class="articleCommentJump">Jump to comments ↓</button>':''}
  <div id="message" role="status"></div>
  <div id="videoDetails" hidden></div>
  ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
+ </div>
  <nav class="postSections" aria-label="Post sections"><button type="button" data-post-section="comments" aria-pressed="true" aria-controls="postComments">Comments</button><button type="button" data-post-section="related" aria-pressed="false" aria-controls="postRelated">More posts</button></nav>
  </div>
- <div class="postComments" id="postComments"><div class="discussion" data-thread="${v.id}"></div></div>
+ <div class="postComments" id="postComments"><div class="discussion" data-thread="${v.id}" data-preview="detail"></div></div>
  <aside class="related" id="postRelated"><div class="relatedHead"><h2>More to explore</h2><a href="/">Browse all →</a></div><div class="lookup"><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
  const mobile=matchMedia('(max-width: 930px)')
  function selectSection(section,jump=false){

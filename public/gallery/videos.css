@@ -662,15 +662,15 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .cleanHome .homeMetaGrid .homePostTitle{grid-column:2/3;align-self:start}
 .cleanHome .homeMetaGrid .homeChannelIdentity{grid-column:2/-1}
 .cleanHome .homeMetaGrid .homeActionMenu{grid-row:1/3;grid-column:3;align-self:start;justify-self:end;margin:0}
-:is(.cleanHome,.cleanChannel) .homeActionMenu summary{width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:8px;color:#c1cbd4}
-:is(.cleanHome,.cleanChannel) .homeActionMenu summary span{font:750 24px/1 M;color:inherit;letter-spacing:0}
-:is(.cleanHome,.cleanChannel) .homeActionMenu summary:hover,:is(.cleanHome,.cleanChannel) .homeActionMenu[open] summary{background:#253039;color:var(--lime)}
-:is(.cleanHome,.cleanChannel) .homeActionMenu .postMoreMenu{min-width:165px;z-index:7;top:100%;gap:2px}
-:is(.cleanHome,.cleanChannel) .homeActionMenu .postMoreMenu button{min-height:38px;font:650 13px M!important;color:#d4dee6;padding:8px;border-radius:7px}
-:is(.cleanHome,.cleanChannel) .homeActionMenu .postMoreMenu .follow{border:0;text-align:left;white-space:normal}
-:is(.cleanHome,.cleanChannel) .homeActionMenu .postMoreMenu .follow[aria-pressed=true]{background:#253021;color:var(--lime)}
-:is(.cleanHome,.cleanChannel) .homeActionMenu .postMoreMenu button[aria-pressed=true]{color:var(--lime)}
-:is(.cleanHome,.cleanChannel) .homeActionMenu .postMoreMenu svg{width:17px;height:17px}
+:is(.cleanHome,.cleanPost) .homeActionMenu summary{width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:8px;color:#c1cbd4}
+:is(.cleanHome,.cleanPost) .homeActionMenu summary span{font:750 24px/1 M;color:inherit;letter-spacing:0}
+:is(.cleanHome,.cleanPost) .homeActionMenu summary:hover,:is(.cleanHome,.cleanPost) .homeActionMenu[open] summary{background:#253039;color:var(--lime)}
+:is(.cleanHome,.cleanPost) .homeActionMenu .postMoreMenu{min-width:165px;z-index:7;top:100%;gap:2px}
+:is(.cleanHome,.cleanPost) .homeActionMenu .postMoreMenu button{min-height:38px;font:650 13px M!important;color:#d4dee6;padding:8px;border-radius:7px}
+:is(.cleanHome,.cleanPost) .homeActionMenu .postMoreMenu .follow{border:0;text-align:left;white-space:normal}
+:is(.cleanHome,.cleanPost) .homeActionMenu .postMoreMenu .follow[aria-pressed=true]{background:#253021;color:var(--lime)}
+:is(.cleanHome,.cleanPost) .homeActionMenu .postMoreMenu button[aria-pressed=true]{color:var(--lime)}
+:is(.cleanHome,.cleanPost) .homeActionMenu .postMoreMenu svg{width:17px;height:17px}
 :is(.cleanHome,.cleanChannel) .homeCommentArea{padding:8px 18px 12px}
 :is(.cleanHome,.cleanChannel) .homeCommentArea .discussion{width:100%;display:block;border:none}
 :is(.cleanHome,.cleanChannel) .homeCommentArea .threadToggle{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:7px;text-align:left;min-height:40px;padding:8px 9px;background:transparent;border:0;color:#b8c6d0;border-radius:8px;font:650 13px/1.35 M;letter-spacing:0}
@@ -678,20 +678,10 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 :is(.cleanHome,.cleanChannel) .homeCommentArea .threadToggle[aria-expanded=true],:is(.cleanHome,.cleanChannel) .homeCommentArea .threadToggle:hover{background:#202a30;color:var(--lime)}
 :is(.cleanHome,.cleanChannel) .homeCommentArea .threadArrow{margin-left:auto;font:700 20px/1 M;color:inherit}
 :is(.cleanHome,.cleanChannel) .homeCommentArea .threadBody{border-top:1px solid #34414a;padding:13px 0 0;margin-top:5px}
-:is(.cleanHome,.cleanChannel) .threadPreview{display:grid;gap:5px;border:1px solid #3a4b3c;border-radius:10px;background:#19251f;padding:11px 13px;min-width:0}
-:is(.cleanHome,.cleanChannel) .threadPreview[hidden]{display:none!important}
-:is(.cleanHome,.cleanChannel) .featuredHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-:is(.cleanHome,.cleanChannel) .featuredKicker{font:650 10px/1.2 M;letter-spacing:.05em;color:#b7cbb8}
-:is(.cleanHome,.cleanChannel) .featuredAmount{flex:none;color:var(--lime);font:750 12px M;border:1px solid #536540;border-radius:6px;padding:4px 6px;background:#263320}
-:is(.cleanHome,.cleanChannel) .featuredByline{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
-:is(.cleanHome,.cleanChannel) .featuredByline strong{font:700 13px/1.35 M;color:#e7f0e9;overflow-wrap:anywhere}
-:is(.cleanHome,.cleanChannel) .featuredByline span{font:500 12px M;color:#a7b8af;overflow-wrap:anywhere}
-:is(.cleanHome,.cleanChannel) .featuredMessage{font:500 13px/1.45 M;color:#dbe7df;margin:0;letter-spacing:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-:is(.cleanHome,.cleanChannel) .featuredMedia{font:500 11px M;color:#a8bdb0}
 .cleanHome .homeClip .repostAttribution.via{padding:0 0 5px;margin-bottom:7px;border-bottom:0;font-size:11px}
 @media(max-width:760px),(max-aspect-ratio:6/5){
  .cleanHome .homeMetaGrid{grid-template-columns:auto minmax(0,1fr) 32px;gap:2px 9px}
- :is(.cleanHome,.cleanChannel) .homeActionMenu summary{width:34px;height:38px}
+ :is(.cleanHome,.cleanPost) .homeActionMenu summary{width:34px;height:38px}
  :is(.cleanHome,.cleanChannel) .homeCommentArea{padding:5px 14px 8px}
  :is(.cleanHome,.cleanChannel) .homeCommentArea .threadToggle{min-height:38px;font-size:12px;padding:8px 4px}
  :is(.cleanHome,.cleanChannel) .threadPreview{padding:10px 11px}
@@ -736,4 +726,37 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanChannel .channelAccent{height:12px}
  .cleanChannel .channelEyebrow{display:none}
  .cleanChannel #layouts{display:none}
+}
+
+/* Individual posts use the same uncluttered title and menu as Home. */
+.cleanWatch .watchMetaGrid{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;grid-template-rows:auto auto auto;gap:4px 11px;align-items:center;padding:14px 0 12px;min-width:0}
+.cleanWatch .watchAvatarLink{grid-column:1;grid-row:1/4;align-self:start;display:block;margin-top:2px;text-decoration:none}
+.cleanWatch .watchAvatarLink .avatar{width:44px;height:44px;border:2px solid #34423c;font:800 13px M}
+.cleanWatch .watchMetaGrid h1{grid-column:2;grid-row:1;margin:0;font:780 clamp(22px,2.7vw,30px)/1.23 M;letter-spacing:-.035em;overflow-wrap:anywhere}
+.cleanWatch .watchIdentity{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;grid-column:2;grid-row:2;min-width:0;color:#aebbc7}
+.cleanWatch .watchChannelLink{font:650 14px/1.35 M;color:#e6edf3;overflow-wrap:anywhere}
+.cleanWatch .watchChannelLink:hover{color:var(--lime)}
+.cleanWatch .watchIdentity .audience{font:500 13px/1.35 M;margin:0;gap:5px}
+.cleanWatch .watchIdentity .audience:before{display:block!important;content:'·';width:auto;height:auto;background:none;color:#73828c}
+.cleanWatch .watchGame{grid-column:2;grid-row:3;color:#a6b7c1;font:500 12px/1.4 M;overflow-wrap:anywhere}
+.cleanWatch .watchMetaGrid .homeActionMenu{grid-column:3;grid-row:1/3;margin:0;align-self:start;justify-self:end}
+.cleanWatch .watchMetaGrid .postSafetyLink{display:block;padding:8px 7px;color:#bac9d2;font:600 12px/1.4 M;border-top:1px solid #3a4851;text-decoration:none;min-height:38px}
+.cleanWatch .watchMetaGrid .postSafetyLink:hover{color:var(--lime)}
+.cleanWatch .watchTextArea:empty{display:none}
+.cleanWatch .postComments .threadToggle{font:650 14px M}
+@media(max-width:760px){
+ .cleanWatch main.watchPage{width:100%;max-width:none;padding:4px 0 24px;gap:10px}
+ .cleanWatch .postTop{margin:0 12px}
+ .cleanWatch .watchBody{padding:0;border-width:1px 0;border-radius:0}
+ .cleanWatch .watchBody .media:not(.portrait),.cleanWatch .watchBody .media:not(.portrait) iframe{width:100%;border-radius:0}
+ .cleanWatch .watchBody .media.portrait{width:min(100%,43svh);max-width:100%}
+ .cleanWatch .watchBody .articleKicker{padding:14px 14px 0;margin:0}
+ .cleanWatch .watchMetaGrid{padding:12px 14px;grid-template-columns:auto minmax(0,1fr) 34px;gap:3px 9px}
+ .cleanWatch .watchAvatarLink .avatar{width:36px;height:36px;font-size:12px}
+ .cleanWatch .watchMetaGrid h1{font-size:21px}
+ .cleanWatch .watchChannelLink{font-size:12px}
+ .cleanWatch .watchIdentity .audience,.cleanWatch .watchGame{font-size:11px}
+ .cleanWatch .watchTextArea{padding:0 14px}
+ .cleanWatch .postSections{margin:0 14px}
+ .cleanWatch .postComments,.cleanWatch .related{margin-inline:12px}
 }

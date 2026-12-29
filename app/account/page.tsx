@@ -11,5 +11,6 @@ export default function Page() {
       <Account />
     </div>
     <a href="/">← Back to videos</a>
+    <nav className="authPolicyLinks" aria-label="Account help and policies"><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
   </main>
 }

@@ -19,13 +19,14 @@
  const previewCache=new Map(),previewPending=new Map(),previewQueue=[]
  let previewBusy=0
  const isFeedPreview=box=>box.dataset.preview==='true'
+ const hasFeatured=box=>isFeedPreview(box)||box.dataset.preview==='detail'
  function summarize(entries,price,enabled){
   const top=[...entries].filter(e=>e.name&&recordedAmount(e)!==null).sort((a,b)=>recordedAmount(b)-recordedAmount(a)||b.created-a.created)[0]
   const text=top?[...top.message]:[]
   return {count:entries.length,price,enabled,top:top?{name:top.name,username:top.username,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media}:null}
  }
  function renderPreview(box,data){
-  if(!isFeedPreview(box)||!box.isConnected)return
+  if(!hasFeatured(box)||!box.isConnected)return
   const preview=box.querySelector('.threadPreview'),label=box.querySelector('.threadLabel'),button=box.querySelector('.threadToggle')
   if(!preview||!label||!button||!Number.isInteger(data?.count)||data.count<0)return
   const paid=data.enabled===true&&Number.isInteger(data.price)&&data.price>=100&&data.price<=50000
@@ -35,7 +36,7 @@
   label.textContent=open?'Hide comments':paid&&data.count===0?'Be the first to support · '+money(data.price):
    (data.count?'View '+data.count+' comment'+(data.count===1?'':'s'):'View comments')+(paid?' · Support creator':'')
   preview.replaceChildren()
-  preview.hidden=!top||open
+  preview.hidden=!top||(open&&isFeedPreview(box))
   if(!top)return
   const headline=document.createElement('div');headline.className='featuredHead'
   const kicker=document.createElement('span');kicker.className='featuredKicker';kicker.textContent='TOP PAID COMMENT'
@@ -123,7 +124,7 @@
    const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable}=result
    const payable=enabled&&Number.isInteger(price)&&price>=100
    const toggle=box.querySelector('.threadToggle .threadLabel')
-   if(isFeedPreview(box)){const data=summarize(entries,price,enabled);previewCache.set(id,{at:Date.now(),data});renderPreview(box,data)}
+   if(hasFeatured(box)){const data=summarize(entries,price,enabled);previewCache.set(id,{at:Date.now(),data});renderPreview(box,data)}
    else if(toggle)toggle.textContent='Comments ('+entries.length+')'
    status.textContent=action==='price'?'Price saved.':''
    body.replaceChildren(status)
@@ -270,6 +271,10 @@
       const src='/comments/media?'+new URLSearchParams({id,receipt:entry.receipt})
       reply.append(player(/\.(mp4|webm)$/.test(entry.media),src))
      }
+     const report=document.createElement('a')
+     const postPath=box.closest('.clip')?.querySelector('.title')?.getAttribute('href')||(!/^\/(watch|articles)\//.test(location.pathname)?'/watch/'+id:location.pathname)
+     report.href='/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath,reference:entry.receipt||''})+'#contact'
+     report.className='commentReport';report.textContent='Report or request removal';reply.append(report)
      if(studio){const hide=document.createElement('button');hide.type='button';hide.textContent='Hide comment';hide.onclick=()=>load(box,'hide',{receipt:entry.receipt});reply.append(hide)}
      list.append(reply)
     }
@@ -293,15 +298,15 @@
  }
  function mount(box){
   if(box.firstChild)return
-  const feed=isFeedPreview(box)
-  box.innerHTML=(feed?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
+  const feed=isFeedPreview(box),featured=hasFeatured(box)
+  box.innerHTML=(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
   const button=box.querySelector('.threadToggle')
   button.onclick=()=>{
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))
-   if(body){body.remove();if(feed&&!cachedPreview(box))button.querySelector('.threadLabel').textContent='View comments';return}
-   if(feed){box.querySelector('.threadPreview').hidden=true;button.querySelector('.threadLabel').textContent='Hide comments'}
+   if(body){body.remove();if(featured&&!cachedPreview(box))button.querySelector('.threadLabel').textContent='View comments';return}
+   if(featured){if(feed)box.querySelector('.threadPreview').hidden=true;button.querySelector('.threadLabel').textContent='Hide comments'}
    box.insertAdjacentHTML('beforeend','<div class="threadBody"><div role="status"></div></div>')
    load(box)
   }

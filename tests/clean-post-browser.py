@@ -7,7 +7,7 @@ POSTS=[
  {'id':'Article0001','title':'Indie creator guide','channel':'Example channel','game':'Indie game','category':'Articles','created':1798412522000,'article':True,'description':'A short guide to building games.','minutes':1},
  {'id':'Short000001','title':'Quick gaming clip','channel':'Example channel','game':'Indie game','category':'Highlights','created':1798412522001,'short':True},
 ]
-DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'receipt':'test'}]}}
+DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'receipt':'test','amount':500}]}}
 def handler(value):return lambda route:route.fulfill(json=value)
 with sync_playwright() as p:
  kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
@@ -28,7 +28,9 @@ with sync_playwright() as p:
  page.locator('.threadToggle').click()
  expect(page.locator('.threadBody')).to_contain_text('Great post')
  expect(page.locator('.videoText')).to_have_text('Helpful video notes.')
- expect(page.locator('.postToolRow button[data-toggle=liked]')).to_be_visible()
+ expect(page.locator('.watchMetaGrid button[data-toggle=liked]')).not_to_be_visible()
+ expect(page.locator('#postComments .threadPreview')).to_be_visible()
+ expect(page.locator('#postComments .featuredAmount')).to_have_text('$5.00')
  expect(page.locator('.postBottomNav')).not_to_be_visible()
  expect(page.locator('.suggestion').first).to_contain_text('Indie creator guide')
  expect(page.locator('.suggestion').nth(1)).to_contain_text('Quick gaming clip')
@@ -38,12 +40,15 @@ with sync_playwright() as p:
  expect(page.locator('.suggestion')).to_have_count(10)
  page.locator('.postMore summary').click()
  expect(page.locator('#report')).to_be_visible()
+ expect(page.locator('.watchMetaGrid button[data-toggle=liked]')).to_be_visible()
+ expect(page.locator('.postSafetyLink')).to_be_visible()
  expect(page.locator('[data-boost="Video000001"]')).to_be_visible()
  page.locator('.watchBody h1').click()
  expect(page.locator('.postMore')).not_to_have_attribute('open','')
  page.screenshot(path='/tmp/aempy-post-desktop.png',full_page=False)
  page.set_viewport_size({'width':390,'height':844})
  expect(page.locator('.postBottomNav')).to_be_visible()
+ assert page.locator('.watchBody .media').evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
  expect(page.locator('#postComments')).to_be_visible()
  expect(page.locator('#postRelated')).not_to_be_visible()
  page.get_by_role('button',name='More posts',exact=True).click()
@@ -73,6 +78,7 @@ with sync_playwright() as p:
  expect(page.locator('.postBottomNav')).to_be_visible()
  expect(page.locator('.story details')).to_have_attribute('open','')
  expect(page.locator('#articleComments')).to_contain_text('Great post')
+ expect(page.locator('#articleComments .threadPreview')).to_be_visible()
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'editorial overflow'
  page.get_by_role('button',name='Search',exact=True).click()
  expect(page.locator('#videoSearch')).to_be_visible()

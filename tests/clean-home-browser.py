@@ -104,7 +104,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/watch/E3Huy2cdih0',wait_until='domcontentloaded')
  expect(page.locator('main.watchPage')).to_be_visible(timeout=15000)
  expect(page.locator('.related h2')).to_have_text('More to explore')
- expect(page.locator('.watchBody .author')).to_contain_text('Elden Ring')
+ expect(page.locator('.watchGame')).to_contain_text('Elden Ring')
  expect(page.locator('.postBottomNav')).to_be_visible()
  assert page.locator('.homeBottomNav').count()==0
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')

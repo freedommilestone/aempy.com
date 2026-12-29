@@ -13,3 +13,6 @@ footer.siteFooter{display:block;height:auto;min-height:0;margin:0;border:0;borde
  body.cleanHome footer.siteFooter,body.cleanPost footer.siteFooter{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
  body.cleanHome main,body.cleanPost main.watchPage,body.cleanChannel main.channelPage,body.cleanPost .editorialPost,body.infoPage main{padding-bottom:24px}
 }
+
+.siteFooter nav{gap:9px 16px;flex:1 1 500px;justify-content:flex-end}
+@media(max-width:760px),(max-aspect-ratio:6/5){.siteFooter nav{flex:none;justify-content:flex-start;gap:12px 18px}}

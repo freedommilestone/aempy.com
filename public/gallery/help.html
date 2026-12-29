@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help & safety | Aempy</title>
+<meta name="description" content="Get help with accounts, creator payments, ads, privacy, content reports and removal requests.">
+<link rel="stylesheet" href="/gallery/style.css">
+<link rel="stylesheet" href="/gallery/post-navigation.css">
+<link rel="stylesheet" href="/gallery/info.css">
+<link rel="stylesheet" href="/gallery/trust.css">
+</head>
+<body class="infoPage trustPage">
+<!--header-->
+<main class="infoMain trustMain">
+<a class="backHome" href="/">← Back to Home</a>
+
+<div class="trustHero"><div class="infoEyebrow">HELP & SAFETY</div><h1>We're here to help<span>.</span></h1><p>Find answers, report a concern, or send a private request to Aempy. You do not need an Aempy account to contact support.</p></div>
+<div class="helpQuick"><a href="/how-it-works"><strong>How Aempy works</strong><span>Accounts, viewing and creator support →</span></a><a href="/advertise"><strong>Advertising</strong><span>Formats and packages →</span></a><a href="/community-guidelines"><strong>Community guidelines</strong><span>Content rules and safety →</span></a><a href="/account"><strong>Account access</strong><span>Sign in or reset your password →</span></a></div>
+<section class="infoSection faqSection"><div class="sectionTop"><div class="infoEyebrow">QUICK ANSWERS</div><h2>Common questions.</h2></div>
+<details><summary>Why can't I sign in or create an account?</summary><p>Check your email confirmation or use the password reset option on the account page. If a link is expired or unavailable, send a support request and describe what happened. Never send your password.</p></details>
+<details><summary>Why are paid comments unavailable?</summary><p>The creator must set a comment price and complete payout setup, and checkout must be enabled. If checkout is unavailable, you can still read public comments. No payment is required to watch.</p></details>
+<details><summary>What if I paid but my comment or campaign has not appeared?</summary><p>Payment confirmation can take time. Refresh the post or campaign delivery page, and do not pay again until you know the first payment failed. If the issue persists, include your post URL and payment receipt reference in a private request.</p></details>
+<details><summary>How do I request account data or deletion?</summary><p>Choose Privacy or data request below. Include the email associated with your account and the request you want reviewed. We may need to confirm your identity before releasing or deleting account information.</p></details>
+<details><summary>How can I report copyrighted content?</summary><p>Choose Copyright concern below and identify the Aempy page and original work. Explain why the material is unauthorized, your relationship to the rights holder, and your contact details. We can review the request without asking for sensitive attachments.</p></details>
+</section>
+<section class="infoSection" id="safety"><div class="safetyNotice"><div class="infoEyebrow">URGENT SAFETY AND REMOVAL REQUESTS</div><h2>Request removal of intimate imagery shared without consent.</h2><p>If an intimate image or video of you, including an AI-generated or altered depiction, was posted without your permission, you or an authorized representative may request its removal. This option is available without signing in.</p><p>Choose Nonconsensual intimate image or video in the form below. Provide the Aempy URL, details sufficient to locate the material, your contact email, signed name and good-faith statement. Do not attach or resend the intimate material. You will receive a reference number to check the status of your request.</p><a class="infoPrimary" href="#contact" id="safetyRequest">Request removal →</a></div></section>
+<section class="infoSection" id="contact"><div class="sectionTop"><div class="infoEyebrow">CONTACT AEMPY</div><h2>Send a private request.</h2><p>Requests go to Aempy's private support inbox for review. Keep your reference number to check the status. Never send passwords, payment card numbers or intimate images.</p></div>
+<form class="trustForm" id="supportForm" method="post">
+<label>Topic<select required name="topic" id="supportTopic"><option value="">Choose a topic</option><option value="account">Account or sign-in</option><option value="payments">Payments or payouts</option><option value="advertising">Advertising</option><option value="privacy">Privacy or data request</option><option value="content">Report a post or comment</option><option value="copyright">Copyright concern</option><option value="intimate">Nonconsensual intimate image or video</option><option value="other">Other question</option></select></label>
+<label>Contact email<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+<label id="supportNameLabel"><span>Name or signed name (optional for general requests)</span><input name="name" maxlength="100" autocomplete="name"></label>
+<label id="supportLocationLabel"><span>Aempy page URL (required for content, copyright and removal reports)</span><input name="location" type="url" maxlength="600" placeholder="https://www.aempy.com/watch/…"></label>
+<label>Details<textarea name="details" required minlength="10" maxlength="3000" rows="6" placeholder="Tell us what you need help with. For a content report, describe where the material appears."></textarea></label>
+<label class="safetyAttestation" id="safetyAttestation" hidden><input type="checkbox" name="attested"><span>I am the person depicted or an authorized representative, and I have a good-faith belief the material was published without consent. The name entered is my electronic signature.</span></label>
+<div class="supportTrap" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<button class="infoPrimary" type="submit">Submit request →</button><p role="status" id="supportResult" tabindex="-1"></p>
+<noscript><p>JavaScript is needed to send this private form. Enable it and reload.</p></noscript>
+</form></section>
+<section class="infoSection" id="request-status"><div class="sectionTop"><div class="infoEyebrow">REQUEST STATUS</div><h2>Check your reference.</h2><p>Use the reference number returned when you submitted your request. Status lookup does not reveal your contact information or report details.</p></div>
+<form class="trustForm" id="statusForm"><label>Reference number<input name="id" required maxlength="36" placeholder="Request reference"></label><button class="infoSecondary" type="submit">Check status</button><p role="status" id="statusResult" tabindex="-1"></p></form></section>
+
+</main>
+<!--site-footer-->
+<script src="/gallery/post-navigation.js"></script>
+<script>window.setupPostNavigation();try{if(localStorage.getItem('aempy-member'))document.querySelector('.memberLink').textContent='Account'}catch{}</script>
+<script src="/gallery/support.js"></script>
+</body>
+</html>

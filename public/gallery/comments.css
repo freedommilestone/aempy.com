@@ -58,3 +58,19 @@
 .threadBody .reply button{margin-top:8px}
 .threadBody .commentEmpty{color:#aebbc7;font:500 13px/1.5 M;margin:0;padding:15px 12px;background:#171f26;border-radius:9px;border:1px dashed #3b4851}
 @media(max-width:390px){.threadBody .commentSort button{font-size:11px;padding:7px 8px}.threadBody .commentOverview h3,.threadBody .commentListHead h3{font-size:16px}.threadBody .commentSupport{padding:12px}.threadBody .paidCommentBadge{font-size:10px}}
+
+.threadBody .commentReport{display:inline-flex;color:#a6b5c2;font:500 11px/1.4 M;margin-top:10px;min-height:24px;align-items:center}
+.threadBody .commentReport:hover{color:var(--lime)}
+
+:is(.cleanHome,.cleanPost) .threadPreview{display:grid;gap:5px;border:1px solid #3a4b3c;border-radius:10px;background:#19251f;padding:11px 13px;min-width:0}
+:is(.cleanHome,.cleanPost) .threadPreview[hidden]{display:none!important}
+:is(.cleanHome,.cleanPost) .featuredHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+:is(.cleanHome,.cleanPost) .featuredKicker{font:650 10px/1.2 M;letter-spacing:.05em;color:#b7cbb8}
+:is(.cleanHome,.cleanPost) .featuredAmount{flex:none;color:var(--lime);font:750 12px M;border:1px solid #536540;border-radius:6px;padding:4px 6px;background:#263320}
+:is(.cleanHome,.cleanPost) .featuredByline{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
+:is(.cleanHome,.cleanPost) .featuredByline strong{font:700 13px/1.35 M;color:#e7f0e9;overflow-wrap:anywhere}
+:is(.cleanHome,.cleanPost) .featuredByline span{font:500 12px M;color:#a7b8af;overflow-wrap:anywhere}
+:is(.cleanHome,.cleanPost) .featuredMessage{font:500 13px/1.45 M;color:#dbe7df;margin:0;letter-spacing:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+:is(.cleanHome,.cleanPost) .featuredMedia{font:500 11px M;color:#a8bdb0}
+
+.cleanPost .postComments .threadPreview,.cleanPost .story .threadPreview{margin:12px 0 4px}

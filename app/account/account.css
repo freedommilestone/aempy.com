@@ -15,3 +15,5 @@
 .authCard button[type=submit]{padding:14px;background:#d5ff64;color:#111;font-weight:800}
 .authCard button:disabled{opacity:.6}
 .authCard .handleField{display:flex;align-items:center;gap:5px;background:#0e1216;border:1px solid #48525f;border-radius:9px;padding:0 13px;min-width:0}.authCard .handleField input{border:0;padding-inline:0;flex:1;background:transparent;width:100%;min-width:0}.authCard .handleField input:focus{outline:0}.authCard .handleField:focus-within{outline:2px solid #d5ff64;outline-offset:2px}.authCard .handleField span{color:#d5ff64;font-size:16px}.identityHint{font-size:12px;line-height:1.5;color:#aebbc7!important}
+
+.authPolicyLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;color:#a7b1bc;font-size:13px;padding:12px 0 22px}.authPolicyLinks a{color:inherit;text-decoration:underline}
