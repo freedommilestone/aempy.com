@@ -9,7 +9,7 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda r:r.abort())
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  impressions=[]
- ads=[{'ad':{'title':'Fixture game','sponsor':'Fixture studio','pitch':'A cooperative adventure for friends.','theme':'forest','url':'https://store.steampowered.com/app/12345/'},'key':'fixture-key','campaign':'fixture-campaign','proof':'fixture-proof','issued':123}]
+ ads=[{'ad':{'title':'Fixture game','sponsor':'Fixture studio','pitch':'A cooperative adventure for friends.','theme':'forest','url':'https://store.steampowered.com/app/413150/'},'key':'fixture-key','campaign':'fixture-campaign','proof':'fixture-proof','issued':123}]
  state={'ads':ads,'unavailable':False,'rating_error':False}
  def offer(r):
   if r.request.method=='POST':
@@ -22,9 +22,11 @@ with sync_playwright() as p:
  page.route(BASE+'/boosts*',offer)
  page.route(BASE+'/games/ratings*',rating)
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
- expect(page.get_by_role('heading',name='Sponsored games')).to_be_visible()
+ expect(page.get_by_role('heading',name='Featured games')).to_be_visible()
  expect(page.locator('#gameSponsors .gameAd')).to_have_count(1)
- expect(page.locator('#gameSponsors .gameAd')).to_contain_text('Sponsored · Fixture studio')
+ expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_have_text('Sponsored · Fixture studio')
+ expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_be_visible()
+ expect(page.locator('#gameSponsors .gameAd .featureArtwork img')).to_have_attribute('src','/gallery/games/413150.jpg')
  expect(page.locator('#gameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')
  assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverListHeading').bounding_box()['y']
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
@@ -39,16 +41,17 @@ with sync_playwright() as p:
  page.locator('#discoverQuery').fill('Counter-Strike 2')
  tile=page.locator('.discoverTile').first
  expect(tile.locator('.discoverGameText > strong')).to_have_text('Counter-Strike 2')
- expect(tile.locator('.discoverDescription')).to_be_visible()
- expect(tile.locator('.discoverFact-price')).to_contain_text('Free to play')
+ expect(tile.locator('.discoverDescription')).to_have_count(0)
+ expect(tile.locator('.discoverFact-price')).to_have_count(0)
  expect(tile.locator('.discoverFact-review')).to_contain_text('Steam reviews')
  expect(tile.locator('.discoverFact-steam')).to_contain_text('Steam players')
+ expect(tile.locator('.discoverFact-change,.discoverFact-recent,.discoverFact-release,.discoverDevice')).to_have_count(0)
  expect(tile.locator('.gameRatingLabel')).to_have_text('90% positive · 10 votes')
  page.locator('#discoverQuery').fill('GTA VI')
  expect(page.locator('.discoverTile')).to_have_count(1)
- expect(tile.locator('.discoverDescription')).to_contain_text('Vice City')
- expect(tile.locator('.discoverFact-price')).to_contain_text('Paid game')
- expect(tile.locator('.discoverFact-release')).to_contain_text('Nov 19, 2026')
+ expect(tile.locator('.discoverDescription')).to_have_count(0)
+ expect(tile.locator('.discoverFact-price')).to_have_count(0)
+ expect(tile.locator('.discoverFact-release')).to_have_count(0)
  expect(tile.locator('.discoverFact-steam')).to_have_count(0)
  expect(tile.locator('.discoverFact-review')).to_have_count(0)
  expect(tile.locator('.gameRatingBar')).to_have_count(0)
@@ -67,6 +70,8 @@ with sync_playwright() as p:
  state['ads']=[];state['rating_error']=True
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
+ expect(page.locator('#gameSponsors .sampleGameAd .featureDisclosure').first).to_have_text('Sample placement · Not paid')
+ expect(page.locator('#gameSponsors .sampleGameAd .featureArtwork img')).to_have_count(4)
  expect(page.locator('#sponsoredDisclosure')).to_contain_text('No paid sponsorship')
  expect(page.locator('#gameSponsors a[rel~=sponsored]')).to_have_count(0)
  expect(page.locator('#gameRatingNotice')).to_contain_text('temporarily unavailable')

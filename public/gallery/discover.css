@@ -482,3 +482,149 @@ body.cleanPost{background:#0c1014}
 #discoverQuery::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .discoverSuggestionText strong{color:#e7eff4}
 .discoverSuggestion:hover strong,.discoverSuggestion[aria-selected=true] strong{color:var(--lime)}
+
+/* Content-first Discover. Flat game rows, compact metadata, and real post
+   previews. The game page remains the place for detailed directory facts. */
+.discoverDirectory #discoverCards{gap:0}
+.discoverDirectory .discoverCards .discoverContentRow{
+ display:block!important;position:relative;padding:14px 0 16px!important;
+ border:0!important;border-bottom:1px solid #2c3941!important;border-radius:0!important;
+ background:transparent!important;min-height:0!important;overflow:visible!important
+}
+.discoverDirectory .discoverGameHeader{display:flex;align-items:center;gap:12px;min-width:0}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameLink{
+ display:block!important;flex:1;min-width:0;grid-template-columns:none!important
+}
+.discoverDirectory .discoverCards .discoverContentRow .discoverIdentity{
+ display:grid;grid-template-columns:68px minmax(0,1fr) 16px!important;gap:10px;align-items:center;
+ grid-column:auto;grid-row:auto;min-width:0
+}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameLink .discoverArt{
+ width:68px!important;aspect-ratio:16/10;border:0;border-radius:7px;grid-column:auto
+}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText{
+ display:block;padding:0!important;margin:0!important;grid-column:auto;min-width:0
+}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText>strong{font:800 17px/1.28 M;display:block;white-space:normal}
+.discoverDirectory .discoverCards .discoverContentRow .discoverMeta{font:500 11px/1.3 M;display:block;color:#97a9b6;margin-top:2px}
+.discoverGameArrow{font:500 26px/1 Arial;color:#91a6b2;text-align:center}
+.discoverInlineFacts{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 11px;margin-top:5px}
+.discoverDirectory .discoverInlineFact{display:inline!important;white-space:normal;min-width:0;font:550 11px/1.4 M;color:#9eb1bd}
+.discoverDirectory .discoverInlineFact strong{display:inline;font:750 11px/1.4 M;color:#dce7ec;font-variant-numeric:tabular-nums}
+.discoverDirectory .discoverInlineFact small{display:inline;font:550 11px/1.4 M;color:#9eb1bd}
+.discoverDirectory .discoverInlineFact.positive strong{color:#c5ef91}
+.discoverDirectory .discoverFact-steam,.discoverDirectory .discoverFact-posts{padding:0!important;text-align:left!important}
+.discoverDirectory .discoverGameHeader .gameRating[data-rating-compact=true]{margin:0!important;padding:0!important;max-width:190px;width:auto;border:0;background:none;flex:none;min-width:0;gap:6px}
+.discoverDirectory .discoverGameHeader .gameRatingPrompt{display:none}
+.discoverDirectory .discoverGameHeader .gameRatingSignIn{font-size:11px;padding:4px 8px;min-height:32px;border:0;background:none;color:#a9bdad}
+.discoverDirectory .discoverGameHeader .gameRatingActions button{min-height:32px;width:32px;height:32px}
+.discoverContentShelf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:12px 0 0;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#415247 transparent;overscroll-behavior-x:contain;padding-bottom:3px}
+.discoverContentShelf:has(>a:only-child){grid-auto-columns:minmax(0, min(100%,330px))}
+.discoverContentShelf:has(>a:nth-child(2):last-child){grid-auto-columns:minmax(0,min(49%,360px))}
+.discoverDirectory .discoverPostPreview{min-width:0;display:grid;gap:4px;align-content:start;scroll-snap-align:start;color:#e6edf0;text-decoration:none}
+.discoverPostMedia{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:9px;aspect-ratio:16/9;background:#1d3029;color:#c9dfbc;}
+.discoverPostMedia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.discoverPostMedia.article{background:linear-gradient(120deg,#243729,#172229)}
+.discoverPostMedia.short img{object-fit:contain;background:#0a0e12}
+.discoverPostFormat{position:absolute;bottom:7px;right:8px;border-radius:5px;padding:4px 6px;background:#080c10cd;color:#f1f3f4;font:700 10px/1.2 M}
+.discoverPostPreview>strong{font:750 13px/1.4 M;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.discoverPostPreview>small{font:550 11px/1.35 M;color:#a1b3be;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discoverPostPreview:hover>strong{color:var(--lime)}
+.discoverPostNotice{color:#9eb1bd;font:550 12px/1.4 M;margin:2px 0 8px}
+.discoverDirectory .discoverCards.is-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.discoverDirectory .discoverCards.is-grid .discoverContentShelf{grid-auto-columns:min(78%,290px)}
+@media(max-width:760px){
+ .discoverDirectory .discoverCards .discoverContentRow{padding:12px 0 14px!important}
+ .discoverDirectory .discoverGameHeader{gap:3px;align-items:flex-start;flex-wrap:wrap}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverIdentity{grid-template-columns:61px minmax(0,1fr) 12px!important;gap:9px}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverGameLink .discoverArt{width:61px!important}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverGameText>strong{font-size:16px}
+ .discoverInlineFacts{gap:3px 8px}
+ .discoverDirectory .discoverInlineFact,.discoverDirectory .discoverInlineFact strong,.discoverDirectory .discoverInlineFact small{font-size:10px}
+ .discoverDirectory .discoverGameHeader .gameRating[data-rating-compact=true]{margin-left:auto!important;max-width:none;width:auto!important;min-width:0;flex:0 0 auto}
+ .discoverContentShelf,.discoverDirectory .discoverCards.is-grid .discoverContentShelf{grid-auto-columns:min(83%,320px);gap:9px;margin-top:9px}
+ .discoverContentShelf:has(>a:nth-child(2):last-child){grid-auto-columns:min(83%,320px)}
+ .discoverContentShelf:has(>a:only-child){grid-auto-columns:min(100%,420px)}
+ .discoverDirectory .discoverCards.is-grid{grid-template-columns:minmax(0,1fr)}
+ .discoverPostPreview>strong{font-size:13px}
+}
+/* Give the first real gameplay preview more of the initial viewport.
+   Sponsored placements stay unmistakably separate, without a nested box. */
+.discoverDirectory .discoverSponsored{background:transparent;border:0;border-bottom:1px solid #303d37;border-radius:0;padding:0 0 10px;margin:2px 0 10px}
+.discoverDirectory #gameSponsors .gameAd{min-height:116px;padding:10px;gap:5px;border-radius:10px}
+.discoverDirectory #gameSponsors .sampleGameAd .sampleGameBody>div>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.discoverDirectory .discoverCards .discoverContentRow .discoverIdentity{grid-template-columns:68px minmax(0,1fr)!important}
+.discoverDirectory .discoverGameArrow{display:none}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText>strong:after{content:' ›';color:#9eb1bd;font:550 18px/1 Arial}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText .discoverInlineFact strong{display:inline;font:750 12px/1.4 M;letter-spacing:normal}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText .discoverInlineFact small{display:inline;font:550 11px/1.4 M}
+.discoverDirectory .discoverCards.is-list .discoverContentRow .discoverGameLink{width:auto!important}
+.discoverDirectory .discoverCards.is-list .discoverContentRow .discoverGameHeader .gameRating[data-rating-compact=true]{width:auto!important;max-width:190px!important}
+@media(max-width:760px){
+ .discoverDirectory .discoverSponsored{padding-bottom:7px;margin-bottom:8px}
+ .discoverDirectory:has(#discoverCards) .discoverHeading p{display:none}
+ .discoverDirectory:has(#discoverCards) .discoverWorlds{margin-bottom:8px}
+ .discoverDirectory #gameSponsors .gameAd{min-height:106px;flex-basis:min(84%,316px)}
+ .discoverDirectory .sampleGameBody{grid-template-columns:70px minmax(0,1fr)}
+ .discoverDirectory .sampleGameArt{width:70px}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverIdentity{grid-template-columns:61px minmax(0,1fr)!important}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverGameText .discoverInlineFact strong{font-size:11px}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverGameText .discoverInlineFact small{font-size:10px}
+}
+@media(max-width:760px) and (pointer:coarse){
+ .discoverDirectory .discoverCarouselNav{display:none}
+}
+.discoverVideoPlay{display:block;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid #fff}
+.discoverDirectory .discoverPostMedia.article .discoverPostFormat{font-size:13px;position:static;background:none;letter-spacing:.05em;color:#d5edc9}
+
+/* Cinematic, native game features. The sponsor disclosure is always on the
+   actual paid tile, high contrast and in front of the artwork. */
+.discoverDirectory .discoverSponsoredHead{align-items:center;gap:8px}
+.discoverDirectory .discoverSponsoredHead h2{font:800 19px/1.2 M;color:#edf2f3}
+.discoverDirectory .discoverSponsoredHead p{font:550 11px/1.4 M;color:#9fb1bd}
+.discoverDirectory .discoverSponsorLink{border:0;background:transparent;color:#b9c9bd;padding:8px 0;font:650 12px/1.4 M;min-height:36px}
+.discoverDirectory .discoverSponsorLink:hover{color:var(--lime);text-decoration:underline}
+.discoverDirectory #gameSponsors:not(:empty){gap:12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.discoverDirectory #gameSponsors .featuredGame{
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ display:block!important;flex:0 0 calc((100% - 12px)/2);min-width:0;
+ height:206px;min-height:206px;padding:0!important;border:1px solid #354543;
+ border-radius:12px;background:linear-gradient(125deg,#254b37,#142923 50%,#10171e)!important
+}
+.discoverDirectory #gameSponsors .featuredGame.night{background:linear-gradient(125deg,#263758,#192034 54%,#10171e)!important}
+.discoverDirectory #gameSponsors .featuredGame.sunset{background:linear-gradient(125deg,#694333,#392830 54%,#11171d)!important}
+.discoverDirectory #gameSponsors .featuredGame:only-child{flex-basis:100%;display:block!important}
+.featureArtwork,.featureShade{position:absolute!important;inset:0;display:block;z-index:-1;width:100%;height:100%;max-width:none!important;pointer-events:none}
+.featureArtwork img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.featureArtwork img[hidden]{display:none!important}
+.featureShade{z-index:-1;background:linear-gradient(0deg,#080d12f5 2%,#080d12b5 30%,#080d1255 64%,#080d121a 100%),linear-gradient(90deg,#080d1255,transparent 80%)}
+.discoverDirectory #gameSponsors .featuredGame .featureDisclosure{
+ position:absolute;top:10px;left:10px;right:auto;z-index:1;max-width:calc(100% - 20px);
+ display:inline-flex;align-items:center;min-height:23px;padding:4px 8px;
+ color:#fff!important;background:#0a1017ed;border:1px solid #ffffff36;border-radius:5px;
+ font:700 11px/1.25 M!important;overflow-wrap:anywhere;letter-spacing:0
+}
+.discoverDirectory #gameSponsors .featuredGame .featureCopy{
+ position:absolute;left:14px;right:14px;bottom:13px;z-index:1;
+ display:grid;gap:5px;align-content:end;min-width:0;max-width:none
+}
+.discoverDirectory #gameSponsors .featuredGame .featureCopy strong{font:850 clamp(20px,3vw,30px)/1.08 M!important;color:#fff;letter-spacing:-.035em;text-shadow:0 2px 10px #0008;overflow-wrap:anywhere}
+.discoverDirectory #gameSponsors .featuredGame .featurePitch{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e1e7e9;font:550 12px/1.4 M}
+.discoverDirectory #gameSponsors .featuredGame .featureCopy b{font:750 12px/1.3 M;color:#daf5a4;justify-self:start;align-self:auto;margin:1px 0 0}
+.discoverDirectory #gameSponsors .featuredGame:hover{border-color:#c5ef87}
+.discoverDirectory #gameSponsors .featuredGame:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
+.discoverDirectory .discoverCarouselNav{margin-top:6px;gap:6px;justify-content:flex-end}
+.discoverDirectory .discoverCarouselNav button{background:#141e23;border-color:#35464c;color:#d8e6de}
+@media(max-width:760px){
+ .discoverDirectory .discoverSponsoredHead h2{font-size:16px}
+ .discoverDirectory .discoverSponsoredHead p{font-size:10px}
+ .discoverDirectory #gameSponsors .featuredGame{flex:0 0 min(91%,360px);height:184px;min-height:184px}
+ .discoverDirectory #gameSponsors .featuredGame:only-child{flex-basis:100%}
+ .discoverDirectory #gameSponsors .featuredGame .featureCopy{left:12px;right:12px;bottom:11px;gap:3px}
+ .discoverDirectory #gameSponsors .featuredGame .featureCopy strong{font-size:23px!important}
+ .discoverDirectory #gameSponsors .featuredGame .featurePitch{font-size:11px;-webkit-line-clamp:2}
+ .discoverDirectory #gameSponsors .featuredGame .featureDisclosure{top:8px;left:8px}
+}
+@media(max-width:760px) and (pointer:coarse){.discoverDirectory .discoverCarouselNav{display:none}}
+.discoverDirectory #gameSponsors .featuredGame .featureCopy strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.discoverDirectory #gameSponsors .featuredGame .featureCopy{max-height:calc(100% - 47px)}

@@ -4,6 +4,8 @@
  const carousel=document.getElementById('sponsorCarousel'),nav=document.getElementById('sponsorNav'),prev=document.getElementById('sponsorPrev'),next=document.getElementById('sponsorNext'),disclosure=document.getElementById('sponsoredDisclosure')
  if(!carousel||!nav||!prev||!next||!disclosure)return
  let paid=false
+ let games=[]
+ try{const snapshot=JSON.parse(document.getElementById('discoverSnapshot')?.textContent||'{}');if(Array.isArray(snapshot.games))games=snapshot.games}catch{}
  function updateNav(){
   const max=Math.max(0,region.scrollWidth-region.clientWidth)
   nav.hidden=max<4||carousel.hidden
@@ -17,23 +19,34 @@
  prev.onclick=()=>scrollByCard(-1);next.onclick=()=>scrollByCard(1)
  region.addEventListener('scroll',updateNav,{passive:true});window.addEventListener('resize',updateNav)
  if(typeof ResizeObserver==='function')new ResizeObserver(updateNav).observe(region)
- for(const img of region.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
+ function hideBrokenImage(img){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
+ for(const img of region.querySelectorAll('img'))hideBrokenImage(img)
  requestAnimationFrame(updateNav)
  function mount({ad,...ticket}){
   if(!ad||!['forest','night','sunset'].includes(ad.theme)||![ad.url,ad.sponsor,ad.title,ad.pitch].every(v=>typeof v==='string'&&v.trim()))return
   let url;try{url=new URL(ad.url)}catch{return}
   if(url.protocol!=='https:'||!(url.hostname==='store.steampowered.com'||/^[a-z0-9-]+\.itch\.io$/i.test(url.hostname))||url.username||url.password||url.port)return
   const card=document.createElement('a')
-  card.className='gameAd '+ad.theme
+  card.className='gameAd featuredGame '+ad.theme
   card.href=url.href
   card.target='_blank'
   card.rel='sponsored nofollow noopener noreferrer'
-  for(const [tag,text] of [['small','Sponsored · '+ad.sponsor],['strong',ad.title],['div',ad.pitch],['b','View on '+(url.hostname==='store.steampowered.com'?'Steam':'itch.io')+' ↗']]){
-   const el=document.createElement(tag)
-   el.textContent=text
-   card.append(el)
+  // Match official artwork to the exact Steam application ID, never to
+  // advertiser-supplied HTML or a similar-looking title.
+  const artwork=document.createElement('span');artwork.className='featureArtwork';artwork.setAttribute('aria-hidden','true')
+  const steamId=url.hostname==='store.steampowered.com'&&url.pathname.match(/^\/app\/([1-9]\d{0,9})(?:\/|$)/)?.[1]
+  const game=steamId&&games.find(g=>String(g.id)===steamId)
+  if(game&&typeof game.art==='string'&&/^\/gallery\/games\/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i.test(game.art)){
+   const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=game.art;artwork.append(img);hideBrokenImage(img)
   }
-  if(!paid){paid=true;region.replaceChildren();disclosure.textContent='Paid placements · separate from community ratings';carousel.hidden=false}
+  const shade=document.createElement('span');shade.className='featureShade';shade.setAttribute('aria-hidden','true')
+  const label=document.createElement('small');label.className='featureDisclosure';label.textContent='Sponsored · '+ad.sponsor
+  const copy=document.createElement('div');copy.className='featureCopy'
+  for(const [tag,text,cls] of [['strong',ad.title,''],['span',ad.pitch,'featurePitch'],['b','View on '+(url.hostname==='store.steampowered.com'?'Steam':'itch.io')+' ↗','']]){
+   const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;copy.append(el)
+  }
+  card.append(artwork,shade,label,copy)
+  if(!paid){paid=true;region.replaceChildren();disclosure.textContent='Includes paid placements';carousel.hidden=false}
   region.append(card);requestAnimationFrame(updateNav)
   if(typeof IntersectionObserver!=='function')return
   let visible=false,timer

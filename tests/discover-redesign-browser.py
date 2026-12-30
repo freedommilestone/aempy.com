@@ -21,9 +21,9 @@ with sync_playwright() as p:
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
  expect(page.locator('.discoverStar')).to_have_count(0)
  assert page.locator('.discoverTile').first.bounding_box()['y']<585,'Initial mobile results should begin above the fold'
- expect(page.get_by_role('heading',name='Sponsored games')).to_be_visible()
+ expect(page.get_by_role('heading',name='Featured games')).to_be_visible()
  expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
- expect(page.locator('.discoverDescription').first).to_be_visible()
+ expect(page.locator('.discoverDescription')).to_have_count(0)
  expect(page.locator('.discoverDash')).to_have_count(0)
  assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverListHeading').bounding_box()['y']
  expect(page.locator('#discoverPlatformPicker')).not_to_have_attribute('open','')
@@ -65,7 +65,7 @@ with sync_playwright() as p:
  page.locator('#discoverQuery').fill('GTA VI')
  expect(page.locator('#discoverCount')).to_have_text('1 game')
  expect(page.locator('.discoverGameLink')).to_have_attribute('href','/game/grand-theft-auto-vi')
- expect(page.locator('.discoverGameLink')).to_contain_text('PlayStation')
+ expect(page.locator('.discoverGameLink')).not_to_contain_text('PlayStation')
  expect(page.locator('[data-discover-save]')).to_have_count(0)
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('1 game')

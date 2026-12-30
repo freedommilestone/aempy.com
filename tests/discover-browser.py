@@ -28,7 +28,7 @@ with sync_playwright() as p:
  page.locator('#discoverCollection').select_option('twitch')
  expect(page.locator('#discoverCount')).to_have_text('37 games')
  expect(page.locator('#discoverInfo')).to_contain_text('not live rankings')
- expect(page.locator('.discoverTile').first).to_contain_text('Grand Theft Auto VI')
+ expect(page.locator('.discoverTile',has=page.locator('a[href="/game/grand-theft-auto-vi"]'))).to_be_visible()
  expect(page.locator('.discoverTile',has_text='Just Chatting')).to_have_count(0)
  page.locator('#discoverCollection').select_option('mmorpg')
  expect(page.locator('#discoverCount')).to_have_text('33 games')

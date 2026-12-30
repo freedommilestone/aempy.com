@@ -4,7 +4,7 @@
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const normalize=v=>String(v||'').normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
  const modes={
-  all:['All games','Compare play styles, prices and real player feedback.'],
+  all:['All games','Explore gameplay and community posts.'],
   pc:['PC games','Games with recorded PC availability. Check each game’s official source.'],
   mobile:['Mobile games','Official mobile sources; US store links where verified.'],
   console:['Console games','Check official sources for compatible consoles and editions.'],
@@ -72,11 +72,11 @@
  let ratingController
  function ratingCard(g){return '<div class="gameRating" data-rating-id="'+esc(g.id)+'" data-rating-name="'+esc(g.name)+'" data-rating-compact="true" hidden></div>'}
  function card(g){
-  const d=g.decision||{summary:'',developer:g.dev||'',modes:[],facts:[]},devices=(g.devices||[]).join(' · '),meta=[g.genre,d.developer].filter(Boolean).join(' · ')
-  const initials=g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase()
+  const facts=(g.decision?.facts||[]).filter(f=>['steam','review','posts'].includes(f.kind)),initials=g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase()
   const img='<span class="discoverArt'+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+esc(initials)+'</span>'+(g.art?'<img src="'+esc(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
-  const info=d.facts.map(f=>'<span class="discoverDecisionFact discoverFact-'+esc(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+esc(f.tone):'')+'"><strong'+(f.title?' title="'+esc(f.title)+'"':'')+'>'+esc(f.value)+'</strong><small>'+esc(f.label)+'</small></span>').join('')
-  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(meta)+'</span>'+(devices?'<span class="discoverDevice">'+esc(devices)+'</span>':'')+(d.summary?'<span class="discoverDescription">'+esc(d.summary)+'</span>':'')+(d.modes.length?'<span class="discoverPlayModes">'+esc(d.modes.join(' · '))+'</span>':'')+'</div></div>'+(info?'<div class="discoverFacts">'+info+'</div>':'')+'</a>'+ratingCard(g)+'</div>'
+  const info=facts.map(f=>'<span class="discoverInlineFact discoverFact-'+esc(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+esc(f.tone):'')+'"><strong'+(f.title?' title="'+esc(f.title)+'"':'')+'>'+esc(f.value)+'</strong> <small>'+esc(f.kind==='steam'?'Steam players (sample)':f.label)+'</small></span>').join('')
+  const previews=(g.previews||[]).map(p=>'<a class="discoverPostPreview" href="'+esc(p.href)+'"><span class="discoverPostMedia '+esc(p.kind)+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat">'+(p.kind==='article'?'Article':p.kind==='short'?'Short':'<span class="discoverVideoPlay" aria-hidden="true"></span>')+'</span></span><strong>'+esc(p.title)+'</strong><small>'+esc(p.creator)+(p.community?'':' · Featured')+'</small></a>').join('')
+  return '<div class="discoverTile discoverContentRow'+(previews?' has-content':'')+'"><div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div><span class="discoverGameArrow" aria-hidden="true">›</span></div></a>'+ratingCard(g)+'</div>'+(previews?'<div class="discoverContentShelf" aria-label="'+esc(g.name)+' posts">'+previews+'</div>':'')+'</div>'
  }
  function hideBrokenImages(root){
   for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -212,11 +212,11 @@
   const raw=query.value.trim(),q=normalize(raw),terms=raw.split(/\s+/).map(normalize).filter(Boolean)
   const items=data.games.filter(g=>matchesFilters(g)&&matchesText(g,q,terms))
   const order=sort.value==='featured'?collection==='steam'?'players':collection==='content'?'posts':'featured':sort.value
-  const metric=g=>({posts:g.postCount,players:g.steamSample?.players,growth:g.steamSample?.dayChange,rating:g.steamRating}[order])
+  const metric=g=>({posts:g.postCount,players:g.steamSample?.players,rating:g.steamRating}[order])
   const relevance=g=>!q?0:normalize(g.name)===q?4:g.aliases.includes(q)?3:normalize(g.name).startsWith(q)?2:normalize(g.name).includes(q)?1:0
   items.sort((a,b)=>{
    if(order==='featured'&&q&&relevance(a)!==relevance(b))return relevance(b)-relevance(a)
-   if(order==='featured'&&scope==='tcg'&&!q&&a.tabletop!==b.tabletop)return Number(b.tabletop)-Number(a.tabletop)
+   if(order==='featured'&&scope==='tcg'&&!q&&a.tabletop!==b.tabletop&&!a.previews?.length&&!b.previews?.length)return Number(b.tabletop)-Number(a.tabletop)
    if(order==='name')return a.name.localeCompare(b.name)
    if(order!=='featured'){
     const x=metric(a),y=metric(b)
@@ -236,7 +236,7 @@
   $('discoverCount').textContent=items.length.toLocaleString()+(items.length===1?' game':' games')
   $('discoverCards').className='discoverCards is-'+layout
   $('discoverCards').dataset.sort=sort.value
-  $('discoverCards').dataset.metric=['players','growth','rating'].includes(order)?'steam':order==='posts'?'posts':'none'
+  $('discoverCards').dataset.metric=['players','rating'].includes(order)?'steam':order==='posts'?'posts':'none'
   $('discoverCards').innerHTML=items.slice(0,limit).map(card).join('')
   hideBrokenImages($('discoverCards'))
   $('discoverEmpty').hidden=items.length!==0
