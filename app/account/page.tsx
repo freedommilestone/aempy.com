@@ -1,9 +1,18 @@
 import Account from './Account'
+import {redirect} from 'next/navigation'
 import './account.css'
 
 export const metadata = { title: 'Your account | Aempy', description: 'Create or access your Aempy account.' }
 
-export default function Page() {
+export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  const q=await searchParams
+  // Preserve old bookmarks without keeping a redundant library destination.
+  // Do not discard OAuth/recovery callbacks or their return destination.
+  if(!q.code&&!q.error&&!q.reset&&!q.returnTo&&!q.settings&&!q.interests){
+    if(q.library==='following')redirect('/following')
+    if(q.library==='saved')redirect('/save-history')
+    if(q.view==='library'&&!q.library)redirect('/account?view=posts')
+  }
   return <main className="playerAuth">
     <a className="authBrand" href="/">aempy<span>.</span></a>
     <div className="authCard">

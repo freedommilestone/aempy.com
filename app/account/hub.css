@@ -290,3 +290,43 @@
 .accountHub .earningsAccountIdentity .hubIdentity>div{min-width:0}
 .accountHub .earningsAccountIdentity h1,.accountHub .earningsAccountIdentity .hubHandle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.accountHub .earningsAccountIdentity .hubSocialStats{gap:7px}.accountHub .earningsAccountIdentity .hubAvatar{width:34px;height:34px}.accountHub .earningsAccountIdentity h1{font-size:17px}}
+/* Connection counts are links; the list lives on a separate private page. */
+.accountHub .earningsAccountIdentity .hubSocialStats>a{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:4px 0;text-align:center;color:inherit;text-decoration:none}
+.accountHub .earningsAccountIdentity .hubSocialStats>a:hover span,.accountHub .earningsAccountIdentity .hubSocialStats>a:focus-visible span{color:var(--hub-lime);text-decoration:underline}
+.connectionsPage{display:grid;gap:16px;min-width:0}
+.connectionsBack{justify-self:start}
+.connectionsHeader{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
+.accountHub .connectionsHeader h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.04em;line-height:1.2;margin:6px 0 8px}
+.accountHub .connectionsHeader p:not(.hubEyebrow){color:#aebbc7;font-size:13px}
+.connectionsHeader>.hubSecondary{flex:none;white-space:nowrap}
+.connectionsTabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #34414a;gap:12px}
+.accountHub .connectionsTabs>a{display:flex;justify-content:center;align-items:center;gap:9px;text-decoration:none;padding:14px 6px;border-bottom:3px solid transparent;color:#b9c6cd;font-weight:700}
+.accountHub .connectionsTabs>a strong{font-size:20px;color:#e8f1ed}
+.accountHub .connectionsTabs>a[aria-current=page]{color:var(--hub-lime);border-bottom-color:var(--hub-lime)}
+.accountHub .connectionsTabs>a[aria-current=page] strong{color:var(--hub-lime)}
+.connectionsList{display:grid;gap:10px}
+.connectionsListHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.connectionsListHead span{font-size:12px;color:#b4c0c9;white-space:nowrap}
+.connectionsSearch{display:flex;gap:9px;align-items:center;border:1px solid #40514d;border-radius:9px;background:#10171c;padding:0 12px}
+.connectionsSearchIcon{font-size:23px;color:#b3c3cc}
+.accountHub .connectionsSearch input{min-width:0;width:100%;border:0;background:transparent;color:#eef5f2;font:inherit;padding:13px 0;outline:none}
+.connectionsSearch:focus-within{outline:2px solid var(--hub-lime)}
+.accountHub .connectionRow{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 2px;border-bottom:1px solid #2d3d45;text-decoration:none;color:inherit}
+.connectionRow:last-of-type{border:0}
+.connectionRow:hover .connectionName strong{color:var(--hub-lime)}
+.connectionAvatar{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#293e2e;color:var(--hub-lime);font-weight:800;font-size:20px}
+.connectionAvatar img{width:100%;height:100%;object-fit:cover}
+.connectionName{display:grid;gap:4px;min-width:0;flex:1}
+.connectionName strong,.connectionName small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.connectionName small,.connectionOpen{font-size:12px;color:#b6c2cb}
+.connectionOpen{flex:none;white-space:nowrap}
+.connectionOpen span{color:var(--hub-lime);font-size:20px;margin-left:4px}
+.accountHub .connectionsNote{font-size:12px;color:#aebbc7;line-height:1.6}
+.connectionsEmpty{text-align:center;padding:30px 10px;display:grid;justify-items:center;gap:10px}
+.connectionsEmpty h3{font-size:18px}
+.connectionsEmpty p{color:#aebbc7}
+@media(max-width:600px){.connectionsHeader{flex-direction:column;align-items:flex-start;gap:12px}.connectionAvatar{width:40px;height:40px;flex-basis:40px}.connectionsPage{gap:12px}.connectionsListHead h2{font-size:17px}.connectionsTabs>a{font-size:13px}}
+.accountHub .connectionsHeader h1{font-family:Aempy,Arial,sans-serif;font-weight:850}
+.connectionsSearchIcon{width:19px;height:19px;flex:none}
+.connectionAvatar{position:relative}
+.connectionAvatar img{position:absolute;inset:0}

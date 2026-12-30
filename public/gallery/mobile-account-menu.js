@@ -67,8 +67,6 @@
   drawer.innerHTML='<div class="mobileAccountPanel"><div class="mobileAccountHead"><h2 id="mobileAccountTitle">Account</h2><button type="button" class="mobileAccountClose" aria-label="Close account menu">×</button></div><nav aria-label="Account menu">'+[
    ['/account','Earnings dashboard','M4 20h16M6 16v-4m6 4V5m6 11V9'],
    ['/account?view=posts','My posts','M4 5h16v14H4zM8 10h8M8 14h6'],
-   ['/account?view=library','My library','M4 5h16v14H4zM4 9h16M8 5v4M16 5v4'],
-   ['/account?library=following','Following','M14 21v-2a6 6 0 0 0-12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M15 11l2 2 5-5'],
    ['/account?settings=1','Account settings','M12 3v3m0 12v3M3 12h3m12 0h3M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
    ['/interests','My interests','M3 6h18v15H3zM3 6V3h7l2 3M7 11h10M7 15h7'],
    ['/save-history','Save history','M5 3h14v18l-7-5-7 5z'],

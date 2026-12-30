@@ -24,6 +24,7 @@ function load(file){
 ;(async()=>{
  const model=load('lib/public-profile.ts'),catalog=load('lib/gallery-posts.ts'),profile=load('app/profile/[id]/route.ts'),feed=load('lib/gallery-feed.ts')
  assert.equal(model.profileIdFromUser(uid),id)
+ const cards=await model.getPublicProfileCards([id,id,'not-real']);assert.deepEqual(cards,[{id,name:'New Name',username:'test_creator',avatar:undefined}]);assert.ok(!JSON.stringify(cards).includes(uid)&&!JSON.stringify(cards).includes(owner))
  assert.equal(model.profileIdFromPost({...post,article:false}),id)
  assert.equal(model.profileIdFromPost({...post,channel:'External Channel'}),undefined)
  const [p]=(await catalog.readPublicCatalog()).community

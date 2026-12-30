@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       {source:'/gallery/:file(.*\\.html)',headers:[{key:'X-Robots-Tag',value:'noindex, follow'}]},
       {source:'/credits',headers:[{key:'X-Robots-Tag',value:'noindex, follow'}]},
       {source:'/account',headers:[{key:'X-Robots-Tag',value:'noindex, follow'}]},
+      {source:'/following',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]},
     ]
   },
 };

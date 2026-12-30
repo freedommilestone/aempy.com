@@ -27,11 +27,11 @@ async def main():
   await page.route(BASE+'/preferences*',lambda r:respond(r,'preferences',{'preferences':{'topics':[],'games':[],'completed':True},'signals':{}},.85))
   post={'id':'Video000001','title':'My saved video','channel':'Creator','game':'Elden Ring','category':'Gameplay','created':100}
   await page.route(BASE+'/videos*',lambda r:respond(r,'posts',[post],.2))
-  await page.route(BASE+'/timeline',lambda r:respond(r,'timeline',{'me':'testplayer','following':[],'shares':[],'totals':{'Video000001-100':{'mySave':True,'myLike':False,'liked':0,'videos':1},'Video000001':{'mySave':True,'myLike':False,'liked':0,'videos':1}}},.2))
+  await page.route(BASE+'/timeline',lambda r:respond(r,'timeline',{'me':'testplayer','following':[],'shares':[],'totals':{'Video000001-100':{'mySave':True,'myLike':True,'liked':0,'videos':1},'Video000001':{'mySave':True,'myLike':True,'liked':0,'videos':1}}},.2))
   await page.route(BASE+'/subscriptions',lambda r:respond(r,'channels',{'studio':False,'channels':[]},2.5))
   await page.route(BASE+'/viewers',lambda r:respond(r,'views',{},2.5))
   await page.route(BASE+'/notifications/api',lambda r:respond(r,'notifications',{'unread':0}))
-  await page.goto(BASE+'/account?library=saved',wait_until='domcontentloaded')
+  await page.goto(BASE+'/account?library=liked',wait_until='domcontentloaded')
   await expect(page.locator('.hubLoading')).to_be_visible()
   await expect(page.locator('.authArt')).to_be_hidden()
   await expect(page.locator('.hubBottomNav')).to_be_visible()
@@ -51,6 +51,6 @@ async def main():
   await page.screenshot(path='/tmp/aempy-account-loaded-mobile.png')
   await page.wait_for_timeout(3000)
   assert not errors,errors
-  print('Passed: dashboard-shaped first paint, parallel startup, early saved posts while creator metrics still pending.')
+  print('Passed: dashboard-shaped first paint, parallel startup, early liked posts while creator metrics still pending.')
   await browser.close()
 asyncio.run(main())

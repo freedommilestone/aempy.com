@@ -82,3 +82,16 @@ export async function profileNames(ids:string[]){
  }
  return found
 }
+
+// A bounded lookup for private connections lists; return public presentation
+// fields only, never emails, account identifiers or profile change history.
+export async function getPublicProfileCards(ids:string[]){
+ const client=publicProfileClient(),unique=[...new Set(ids.filter(validPublicId))].slice(0,30)
+ if(!unique.length)return []
+ if(!client)throw Error('Profiles unavailable.')
+ const {data,error}=await client.from('aempy_public_profiles').select('public_id,username,display_name,has_avatar,avatar_changes').in('public_id',unique)
+ if(error)throw error
+ const found=new Map<string,{id:string;name:string;username:string;avatar?:string}>()
+ for(const row of data||[]){const p=parseIdentity({username:row.username,displayName:row.display_name});if(p&&validPublicId(row.public_id))found.set(row.public_id,{id:row.public_id,name:p.displayName,username:p.username,avatar:row.has_avatar?'/profile-avatar/'+row.public_id+'?v='+dates(row.avatar_changes).length:undefined})}
+ return unique.flatMap(id=>{const p=found.get(id);return p?[p]:[]})
+}
