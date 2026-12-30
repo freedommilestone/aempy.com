@@ -47,7 +47,7 @@ with sync_playwright() as p:
  state['delay']=True
  page.goto(BASE+'/',wait_until='domcontentloaded')
  page.locator('.homeBottomNav a[href="/account"]').click()
- page.get_by_role('link',name='My account',exact=True).click()
+ page.get_by_role('link',name='Earnings dashboard',exact=True).click()
  expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=20000)
  assert not page.evaluate('window.sawLogin')
  assert calls.count('password')==1

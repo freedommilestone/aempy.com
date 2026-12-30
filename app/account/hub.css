@@ -259,3 +259,34 @@
 .accountHub:not(.hubLoading) .hubHero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.accountHub:not(.hubLoading) .hubHero .hubIdentity{grid-column:1;grid-row:1}.accountHub:not(.hubLoading) .hubHero .hubHeroLinks{grid-column:2;grid-row:1}.accountHub:not(.hubLoading) .hubHero .hubSocialStats{grid-column:1/-1;grid-row:2;border-top:1px solid #40513b;padding-top:9px}
 @media(max-width:760px){.accountHub:not(.hubLoading) .hubHero{grid-template-columns:minmax(0,1fr);gap:10px}.accountHub:not(.hubLoading) .hubHero .hubIdentity{grid-column:1;grid-row:1}.accountHub:not(.hubLoading) .hubHero .hubSocialStats{grid-column:1;grid-row:2}.accountHub:not(.hubLoading) .hubHero .hubHeroLinks{grid-column:1;grid-row:3;width:100%;justify-content:flex-start}}
 @media(max-width:600px){.hubSocialStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.hubSocialStats>div,.hubSocialStats>button{padding:4px 0}.hubSocialStats span{font-size:11px}}
+/* Earnings are the account landing view; secondary sections live in the
+   right-side account drawer instead of crowded desktop/mobile tabs. */
+.accountHub .earningsWorkspace{display:block;max-width:950px;margin:0 auto;min-width:0}
+.accountHub .earningsAccountIdentity{max-width:950px;margin:0 auto 16px;background:#121b20;border-color:#2a383e;padding:14px 19px;border-radius:13px;display:flex!important;align-items:center;justify-content:space-between;gap:14px}
+.accountHub .earningsAccountIdentity .hubIdentity{gap:10px}
+.accountHub .earningsAccountIdentity .hubAvatar{width:44px;height:44px;font-size:20px}
+.accountHub .earningsAccountIdentity h1{font-size:23px;letter-spacing:-.025em}
+.accountHub .earningsAccountIdentity .hubEyebrow{display:none}
+.accountHub .earningsAccountIdentity .hubHandle{font-size:12px;margin:1px 0}
+.accountHub .earningsAccountIdentity .hubSocialStats{display:flex;flex-wrap:nowrap;gap:14px;min-width:0;grid-column:auto;grid-row:auto}
+.accountHub .earningsAccountIdentity .hubSocialStats>button,.accountHub .earningsAccountIdentity .hubSocialStats>div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 0;background:none;border:0;text-align:center}
+.accountHub .earningsAccountIdentity .hubSocialStats strong{font-size:19px}.accountHub .earningsAccountIdentity .hubSocialStats span{font-size:11px;color:#aebbc7}
+.accountHub .earningsHome{display:grid;gap:14px}
+.hubLoading .hubHero{max-width:950px;margin:0 auto 16px}
+.earningsLoadingAmount{width:190px;height:54px;margin:16px 0 12px;display:block}
+.earningsLoadingMetric{width:75px;height:24px;display:block}
+.accountHub .mobileAccountDrawer a[aria-current=page]{background:#263a2c;border-radius:9px;color:var(--hub-lime)}
+@media(max-width:760px){
+ .accountHub .earningsAccountIdentity{padding:10px 12px;margin-bottom:12px;gap:8px}
+ .accountHub .earningsAccountIdentity .hubAvatar{width:38px;height:38px}
+ .accountHub .earningsAccountIdentity h1{font-size:19px}
+ .accountHub .earningsAccountIdentity .hubSocialStats{gap:9px}
+ .accountHub .earningsAccountIdentity .hubSocialStats strong{font-size:15px}
+ .accountHub .earningsAccountIdentity .hubSocialStats span{font-size:10px}
+ .accountHub .earningsAccountIdentity .hubTextButton{font-size:10px}
+}
+.accountHub:not(.hubLoading) .earningsAccountIdentity .hubSocialStats{width:auto;flex:0 0 auto;border-top:0;padding-top:0;margin:0}
+.accountHub .earningsAccountIdentity .hubIdentity{flex:1;min-width:0}
+.accountHub .earningsAccountIdentity .hubIdentity>div{min-width:0}
+.accountHub .earningsAccountIdentity h1,.accountHub .earningsAccountIdentity .hubHandle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){.accountHub .earningsAccountIdentity .hubSocialStats{gap:7px}.accountHub .earningsAccountIdentity .hubAvatar{width:34px;height:34px}.accountHub .earningsAccountIdentity h1{font-size:17px}}

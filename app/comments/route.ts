@@ -160,7 +160,7 @@ export async function POST(req:Request){
    mode:'payment',payment_method_types:['card'],success_url:base+'&paid={CHECKOUT_SESSION_ID}',cancel_url:base,
    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:badge?'Interest badge discussion':'Post: '+id}}}],
    payment_intent_data:{transfer_data:{destination:account.id,amount:Math.round(thread.price*config.share/100)}},
-   metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price),...(consent?{searchConsent:'yes'}:{}),...(sponsorUrl?{sponsorUrl}:{})}
+   metadata:{product:'aempy-comment',thread:key,id,...(item.recipientProfileId?{recipientProfileId:item.recipientProfileId}:{}),creatorAmount:String(Math.round(thread.price*config.share/100)),name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price),...(consent?{searchConsent:'yes'}:{}),...(sponsorUrl?{sponsorUrl}:{})}
   }).catch(async error=>{
    if(upload)await del('comment-media/'+media)
    throw error

@@ -20,7 +20,7 @@ export async function POST(req:Request){
    await activate(await new Stripe(secret).checkout.sessions.retrieve(session.id))
   }else if(session.metadata?.product==='aempy-comment'){
    const verified=await new Stripe(secret).checkout.sessions.retrieve(session.id)
-   await publish(verified)
+   await publish(verified,event.created*1000)
   }
  }
  return new Response(null,{status:200})

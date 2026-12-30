@@ -6,12 +6,13 @@ import type {Audience} from '../../lib/age'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
+import EarningsPanel from './EarningsPanel'
 import NotificationBell, {useNotificationUnread} from './NotificationBell'
 import '../../public/gallery/mobile-navigation.css'
 
 type Timeline = { me:string; following:string[]; totals:Record<string,Reaction>; shares:{player:string;id:string;key:string;time:number}[] }
 type Data = { posts:Post[]|null; timeline:Timeline|null; channels:Channel[]|null; views:Record<string,number>|null }
-type Tab = 'viewer'|'creator'|'settings'
+type Tab = 'viewer'|'creator'|'settings'|'posts'
 type LibraryTab = 'saved'|'liked'|'opened'|'watched'|'following'
 const emptyData:Data={posts:null,timeline:null,channels:null,views:null}
 const libraryLabels:Record<LibraryTab,string>={saved:'Saved',liked:'Liked',opened:'Recently opened',watched:'Playback history',following:'Following'}
@@ -39,7 +40,7 @@ const glyphs={
 function Glyph({name}:{name:keyof typeof glyphs}){
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={glyphs[name]}/></svg>
 }
-const sectionLabels:Record<Tab,string>={viewer:'My library',creator:'Creator dashboard',settings:'Account settings'}
+const sectionLabels:Record<Tab,string>={viewer:'My library',creator:'Earnings dashboard',settings:'Account settings',posts:'My posts'}
 
 function PostCard({post,detail}:{post:Post;detail?:string}) {
  return <a className="hubPost" href={postHref(post)}>
@@ -63,13 +64,10 @@ export function AccountLoading({status,onRetry,onSignOut}:{status:string;onRetry
   </div></header>
   <div className="hubFrame">
    <section className="hubHero" aria-label="Loading account profile"><div className="hubIdentity"><span className="hubAvatar hubSkeleton" aria-hidden="true"/><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>Account</h1><span className="hubSkeleton hubSkeletonHandle" aria-hidden="true"/></div></div></section>
-   <div className="hubWorkspace">
-    <aside className="hubSidebar" aria-hidden="true"><div className="hubNav hubLoadingTabs">{(Object.keys(sectionLabels) as Tab[]).map(key=><span key={key}><Glyph name={key}/>{sectionLabels[key]}</span>)}</div></aside>
-    <div className="hubContent"><section className="hubWelcome"><div><p className="hubEyebrow">YOUR COLLECTION</p><h2 aria-hidden="true">Your gaming library</h2><p role="status">{status}</p></div><a className="hubPrimary" href="/discover">Discover <Glyph name="arrow"/></a></section>
-     {onRetry?<div className="hubPanel"><button type="button" className="hubPrimary" onClick={onRetry}>Try again</button>{onSignOut&&<button type="button" className="hubSecondary" onClick={onSignOut}>Sign out</button>}</div>:<>
-      <div className="hubLibraryGrid hubLoadingGrid" aria-hidden="true">{(Object.keys(libraryLabels) as LibraryTab[]).map(key=><div key={key}><Glyph name={key}/><span className="hubSkeleton"/><small>{libraryLabels[key]}</small></div>)}</div>
-      <div className="hubPanel hubLoadingRows" aria-hidden="true">{[1,2,3].map(n=><div key={n}><span className="hubSkeleton"/><span><i className="hubSkeleton"/><i className="hubSkeleton"/></span></div>)}</div>
-     </>}
+   <div className="hubWorkspace earningsWorkspace">
+    <div className="hubContent">
+     <section className="earningsHero" aria-busy={!onRetry}><div className="earningsTop"><div><p className="earningsEyebrow">YOUR EARNINGS</p><h2>Estimated creator earnings</h2></div><span className="earningsPeriod">Last 30 days · USD</span></div><div className="hubSkeleton earningsLoadingAmount" aria-hidden="true"/><p role="status">{status}</p><div className="earningsMetrics" aria-hidden="true">{['Gross support','Paid comments','Earning posts & badges'].map(label=><div key={label}><small>{label}</small><span className="hubSkeleton earningsLoadingMetric"/></div>)}</div></section>
+     {onRetry?<div className="hubPanel"><button type="button" className="hubPrimary" onClick={onRetry}>Try again</button>{onSignOut&&<button type="button" className="hubSecondary" onClick={onSignOut}>Sign out</button>}</div>:<div className="hubPanel earningsChartPanel"><h2>Earnings activity</h2><div className="earningsPlot earningsPlotUnavailable" aria-hidden="true"/></div>}
     </div>
    </div>
   </div>
@@ -130,17 +128,18 @@ function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<s
 }
 
 export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
- const [tab,setTab]=useState<Tab>('viewer')
+ const [tab,setTab]=useState<Tab>('creator')
  const unread=useNotificationUnread({userId:user.id,getToken})
  const accountDrawer=useRef<HTMLDialogElement>(null)
  const accountTrigger=useRef<HTMLAnchorElement>(null)
+ const lastTrigger=useRef<HTMLElement|null>(null)
  const [drawerOpen,setDrawerOpen]=useState(false)
  const creditBalance=useCreditBalance(user.id,getToken,drawerOpen)
  const {social:profileSocial,badges:interestBadges}=useAccountSocial(user.id,audience,getToken)
  const profilePeople=profileSocial?.people||[]
- function openAccountDrawer(e:React.MouseEvent<HTMLAnchorElement>){
+ function openAccountDrawer(e:React.MouseEvent<HTMLElement>){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!accountDrawer.current?.showModal)return
-  e.preventDefault();accountDrawer.current.showModal();setDrawerOpen(true)
+  e.preventDefault();lastTrigger.current=e.currentTarget;accountDrawer.current.showModal();setDrawerOpen(true)
  }
  function closeAccountDrawer(){accountDrawer.current?.close()}
 
@@ -193,11 +192,17 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  tokenRef.current=getToken
 
  useEffect(()=>{
-  const directSaved=new URLSearchParams(location.search).get('library')==='saved'
-  if(directSaved){setTab('viewer');setLibrary('saved');setLimit(8)}
-  const directSettings=new URLSearchParams(location.search).get('settings')==='1'
-  if(directSettings)setTab('settings')
-  try {const saved=localStorage.getItem('aempy-'+user.id+'-hub-mode');if(!directSaved&&!directSettings&&(saved==='viewer'||saved==='creator'))setTab(saved);setHistory(readHistory(localStorage,user.id))}catch{}
+  function route(){
+   const q=new URLSearchParams(location.search),section=q.get('library'),view=q.get('view')
+   if(q.get('settings')==='1'||view==='settings'){setTab('settings')}
+   else if(view==='posts'){setTab('posts')}
+   else if(view==='library'||section&&Object.hasOwn(libraryLabels,section)){setTab('viewer');setLibrary(section&&Object.hasOwn(libraryLabels,section)?section as LibraryTab:'saved');setLimit(8)}
+   else setTab('creator')
+  }
+  route()
+  try{setHistory(readHistory(localStorage,user.id))}catch{}
+  window.addEventListener('popstate',route)
+  return()=>window.removeEventListener('popstate',route)
  },[user.id])
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setStatus('');setData(emptyData)
@@ -231,12 +236,15 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   return()=>controller.abort()
  },[user.id,version])
 
- function chooseTab(next:Tab){
+  function chooseTab(next:Tab,filter?:LibraryTab){
   setTab(next)
-  if(next!==tab)window.scrollTo({top:0,behavior:'auto'})
-  if(next!=='settings')try{localStorage.setItem('aempy-'+user.id+'-hub-mode',next)}catch{}
+  if(next==='viewer'){setLibrary(filter||'saved');setLimit(8)}
+  const href=next==='creator'?'/account':next==='settings'?'/account?settings=1':next==='posts'?'/account?view=posts':'/account?library='+(filter||'saved')
+  if(location.pathname+location.search!==href)window.history.pushState(null,'',href)
+  closeAccountDrawer();window.scrollTo({top:0,behavior:'auto'})
  }
- function chooseLibrary(next:LibraryTab){setLibrary(next);setLimit(8)}
+ function chooseLibrary(next:LibraryTab){setLibrary(next);setLimit(8);window.history.replaceState(null,'','/account?library='+next)}
+ function viewLink(e:React.MouseEvent<HTMLAnchorElement>,next:Tab,filter?:LibraryTab){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();chooseTab(next,filter)}
  const posts=catalog(data.posts||[],[])
  const likes=selection(posts,data.timeline?.totals??null,history,'liked')
  const saved=selection(posts,data.timeline?.totals??null,history,'videos')
@@ -262,7 +270,8 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const followerCount=profileSocial?(profileSocial.followersLowerBound?'≥':'')+fmt(profileSocial.followers):'—'
  const list=library==='saved'?saved:library==='liked'?likes:library==='opened'?opened:watched
  const allCount=library==='saved'?(data.timeline&&data.posts?fmt(saved.length):'—'):library==='liked'?(data.timeline&&data.posts?fmt(likes.length):'—'):library==='opened'?(data.posts?fmt(opened.length):'—'):library==='watched'?(data.posts?fmt(watched.length):'—'):data.channels&&data.timeline?totalFollowing:'—'
- const complete=[{title:'Create your Aempy account',done:true},{title:'Publish your first account-owned post',done:creator.some(p=>p.mine&&(p.profileId||p.article||p.ai)),href:'/create?type=article'},{title:'Set up your profile bio and links',done:!!(primary?.profile?.bio||primary?.profile?.links?.length),href:'/account?settings=1'},{title:'Review paid-comment settings',done:false,href:creator[0]?postHref(creator[0]):undefined}]
+ const firstMemberPost=creator.find(p=>p.mine&&p.channel===player)
+ const complete=[{title:'Create your Aempy account',done:true},{title:'Publish your first account-owned post',done:creator.some(p=>p.mine&&(p.profileId||p.article||p.ai)),href:'/create?type=article'},{title:'Set up your profile bio and links',done:!!(primary?.profile?.bio||primary?.profile?.links?.length),href:'/account?settings=1'}]
  async function linkBrowserPost(p:Post){
   if(!window.confirm('Link this older post to @'+identity.username+'? Its original video source and payout destination stay unchanged.'))return
   try{const token=await getToken();if(!token)throw Error('Sign in first.')
@@ -296,31 +305,18 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Create</a>
-    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Profile options" onClick={()=>chooseTab('settings')}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
+    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Open account menu" aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
    </div>
   </header>
   <div className="hubFrame">
-   <section className="hubHero" aria-label="Your account profile">
+   <section className="hubHero earningsAccountIdentity" aria-label="Your account profile">
     <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>View public profile →</a>}</div></div>
     <div className="hubSocialStats" aria-label="Profile relationships">
-     <button type="button" aria-label="View following list" onClick={()=>{chooseTab('viewer');chooseLibrary('following');requestAnimationFrame(()=>document.getElementById('hubSavedPosts')?.scrollIntoView({block:'start'}))}}><strong>{totalFollowing}</strong><span>Following</span></button>
+     <button type="button" aria-label="View following list" onClick={()=>{chooseTab('viewer','following');requestAnimationFrame(()=>document.getElementById('hubSavedPosts')?.scrollIntoView({block:'start'}))}}><strong>{totalFollowing}</strong><span>Following</span></button>
      <div><strong>{followerCount}</strong><span>Followers</span></div>
     </div>
-    <div className="hubHeroLinks"><a className="hubSecondary" href="/communities?view=mine"><Glyph name="following"/> My communities</a><a className="hubSecondary" href="/?feed=following"><Glyph name="following"/> Following feed</a><button className="hubSecondary" type="button" onClick={()=>chooseTab('creator')}><Glyph name="creator"/> Creator tools</button></div>
    </section>
-   <div className="hubWorkspace">
-    <aside className="hubSidebar">
-     <nav className="hubNav" aria-label="Account sections">
-      {(Object.keys(sectionLabels) as Tab[]).map(key=><button key={key} type="button" onClick={()=>chooseTab(key)} aria-pressed={tab===key}><Glyph name={key}/><span>{sectionLabels[key]}</span><span className="hubNavArrow"><Glyph name="arrow"/></span></button>)}
-     </nav>
-     <div className="hubSidebarExtras">
-      <small>MORE FROM AEMPY</small><a href="/interests"><Glyph name="collections"/> My interests <Glyph name="arrow"/></a><a href="/collections/manage"><Glyph name="collections"/> My collections <Glyph name="arrow"/></a>
-      <a href="/notifications"><Glyph name="following"/> Notifications <Glyph name="arrow"/></a>
-      <a href="/communities/create"><Glyph name="creator"/> Create community <Glyph name="arrow"/></a><a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
-      <a href="/credits"><Glyph name="wallet"/> Aempy Credits <CreditBadge balance={creditBalance}/></a>
-      <a href="/help"><Glyph name="help"/> Help &amp; safety <Glyph name="arrow"/></a>
-     </div>
-    </aside>
+   <div className="hubWorkspace earningsWorkspace">
     <div className="hubMainArea" aria-label={sectionLabels[tab]}>
      {status&&<div className="hubStatus" role="status">{status} <button type="button" onClick={()=>refresh(n=>n+1)}>Refresh</button></div>}
      {loading&&tab==='creator'&&!creatorReady&&<p className="hubMuted" role="status">Loading creator activity…</p>}
@@ -346,33 +342,19 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       </section>
       {library==='saved'&&!saved.length&&recent.length>0&&<section className="hubPanel"><div className="hubTitle"><div><h2>Recently viewed</h2><p>Find your way back to a post.</p></div><button className="hubTextButton" onClick={()=>chooseLibrary(opened.length?'opened':'watched')}>See history →</button></div><div className="hubCards">{recent.slice(0,4).map(p=><PostCard key={p.id} post={p}/>)}</div></section>}
      </div>}
-     {tab==='creator'&&<div className="hubContent">
-      <section className="hubWelcome"><div><p className="hubEyebrow">CREATOR DASHBOARD</p><h2>Build your profile</h2><p>Manage your posts, understand your audience and prepare to earn from supporters.</p></div><a className="hubPrimary" href="/create"><Glyph name="create"/> Create a post</a></section>
-      <nav className="hubJumpLinks" aria-label="Creator sections"><a href="#hubPerformance">Performance</a><a href="#hubMonetization">Monetization</a><a href="#hubChannelContent">Your content</a></nav>
-      <section className="hubPanel hubChannel">
-       <span className="hubAvatar hubChannelAvatar">{avatarNode(identity.avatarUrl,identity.displayName)}</span>
-       <div className="hubChannelInfo"><p className="hubEyebrow">YOUR PUBLIC PROFILE</p><h2>@{identity.username}</h2><p>{primary?.profile?.bio||'Your videos, articles, interests and public collections all belong to this one profile.'}</p><small>{followerCount} followers</small></div>
-       <div className="hubChannelActions">{profileHref&&<a className="hubSecondary" href={profileHref}>View profile <Glyph name="arrow"/></a>}<button className="hubTextButton" onClick={()=>chooseTab('settings')}>Edit profile</button></div>
-      </section>
-      {managed.some(c=>c.channel!==player)&&<details className="hubPanel"><summary>Previously managed sources</summary><div className="hubFollowing">{managed.filter(c=>c.channel!==player).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>Source tools →</span></a>)}</div></details>}
+     {tab==='creator'&&<div className="hubContent earningsHome">
+      <EarningsPanel key={user.id} userId={user.id} audience={audience} getToken={getToken} firstPost={firstMemberPost?postHref(firstMemberPost)+'?comments='+encodeURIComponent(firstMemberPost.id):undefined} publicProfile={profileHref}/>
       <section className="hubPanel hubPerformance" id="hubPerformance">
        <div className="hubTitle"><div><h2>Creator performance</h2><p>Totals for your account-owned and verified managed content.</p></div></div>
        <div className="hubStats">{([['Posts',creatorReady?fmt(metrics.posts):'—','viewer'],['Video playbacks',creatorReady?fmt(metrics.views):'—','watched'],['Likes received',creatorReady?fmt(metrics.likes):'—','liked'],['Saves received',creatorReady?fmt(metrics.saves):'—','saved'],['Reposts received',creatorReady?fmt(repostsReceived):'—','following']] as [string,string,keyof typeof glyphs][]).map(([label,count,glyph])=><div className="hubStat" key={label}><Glyph name={glyph}/><strong>{count}</strong><span>{label}</span></div>)}</div>
-       <p className="hubMuted">Playbacks count distinct browsers per post, including automatic previews. Public reposts connect viewers to your original posts and help them discover your content. Article views, watch time and earnings are not available here.</p>
+       <p className="hubMuted">Playbacks count distinct browsers per post, including automatic previews. Public reposts connect viewers to your original posts and help them discover your content. Earnings are recorded separately above; article views and watch time are not available here.</p>
       </section>
-      <div className="hubCreatorGrid" id="hubMonetization">
-       <section className="hubPanel hubEarnPanel">
-        <p className="hubEyebrow">EARN FROM SUPPORTERS</p><h2>Monetization</h2><p>{audience==='adult'?'No minimum followers, views or watch hours. Paid comments require an eligible payout account and active checkout.':'Paid comments, creator payouts and advertising are available to eligible adult accounts.'}</p>
-        <div className="hubEarnStatus"><Glyph name="wallet"/><div><strong>Paid earnings &amp; payouts</strong><small>Not available in this dashboard yet</small></div></div>
-        {creator[0]?<a className="hubPrimary" href={postHref(creator[0])}>Manage paid comments <Glyph name="arrow"/></a>:<a className="hubPrimary" href="/create?type=article">Publish your first post <Glyph name="arrow"/></a>}
-        <a className="hubTextButton" href="/why-aempy">See how Aempy compares →</a>
-       </section>
-       <section className="hubPanel hubProgressPanel">
-        <div className="hubTitle"><div><h2>Creator checklist</h2><p>Your next steps toward a professional creator profile.</p></div><span className="hubCount">{completed}/{complete.length}</span></div>
-        <div className="hubProgress" role="progressbar" aria-label="Creator checklist progress" aria-valuemin={0} aria-valuemax={complete.length} aria-valuenow={completed}><span style={{width:completed/complete.length*100+'%'}}/></div>
-        {complete.map(step=><div className="hubStep" key={step.title}><span className={step.done?'done':''}>{step.done?'✓':'○'}</span><span>{step.title}</span>{!step.done&&step.href&&<a href={step.href}>Open →</a>}</div>)}
-       </section>
-      </div>
+
+      <section className="hubPanel hubProgressPanel"><div className="hubTitle"><div><h2>Set up your creator profile</h2><p>A complete profile helps supporters discover you.</p></div><span className="hubCount">{completed}/{complete.length}</span></div><div className="hubProgress" role="progressbar" aria-label="Creator checklist progress" aria-valuemin={0} aria-valuemax={complete.length} aria-valuenow={completed}><span style={{width:completed/complete.length*100+'%'}}/></div>{complete.map(step=><div className="hubStep" key={step.title}><span className={step.done?'done':''}>{step.done?'✓':'○'}</span><span>{step.title}</span>{!step.done&&step.href&&<a href={step.href}>Open →</a>}</div>)}</section>
+     </div>}
+     {tab==='posts'&&<div className="hubContent">
+      <section className="hubWelcome"><div><p className="hubEyebrow">CREATOR TOOLS</p><h2>Your posts</h2><p>Manage published posts and their paid-comment settings.</p></div><a className="hubPrimary" href="/create"><Glyph name="create"/> Create</a></section>
+      {managed.some(c=>c.channel!==player)&&<details className="hubPanel"><summary>Previously managed sources</summary><div className="hubFollowing">{managed.filter(c=>c.channel!==player).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>Source tools →</span></a>)}</div></details>}
       <section className="hubPanel" id="hubChannelContent"><div className="hubTitle"><div><h2>Your posts</h2><p>Open posts to manage content and comment settings.</p></div><a className="hubTextButton" href="/create?type=article">New article →</a></div>{creator.length?<><div className="hubCards">{creator.slice(0,creatorLimit).map(p=><PostCard key={p.id} post={p} detail={data.timeline?fmt(data.timeline.totals?.[postKey(p)]?.liked??0)+' likes · '+fmt(repostsFor(p))+' reposts':undefined}/>)}</div>{creator.length>creatorLimit&&<button type="button" className="hubSecondary" onClick={()=>setCreatorLimit(n=>n+12)}>Show more posts</button>}</>:<Empty title={data.posts?'No posts yet':'Your posts unavailable'} description="Publish a video or article. Your profile posts will appear here." href="/create?type=article" cta="Write an article"/>}</section>
       {browserPosts.length>0&&<section className="hubPanel"><h2>Shared from this browser</h2><p>These older videos are owned by this browser. You can link them to your profile without changing their original source credit or payout destination.</p><div className="hubCards">{browserPosts.slice(0,browserLimit).map(p=><div key={p.id}><PostCard post={p} detail={data.timeline?fmt(repostsFor(p))+' reposts':undefined}/>{audience==='adult'&&profileHref&&<button type="button" className="hubSecondary" onClick={()=>linkBrowserPost(p)}>Link to my profile</button>}</div>)}</div>{browserPosts.length>browserLimit&&<button type="button" className="hubSecondary" onClick={()=>setBrowserLimit(n=>n+12)}>Show more browser posts</button>}</section>}
      </div>}
@@ -404,11 +386,15 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    <footer className="hubFooter"><a href="/why-aempy">Why Aempy</a><a href="/how-it-works">How it works</a><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
   </div>
   <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Create</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a><a href="/account" aria-current="page" ref={accountTrigger} aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}><span className="mobileAccountAvatar" aria-hidden="true"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||'A'}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={event=>{event.currentTarget.hidden=true}}/>}</span><span>Account</span></a></nav>
-  <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);accountTrigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
+  <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);(lastTrigger.current||accountTrigger.current)?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
    <div className="mobileAccountPanel">
     <div className="mobileAccountHead"><h2 id="mobileAccountTitle">Account</h2><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
     <nav aria-label="Account menu">
-     <a href="/account" aria-current="page" onClick={e=>{e.preventDefault();closeAccountDrawer()}}><Glyph name="account"/><span>My account</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/account" aria-current={tab==='creator'?'page':undefined} onClick={e=>viewLink(e,'creator')}><Glyph name="wallet"/><span>Earnings dashboard</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/account?view=posts" aria-current={tab==='posts'?'page':undefined} onClick={e=>viewLink(e,'posts')}><Glyph name="creator"/><span>My posts</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/account?view=library" aria-current={tab==='viewer'?'page':undefined} onClick={e=>viewLink(e,'viewer')}><Glyph name="viewer"/><span>My library</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/account?library=following" onClick={e=>viewLink(e,'viewer','following')}><Glyph name="following"/><span>Following</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/account?settings=1" aria-current={tab==='settings'?'page':undefined} onClick={e=>viewLink(e,'settings')}><Glyph name="settings"/><span>Account settings</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/interests"><Glyph name="collections"/><span>My interests</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/save-history"><Glyph name="saved"/><span>Save history</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/communities"><Glyph name="communities"/><span>Communities</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>

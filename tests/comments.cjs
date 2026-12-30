@@ -13,7 +13,7 @@ mock['../../../lib/studio-auth']=mock['../../lib/studio-auth']=mock['./studio-au
 mock['next/headers']={cookies:()=>new Map()}
 mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:activeUser}:null,verifiedProfile:async()=>member?{user:{id:activeUser},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
 mock['./profile']=load('lib/profile.ts')
-mock['./public-profile']=mock['../../lib/public-profile']={profileIdFromUser:uid=> (uid==='test-user'?'a':'b').repeat(64)}
+mock['./public-profile']=mock['../../lib/public-profile']={profileIdFromUser:uid=> (uid==='test-user'?'a':'b').repeat(64),profileIdFromHash:()=> 'a'.repeat(64)}
 mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
 mock['@vercel/blob']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
@@ -38,6 +38,7 @@ let badgeVisible=true
 const badgeOwner='a'.repeat(64),badge='badge:'+badgeOwner+':game:elden-ring:legacy'
 mock['./interest-library']={parseBadgeThread:id=>id===badge?{id:badgeOwner,key:'game:elden-ring',version:'legacy',thread:id,href:'/profile/'+badgeOwner+'/badge/game%3Aelden-ring/legacy'}:null,sharedBadge:async id=>badgeVisible&&id===badge?{}:null}
 mock['./post-identity']=load('lib/post-identity.ts')
+mock['./earnings-ledger']=load('lib/earnings-ledger.ts')
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts'),click=load('app/comments/click/route.ts')
@@ -68,6 +69,10 @@ async function badgeTest(){
  assert.equal((await b('checkout')).status,404)
  await notify('valid');await notify('valid')
  assert.equal((await lib.read(badge)).thread.entries.length,1,'confirmed checkout retained despite hidden badge')
+ const ledger=await mock['./earnings-ledger'].readRecentCreatorEarnings(badgeOwner,Date.now()-86400000,Date.now())
+ assert.equal(ledger.length,1,'retries never double count')
+ assert.equal(ledger[0].gross,200);assert.equal(ledger[0].share,140);assert.equal(ledger[0].thread,badge)
+
  assert.equal((await b('read')).status,404)
  badgeVisible=true
  const receipt=(await (await b('read')).json()).entries[0].ref
@@ -253,4 +258,28 @@ async function test(){
  const rotated=(await tracker.readSponsorClicks(networkId)).row;assert.equal(rotated.count,501);assert.equal(rotated.seen.length,1)
  console.log('Paid comment route tests passed: secure sponsored URLs, live consent, approval-only links, private receipt projection, click deduplication, age gate, owner metrics, withdrawal and hide')
 }
-test().then(badgeTest).catch(e=>{console.error(e);process.exit(1)})
+async function memberEarningsTest(){
+ const crypto=require('crypto'),id='Video000001',key=id+'-100',owner='member:'+'1'.repeat(64),profile='a'.repeat(64)
+ const payout=crypto.createHash('sha256').update('comments:'+owner).digest('hex')
+ storage.set('community/videos.json',JSON.stringify([{id,owner,created:100,channel:'Player 1111111',reports:[]}]))
+ storage.set('comments/'+key+'.json',JSON.stringify({price:300,entries:[]}))
+ storage.set('comment-payouts/live/'+payout+'.json',JSON.stringify({id:'acct_test'}))
+ member=true;activeUser='supporter';admin=false;audience='adult'
+ assert.equal((await send('checkout',300,{id})).status,200)
+ assert.equal(checkout.metadata.recipientProfileId,profile)
+ assert.equal(checkout.metadata.creatorAmount,'210')
+ verified={metadata:checkout.metadata,mode:'payment',currency:'usd',payment_status:'paid',amount_total:300,id:'cs_member_removed',created:Math.floor(Date.now()/1000),livemode:true}
+ storage.delete('community/videos.json')
+ await notify('valid');await notify('valid')
+ let rows=await mock['./earnings-ledger'].readRecentCreatorEarnings(profile,Date.now()-86400000,Date.now())
+ assert.equal(rows.filter(r=>r.thread===key).length,1)
+ assert.equal(rows.find(r=>r.thread===key).share,210)
+ verified={...verified,id:'cs_self',metadata:{...verified.metadata,profileId:profile}}
+ await notify('valid')
+ verified={...verified,id:'cs_test',livemode:false,metadata:{...verified.metadata,profileId:'b'.repeat(64)}}
+ process.env.STRIPE_SECRET_KEY='sk_test_mock';await notify('valid')
+ rows=await mock['./earnings-ledger'].readRecentCreatorEarnings(profile,Date.now()-86400000,Date.now())
+ assert.equal(rows.filter(r=>r.thread===key).length,1,'self/test checkout not income')
+ console.log('Member post earnings ledger tests passed: checkout metadata, confirmed payment retained after removal, deduplication, self/test exclusion.')
+}
+test().then(badgeTest).then(memberEarningsTest).catch(e=>{console.error(e);process.exit(1)})

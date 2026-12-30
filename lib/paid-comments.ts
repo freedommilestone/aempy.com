@@ -1,4 +1,5 @@
-import {ownsPost} from './post-identity'
+import {ownsPost,postMemberOwner} from './post-identity'
+import {recordCreatorEarning,estimatedShare,validEarningThread} from './earnings-ledger'
 import {recordCommentNotice} from './comment-notices'
 import {articleAuthor,verifiedMember} from './member'
 import {normalizedUsername,validDisplayName,validPublicId} from './profile'
@@ -15,7 +16,7 @@ const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
 export const commentReference=(receipt:string)=>digest('aempy-comment-ref:'+receipt)
 export type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number, confirmedAt?:number,live?:true,searchConsent?:boolean,searchReview?:{at:number;version:string;status:'approved'|'rejected'},sponsorUrl?:string,sponsorId?:string,replyTo?:string,ownerReply?:true}
 type Thread={price:number, entries:Entry[]}
-type CommentSubject={key:string;owner:boolean;studio:boolean;back:string;payee:string;badge?:true}
+type CommentSubject={key:string;owner:boolean;studio:boolean;back:string;payee:string;badge?:true;recipientProfileId?:string}
 export async function subject(id:string,req?:Request,allowHidden=false):Promise<CommentSubject|null>{
  if(typeof id==='string'&&id.startsWith('badge:')){
   const model=await import('./interest-library'),parsed=model.parseBadgeThread(id)
@@ -26,7 +27,7 @@ export async function subject(id:string,req?:Request,allowHidden=false):Promise<
   const studio=await hasStudioSession()
   const user=req?await verifiedMember(req):null
   const owner=!!user&&(await import('./public-profile')).profileIdFromUser(user.id)===parsed.id
-  return {key:id,owner,studio,back:parsed.href,payee:'badge-profile-'+parsed.id,badge:true}
+  return {key:id,owner,studio,back:parsed.href,payee:'badge-profile-'+parsed.id,badge:true,recipientProfileId:parsed.id}
  }
 
  const article=id==='ai-tools-for-indie-game-developers'
@@ -43,7 +44,8 @@ export async function subject(id:string,req?:Request,allowHidden=false):Promise<
  if(!post||!allowHidden&&hiddenPost(id,post.reports.length,moderation))return null
  const cookie=(await cookies()).get('aempy_clips')?.value
  const owner=ownsPost(post,cookie?digest(cookie):'',req?(await articleAuthor(req))?.owner:undefined)
- return {key:id+'-'+post.created,owner,studio,back:post.article?'/articles/'+id:back,payee:digest('comments:'+post.owner)}
+ const account=postMemberOwner(post)
+ return {key:id+'-'+post.created,owner,studio,back:post.article?'/articles/'+id:back,payee:digest('comments:'+post.owner),...(account?{recipientProfileId:(await import('./public-profile')).profileIdFromHash(account.slice(7))}:{})}
 }
 export async function read(key:string){
  const blob=await get('comments/'+key+'.json',{access:'private',useCache:false})
@@ -78,15 +80,26 @@ export async function destination(stripe:Stripe,payee:string,create=false){
  await put(path,JSON.stringify({id:account.id}),{access:'private',addRandomSuffix:false,allowOverwrite:false})
  return account
 }
-export async function publish(s:Stripe.Checkout.Session){
+export async function publish(s:Stripe.Checkout.Session,eventAt?:number){
  const m=s.metadata
  if(!m||m.product!=='aempy-comment'||s.mode!=='payment'||s.payment_status!=='paid'||s.currency!=='usd'||s.amount_total!==Number(m.price)||Number(m.price)<100||!m.name||(!m.message&&!validUpload(m.media)&&!/^yt:[\w-]{11}$/.test(m.media)))return
  if(m.username&&(!normalizedUsername(m.username)||normalizedUsername(m.username)!==m.username||!validDisplayName(m.name)))return
  const item=await subject(m.id,undefined,true)
- if(!item||item.key!==m.thread||item.badge&&(Number(m.price)<200||s.livemode!==true))return
- const receipt=digest(s.id)
- const firstConfirmation=Date.now()
- const live=s.livemode===true
+ const receipt=digest(s.id),firstConfirmation=Date.now(),live=s.livemode===true
+ const ledgerAt=Number.isSafeInteger(eventAt)&&eventAt!>0&&eventAt!<=Date.now()+60000?eventAt!:Number.isSafeInteger(s.created)&&s.created>0?s.created*1000:firstConfirmation
+ const gross=Number(m.price),share=Number(m.creatorAmount)
+ const amount=/^\d+$/.test(m.creatorAmount||'')&&Number.isSafeInteger(share)&&share>=0&&share<=gross?share:estimatedShare(gross)
+ // Recipient metadata is set only by Aempy's checkout code, then received
+ // through a verified, retrieved Stripe session. If a post was removed
+ // while checkout was open, retain the payment record independently of visibility.
+ const recipient=validPublicId(m.recipientProfileId)?m.recipientProfileId:item?.recipientProfileId
+ const actor=m.profileId,threadKey=m.thread
+ async function earning(){
+  if(live&&recipient&&recipient!==actor&&Number.isSafeInteger(gross)&&gross>=100&&gross<=50000&&typeof threadKey==='string'&&validEarningThread(threadKey))
+   await recordCreatorEarning(recipient,{receipt,thread:threadKey,at:ledgerAt,gross,share:amount})
+ }
+ if(!item){if(validPublicId(m.recipientProfileId)&&typeof m.thread==='string'&&typeof m.id==='string'&&(m.thread.startsWith(m.id+'-')||m.thread===m.id&&m.id.startsWith('badge:')))await earning();return}
+ if(item.key!==m.thread||item.badge&&(gross<200||!live))return
  const searchConsent=!item.badge&&live&&m.searchConsent==='yes'
  const sponsorUrl=searchConsent?safeSponsorUrl(m.sponsorUrl):null
  let noticeAt=firstConfirmation
@@ -96,7 +109,7 @@ export async function publish(s:Stripe.Checkout.Session){
   noticeAt=firstConfirmation
   t.entries.unshift({receipt,amount:s.amount_total!,name:m.name,...(m.username?{username:m.username}:{}),...(validPublicId(m.profileId)?{profileId:m.profileId}:{}),message:m.message||'',media:m.media,created:s.created*1000,confirmedAt:firstConfirmation,...(live?{live:true as const}:{}),...(searchConsent?{searchConsent:true}:{}),...(sponsorUrl?{sponsorUrl,sponsorId:randomBytes(16).toString('hex')}:{})})
  })
- if(s.livemode===true)await recordCommentNotice(item.key,receipt,noticeAt,m.profileId)
+ if(s.livemode===true){await recordCommentNotice(item.key,receipt,noticeAt,m.profileId);await earning()}
 }
 
 export const formats:Record<string,string>={jpg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm'}
