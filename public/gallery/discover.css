@@ -466,3 +466,19 @@ body.cleanPost{background:#0c1014}
  .discoverDirectory .sampleGameBody{grid-template-columns:80px minmax(0,1fr)}
  .discoverDirectory .sampleGameArt{width:80px}
 }
+
+/* Directory autocomplete, inside the on-demand search panel only. */
+.discoverDirectory .discoverSuggestions{position:relative;display:grid;gap:0;max-height:245px;overflow-y:auto;overscroll-behavior-y:contain;border:1px solid #42555d;background:#172128;border-radius:10px;margin:5px 0 10px;scrollbar-width:thin;box-shadow:0 6px 15px #0003}
+.discoverSuggestion{display:grid;grid-template-columns:23px minmax(0,1fr) 19px;gap:9px;align-items:center;text-align:left;cursor:pointer;min-height:48px;padding:8px 12px;color:#e7eff4;border-bottom:1px solid #304149;outline:none}
+.discoverSuggestion:last-child{border-bottom:0}
+.discoverSuggestion:hover,.discoverSuggestion[aria-selected=true]{background:#2a3930;color:var(--lime)}
+.discoverSuggestionIcon,.discoverSuggestionArrow{color:#b5c5cb;font:750 16px/1 M;text-align:center}
+.discoverSuggestionText{display:grid;gap:3px;min-width:0}
+.discoverSuggestionText strong{font:750 14px/1.3 M;overflow-wrap:anywhere}
+.discoverSuggestionText small{font:550 11px/1.35 M;color:#aebfc8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discoverSrOnly{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#discoverTitle{scroll-margin-top:80px}
+@media(max-width:760px){.discoverDirectory .discoverSuggestions{max-height:220px}.discoverSuggestion{padding:8px 9px;gap:7px;min-height:48px}}
+#discoverQuery::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.discoverSuggestionText strong{color:#e7eff4}
+.discoverSuggestion:hover strong,.discoverSuggestion[aria-selected=true] strong{color:var(--lime)}
