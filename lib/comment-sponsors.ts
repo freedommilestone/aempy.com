@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHmac} from 'node:crypto'
 import {validSponsorId} from './sponsor-url'
 

@@ -15,7 +15,7 @@ function load(file){
   if(name==='server-only')return {}
   if(name==='@supabase/supabase-js')return fake
   if(name.endsWith('/age-session'))return {readAudience:req=>req.headers.get('x-test-audience')==='adult'?'adult':'guest',adultMember:async req=>!!req.headers.get('authorization')}
-  if(name==='@vercel/blob')return {get:async key=>key==='community/videos.json'?{stream:JSON.stringify([post,video,short])}:key==='community/saved-collections-v1.json'?{stream:JSON.stringify({collections:[saved]}),blob:{etag:'synthetic'}}:null}
+  if(name==='@/lib/private-storage')return {get:async key=>key==='community/videos.json'?{stream:JSON.stringify([post,video,short])}:key==='community/saved-collections-v1.json'?{stream:JSON.stringify({collections:[saved]}),blob:{etag:'synthetic'}}:null}
   if(name==='next/headers')return {cookies:async()=>({get:()=>undefined})}
   if(name.startsWith('.')){const target=path.resolve(path.dirname(file),name);return target.endsWith('.json')?require(target):load(target+'.ts')}
   return require(name)

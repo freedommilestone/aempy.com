@@ -3,7 +3,7 @@ const id='abc12345678'
 let actor='guest',admin=false
 let data=JSON.stringify([{id,owner:require('crypto').createHash('sha256').update('owner').digest('hex'),reports:[]}])
 const mock={
- '@vercel/blob':{get:async()=>({stream:data,blob:{etag:'abc'}}),put:async(_,body)=>{data=body}},
+ '@/lib/private-storage':{get:async()=>({stream:data,blob:{etag:'abc'}}),put:async(_,body)=>{data=body}},
  'next/headers':{cookies:async()=>({get:()=>({value:actor}),set(){}})},
  '../../lib/member':{articleAuthor:async()=>undefined},
  '../../lib/studio-auth':{hasStudioSession:async()=>admin},
@@ -18,6 +18,7 @@ const entertainment={}
 new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/entertainment.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(entertainment)
 mock['../../lib/entertainment']=entertainment
 mock['../../lib/media-directory']={mediaById:()=>undefined}
+const identity={};new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/post-identity.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(identity);mock['../../lib/post-identity']=identity
 const code=ts.transpileModule(require('fs').readFileSync('app/videos/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
 new Function('require','exports',code)(id=>mock[id]||require(id),api)

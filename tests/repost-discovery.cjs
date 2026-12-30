@@ -16,7 +16,7 @@ function load(file){
  file=path.resolve(file);if(modules.has(file))return modules.get(file)
  const out={};modules.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
   if(name==='server-only')return {}
   if(name.endsWith('/public-profile'))return {
    decorateProfiles:async x=>x,profileIdFromPost:p=>p.profileId,

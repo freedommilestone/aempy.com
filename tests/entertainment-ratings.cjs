@@ -20,7 +20,7 @@ function load(file){
  const out={};modules.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
   if(name==='server-only')return {}
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
   if(name.endsWith('/member'))return {memberContext:async req=>{const x=profiles[req.headers.get('authorization')?.replace('Bearer ','')];return x?{user:{id:x.id},client:{from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:x.dob?{birth_date:x.dob}:null})})})})}}:null}}
   if(name.endsWith('/gallery-posts'))return {readPublicCatalog:async()=>({posts,available})}
   if(name.startsWith('.')){const p=path.resolve(path.dirname(file),name);return p.endsWith('.json')?require(p):load(p+'.ts')}

@@ -1,5 +1,5 @@
 import {adultMember} from '../../lib/age-session'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createClient} from '@supabase/supabase-js'
 import {randomUUID} from 'node:crypto'
 import Stripe from 'stripe'

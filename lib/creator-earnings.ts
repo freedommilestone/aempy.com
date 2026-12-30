@@ -1,5 +1,5 @@
 import 'server-only'
-import {get} from '@vercel/blob'
+import {get} from '@/lib/private-storage'
 import {createHash} from 'node:crypto'
 import {profileIdFromUser} from './public-profile'
 import {postMemberOwner} from './post-identity'

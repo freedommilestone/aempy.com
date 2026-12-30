@@ -1,9 +1,9 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHash} from 'node:crypto'
 import type Stripe from 'stripe'
 
 export const plans:Record<string,number>={'250':200,'1000':700,'2500':1500}
-export const enabled=()=>!!(process.env.STUDIO_SESSION_SECRET&&process.env.STRIPE_SECRET_KEY&&process.env.STRIPE_COMMENT_WEBHOOK_SECRET&&process.env.BOOST_CHECKOUT==='enabled')
+export const enabled=()=>process.env.AEMPY_STORAGE_BACKEND!=='vercel-readonly'&&!!(process.env.STUDIO_SESSION_SECRET&&process.env.STRIPE_SECRET_KEY&&process.env.STRIPE_COMMENT_WEBHOOK_SECRET&&process.env.BOOST_CHECKOUT==='enabled')
 export type Creative={title:string,sponsor:string,pitch:string,url:string,theme:string}
 export function creative(input:Partial<Creative>):Creative|null{
  const {title,sponsor,pitch,url,theme}=input
@@ -12,7 +12,7 @@ export function creative(input:Partial<Creative>):Creative|null{
  if(!/^https:\/\/(?:store\.steampowered\.com\/app\/[1-9]\d{0,9}(?:\/[a-z0-9_-]*)?|[a-z0-9-]+\.itch\.io\/[a-z0-9_-]+)\/?$/i.test(url))return null
  return {title,sponsor,pitch,url,theme}
 }
-export const gameEnabled=()=>!!(process.env.STUDIO_SESSION_SECRET&&process.env.STRIPE_SECRET_KEY&&process.env.STRIPE_COMMENT_WEBHOOK_SECRET&&process.env.GAME_AD_CHECKOUT==='enabled')
+export const gameEnabled=()=>process.env.AEMPY_STORAGE_BACKEND!=='vercel-readonly'&&!!(process.env.STUDIO_SESSION_SECRET&&process.env.STRIPE_SECRET_KEY&&process.env.STRIPE_COMMENT_WEBHOOK_SECRET&&process.env.GAME_AD_CHECKOUT==='enabled')
 type Campaign={ad?:Creative,owner?:string,key:string,total:number,remaining:number,receipt:string,day:string,seen:string[]}
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 const today=()=>new Date().toISOString().slice(0,10)

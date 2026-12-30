@@ -9,7 +9,7 @@ function load(file){
  file=path.resolve(file);if(mods.has(file))return mods.get(file)
  const out={};mods.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}

@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {cookies} from 'next/headers'
 import {after} from 'next/server'
 import {syncUserCollections} from '../../lib/saved-collections'

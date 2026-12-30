@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {validPublicId} from './profile'
 import {noticeWindow} from './notification-events'
 type Notice={key:string;id:string;at:number;actor?:string}

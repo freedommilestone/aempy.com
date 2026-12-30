@@ -6,7 +6,7 @@ function load(file){
  file=path.resolve(file);if(mods.has(file))return mods.get(file)
  const out={};mods.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {memberContext:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},client:{from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{birth_date:id===teen?'2010-01-01':'1990-01-01'}})})})})}}:null},verifiedProfile:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},profile:{displayName:'Test Member',username:'test_member'}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':'adult'}

@@ -1,4 +1,4 @@
-import {get} from '@vercel/blob'
+import {get} from '@/lib/private-storage'
 import {type Audience,contentAllowed} from './age'
 import {type PublicPost} from './gallery-posts'
 import {discoverGames,normalizeGame,type DiscoverGame} from './discover-catalog'

@@ -7,7 +7,8 @@ const blob={get:async k=>db.has(k)?{stream:db.get(k).body,blob:{etag:db.get(k).e
 const client={from(name){assert.equal(name,'aempy_birthdays');return {select(){return this},eq(){return this},maybeSingle:async()=>({data:{birth_date:actor==='teen'?'2011-01-01':'1990-01-01'}})}},auth:{getUser:async()=>({data:{user:actor?{id:actor}:null}})}}
 function load(file){file=path.resolve(file);if(modules.has(file))return modules.get(file)
  const out={};modules.set(file,out);new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
+  if(name==='server-only')return {}
   if(name==='@supabase/supabase-js')return {createClient:()=>client}
   if(name==='next/headers')return {cookies:async()=>({get:()=>undefined,set(){}})}
   if(name.endsWith('/member'))return {memberContext:async()=>actor?{user:{id:actor},client}:null}

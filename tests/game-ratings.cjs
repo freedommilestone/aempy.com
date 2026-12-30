@@ -17,7 +17,7 @@ function load(file){
  const out={};modules.set(file,out)
  new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
   if(name==='server-only')return {}
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
   if(name.endsWith('/member'))return {verifiedMember:async req=>({A:{id:'account-alpha-private'},B:{id:'account-beta-private'}})[req.headers.get('authorization')?.replace('Bearer ','')]||null}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({games,available:directoryAvailable})}
   if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')

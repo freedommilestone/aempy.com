@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHash,randomUUID} from 'node:crypto'
 import {discoverGames,normalizeGame,type DiscoverGame,isGameBoyGame,isTCG,isTabletopGame} from './discover-catalog'
 

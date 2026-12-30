@@ -1,5 +1,5 @@
 import 'server-only'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHmac,randomUUID} from 'node:crypto'
 
 export const supportTopics={

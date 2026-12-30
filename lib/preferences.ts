@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHash} from 'node:crypto'
 import {normalizeGame,isConsoleGame,isMobileGame,isGameBoyGame,type DiscoverGame} from './discover-catalog'
 import {mediaTitles} from './media-directory'

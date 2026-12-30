@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob';
+import {get,put} from '@/lib/private-storage';
 import catalog from '../catalog.json';
 export const dynamic='force-dynamic';
 type Prices=Record<number,{price:number,discount:number,low:number,at:string}>;

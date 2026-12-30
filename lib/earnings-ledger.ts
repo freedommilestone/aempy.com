@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {validPublicId} from './profile'
 
 // A private, receipt-deduplicated record of confirmed live supporter payments.

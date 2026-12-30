@@ -3,7 +3,7 @@ import {adultMember,readAudience} from '../../lib/age-session'
 import {contentAllowed,type Audience} from '../../lib/age'
 import {decorateProfiles,profileIdFromPost} from '../../lib/public-profile'
 import {articleAuthor} from '../../lib/member'
-import {get,put} from '@vercel/blob';
+import {get,put} from '@/lib/private-storage';
 import {createHash,randomUUID} from 'node:crypto';
 import {cookies} from 'next/headers';
 import {hasStudioSession} from '../../lib/studio-auth';

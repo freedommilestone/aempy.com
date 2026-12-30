@@ -9,7 +9,7 @@ function load(file){
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
  const dependency=id=>{
   if(id==='server-only')return {}
-  if(id==='@vercel/blob')return {
+  if(id==='@/lib/private-storage')return {
    get:async key=>{if(outage&&key.startsWith('comments/'))throw Error('private store unavailable');return storage.has(key)?{stream:storage.get(key),blob:{etag:'etag'}}:null},
    put:async(key,value)=>storage.set(key,value),
    list:async()=>({blobs:[...storage.keys()].filter(k=>k.startsWith('comments/')).map(pathname=>({pathname})),hasMore:false})

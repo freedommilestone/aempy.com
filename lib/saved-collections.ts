@@ -1,6 +1,6 @@
 import 'server-only'
 import {validPublicId} from './profile'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHash,randomUUID} from 'node:crypto'
 import {contentAllowed,type Audience} from './age'
 import {readPublicCatalog,postPath,thumb,type PublicPost} from './gallery-posts'

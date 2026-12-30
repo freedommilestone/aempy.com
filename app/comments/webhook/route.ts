@@ -1,4 +1,4 @@
-import {del} from '@vercel/blob'
+import {del} from '@/lib/private-storage'
 import Stripe from 'stripe'
 import {publish,validUpload} from '../../../lib/paid-comments'
 export async function POST(req:Request){

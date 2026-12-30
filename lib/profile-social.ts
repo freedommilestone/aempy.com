@@ -1,5 +1,5 @@
 import 'server-only'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {getPublicProfile,getProfilesByChannelKeys,profileIdFromUser} from './public-profile'
 import {validPublicId} from './profile'
 import {memberLegacyKey,readLegacyChannels,removeLegacyFollow} from './legacy-follows'

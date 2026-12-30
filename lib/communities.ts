@@ -1,5 +1,5 @@
 import 'server-only'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {randomUUID} from 'node:crypto'
 
 export const communityCategories=['Gaming','Anime','Movies','AI entertainment','Trading cards','Other'] as const

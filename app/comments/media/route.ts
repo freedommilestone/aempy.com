@@ -1,6 +1,6 @@
 import {readAudience} from '../../../lib/age-session'
 import {hasStudioSession} from '../../../lib/studio-auth'
-import {get} from '@vercel/blob'
+import {get} from '@/lib/private-storage'
 import {formats,read,subject,validUpload,commentReference} from '../../../lib/paid-comments'
 
 export async function GET(req:Request){

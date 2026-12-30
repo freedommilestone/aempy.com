@@ -20,7 +20,7 @@ function load(f){
  cache.set(f,output)
  new Function('require','exports',code)(name=>{
   if(name.endsWith('/age-session'))return {readAudience:()=> 'adult',adultMember:async req=>!!req.headers.get('authorization')}
-  if(name==='@vercel/blob')return blob
+  if(name==='@/lib/private-storage')return blob
   if(name==='next/headers')return {cookies:async()=>({get:k=>cookieJar.has(k)?{value:cookieJar.get(k)}:undefined,set:(k,v)=>cookieJar.set(k,v)})}
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {articleAuthor:async()=>null}

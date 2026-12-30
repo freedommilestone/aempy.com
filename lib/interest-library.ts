@@ -1,6 +1,6 @@
 import 'server-only'
 import {randomBytes} from 'node:crypto'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {readDirectory} from './game-directory'
 import {mediaTitles,mediaPath,mediaType} from './media-directory'
 import {getPublicProfile} from './public-profile'

@@ -3,7 +3,7 @@ import {recordCreatorEarning,estimatedShare,validEarningThread} from './earnings
 import {recordCommentNotice} from './comment-notices'
 import {articleAuthor,verifiedMember} from './member'
 import {normalizedUsername,validDisplayName,validPublicId} from './profile'
-import {get,put} from '@vercel/blob'
+import {get,put} from '@/lib/private-storage'
 import {createHash,randomBytes} from 'node:crypto'
 import {safeSponsorUrl} from './sponsor-url'
 import {cookies} from 'next/headers'
@@ -63,6 +63,7 @@ export async function update(key:string,change:(t:Thread)=>void|false){
  }
 }
 export function payment(){
+ if(process.env.AEMPY_STORAGE_BACKEND==='vercel-readonly')return null
  const secret=process.env.STRIPE_SECRET_KEY
  const share=70
  if(!secret||!process.env.STRIPE_COMMENT_WEBHOOK_SECRET||!Number.isInteger(share)||share<1||share>99)return null

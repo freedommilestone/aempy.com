@@ -9,7 +9,7 @@ const actor='creator',profile=profileIdFromUser(actor),other=profileIdFromUser('
 const post='Video000001-100',linked='Video000002-200',foreign='Video000003-300',hidden='Video000004-400',missing='Video000005-500',badge='badge:'+profile+':game:elden-ring:legacy'
 let fail=false,adult=true,signed=true
 mock['server-only']={}
-mock['@vercel/blob']={get:async key=>{if(fail&&key==='community/videos.json')throw Error('outage');return storage.has(key)?{stream:storage.get(key),blob:{etag:'etag'}}:null},put:async(key,value)=>storage.set(key,value)}
+mock['@/lib/private-storage']={get:async key=>{if(fail&&key==='community/videos.json')throw Error('outage');return storage.has(key)?{stream:storage.get(key),blob:{etag:'etag'}}:null},put:async(key,value)=>storage.set(key,value)}
 mock['./profile']=load('lib/profile.ts')
 mock['./public-profile']={profileIdFromUser}
 mock['./post-identity']=load('lib/post-identity.ts')

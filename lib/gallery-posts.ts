@@ -1,6 +1,6 @@
 import {sourceName} from './post-identity'
 import {decorateProfiles,profileIdFromPost} from './public-profile'
-import {get} from '@vercel/blob'
+import {get} from '@/lib/private-storage'
 import {hiddenPost,readVisibility,ageSuitable} from './post-moderation'
 import curated from './curated-posts.json'
 import {mediaById} from './media-directory'

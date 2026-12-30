@@ -1,4 +1,4 @@
-import {get} from '@vercel/blob'
+import {get} from '@/lib/private-storage'
 import {contentAllowed} from './age'
 import {curatedPosts,type PublicPost} from './gallery-posts'
 import {htmlEscape as e,canonical} from './gallery-seo'

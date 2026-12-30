@@ -17,7 +17,7 @@ function load(file){
  modules.set(file,output)
  new Function('require','exports',code)(id=>{
   if(id.endsWith('/age-session'))return {adultMember:async()=>!!member,readAudience:()=> 'adult'}
-  if(id==='@vercel/blob')return blob
+  if(id==='@/lib/private-storage')return blob
   if(id==='server-only')return {}
   if(id.endsWith('/member'))return {verifiedMember:async()=>member}
   if(id.endsWith('/studio-auth'))return {hasStudioSession:async()=>admin,loginConfigured:()=>true}

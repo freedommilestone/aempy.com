@@ -2,7 +2,7 @@ const ts=require('typescript'),assert=require('node:assert/strict')
 const synced=[]
 let stored,visitor='a',audience='adult',available=true,suitable=false
 const mock={
- '@vercel/blob':{get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,data)=>{stored=data}},
+ '@/lib/private-storage':{get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,data)=>{stored=data}},
  'next/server':{after:fn=>{void fn()}},
  '../../lib/saved-collections':{syncUserCollections:async uid=>{synced.push(uid)}},
  'next/headers':{cookies:async()=>({get:()=>({value:visitor}),set(){}})},

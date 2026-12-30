@@ -15,7 +15,7 @@ mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedM
 mock['./profile']=load('lib/profile.ts')
 mock['./public-profile']=mock['../../lib/public-profile']={profileIdFromUser:uid=> (uid==='test-user'?'a':'b').repeat(64),profileIdFromHash:()=> 'a'.repeat(64)}
 mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
-mock['@vercel/blob']={
+mock['@/lib/private-storage']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
  put:(path,v)=>storage.set(path,v)
 }

@@ -3,7 +3,7 @@ const ts=require('typescript'),assert=require('node:assert/strict')
 const fs=require('fs'),store=new Map(),mock={}
 let admin=false,configured=true
 mock['server-only']={}
-mock['@vercel/blob']={
+mock['@/lib/private-storage']={
  get:async path=>store.has(path)?{stream:store.get(path),blob:{etag:'v'}}:null,
  put:async(path,value,options)=>{assert.equal(options.access,'private');store.set(path,value)}
 }

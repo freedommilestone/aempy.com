@@ -1,4 +1,4 @@
-import {list} from '@vercel/blob'
+import {list} from '@/lib/private-storage'
 import {hasStudioSession} from '../../../lib/studio-auth'
 import {readPublicCatalog,postPath,type PublicPost} from '../../../lib/gallery-posts'
 import {editorialId,hiddenPost,readVisibility} from '../../../lib/post-moderation'
