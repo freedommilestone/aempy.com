@@ -1,0 +1,74 @@
+"""Verify decision-ready Discover cards and clearly separated sponsored placement.
+All ad and vote activity uses local fixtures, never real campaigns or payments."""
+import os,json
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+with sync_playwright() as p:
+ b=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ page.route('https://**/*',lambda r:r.abort())
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ impressions=[]
+ ads=[{'ad':{'title':'Fixture game','sponsor':'Fixture studio','pitch':'A cooperative adventure for friends.','theme':'forest','url':'https://store.steampowered.com/app/12345/'},'key':'fixture-key','campaign':'fixture-campaign','proof':'fixture-proof','issued':123}]
+ state={'ads':ads,'unavailable':False,'rating_error':False}
+ def offer(r):
+  if r.request.method=='POST':
+   impressions.append(r.request.post_data_json);r.fulfill(json={'counted':True})
+  elif state['unavailable']:r.fulfill(status=503,json={'error':'unavailable'})
+  else:r.fulfill(json={'active':state['ads'],'plans':{}})
+ def rating(r):
+  if state['rating_error']: r.fulfill(status=503,json={'error':'unavailable'})
+  else:r.fulfill(json={'ratings':{'730':{'up':9,'down':1}}})
+ page.route(BASE+'/boosts*',offer)
+ page.route(BASE+'/games/ratings*',rating)
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ expect(page.get_by_role('heading',name='Sponsored games')).to_be_visible()
+ expect(page.locator('#gameSponsors .gameAd')).to_have_count(1)
+ expect(page.locator('#gameSponsors .gameAd')).to_contain_text('Sponsored · Fixture studio')
+ expect(page.locator('#gameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')
+ assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverSearch').bounding_box()['y']
+ expect(page.locator('#discoverCount')).to_have_text('344 games')
+ assert page.locator('#discoverCards').get_by_text('Fixture game',exact=True).count()==0
+ page.wait_for_timeout(2500)
+ assert len(impressions)==1 and impressions[0]['campaign']=='fixture-campaign',impressions
+ page.locator('#discoverQuery').fill('Counter-Strike 2')
+ tile=page.locator('.discoverTile').first
+ expect(tile.locator('.discoverGameText > strong')).to_have_text('Counter-Strike 2')
+ expect(tile.locator('.discoverDescription')).to_be_visible()
+ expect(tile.locator('.discoverFact-price')).to_contain_text('Free to play')
+ expect(tile.locator('.discoverFact-review')).to_contain_text('Steam reviews')
+ expect(tile.locator('.discoverFact-steam')).to_contain_text('Steam players')
+ expect(tile.locator('.gameRatingLabel')).to_have_text('90% positive · 10 votes')
+ page.locator('#discoverQuery').fill('GTA VI')
+ expect(page.locator('.discoverTile')).to_have_count(1)
+ expect(tile.locator('.discoverDescription')).to_contain_text('Vice City')
+ expect(tile.locator('.discoverFact-price')).to_contain_text('Paid game')
+ expect(tile.locator('.discoverFact-release')).to_contain_text('Nov 19, 2026')
+ expect(tile.locator('.discoverFact-steam')).to_have_count(0)
+ expect(tile.locator('.discoverFact-review')).to_have_count(0)
+ expect(tile.locator('.gameRatingBar')).to_have_count(0)
+ expect(tile.locator('.gameRatingLabel')).to_have_count(0)
+ expect(tile.get_by_role('link',name='Sign in to vote for Grand Theft Auto VI')).to_be_visible()
+ page.locator('#discoverQuery').clear()
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+  assert page.evaluate("()=>document.querySelector('.discoverSponsored').getBoundingClientRect().bottom<=document.querySelector('.discoverSearch').getBoundingClientRect().top"),width
+ page.set_viewport_size({'width':390,'height':844});page.evaluate('window.scrollTo(0,0)')
+ page.screenshot(path='/tmp/discover-decision-sponsored-mobile.png')
+ page.set_viewport_size({'width':1366,'height':900});page.screenshot(path='/tmp/discover-decision-sponsored-desktop.png')
+ state['ads']=[];state['rating_error']=True
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#gameSponsors')).to_be_hidden()
+ expect(page.locator('#gameRatingNotice')).to_contain_text('temporarily unavailable')
+ expect(page.locator('.gameRatingBar')).to_have_count(0)
+ expect(page.locator('.discoverDash')).to_have_count(0)
+ expect(page.get_by_role('link',name='Promote a game')).to_be_visible()
+ state['unavailable']=True
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#gameSponsors')).to_be_hidden()
+ page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/discover-decision-mobile.png')
+ assert len(impressions)==1
+ assert not errors,errors
+ b.close()
+print('Discover decision guide passed: real sponsored offers above search, isolated inventory, no fake impressions or missing-data metrics, positive votes, dated decision facts, sparse records, and responsive layout.')

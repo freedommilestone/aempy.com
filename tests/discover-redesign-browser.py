@@ -20,12 +20,17 @@ with sync_playwright() as p:
  expect(page.locator('.discoverHeading h1')).to_have_text('Discover.')
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
  expect(page.locator('.discoverStar svg').first).to_be_visible()
- assert page.locator('.discoverTile').first.bounding_box()['y']<400,'Initial mobile results should begin above the fold'
+ assert page.locator('.discoverTile').first.bounding_box()['y']<530,'Initial mobile results should begin above the fold'
+ expect(page.get_by_role('heading',name='Sponsored games')).to_be_visible()
+ expect(page.locator('#gameSponsors')).to_be_hidden()
+ expect(page.locator('.discoverDescription').first).to_be_visible()
+ expect(page.locator('.discoverDash')).to_have_count(0)
+ assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverSearch').bounding_box()['y']
  expect(page.locator('#discoverPlatformPicker')).not_to_have_attribute('open','')
  expect(page.locator('#snapshot')).to_have_count(0)
  assert not stats
  data=json.loads(page.locator('#discoverSnapshot').text_content())
- samples=[g for g in data['games'] if g['steamSample']]
+ samples=[g for g in data['games'] if g['steamSample'] and g['steamSample']['players']>0]
  assert len(samples)>0
  best=max(samples,key=lambda g:g['steamSample']['players'])
  page.locator('#toggleDiscoverFilters').click()

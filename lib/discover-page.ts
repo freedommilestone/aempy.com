@@ -10,21 +10,18 @@ import path from "node:path"
 
 type Category='all'|'mobile'|'console'|'crypto'|'gameboy'|'tcg'
 const categoryInfo={
- all:{title:'Discover',subtitle:'Explore games and entertainment.',listTitle:'All games',listInfo:'Browse across platforms and genres.'},
+ all:{title:'Discover',subtitle:'Find your next game.',listTitle:'All games',listInfo:'Compare play styles, prices and real player feedback.'},
  mobile:{title:'Mobile games',subtitle:'Discover games for iOS and Android, official store links and gameplay.',listTitle:'Mobile games',listInfo:'Official mobile sources; US store links where verified.'},
  console:{title:'Console games',subtitle:'Find games for PlayStation, Xbox, Nintendo Switch and Switch 2.',listTitle:'Console games',listInfo:'Check official sources for compatible consoles and editions.'},
  gameboy:{title:'Game Boy games',subtitle:'Explore Game Boy, Game Boy Color and Game Boy Advance classics.',listTitle:'Game Boy games',listInfo:'Original handheld editions and official references; availability varies.'},
  tcg:{title:'Trading card games',subtitle:'Discover physical and digital card games, deck guides, openings and creator content.',listTitle:'Trading card games',listInfo:'Tabletop and digital games; physical card prices and availability vary.'},
  crypto:{title:'Crypto games',subtitle:'Browse blockchain and Web3 games, gameplay and creators.',listTitle:'Crypto games',listInfo:'Informational game listings, not investment recommendations. Aempy payments stay in USD.'}
 }
-const compact=(n:number)=>new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n)
-const date=(t:number)=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const art=(g:DirectoryEntry,cls='discoverArt')=>'<span class="'+cls+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+e(g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase())+'</span>'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
 function card(g:DirectoryEntry){
- const devices=g.devices.length?g.devices.slice(0,2).join(' · ')+(g.devices.length>2?' +'+(g.devices.length-2):''):''
- const steam=g.steamSample?'<strong title="'+e(g.steamSample.players.toLocaleString('en-US')+' Steam players, sampled '+new Date(g.steamSample.at).toISOString())+'">'+e(compact(g.steamSample.players))+'</strong><small>Steam · '+e(date(g.steamSample.at))+'</small>':'<span class="discoverDash" title="Steam data not available">—</span>'
- const count=g.postCount===null?'<span class="discoverDash" title="Post count unavailable">—</span>':'<strong>'+e((g.partialPosts?'≥':'')+g.postCount)+'</strong><small>'+e(g.postCount===1?'post':'posts')+'</small>'
- return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+(devices?' <span class="discoverDevice">· '+e(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+steam+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+e(g.id)+'" aria-label="Save '+e(g.name)+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button>'+ratingMarkup(String(g.id),g.name)+'</div>'
+ const d=g.decision,devices=g.devices.join(' · '),meta=[g.genre,d.developer].filter(Boolean).join(' · ')
+ const info=d.facts.map(f=>'<span class="discoverDecisionFact discoverFact-'+e(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+e(f.tone):'')+'"><strong'+(f.title?' title="'+e(f.title)+'"':'')+'>'+e(f.value)+'</strong><small>'+e(f.label)+'</small></span>').join('')
+ return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(meta)+'</span>'+(devices?'<span class="discoverDevice">'+e(devices)+'</span>':'')+(d.summary?'<span class="discoverDescription">'+e(d.summary)+'</span>':'')+(d.modes.length?'<span class="discoverPlayModes">'+e(d.modes.join(' · '))+'</span>':'')+'</div></div>'+(info?'<div class="discoverFacts">'+info+'</div>':'')+'</a><button type="button" class="discoverStar" data-discover-save="'+e(g.id)+'" aria-label="Save '+e(g.name)+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button>'+ratingMarkup(String(g.id),g.name,true)+'</div>'
 }
 export async function renderDiscover(category:Category='all'){
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")

@@ -70,7 +70,9 @@ with sync_playwright() as p:
  expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
  expect(up).to_have_attribute('aria-pressed','false')
  page.locator('#discoverQuery').fill('Elden Ring')
- expect(page.locator('.gameRatingLabel')).to_have_text('No votes yet')
+ expect(page.locator('.gameRatingLabel')).to_have_count(0)
+ expect(page.locator('.gameRatingBar')).to_have_count(0)
+ expect(page.locator('.gameRatingPrompt')).to_have_text('Recommend this game?')
  assert page.locator('.gameRatingBar.has-votes').count()==0
  page.locator('#discoverQuery').fill('GTA VI')
  expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')

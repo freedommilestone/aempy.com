@@ -3,10 +3,8 @@
  const data=JSON.parse($('discoverSnapshot').textContent)
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const normalize=v=>String(v||'').normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
- const compact=n=>new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n)
- const shortDate=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
  const modes={
-  all:['All games','Browse across platforms and genres.'],
+  all:['All games','Compare play styles, prices and real player feedback.'],
   pc:['PC games','Games with recorded PC availability. Check each game’s official source.'],
   mobile:['Mobile games','Official mobile sources; US store links where verified.'],
   console:['Console games','Check official sources for compatible consoles and editions.'],
@@ -75,21 +73,13 @@
   history.replaceState(null,'',url.pathname+url.search)
  }
  let ratingController
- function ratingCard(g){return '<div class="gameRating" data-rating-id="'+esc(g.id)+'" data-rating-name="'+esc(g.name)+'"><div class="gameRatingSummary"><div class="gameRatingLabel">Community rating</div><div class="gameRatingBar" aria-hidden="true"><span></span></div></div></div>'}
+ function ratingCard(g){return '<div class="gameRating" data-rating-id="'+esc(g.id)+'" data-rating-name="'+esc(g.name)+'" data-rating-compact="true" hidden></div>'}
  function card(g,saved){
-  const on=saved.has(String(g.id)),devices=g.devices?.length?g.devices.slice(0,2).join(' · ')+(g.devices.length>2?' +'+(g.devices.length-2):''):''
+  const on=saved.has(String(g.id)),d=g.decision||{summary:'',developer:g.dev||'',modes:[],facts:[]},devices=(g.devices||[]).join(' · '),meta=[g.genre,d.developer].filter(Boolean).join(' · ')
   const initials=g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase()
   const img='<span class="discoverArt'+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+esc(initials)+'</span>'+(g.art?'<img src="'+esc(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
-  const sample=g.steamSample
-  let stat='<span class="discoverDash" title="Steam data not available">—</span>'
-  if(sort.value==='rating'){
-   if(g.steamRating!=null)stat='<strong>'+esc(g.steamRating)+'%</strong><small>'+esc(compact(g.steamReviewCount))+' Steam reviews</small>'
-  }else if(sample){
-   const change=sample.dayChange
-   stat='<strong title="'+esc(sample.players.toLocaleString('en-US')+' Steam players, sampled '+new Date(sample.at).toISOString())+'">'+esc(compact(sample.players))+'</strong><small>Steam · '+esc(shortDate(sample.at))+'</small>'+(change==null?'':'<small class="discoverChange '+(change>=0?'positive':'negative')+'">'+(change>0?'+':'')+esc(change.toFixed(1))+'% / 24h</small>')
-  }
-  const count=g.postCount==null?'<span class="discoverDash" title="Post count unavailable">—</span>':'<strong>'+esc((g.partialPosts?'≥':'')+g.postCount)+'</strong><small>'+esc(g.postCount===1?'post':'posts')+'</small>'
-  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+(devices?' <span class="discoverDevice">· '+esc(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+stat+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+esc(g.id)+'" aria-label="'+(on?'Remove ':'Save ')+esc(g.name)+(on?' from watchlist':'')+'" aria-pressed="'+on+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button>'+ratingCard(g)+'</div>'
+  const info=d.facts.map(f=>'<span class="discoverDecisionFact discoverFact-'+esc(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+esc(f.tone):'')+'"><strong'+(f.title?' title="'+esc(f.title)+'"':'')+'>'+esc(f.value)+'</strong><small>'+esc(f.label)+'</small></span>').join('')
+  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(meta)+'</span>'+(devices?'<span class="discoverDevice">'+esc(devices)+'</span>':'')+(d.summary?'<span class="discoverDescription">'+esc(d.summary)+'</span>':'')+(d.modes.length?'<span class="discoverPlayModes">'+esc(d.modes.join(' · '))+'</span>':'')+'</div></div>'+(info?'<div class="discoverFacts">'+info+'</div>':'')+'</a><button type="button" class="discoverStar" data-discover-save="'+esc(g.id)+'" aria-label="'+(on?'Remove ':'Save ')+esc(g.name)+(on?' from watchlist':'')+'" aria-pressed="'+on+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button>'+ratingCard(g)+'</div>'
  }
  function hideBrokenImages(root){
   for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -109,7 +99,7 @@
    if(scope==='tcg'&&tcgFormat!=='all'&&(tcgFormat==='tabletop')!==g.tabletop)return false
    if(genre.value&&g.genre!==genre.value&&!g.genres.includes(genre.value))return false
    if(price.value==='free'&&g.free!==true||price.value==='paid'&&g.free!==false||price.value==='unknown'&&g.free!==null)return false
-   return {all:true,twitch:g.top,steam:!!g.steamSample,content:g.postCount>0,mmorpg:g.genre==='MMORPG',indie:g.genres.includes('Indie'),free:g.free===true,community:g.community,saved:saved.has(String(g.id))}[collection]
+   return {all:true,twitch:g.top,steam:!!g.steamSample&&g.steamSample.players>0,content:g.postCount>0,mmorpg:g.genre==='MMORPG',indie:g.genres.includes('Indie'),free:g.free===true,community:g.community,saved:saved.has(String(g.id))}[collection]
   })
   const order=sort.value==='featured'?collection==='steam'?'players':collection==='content'?'posts':'featured':sort.value
   const metric=g=>({posts:g.postCount,players:g.steamSample?.players,growth:g.steamSample?.dayChange,rating:g.steamRating}[order])
