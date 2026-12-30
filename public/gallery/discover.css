@@ -418,3 +418,51 @@ body.cleanPost{background:#0c1014}
 @media(max-width:760px){
  .discoverDirectory #gameSponsors .gameAd:only-child{min-height:132px}
 }
+
+/* Compact page by default: top-right search opens one inline search/filter panel. */
+.discoverDirectory .discoverSearchPanel{scroll-margin-top:80px;margin:0 0 15px;padding:12px;border:1px solid #34434c;background:#141c23;border-radius:12px}
+.discoverSearchPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px}
+.discoverSearchPanelHead h2{font:800 16px/1.25 M;margin:0;color:#eaf0f5}
+.discoverSearchPanelHead button{display:grid;place-items:center;width:40px;min-height:40px;color:#b9cbd1;border:1px solid #34434c;border-radius:8px;background:#1a252c;font:500 24px Arial}
+.discoverDirectory .discoverSearchPanel .discoverControlBar{display:flex;justify-content:flex-start;margin:10px 0}
+.discoverDirectory .discoverSearchPanel .discoverPlatformPicker{width:min(100%,240px)}
+.discoverDirectory .discoverSearchPanel .discoverFilters{border:0;margin:0;padding:0;background:none}
+.discoverDirectory .discoverSearchPanel .discoverFilterFields select{max-width:none;width:100%}
+.discoverDirectory .discoverCards.is-list .discoverTile{grid-template-columns:minmax(0,1fr)}
+/* The carousel is touch-scrollable, keyboard reachable and has manual arrows. */
+.discoverDirectory .discoverCarousel{position:relative;margin:11px 0 0;min-width:0}
+.discoverDirectory #gameSponsors:not(:empty){display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:0;gap:10px;margin:0;padding:0 0 4px;scrollbar-width:thin;scrollbar-color:#52664c #17231d;overscroll-behavior-x:contain}
+.discoverDirectory #gameSponsors .gameAd{flex:0 0 calc((100% - 20px)/3);min-width:0;min-height:148px;scroll-snap-align:start;padding:12px;gap:7px}
+.discoverDirectory #gameSponsors .gameAd:only-child{flex-basis:100%}
+.discoverDirectory #gameSponsors .sampleGameAd{display:flex;flex-direction:column;align-items:stretch}
+.discoverDirectory #gameSponsors .sampleGameAd small{color:#c6d6c1;font-size:10px;letter-spacing:.01em}
+.discoverDirectory .sampleGameBody{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;flex:1;min-width:0;width:100%}
+.discoverDirectory .sampleGameArt{position:relative;display:grid;place-items:center;width:76px;aspect-ratio:4/5;background:#24352c;border:1px solid #516751;border-radius:8px;overflow:hidden;color:#c8d9bd;flex:none}
+.discoverDirectory .sampleGameArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.discoverDirectory #gameSponsors .sampleGameBody strong{display:block;font:770 15px/1.25 M;color:#edf2eb;overflow-wrap:anywhere}
+.discoverDirectory .sampleGameBody>div>span{display:block;font:500 11px/1.45 M;color:#c3d0c8;margin-top:5px;overflow-wrap:anywhere}
+.discoverDirectory #gameSponsors .sampleGameAd b{font-size:11px;align-self:flex-end;margin:0}
+.discoverCarouselNav{display:flex;justify-content:flex-end;gap:6px;margin:5px 0 0}
+.discoverCarouselNav button{width:40px;height:36px;min-height:36px;display:grid;place-items:center;border:1px solid #4b634b;background:#213228;color:#def0ce;border-radius:7px;font:500 25px/1 Arial}
+.discoverCarouselNav button:disabled{opacity:.35;cursor:default}
+.discoverCarouselNav button:focus-visible,#gameSponsors:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:1000px){.discoverDirectory #gameSponsors .gameAd{flex-basis:calc((100% - 10px)/2)}}
+@media(max-width:760px){
+ .discoverDirectory .discoverSearchPanel{padding:10px;scroll-margin-top:70px}
+ .discoverDirectory #gameSponsors .gameAd{flex:0 0 min(86%,320px);min-height:145px;padding:10px}
+ .discoverDirectory .sampleGameBody{grid-template-columns:68px minmax(0,1fr);gap:8px}
+ .discoverDirectory .sampleGameArt{width:68px}
+ .discoverDirectory #gameSponsors .sampleGameBody strong{font-size:14px}
+ .discoverCarouselNav button{min-height:40px;height:40px;width:44px}
+}
+.discoverDirectory[data-refined=true] .discoverListHeading p{display:block!important;overflow-wrap:anywhere}
+.discoverDirectory .discoverListHeading>div:first-child{min-width:0}
+/* Show the actual cover composition rather than cropping landscape game art to a tall strip. */
+.discoverDirectory .sampleGameArt{width:88px;aspect-ratio:16/10}
+.discoverDirectory .sampleGameBody{grid-template-columns:88px minmax(0,1fr)}
+.discoverDirectory .sampleGameArt.portrait img{object-fit:contain}
+@media(max-width:760px){
+ .discoverDirectory #gameSponsors .sampleGameAd{min-height:127px}
+ .discoverDirectory .sampleGameBody{grid-template-columns:80px minmax(0,1fr)}
+ .discoverDirectory .sampleGameArt{width:80px}
+}

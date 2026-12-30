@@ -5,8 +5,7 @@ const fmt=n=>n.toLocaleString('en-US')
 const date=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
 const hour=3600000
 const pct=n=>n==null?'—':'<span class="'+(n>=0?'pos':'neg')+'">'+(n>=0?'+':'')+n.toFixed(1)+'%</span>'
-let data,mode='all',key='players',direction=-1,saved=new Set()
-try{saved=new Set(JSON.parse(localStorage.getItem('aempy-watch')||'[]'))}catch{}
+let data,mode='all',key='players',direction=-1
 const snapshot=JSON.parse($('snapshot').textContent)
 const asOf=new Date(snapshot.asOf)
 $('asOf').textContent=asOf.toLocaleDateString('en-US',{dateStyle:'medium'})
@@ -33,13 +32,9 @@ const tabs={
  wish:['Most Wishlisted','wish','store','Steam Popular Upcoming wishlist order at the catalog snapshot. Ranks may skip titles.'],
  up:['Gainers','day','charts','Positive 24-hour change in player count.'],
  down:['Losers','day','charts','Negative 24-hour change in player count.'],
- community:['Community','votes','overview','Ranked by positive votes from signed-in Aempy members.'],
- saved:['☆ Watchlist','players','overview','Saved on this browser. Star a smaller game before a breakout to earn a badge.']
+ community:['Community','votes','overview','Ranked by positive votes from signed-in Aempy members.']
 }
-$('tabs').innerHTML=Object.entries(tabs).map(([id,[name]])=>'<button data-mode="'+id+'">'+name+(id==='saved'?' <span id="savedCount"></span>':'')+'</button>').join('')
-function storage(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
-const discoveries=storage('aempy-discoveries',{})
+$('tabs').innerHTML=Object.entries(tabs).map(([id,[name]])=>'<button data-mode="'+id+'">'+name+'</button>').join('')
 let votes=null,prices={},games=snapshot.games
 const clamp=x=>Math.round(Math.max(0,Math.min(100,x)))
 function metrics(game){
@@ -61,12 +56,7 @@ function metrics(game){
  const score=trend!=null&&rating!=null?clamp(.65*rating+.35*trend):null
  const released=!g.upcoming&&Number.isFinite(Date.parse(g.release))?Date.parse(g.release):null
  const systems=Object.keys(platforms).filter(k=>k==='Steam'||g.os.includes(k==='macOS'?'mac':k.toLowerCase())||platforms[k].includes(g.id))
- const found=discoveries[g.id]
- if(found&&!found.badge&&time>found.time&&players>=Math.max(100,found.players*2)){
-  found.badge=true
-  save('aempy-discoveries',discoveries)
- }
- return {...g,time,players,day,hour:change(1),peak,reviews,rating,trend,breakout,gem,score,released,systems,badge:found?.badge,votes:votes?(votes[g.id]||0):null,low:g.low??g.price,updated:g.update?.[1],growth:g.recent&&reviews>g.recent?100*g.recent/(reviews-g.recent):null}
+ return {...g,time,players,day,hour:change(1),peak,reviews,rating,trend,breakout,gem,score,released,systems,votes:votes?(votes[g.id]||0):null,low:g.low??g.price,updated:g.update?.[1],growth:g.recent&&reviews>g.recent?100*g.recent/(reviews-g.recent):null}
 }
 function chart(g,hours=24,large=false){
  const points=g.history.filter(([t])=>g.time-t<=hours*hour)
@@ -74,9 +64,6 @@ function chart(g,hours=24,large=false){
  const width=large?480:130,height=large?126:38
  const coords=points.map(([t,n])=>[(width*(1-(g.time-t)/(hours*hour))).toFixed(1),(height-3-(height-6)*(n-low)/(high-low||1)).toFixed(1)])
  return '<svg class="trend '+(values.at(-1)>=values[0]?'pos':'neg')+'" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" role="img" aria-label="Player counts from '+low+' to '+high+'"><polygon fill="currentColor" opacity=".09" stroke="none" points="0,'+height+' '+coords.join(' ')+' '+width+','+height+'"/><polyline stroke-width="'+(large?2:1.4)+'" points="'+coords.join(' ')+'"/></svg>'
-}
-function star(g){
- return '<button class="star" data-save="'+g.id+'" aria-label="Watch '+esc(g.name)+'" aria-pressed="'+saved.has(g.id)+'">'+(saved.has(g.id)?'★':'☆')+'</button>'
 }
 function image(g){
  return '<img alt="" loading="lazy" src="/gallery/games/'+g.id+'.jpg">'
@@ -114,20 +101,19 @@ function matches(g){
  if($('price').value==='paid'&&!(g.price>0))return false
  if($('price').value==='free'&&!g.free)return false
  if($('platform').value&&!g.systems.includes($('platform').value))return false
- if(!({'':true,solo:g.modes.includes('Single-player'),multi:g.modes.some(m=>/multi|co-op|pvp/i.test(m)),demo:g.demo,short:g.minutes>0&&g.minutes<600,trailer:g.trailer,badge:g.badge})[$('play').value])return false
- return {all:true,saved:saved.has(g.id),up:g.day>0,down:g.day<0,trend:g.day>0,breakout:g.players<25000&&g.day>0,gem:g.rating>=85&&g.reviews>=50&&g.reviews<=30000,recent:g.released&&g.released<=asOf&&asOf-g.released<90*24*hour,soon:g.upcoming,top:g.reviews>=100,free:g.free&&!g.upcoming,deals:g.discount>0,wish:g.wish,community:true}[mode]
+ if(!({'':true,solo:g.modes.includes('Single-player'),multi:g.modes.some(m=>/multi|co-op|pvp/i.test(m)),demo:g.demo,short:g.minutes>0&&g.minutes<600,trailer:g.trailer})[$('play').value])return false
+ return {all:true,up:g.day>0,down:g.day<0,trend:g.day>0,breakout:g.players<25000&&g.day>0,gem:g.rating>=85&&g.reviews>=50&&g.reviews<=30000,recent:g.released&&g.released<=asOf&&asOf-g.released<90*24*hour,soon:g.upcoming,top:g.reviews>=100,free:g.free&&!g.upcoming,deals:g.discount>0,wish:g.wish,community:true}[mode]
 }
 function render(){
  const list=data.filter(matches)
  list.sort((a,b)=>a[key]==null?Number(b[key]!=null):b[key]==null?-1:direction*(key==='name'?a.name.localeCompare(b.name):a[key]-b[key]))
  const keys=views[$('view').value]
  $('context').textContent=tabs[mode][3]+(mode==='community'&&!votes?' Vote totals are unavailable.':'')
- $('columns').innerHTML='<tr><th>☆</th><th>#</th><th><button data-key="name">Game</button></th>'+keys.map(k=>'<th>'+(k==='chart'?columns[k]:'<button data-key="'+k+'">'+columns[k]+'</button>')+'</th>').join('')+'</tr>'
- $('rows').innerHTML=list.map((g,i)=>'<tr data-game="'+g.id+'"><td>'+star(g)+'</td><td>'+(i+1)+'</td><td><button class="game">'+image(g)+'<div>'+esc(g.name)+(g.badge?' ✦':'')+'<small>'+esc(g.genres.filter(x=>x!=='Free To Play').slice(0,2).join(' · '))+'</small></div></button></td>'+keys.map(k=>'<td>'+value(g,k)+'</td>').join('')+'</tr>').join('')
+ $('columns').innerHTML='<tr><th>#</th><th><button data-key="name">Game</button></th>'+keys.map(k=>'<th>'+(k==='chart'?columns[k]:'<button data-key="'+k+'">'+columns[k]+'</button>')+'</th>').join('')+'</tr>'
+ $('rows').innerHTML=list.map((g,i)=>'<tr data-game="'+g.id+'"><td>'+(i+1)+'</td><td><button class="game">'+image(g)+'<div>'+esc(g.name)+'<small>'+esc(g.genres.filter(x=>x!=='Free To Play').slice(0,2).join(' · '))+'</small></div></button></td>'+keys.map(k=>'<td>'+value(g,k)+'</td>').join('')+'</tr>').join('')
  $('total').textContent=list.length+' of '+data.length+' games'
  $('empty').hidden=list.length!==0
- $('empty').firstChild.textContent=mode==='saved'&&!data.filter(g=>saved.has(g.id)).length?'Star a game to add it to your watchlist. ':'No matching games. '
- $('savedCount').textContent=data.filter(g=>saved.has(g.id)).length
+ $('empty').firstChild.textContent='No matching games. '
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
  document.querySelectorAll('[data-key]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.key!==key?'none':direction===1?'ascending':'descending'))
 }
@@ -198,7 +184,7 @@ function detail(g){
  <div class="actions"><button id="prev" aria-label="Previous screenshot">‹</button><small id="slideNum">1 / ${shots.length}</small><button id="next" aria-label="Next screenshot">›</button>
  ${g.trailer?'<button id="trailer">▶ Trailer</button>':''}<a href="${link}" target="_blank" rel="noopener">Steam ↗</a></div>
  <small id="videoStatus" role="status"></small>
- <h2>${esc(g.name)} ${star(g)}</h2>
+ <h2>${esc(g.name)}</h2>
  <small>${esc(g.systems.join(' · '))}</small>
  <p>${esc(g.desc)}</p>
  <div class="actions"><strong>${value(g,'price')}</strong>${g.demo?'<a target="_blank" rel="noopener" href="https://store.steampowered.com/app/'+g.demo+'/">Free demo ↗</a>':''}
@@ -261,14 +247,6 @@ function detail(g){
  plot(24)
  panel.scrollTop=0
 }
-window.addEventListener('aempy-discover-watch-updated',()=>{
- const next=new Set(storage('aempy-watch',[]))
- for(const g of data){
-  if(saved.has(g.id)&&!next.has(g.id)&&!discoveries[g.id]?.badge)delete discoveries[g.id]
-  if(!saved.has(g.id)&&next.has(g.id)&&g.players!=null&&g.players<25000&&!discoveries[g.id])discoveries[g.id]={time:g.time,players:g.players}
- }
- saved=next;save('aempy-discoveries',discoveries);render()
-})
 const filters=['query','genre','price','platform','play']
 function reset(){for(const id of filters)$(id).value='';setMode('all')}
 function setMode(next){
@@ -280,24 +258,11 @@ function setMode(next){
  render()
 }
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-save],[data-game],[data-mode],[data-key],#reset,#clear')
+ const el=e.target.closest('[data-game],[data-mode],[data-key],#reset,#clear')
  if(!el)return
  const d=el.dataset
  if(d.game)return detail(data.find(g=>g.id===+d.game))
- if(d.save){
-  const id=+d.save,g=data.find(a=>a.id===id)
-  if(saved.has(id)){
-   saved.delete(id)
-   if(!discoveries[id]?.badge)delete discoveries[id]
-  }else{
-   saved.add(id)
-   if(g.players!=null&&g.players<25000&&!discoveries[id])discoveries[id]={time:g.time,players:g.players}
-  }
-  save('aempy-discoveries',discoveries)
-  save('aempy-watch',[...saved]);window.dispatchEvent(new Event('aempy-watch-updated'))
-  el.setAttribute('aria-pressed',saved.has(id))
-  el.textContent=saved.has(id)?'★':'☆'
- }else if(d.key){
+ if(d.key){
   direction=key===d.key?-direction:['name','wish','price','low'].includes(d.key)?1:-1
   key=d.key
  }else return d.mode?setMode(d.mode):reset()
@@ -314,7 +279,7 @@ $('method').onclick=()=>show(`<h2>How scores work</h2>
 <p>Trending starts at 50 and adds the percentage change in players over the last 24 hours. Aempy combines 65% positive review share and 35% Trending.</p>
 <p>Breakout uses 75% Trending plus up to 25 points for a smaller audience, falling linearly to zero bonus at 25,000 players. Gem uses 75% positive review share with the same bonus falling to zero at 30,000 reviews. It requires 50 reviews.</p>
 <p>Estimated review growth divides Steam’s last 30 days of reviews by the SteamSpy total minus those recent reviews. Sources count reviews differently. Median hours are SteamSpy playtime estimates, not completion times. Update news is the latest matching announcement in the sample.</p>
-<p>Community recommendations count once per signed-in account and can be changed or withdrawn on Discover. Stars stay on this device. Star a game below 25,000 players and return after it doubles to at least 100 to earn ✦. Clearing browser data resets your watchlist and badges.</p>`)
+<p>Community recommendations count once per signed-in account and can be changed or withdrawn on Discover.</p>`)
 for(const genre of [...new Set(games.flatMap(g=>g.genres))].sort())if(genre!=='Free To Play')$('genre').add(new Option(genre,genre))
 for(const id of filters)$(id).oninput=render
 $('query').value=new URLSearchParams(location.search).get('q')||''

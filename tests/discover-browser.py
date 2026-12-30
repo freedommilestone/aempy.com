@@ -1,4 +1,4 @@
-"""Discover game catalog, non-Steam MMORPGs, Twitch snapshot, watchlist and Steam tools."""
+"""Discover game catalog, non-Steam MMORPGs, Twitch snapshot, hidden search and Steam tools."""
 import os
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
@@ -24,7 +24,7 @@ with sync_playwright() as p:
  expect(page.locator('.postBottomNav a[href="/discover"]')).to_have_attribute('aria-current','page')
  assert page.locator('.discoverCards').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
  page.screenshot(path='/tmp/aempy-discover-mobile.png',full_page=False)
- page.locator('#toggleDiscoverFilters').click()
+ page.locator('header .search').click()
  page.locator('#discoverCollection').select_option('twitch')
  expect(page.locator('#discoverCount')).to_have_text('37 games')
  expect(page.locator('#discoverInfo')).to_contain_text('not live rankings')
@@ -36,22 +36,20 @@ with sync_playwright() as p:
  page.locator('#discoverQuery').fill('OSRS')
  expect(page.locator('#discoverCount')).to_have_text('1 game')
  expect(page.locator('.discoverTile')).to_contain_text('Old School RuneScape')
- page.get_by_role('button',name='Save Old School RuneScape',exact=True).click()
  page.locator('#discoverQuery').fill('WoW')
  expect(page.locator('#discoverCount')).to_have_text('2 games')
- page.get_by_role('button',name='Save World of Warcraft',exact=True).click()
- page.locator('#discoverQuery').fill('')
- page.get_by_role('button',name='Watchlist',exact=True).click()
- expect(page.locator('.discoverTile')).to_have_count(2)
+ expect(page.locator('[data-discover-save]')).to_have_count(0)
+ expect(page.locator('button',has_text='Watchlist')).to_have_count(0)
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('.discoverTile')).to_have_count(2)
- expect(page.get_by_role('button',name='Watchlist',exact=True)).to_have_attribute('aria-pressed','true')
+ expect(page.locator('#discoverSearchPanel')).to_be_hidden()
  page.locator('a[href="/game/world-of-warcraft"]').click()
  expect(page.locator('.gameBanner h1')).to_have_text('World of Warcraft')
  expect(page.locator('meta[name=robots]')).to_have_count(0)
  expect(page.locator('.directoryFacts')).to_contain_text('Official game sources')
  expect(page.locator('.gameBanner .gameOfficial')).to_have_attribute('href','https://worldofwarcraft.blizzard.com/')
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ page.locator('header .search').click()
  page.locator('#discoverQuery').fill('Guild Wars 2')
  expect(page.locator('.discoverTile')).to_have_count(1)
  expect(page.locator('.discoverTile')).to_contain_text('MMORPG')
@@ -70,4 +68,4 @@ with sync_playwright() as p:
  page.screenshot(path='/tmp/aempy-discover-desktop.png',full_page=False)
  assert not errors,errors
  browser.close()
-print('Discover browser tests passed: 344 games, 37 Twitch picks, 33 MMORPGs, aliases, watchlist, new game page, Steam charts on demand, mobile and desktop.')
+print('Discover browser tests passed: 344 games, 37 Twitch picks, 33 MMORPGs, aliases, hidden search, new game page, Steam charts on demand, mobile and desktop.')

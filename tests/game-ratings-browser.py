@@ -69,6 +69,7 @@ with sync_playwright() as p:
  expect(page.locator('#gameRatingNotice')).to_contain_text('could not be saved')
  expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
  expect(up).to_have_attribute('aria-pressed','false')
+ page.locator('header .search').click()
  page.locator('#discoverQuery').fill('Elden Ring')
  expect(page.locator('.gameRatingLabel')).to_have_count(0)
  expect(page.locator('.gameRatingBar')).to_have_count(0)
@@ -76,16 +77,14 @@ with sync_playwright() as p:
  assert page.locator('.gameRatingBar.has-votes').count()==0
  page.locator('#discoverQuery').fill('GTA VI')
  expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
- # Watchlist, navigation, grid and narrow mobile remain usable.
+ # Navigation, grid and narrow mobile remain usable.
  expect(tile.get_by_role('link',name=re.compile(NAME)).first).to_have_attribute('href','/game/'+ID)
- page.get_by_role('button',name='Save '+NAME).click()
- expect(page.get_by_role('button',name='Remove '+NAME+' from watchlist')).to_be_visible()
+ expect(page.locator('[data-discover-save]')).to_have_count(0)
  for width in [320,390,768,1366]:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844})
  page.screenshot(path='/tmp/aempy-discover-ratings-mobile.png')
- page.locator('#toggleDiscoverFilters').click()
  page.get_by_role('button',name='Grid view').click()
  page.locator('#closeDiscoverFilters').click()
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -94,4 +93,4 @@ with sync_playwright() as p:
  expect(tile.locator('[data-game-vote]')).to_have_count(0)
  assert not errors,errors
  browser.close()
-print('Discover rating browser tests passed: guest sign-in, authentic count/ratio, switch/remove, account swap, reload, errors, unrated, mobile/grid and watchlist.')
+print('Discover rating browser tests passed: guest sign-in, authentic count/ratio, switch/remove, account swap, reload, errors, unrated, mobile/grid with collapsed search.')

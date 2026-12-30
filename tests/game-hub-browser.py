@@ -89,10 +89,11 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':1366,'height':900})
  page.evaluate('scrollTo(0,0)')
  page.screenshot(path='/tmp/aempy-game-hub-posts-desktop.png',full_page=False)
- # Save game is shared with the existing device-local Discover watchlist.
+ # The legacy game-hub save remains intact, but Discover no longer exposes a watchlist.
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
- page.get_by_role('button',name='Watchlist',exact=True).click()
- expect(page.locator('.discoverGameLink')).to_have_attribute('href',GAME)
+ expect(page.locator('[data-discover-save]')).to_have_count(0)
+ expect(page.locator('button',has_text='Watchlist')).to_have_count(0)
+ assert page.evaluate("JSON.parse(localStorage.getItem('aempy-watch')||'[]').length")>=1
  mode['posts']=[]
  page.goto(BASE+'/game/413150',wait_until='domcontentloaded')
  expect(page.get_by_role('link',name='App Store ↗')).to_be_visible()

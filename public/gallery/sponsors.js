@@ -1,6 +1,24 @@
 ;(()=>{
  const region=document.getElementById('gameSponsors')
  if(!region)return
+ const carousel=document.getElementById('sponsorCarousel'),nav=document.getElementById('sponsorNav'),prev=document.getElementById('sponsorPrev'),next=document.getElementById('sponsorNext'),disclosure=document.getElementById('sponsoredDisclosure')
+ if(!carousel||!nav||!prev||!next||!disclosure)return
+ let paid=false
+ function updateNav(){
+  const max=Math.max(0,region.scrollWidth-region.clientWidth)
+  nav.hidden=max<4||carousel.hidden
+  prev.disabled=region.scrollLeft<4;next.disabled=region.scrollLeft>=max-4
+ }
+ function scrollByCard(direction){
+  const card=region.firstElementChild;if(!card)return
+  const gap=parseFloat(getComputedStyle(region).columnGap)||0
+  region.scrollBy({left:direction*(card.getBoundingClientRect().width+gap),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ }
+ prev.onclick=()=>scrollByCard(-1);next.onclick=()=>scrollByCard(1)
+ region.addEventListener('scroll',updateNav,{passive:true});window.addEventListener('resize',updateNav)
+ if(typeof ResizeObserver==='function')new ResizeObserver(updateNav).observe(region)
+ for(const img of region.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
+ requestAnimationFrame(updateNav)
  function mount({ad,...ticket}){
   if(!ad||!['forest','night','sunset'].includes(ad.theme)||![ad.url,ad.sponsor,ad.title,ad.pitch].every(v=>typeof v==='string'&&v.trim()))return
   let url;try{url=new URL(ad.url)}catch{return}
@@ -15,10 +33,11 @@
    el.textContent=text
    card.append(el)
   }
-  region.hidden=false;region.append(card)
+  if(!paid){paid=true;region.replaceChildren();disclosure.textContent='Paid placements · separate from community ratings';carousel.hidden=false}
+  region.append(card);requestAnimationFrame(updateNav)
   if(typeof IntersectionObserver!=='function')return
   let visible=false,timer
-  const obstructed=()=>!!document.querySelector('dialog[open]')
+  const obstructed=()=>!!document.querySelector('dialog[open]')||!!card.closest('[hidden]')||card.getClientRects().length===0
   function check(){
    clearTimeout(timer)
    if(!visible||document.hidden||obstructed())return
@@ -35,7 +54,7 @@
   observer.observe(card)
   document.addEventListener('visibilitychange',check)
  }
- // Preserve the server's adult-audience eligibility and verified campaign
- // inventory. No house ads, placeholder sponsors or synthetic impressions.
+ // Sample cards are editorial previews, never paid campaigns or impression events.
+ // Only server-approved adult-audience paid inventory replaces the previews.
  Promise.resolve(window.aempyMemberReady).catch(()=>{}).then(()=>fetch('/boosts?placement=games',{cache:'no-store'})).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.active))data.active.slice(0,3).forEach(mount)}).catch(()=>{})
 })()

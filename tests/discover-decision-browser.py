@@ -26,11 +26,16 @@ with sync_playwright() as p:
  expect(page.locator('#gameSponsors .gameAd')).to_have_count(1)
  expect(page.locator('#gameSponsors .gameAd')).to_contain_text('Sponsored · Fixture studio')
  expect(page.locator('#gameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')
- assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverSearch').bounding_box()['y']
+ assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverListHeading').bounding_box()['y']
+ expect(page.locator('#discoverSearchPanel')).to_be_hidden()
  expect(page.locator('#discoverCount')).to_have_text('344 games')
  assert page.locator('#discoverCards').get_by_text('Fixture game',exact=True).count()==0
  page.wait_for_timeout(2500)
  assert len(impressions)==1 and impressions[0]['campaign']=='fixture-campaign',impressions
+ page.locator('header .search').click()
+ expect(page.locator('#discoverSearchPanel')).to_be_visible()
+ expect(page.locator('#discoverFilters')).to_be_visible()
+ expect(page.locator('.discoverSponsored')).to_be_hidden()
  page.locator('#discoverQuery').fill('Counter-Strike 2')
  tile=page.locator('.discoverTile').first
  expect(tile.locator('.discoverGameText > strong')).to_have_text('Counter-Strike 2')
@@ -50,25 +55,49 @@ with sync_playwright() as p:
  expect(tile.locator('.gameRatingLabel')).to_have_count(0)
  expect(tile.get_by_role('link',name='Sign in to vote for Grand Theft Auto VI')).to_be_visible()
  page.locator('#discoverQuery').clear()
+ page.locator('#closeDiscoverFilters').click()
+ expect(page.locator('#discoverSearchPanel')).to_be_hidden()
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-  assert page.evaluate("()=>document.querySelector('.discoverSponsored').getBoundingClientRect().bottom<=document.querySelector('.discoverSearch').getBoundingClientRect().top"),width
+  assert page.evaluate("()=>document.querySelector('.discoverSponsored').getBoundingClientRect().bottom<=document.querySelector('.discoverListHeading').getBoundingClientRect().top"),width
  page.set_viewport_size({'width':390,'height':844});page.evaluate('window.scrollTo(0,0)')
  page.screenshot(path='/tmp/discover-decision-sponsored-mobile.png')
  page.set_viewport_size({'width':1366,'height':900});page.screenshot(path='/tmp/discover-decision-sponsored-desktop.png')
  state['ads']=[];state['rating_error']=True
  page.reload(wait_until='domcontentloaded')
- expect(page.locator('#gameSponsors')).to_be_hidden()
+ expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
+ expect(page.locator('#sponsoredDisclosure')).to_contain_text('No paid sponsorship')
+ expect(page.locator('#gameSponsors a[rel~=sponsored]')).to_have_count(0)
  expect(page.locator('#gameRatingNotice')).to_contain_text('temporarily unavailable')
  expect(page.locator('.gameRatingBar')).to_have_count(0)
  expect(page.locator('.discoverDash')).to_have_count(0)
  expect(page.get_by_role('link',name='Promote a game')).to_be_visible()
  state['unavailable']=True
  page.reload(wait_until='domcontentloaded')
- expect(page.locator('#gameSponsors')).to_be_hidden()
- page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/discover-decision-mobile.png')
+ expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
+ expect(page.locator('#sponsoredDisclosure')).to_contain_text('No paid sponsorship')
+ expect(page.locator('#gameSponsors a[rel~=sponsored]')).to_have_count(0)
+ page.set_viewport_size({'width':390,'height':844})
+ expect(page.locator('#sponsorNext')).to_be_enabled()
+ page.locator('#sponsorNext').click()
+ page.wait_for_function("document.querySelector('#gameSponsors').scrollLeft>0")
+ expect(page.locator('#sponsorPrev')).to_be_enabled()
+ page.locator('#sponsorPrev').click()
+ page.wait_for_function("document.querySelector('#gameSponsors').scrollLeft<4")
+ page.screenshot(path='/tmp/discover-decision-mobile.png')
+ page.locator('header .search').click()
+ expect(page.locator('#discoverQuery')).to_be_focused()
+ expect(page.locator('header .search')).to_have_attribute('aria-expanded','true')
+ page.keyboard.press('Escape')
+ expect(page.locator('#discoverSearchPanel')).to_be_hidden()
+ expect(page.locator('header .search')).to_have_attribute('aria-expanded','false')
+ page.evaluate("localStorage.setItem('aempy-watch','[730]')")
+ page.goto(BASE+'/discover?collection=saved',wait_until='domcontentloaded')
+ expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('[data-discover-save]')).to_have_count(0)
+ assert page.evaluate("localStorage.getItem('aempy-watch')")=='[730]'
  assert len(impressions)==1
  assert not errors,errors
  b.close()
-print('Discover decision guide passed: real sponsored offers above search, isolated inventory, no fake impressions or missing-data metrics, positive votes, dated decision facts, sparse records, and responsive layout.')
+print('Discover decision guide passed: real sponsored offers, labeled sample carousel, isolated inventory, no fake impressions or missing-data metrics, positive votes, dated decision facts, sparse records, and responsive layout.')

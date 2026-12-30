@@ -19,13 +19,13 @@ with sync_playwright() as p:
  expect(page.locator('#discoverFilters')).to_be_hidden()
  expect(page.locator('.discoverHeading h1')).to_have_text('Discover.')
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
- expect(page.locator('.discoverStar svg').first).to_be_visible()
- assert page.locator('.discoverTile').first.bounding_box()['y']<530,'Initial mobile results should begin above the fold'
+ expect(page.locator('.discoverStar')).to_have_count(0)
+ assert page.locator('.discoverTile').first.bounding_box()['y']<585,'Initial mobile results should begin above the fold'
  expect(page.get_by_role('heading',name='Sponsored games')).to_be_visible()
- expect(page.locator('#gameSponsors')).to_be_hidden()
+ expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
  expect(page.locator('.discoverDescription').first).to_be_visible()
  expect(page.locator('.discoverDash')).to_have_count(0)
- assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverSearch').bounding_box()['y']
+ assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverListHeading').bounding_box()['y']
  expect(page.locator('#discoverPlatformPicker')).not_to_have_attribute('open','')
  expect(page.locator('#snapshot')).to_have_count(0)
  assert not stats
@@ -33,7 +33,7 @@ with sync_playwright() as p:
  samples=[g for g in data['games'] if g['steamSample'] and g['steamSample']['players']>0]
  assert len(samples)>0
  best=max(samples,key=lambda g:g['steamSample']['players'])
- page.locator('#toggleDiscoverFilters').click()
+ page.locator('header .search').click()
  page.locator('#discoverCollection').select_option('steam')
  expect(page.locator('.discoverTile').first.locator('.discoverGameText > strong')).to_have_text(best['name'])
  expect(page.locator('#discoverInfo')).to_contain_text('not live')
@@ -66,42 +66,43 @@ with sync_playwright() as p:
  expect(page.locator('#discoverCount')).to_have_text('1 game')
  expect(page.locator('.discoverGameLink')).to_have_attribute('href','/game/grand-theft-auto-vi')
  expect(page.locator('.discoverGameLink')).to_contain_text('PlayStation')
- page.get_by_role('button',name='Save Grand Theft Auto VI',exact=True).click()
- page.locator('#clearDiscoverSearch').click()
- page.get_by_role('button',name='Watchlist',exact=True).click()
- expect(page.locator('#discoverCount')).to_have_text('1 game')
+ expect(page.locator('[data-discover-save]')).to_have_count(0)
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('1 game')
- if not page.locator('#discoverFilters').is_visible():page.locator('#toggleDiscoverFilters').click()
+ expect(page.locator('#discoverSearchPanel')).to_be_hidden()
+ if not page.locator('#discoverFilters').is_visible():page.locator('header .search').click()
  page.get_by_role('button',name='Grid view',exact=True).click()
  expect(page.locator('#discoverCards')).to_have_class('discoverCards is-grid')
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#discoverCards')).to_have_class('discoverCards is-grid')
- if not page.locator('#discoverFilters').is_visible():page.locator('#toggleDiscoverFilters').click()
+ if not page.locator('#discoverFilters').is_visible():page.locator('header .search').click()
  page.get_by_role('button',name='List view',exact=True).click()
+ page.locator('#resetDiscoverFilters').click()
  page.locator('#discoverPlatformPicker summary').click()
  page.get_by_role('button',name='All games',exact=True).click()
+ page.locator('#closeDiscoverFilters').click()
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':900})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
   expect(page.locator('#discoverFilters')).to_be_hidden()
   expect(page.locator('#discoverPlatformPicker')).not_to_have_attribute('open','')
-  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return r('.discoverListHeading').top>=r('.discoverSearch').bottom&&r('#discoverCards').top>=r('.discoverListHeading').bottom-1}'''),f'layout overlap at {width}'
+  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return r('.discoverListHeading').top>=r('.discoverSponsored').bottom&&r('#discoverCards').top>=r('.discoverListHeading').bottom-1}'''),f'layout overlap at {width}'
  page.set_viewport_size({'width':390,'height':844})
  page.evaluate('scrollTo(0,0)')
  page.screenshot(path='/tmp/aempy-discover-redesign-mobile.png',full_page=False)
  page.set_viewport_size({'width':1366,'height':900})
  page.screenshot(path='/tmp/aempy-discover-redesign-desktop.png',full_page=False)
- if not page.locator('#discoverFilters').is_visible():page.locator('#toggleDiscoverFilters').click()
+ if not page.locator('#discoverFilters').is_visible():page.locator('header .search').click()
  page.get_by_role('button',name='Grid view',exact=True).click()
  page.locator('#closeDiscoverFilters').click()
  page.screenshot(path='/tmp/aempy-discover-redesign-grid.png',full_page=False)
- if not page.locator('#discoverFilters').is_visible():page.locator('#toggleDiscoverFilters').click()
+ if not page.locator('#discoverFilters').is_visible():page.locator('header .search').click()
  page.get_by_role('button',name='List view',exact=True).click()
  page.locator('#openCharts').click()
  expect(page.locator('#steamTools')).to_have_attribute('open','')
  expect(page.locator('#chartLoadStatus')).to_be_hidden(timeout=25000)
  expect(page.locator('#snapshot')).to_have_count(1)
+ expect(page.locator('#steamTools [data-save],#steamTools [data-mode=saved]')).to_have_count(0)
  assert any('/steam-snapshot.json' in s for s in stats)
  assert not errors,errors
  browser.close()
@@ -114,4 +115,4 @@ with sync_playwright() as p:
  schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['numberOfItems']==344
  browser.close()
- print('Discover redesign passed: dated signals, content collections, PC and genre/price filters, compact list/gallery, watchlist/link persistence, responsive layout, lazy charts and no-JS canonical links.')
+ print('Discover redesign passed: dated signals, content collections, PC and genre/price filters, compact list/gallery, hidden search/link persistence, responsive layout, lazy charts and no-JS canonical links.')
