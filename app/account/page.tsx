@@ -6,7 +6,7 @@ import './account.css'
 export async function generateMetadata({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const q=await searchParams
  const profile=q.view==='profile'||q.view==='posts'||q.view==='library'&&!q.library
- return {title:profile?'My Profile | Aempy':'Your account | Aempy',description:profile?'Manage your posts and interest badges.':'Create or access your Aempy account.',robots:{index:false,follow:false}}
+ return {title:profile?'My Profile | Aempy':'Your account | Aempy',description:profile?'Manage your posts and activity badges.':'Create or access your Aempy account.',robots:{index:false,follow:false}}
 }
 
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {

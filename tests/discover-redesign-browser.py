@@ -14,7 +14,7 @@ with sync_playwright() as p:
   page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(value))
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('344 games')
- expect(page.locator('#discoverCards')).to_have_class('discoverCards is-list')
+ expect(page.locator('#discoverCards')).to_have_class('discoverCards is-grid')
  expect(page.locator('.discoverInsight')).to_have_count(0)
  expect(page.locator('#discoverFilters')).to_be_hidden()
  expect(page.locator('.discoverHeading h1')).to_have_text('Discover.')

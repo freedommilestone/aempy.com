@@ -1,7 +1,7 @@
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
 import {profileIdFromUser, getPublicProfile} from '../../../lib/public-profile'
-import {ownLibrary,publicLibrary,peopleForTitle,editLibrary,profileKey,sharedBadge} from '../../../lib/interest-library'
+import {ownLibrary,publicLibrary,peopleForTitle,gamePlayerCards,editLibrary,profileKey,keyValid,sharedBadge} from '../../../lib/interest-library'
 export const dynamic='force-dynamic'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 async function context(req:Request){
@@ -16,7 +16,14 @@ export async function GET(req:Request){
   const person=await context(req)
   if(!person)return reply({error:'Sign in to see your library.'},401)
   if(person.audience==='guest')return reply({error:'Confirm your age first.'},403)
-  const url=new URL(req.url),target=url.searchParams.get('profile'),people=url.searchParams.get('people'),badge=url.searchParams.get('badge')
+  const url=new URL(req.url),target=url.searchParams.get('profile'),people=url.searchParams.get('people'),badge=url.searchParams.get('badge'),players=url.searchParams.get('players')
+  if(players!==null){
+   if(person.audience!=='adult')return reply({error:'Social discovery is available to adults.'},403)
+   if(target!==null||people!==null||badge!==null||players.length>2500)return reply({error:'Invalid game selection.'},400)
+   const keys=[...new Set(players.split(','))]
+   if(keys.length<1||keys.length>24||keys.some(key=>!keyValid(key)||!key.startsWith('game:')))return reply({error:'Invalid game selection.'},400)
+   return reply({players:await gamePlayerCards(keys,person.id)})
+  }
   if(target!==null||people!==null||badge!==null){
    if(person.audience!=='adult')return reply({error:'Social discovery is available to adults.'},403)
    if(badge!==null){const data=await sharedBadge(badge);return data?reply({...data,self:data.id===person.id}):reply({error:'Badge is private or unavailable.'},404)}

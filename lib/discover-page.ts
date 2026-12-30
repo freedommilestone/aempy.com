@@ -20,17 +20,16 @@ const categoryInfo={
  tcg:{title:'Trading card games',subtitle:'Discover physical and digital card games, deck guides, openings and creator content.',listTitle:'Trading card games',listInfo:'Tabletop and digital games; physical card prices and availability vary.'},
  crypto:{title:'Crypto games',subtitle:'Browse blockchain and Web3 games, gameplay and creators.',listTitle:'Crypto games',listInfo:'Informational game listings, not investment recommendations. Aempy payments stay in USD.'}
 }
-const art=(g:DirectoryEntry,cls='discoverArt')=>'<span class="'+cls+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+e(g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase())+'</span>'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
-type ContentEntry=DirectoryEntry&{previews:DiscoverPreview[];userPostCount:number;frames:ReturnType<typeof gamePreviewFrames>}
-function card(g:ContentEntry){
- const slides=g.frames.map(f=>'<a class="discoverGameSlide'+(f.portrait?' portrait':f.label==='Game artwork'?' artwork':'')+'" href="/game/'+e(g.id)+'"><img src="'+e(f.url)+'" alt="'+e(g.name+' '+f.label.toLowerCase())+'" loading="lazy" decoding="async"><small>'+e(f.label)+'</small></a>')
- if(!slides.length)slides.push('<a class="discoverGameSlide noArt" href="/game/'+e(g.id)+'"><strong>'+e(g.name)+'</strong><small>Artwork not available</small></a>')
- const sample='<button type="button" class="discoverGameSlide discoverSampleSlide" '+previewButton(g.name+' · sample video',g.frames)+' aria-label="'+e('Play sample video for '+g.name)+'">'+(g.frames[0]?'<img src="'+e(g.frames[0].url)+'" alt="" loading="lazy" decoding="async">':'<strong>'+e(g.name)+'</strong>')+'<span class="samplePlay" aria-hidden="true"></span><small>Sample video · '+(g.frames.length?'Image preview':'Layout example')+'</small></button>'
- const rail='<div class="discoverGameRailWrap"><div class="discoverGameRail" tabindex="0" role="region" aria-label="'+e(g.name+' image and video carousel')+'">'+slides.slice(0,1).join('')+sample+slides.slice(1).join('')+'</div><div class="discoverGameRailNav"><button type="button" data-rail-dir="-1" aria-label="Previous preview">‹</button><button type="button" data-rail-dir="1" aria-label="Next preview">›</button></div></div>'
-
+type ContentEntry=DirectoryEntry&{previews:DiscoverPreview[];userPostCount:number;frames:ReturnType<typeof gamePreviewFrames>;topVideo:(DiscoverPreview&{popular:boolean})|null}
+function card(g:ContentEntry,sampleMode=false){
+ const slides=g.frames.map(f=>'<a class="discoverGameSlide'+(f.portrait?' portrait':f.label==='Game artwork'?' artwork':'')+'" href="/game/'+e(g.id)+'"><strong class="discoverArtPlaceholder" aria-hidden="true">'+ e(g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase())+'</strong><img src="'+e(f.url)+'" alt="'+e(g.name+' '+f.label.toLowerCase())+'" loading="lazy" decoding="async"></a>')
+ if(!slides.length)slides.push('<a class="discoverGameSlide noArt" href="/game/'+e(g.id)+'"><strong>'+e(g.name)+'</strong></a>')
+ const rail='<div class="discoverGameRailWrap"><div class="discoverGameRail" tabindex="0" role="region" aria-label="'+e(g.name+' artwork')+'">'+slides.join('')+'</div>'+(slides.length>1?'<button type="button" class="discoverArtNext" data-rail-dir="1" aria-label="Next image">›</button>':'')+'</div>'
  const info=g.decision.facts.filter(f=>['steam','review','posts'].includes(f.kind)).map(f=>'<span class="discoverInlineFact discoverFact-'+e(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+e(f.tone):'')+'"><strong'+(f.title?' title="'+e(f.title)+'"':'')+'>'+e(f.value)+'</strong> <small>'+e(f.kind==='steam'?'Steam players (sample)':f.label)+'</small></span>').join('')
- const previews=g.previews.map(p=>'<a class="discoverPostPreview" href="'+e(p.href)+'"><span class="discoverPostMedia '+e(p.kind)+'">'+(p.image?'<img src="'+e(p.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat">'+(p.kind==='article'?'Article':p.kind==='short'?'Short':'<span class="discoverVideoPlay" aria-hidden="true"></span>')+'</span></span><strong>'+e(p.title)+'</strong><small>'+e(p.creator)+(p.community?'':' · Featured')+'</small></a>').join('')
- return '<div class="discoverTile discoverContentRow'+(previews?' has-content':'')+'">'+rail+'<div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div><span class="discoverGameArrow" aria-hidden="true">›</span></div></a>'+ratingMarkup(String(g.id),g.name,true)+'</div>'+(previews?'<div class="discoverContentShelf" aria-label="'+e(g.name)+' posts">'+previews+'</div>':'')+'</div>'
+ const v=g.topVideo
+ const poster=v?'<a class="discoverPostPreview" href="'+e(v.href)+'"><span class="discoverPostMedia '+e(v.kind)+'">'+(v.image?'<img src="'+e(v.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat"><span class="discoverVideoPlay" aria-hidden="true"></span></span></span><span class="discoverTopText"><strong>'+e(v.title)+'</strong><small>'+e(v.creator)+'</small></span></a>':sampleMode?'<button type="button" class="discoverPostPreview discoverSampleSlide" '+previewButton(g.name+' · sample video',g.frames)+' aria-label="'+e('Play sample video for '+g.name)+'"><span class="discoverPostMedia">'+(g.frames[0]?'<img src="'+e(g.frames[0].url)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat"><span class="discoverVideoPlay" aria-hidden="true"></span></span></span><span class="discoverTopText"><strong>Sample video</strong><small>Layout example</small></span></button>':''
+ const bottom=poster?'<div class="discoverTopVideo" '+(!v?'data-nosnippet data-sample-card':'')+'><small class="discoverTopLabel">'+(v?(v.popular?'Top video':'Creator video'):'Sample preview')+'</small>'+poster+'</div>':''
+ return '<div class="discoverTile discoverContentRow discoverGameCard'+(poster?' has-content':'')+'">'+rail+'<div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div></a>'+ratingMarkup(String(g.id),g.name,true)+'</div>'+'<div class="discoverPlayers" data-game-players="game:'+ e(g.id)+'" hidden></div>'+bottom+'</div>'
 }
 const sampleAds=[
  {name:'Stardew Valley',pitch:'Build a farm, meet neighbors and unwind at your own pace.',theme:'forest'},
@@ -45,7 +44,7 @@ function sponsoredSamples(entries:DirectoryEntry[]){
   return ['<a class="gameAd sampleGameAd featuredGame '+e(sample.theme)+'" href="/game/'+e(g.id)+'" data-sample-placement="true"><span class="featureArtwork" aria-hidden="true">'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span><span class="featureShade" aria-hidden="true"></span><small class="featureDisclosure">Sample placement · Not paid</small><div class="featureCopy"><strong>'+e(g.name)+'</strong><span class="featurePitch">'+e(sample.pitch)+'</span><b>Explore game →</b></div></a>']
  }).join('')
 }
-export async function renderDiscover(category:Category='all',audience:Audience='guest'){
+export async function renderDiscover(category:Category='all',audience:Audience='guest',sampleMode=false){
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")
  const [home,page,directory,publicCatalog,engagement]=await Promise.all([read("index.html"),read("games.html"),readDirectory(),readPublicCatalog(),readDiscoverEngagement()])
  const all=directory.games
@@ -54,7 +53,7 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  const content=new Map(discoverContent(listing,eligible,audience,engagement.activity,engagement.views).map(c=>[c.id,c]))
  // Server and client share the same content-first default order. Preserve all
  // directory records, even those with no eligible posts or recorded metrics.
- const entries:ContentEntry[]=discoverMetrics(listing,eligible,publicCatalog.available).map(g=>({...g,...content.get(String(g.id))!,id:g.id,frames:gamePreviewFrames(g,audience)})).sort((a,b)=>Number(b.userPostCount>0)-Number(a.userPostCount>0)||Number(b.previews.length>0)-Number(a.previews.length>0)||b.userPostCount-a.userPostCount)
+ const entries:ContentEntry[]=discoverMetrics(listing,eligible,publicCatalog.available).map(g=>({...g,...content.get(String(g.id))!,id:g.id,frames:gamePreviewFrames(g,audience)})).sort((a,b)=>Number(!!b.topVideo)-Number(!!a.topVideo)||Number(b.userPostCount>0)-Number(a.userPostCount>0)||Number(b.previews.length>0)-Number(a.previews.length>0)||b.userPostCount-a.userPostCount)
  const samples=sponsoredSamples(entries)
  const pagePath=category==='all'?'/discover':'/games/'+category
  const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverSearchPanel').hidden=false;document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')
@@ -66,14 +65,14 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  .replace('<!--discover-list-title-->',e(infoCopy.listTitle)).replace('<!--discover-list-info-->',e(infoCopy.listInfo))
  .replace('<!--discover-genres-->',()=>genres.map(g=>'<option value="'+e(g)+'">'+e(g)+'</option>').join(''))
  .replace('<!--discover-platform-label-->',e(category==='all'?'All platforms':({mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'} as const)[category]))
- .replace('<!--discover-cards-->',()=>entries.map(card).join(''))
+ .replace('<!--discover-cards-->',()=>entries.map(g=>card(g,sampleMode)).join(''))
  .replace('<!--discover-count-->',e(entries.length+' games'))
  .replace('<!--discover-post-notice-->',publicCatalog.available?'hidden':'').replace('<!--discover-post-notice-text-->',publicCatalog.available?'':'Posts are temporarily unavailable. Game information is still available.')
- .replace('<!--discover-data-->',()=>jsonScript({games:entries.map(g=>({...g,decision:{facts:g.decision.facts.filter(f=>['review','steam','posts'].includes(f.kind))}})),...twitchSnapshot,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
+ .replace('<!--discover-data-->',()=>jsonScript({games:entries.map(g=>({...g,decision:{facts:g.decision.facts.filter(f=>['review','steam','posts'].includes(f.kind))}})),...twitchSnapshot,sampleMode,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
  if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace(/<!--ai-feature-start-->[\s\S]*?<!--ai-feature-end-->/,'').replace(/<!--steam-chart-start-->[\s\S]*?<!--steam-chart-end-->/,'').replace('id="steamTools"','id="directorySources"').replace('Data sources &amp; Steam charts','Data sources')
  else template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>#</th><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
  const html=await withGalleryFooter(template.replace("<!--header-->",header),audience)
  const info=publicPages[pagePath]
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical(pagePath),mainEntity:{'@type':'ItemList',numberOfItems:listing.length,itemListElement:entries.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.name,url:canonical('/game/'+g.id)}))}}
- return new Response(seoHtml(html,{path:pagePath,...info,schema}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})
+ return new Response(seoHtml(html,{path:pagePath,...info,schema,noindex:sampleMode}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})
 }

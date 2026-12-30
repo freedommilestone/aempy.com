@@ -27,16 +27,17 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
  const [open,setOpen]=useState(!!add)
  const [search,setSearch]=useState('')
  const [kind,setKind]=useState<'all'|'game'|'show'>('all')
+ const [selectedStatus,setSelectedStatus]=useState<Record<string,string>>({})
  const input=useRef<HTMLInputElement>(null)
  const trigger=useRef<HTMLButtonElement>(null)
  async function api(controller:AbortController,body?:Record<string,unknown>){
   const token=await tokenRef.current()
-  if(!token||controller.signal.aborted)throw Error('Sign in to manage your interests.')
+  if(!token||controller.signal.aborted)throw Error('Sign in to manage your activity.')
   const response=await fetch('/interests/api',{cache:'no-store',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{}),signal:controller.signal})
   const result=await response.json()
   if(controller.signal.aborted||token!==await tokenRef.current())throw Error('Your session changed. Please try again.')
-  if(!response.ok)throw Error(result.error||'Interests temporarily unavailable.')
-  if(!Array.isArray(result.entries))throw Error('Interests temporarily unavailable.')
+  if(!response.ok)throw Error(result.error||'Activity temporarily unavailable.')
+  if(!Array.isArray(result.entries))throw Error('Activity temporarily unavailable.')
   return result
  }
  useEffect(()=>{
@@ -44,7 +45,7 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
   setLoading(true);setProblem('');setData(null)
   api(controller).then((value:Library)=>{
    if(controller.signal.aborted)return
-   if(!Array.isArray(value.catalog))throw Error('Interest catalog unavailable.')
+   if(!Array.isArray(value.catalog))throw Error('Activity catalog unavailable.')
    setData(value)
    if(add){const match=value.catalog.find(t=>t.key===add);if(match)setSearch(match.name)}
   }).catch(e=>{if(!controller.signal.aborted)setProblem(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
@@ -57,9 +58,9 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
    const result=await api(controller,body)
    if(controller.signal.aborted)return
    setData(old=>old?{...old,entries:result.entries,canShare:result.canShare,invites:result.invites}:null)
-   setNotice(body.action==='delete'?'Interest removed.':body.action==='invites'?'Invitation preference saved.':'Interest updated.')
+   setNotice(body.action==='delete'?'Activity removed.':body.action==='invites'?'Invitation preference saved.':'Activity updated.')
    if(body.action==='upsert'&&!data.entries.some(entry=>entry.key===body.key))setSearch('')
-  }catch(e){if(!controller.signal.aborted)setProblem(e instanceof Error?e.message:'Could not update interest.')}
+  }catch(e){if(!controller.signal.aborted)setProblem(e instanceof Error?e.message:'Could not update activity.')}
   finally{if(mutation.current===controller){mutation.current=null;setBusy(false)}}
  }
  function toggle(){
@@ -71,23 +72,23 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
  const existing=new Set(data?.entries.map(e=>e.key))
  const results=data&&query?data.catalog.filter(t=>t.name.toLowerCase().includes(query)&&!existing.has(t.key)).slice(0,12):[]
  const entries=data?.entries.filter(t=>kind==='all'||t.kind===kind)||[]
- return <section className="hubPanel myProfileInterests" aria-label="Interest badges">
-  <div className="hubTitle"><div><h2>Interest badges</h2><p>Games you play and shows you watch.</p></div><button ref={trigger} type="button" className="hubPrimary" aria-expanded={open} aria-controls="myInterestSearch" onClick={toggle} disabled={!data}>＋ Add interest</button></div>
+ return <section className="hubPanel myProfileInterests" aria-label="My Activity">
+  <div className="hubTitle"><div><h2>My Activity</h2><p>Log the games you play and shows you watch. Share a badge to help people find you.</p></div><button ref={trigger} type="button" className="hubPrimary" aria-expanded={open} aria-controls="myInterestSearch" onClick={toggle} disabled={!data}>＋ Log activity</button></div>
   {problem&&<div className="hubStatus" role="alert">{problem} {!data&&!loading&&<button type="button" onClick={()=>setRetry(n=>n+1)}>Try again</button>}</div>}
   {notice&&<p role="status" className="myBadgeNotice">{notice}</p>}
-  {loading&&<p role="status">Loading your interests…</p>}
+  {loading&&<p role="status">Loading your activity…</p>}
   {data&&<>
    <div id="myInterestSearch" hidden={!open} className="myInterestSearch" onKeyDown={e=>{if(e.key==='Escape'&&open){e.stopPropagation();toggle()}}}>
     <label>Find a game or show<input ref={input} type="search" value={search} placeholder="Search games, anime, movies" onChange={e=>setSearch(e.target.value)} autoComplete="off"/></label>
-    <label>Display badges<select value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">All</option><option value="game">Games</option><option value="show">Shows &amp; movies</option></select></label>
-    <div className="myBadgeResults">{results.map(t=><div key={t.key} className="myBadgeResult"><Cover title={t}/><div><strong>{t.name}</strong><small>{t.label}</small></div><button type="button" className="hubSecondary" disabled={busy} onClick={()=>change({action:'upsert',key:t.key,status:statuses[t.kind][1],visible:false})}>＋ Add</button></div>)}{query&&!results.length&&<p>No new matching titles.</p>}</div>
+    <label>Filter activity<select value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">All</option><option value="game">Games</option><option value="show">Shows &amp; movies</option></select></label>
+    <div className="myBadgeResults">{results.map(t=><div key={t.key} className="myBadgeResult"><Cover title={t}/><div><strong>{t.name}</strong><small>{t.label}</small></div><div className="myBadgeAdd"><select aria-label={'Activity for '+t.name} value={selectedStatus[t.key]||''} onChange={e=>setSelectedStatus(old=>({...old,[t.key]:e.target.value}))}><option value="">Choose status</option>{statuses[t.kind].map(status=><option key={status}>{status}</option>)}</select><button type="button" className="hubSecondary" disabled={busy||!selectedStatus[t.key]} onClick={()=>change({action:'upsert',key:t.key,status:selectedStatus[t.key],visible:false})}>＋ Add</button></div></div>)}{query&&!results.length&&<p>No new matching titles.</p>}</div>
    </div>
    {entries.length?<div className="myBadgeGrid">{entries.map(t=><article key={t.key} className="myBadgeCard"><div className="myBadgeInfo"><Cover title={t}/><div><a className="myBadgeName" href={t.visible&&t.badgeHref?t.badgeHref:t.href}>{t.name}</a><small>{t.status} · {t.visible?'Public':'Private'}</small>{t.visible&&t.badgeHref&&<a className="hubTextButton" href={t.badgeHref}>Discussion →</a>}</div></div>
     <details className="myBadgeControls"><summary>Manage badge</summary><label>Status<select aria-label={'Status for '+t.name} value={t.status} disabled={busy} onChange={e=>change({action:'upsert',key:t.key,status:e.target.value,visible:t.visible})}>{statuses[t.kind].map(s=><option key={s}>{s}</option>)}</select></label>
       <div className="myBadgeActions"><button type="button" className="hubSecondary" disabled={busy||!data.canShare} onClick={()=>change({action:'upsert',key:t.key,status:t.status,visible:!t.visible})}>{t.visible?'Public · Hide':'Private · Show'}</button><button type="button" className="hubSecondary" disabled={busy} aria-label={'Remove '+t.name} onClick={()=>change({action:'delete',key:t.key})}>Remove</button>{data.canShare&&<a className="hubTextButton" href={'/interests?people='+encodeURIComponent(t.key)}>Find people →</a>}</div>
     </details>
-   </article>)}</div>:<div className="hubEmpty"><strong>No titles here yet</strong><p>Add a game or show to showcase your interests. New badges are private.</p></div>}
-   {data.canShare&&<details className="myBadgePrivacy"><summary>Badge privacy &amp; community invitations</summary><p>Badges are private until you choose to show them on your public profile.</p><label><input type="checkbox" checked={data.invites} disabled={busy||!data.entries.some(t=>t.visible)} onChange={e=>change({action:'invites',value:e.target.checked})}/> Allow community invitations</label><small>Only community owners or moderators. Off by default.</small></details>}
+   </article>)}</div>:<div className="hubEmpty"><strong>No titles here yet</strong><p>Log a game or show you have played or watched. New activity badges are private.</p></div>}
+   {data.canShare&&<details className="myBadgePrivacy"><summary>Badge privacy &amp; community invitations</summary><p>Activity badges are private until you choose to share them. Shared game badges can appear on Discover and your profile for signed-in adult members.</p><label><input type="checkbox" checked={data.invites} disabled={busy||!data.entries.some(t=>t.visible)} onChange={e=>change({action:'invites',value:e.target.checked})}/> Allow community invitations</label><small>Only community owners or moderators. Off by default.</small></details>}
   </>}
  </section>
 }

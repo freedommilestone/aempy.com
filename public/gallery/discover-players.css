@@ -1,0 +1,14 @@
+.discoverPlayers[hidden]{display:none!important}
+.discoverPlayers{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;margin:0 9px 8px}
+.discoverPlayerFaces{display:flex;align-items:center;min-width:0;padding-left:0;isolation:isolate}
+.discoverPlayerAvatar{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;font:750 11px/1 M,Arial,sans-serif;background:#2c4036;color:#d9e7dc;border:2px solid #141d22;position:relative;overflow:hidden;text-decoration:none}
+.discoverPlayerAvatar+.discoverPlayerAvatar{margin-left:-6px}
+.discoverPlayerAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.discoverPlayerAvatar:focus-visible,.discoverPlayersLink:focus-visible{outline:2px solid #d5ff64;outline-offset:2px}
+.discoverPlayersLink{color:#b8c9c1;font:650 10px/1.25 M,Arial,sans-serif;text-decoration:none;white-space:nowrap;padding:6px 2px;min-height:28px;display:flex;align-items:center}
+.discoverPlayersLink:hover{color:#d5ff64}
+#discoverCards.is-list .discoverPlayers{grid-column:2/-1;justify-content:flex-start;gap:8px;margin:0 8px 7px}
+.gameHub .discoverPlayers{margin:10px 0;justify-content:flex-start;gap:12px}
+.gameHub .discoverPlayerAvatar{width:32px;height:32px;flex-basis:32px}
+.gameHub .discoverPlayersLink{font-size:12px}
+@media(max-width:390px){.discoverPlayerAvatar{width:25px;height:25px;flex-basis:25px}.discoverPlayers{margin-inline:8px}.discoverPlayersLink{font-size:10px}}

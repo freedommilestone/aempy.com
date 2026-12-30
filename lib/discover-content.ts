@@ -20,7 +20,7 @@ export async function readDiscoverEngagement(){
  return {activity,views}
 }
 export type DiscoverPreview={id:string;title:string;creator:string;href:string;image?:string;kind:'video'|'short'|'article';community:boolean}
-export function rankGamePosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){
+function rankedGamePosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){
  const postByKey=new Map(posts.map(p=>[repostKey(p),p]))
  const shares=new Map<string,Set<string>>()
  if(Array.isArray(activity?.shares))for(const row of activity.shares){
@@ -33,18 +33,25 @@ export function rankGamePosts(posts:PublicPost[],activity:Activity={},views:View
   // ranking, not an editorial endorsement or a paid placement.
   return 3*count(r?.liked)+4*count(r?.videos)+5*(shares.get(key)?.size||0)+2*Math.log1p(count(views?.[p.id]))
  }
- return posts.map(p=>({p,score:score(p)})).sort((a,b)=>Number(!b.p.art)-Number(!a.p.art)||b.score-a.score||Number(!!a.p.article)-Number(!!b.p.article)||b.p.created-a.p.created||a.p.id.localeCompare(b.p.id)).map(({p})=>p)
+ return posts.map(p=>({p,score:score(p)})).sort((a,b)=>Number(!b.p.art)-Number(!a.p.art)||b.score-a.score||Number(!!a.p.article)-Number(!!b.p.article)||b.p.created-a.p.created||a.p.id.localeCompare(b.p.id))
 }
+export function rankGamePosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){return rankedGamePosts(posts,activity,views).map(({p})=>p)}
 export function discoverContent(games:DiscoverGame[],posts:PublicPost[],audience:Audience,activity:Activity={},views:Viewers={}){
  const eligible=posts.filter(p=>!p.ai&&!p.mediaTitleId&&contentAllowed(p,audience))
- const ranked=rankGamePosts(eligible,activity,views),order=new Map(ranked.map((p,i)=>[p.id,i]))
+ const scored=rankedGamePosts(eligible,activity,views),ranked=scored.map(r=>r.p),scores=new Map(scored.map(r=>[r.p.id,r.score])),order=new Map(ranked.map((p,i)=>[p.id,i]))
  const byAlias=new Map<string,PublicPost[]>()
  for(const p of ranked){const alias=normalizeGame(p.game),list=byAlias.get(alias)||[];list.push(p);byAlias.set(alias,list)}
  return games.map(g=>{
   const matches=[...new Map([...new Set(g.aliases)].flatMap(a=>byAlias.get(a)||[]).map(p=>[p.id,p])).values()]
-  const previews:DiscoverPreview[]=matches.sort((a,b)=>(order.get(a.id)||0)-(order.get(b.id)||0)).slice(0,3).map(p=>({
+  const sorted=matches.sort((a,b)=>(order.get(a.id)||0)-(order.get(b.id)||0))
+  const preview=(p:PublicPost):DiscoverPreview=>({
    id:p.id,title:p.title,creator:p.channelLabel||p.channel,href:postPath(p),...(p.article?{}:{image:thumb(p)}),kind:p.article?'article':p.short?'short':'video',community:!p.art
-  }))
-  return {id:String(g.id),userPostCount:matches.filter(p=>!p.art).length,previews}
+  })
+  const previews=sorted.slice(0,3).map(preview)
+  // Select across *all* actual community video posts, not the first three
+  // mixed posts; articles and editorial trailers cannot displace a creator video.
+  const video=sorted.find(p=>!p.art&&!p.article)
+  const topVideo=video?{...preview(video),popular:(scores.get(video.id)||0)>0}:null
+  return {id:String(g.id),userPostCount:matches.filter(p=>!p.art).length,previews,topVideo}
  })
 }

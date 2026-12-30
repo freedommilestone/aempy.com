@@ -377,3 +377,8 @@
  .accountHub .myProfileIdentity .hubHeroLinks a{flex:initial;white-space:nowrap;min-height:38px;padding:8px 11px}
  .accountHub .myProfileInterests .hubTitle .hubPrimary{flex:none;white-space:nowrap;font-size:12px;padding:8px 10px;min-height:38px}
 }
+
+/* Explicit activity status before logging, without changing private defaults. */
+.myBadgeResult .myBadgeAdd{display:flex;align-items:center;flex:0 1 225px;gap:6px}
+.myBadgeAdd select{flex:1;min-width:0}.myBadgeAdd button{white-space:nowrap;flex:none}
+@media(max-width:560px){.myBadgeResult{flex-wrap:wrap}.myBadgeResult .myBadgeAdd{flex:1 1 100%;padding-left:0}.myBadgeAdd button{min-width:76px}}

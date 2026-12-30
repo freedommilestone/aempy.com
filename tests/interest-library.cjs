@@ -10,7 +10,7 @@ function load(file){
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {memberContext:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},client:{from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{birth_date:id===teen?'2010-01-01':'1990-01-01'}})})})})}}:null},verifiedProfile:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},profile:{displayName:'Test Member',username:'test_member'}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':'adult'}
-  if(name.endsWith('/public-profile')){const make=id=>({publicId:id,channelKey:'Player '+id.slice(0,7),displayName:id===hash(adult)?'Test Adult':'Test Member',username:'test_member'});return {getPublicProfile:async id=>make(id),profileIdFromUser:hash,getProfilesByChannelKeys:async keys=>new Map([adult,other,teen].map(hash).map(make).filter(p=>keys.includes(p.channelKey)).map(p=>[p.channelKey,p]))}}
+  if(name.endsWith('/public-profile')){const make=id=>({publicId:id,channelKey:'Player '+id.slice(0,7),displayName:id===hash(adult)?'Test Adult':'Test Member',username:'test_member'});return {getPublicProfile:async id=>make(id),getPublicProfileCards:async ids=>ids.map(id=>({id,name:make(id).displayName,username:make(id).username,avatar:'/profile-avatar/'+id+'?v=1'})),profileIdFromUser:hash,getProfilesByChannelKeys:async keys=>new Map([adult,other,teen].map(hash).map(make).filter(p=>keys.includes(p.channelKey)).map(p=>[p.channelKey,p]))}}
   if(name.endsWith('/gallery-posts'))return {readPublicCatalog:async()=>({posts:[],available:true})}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'elden-ring',name:'Elden Ring',genre:'RPG'}]})}
   if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
@@ -36,9 +36,19 @@ async function counts(uid,target){const r=await social.GET(new Request(origin+'/
  assert.equal((await req(adult,{action:'upsert',key:game,status:'Played',visible:false})).status,200)
  assert.equal((await req(other,null,'?profile='+hash(adult))).data.entries.length,0)
  assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people.length,0)
+ const playerQuery='?players='+encodeURIComponent(game)
+ assert.equal((await req(null,null,playerQuery)).status,401)
+ assert.equal((await req(teen,null,playerQuery)).status,403)
+ assert.deepEqual((await req(other,null,playerQuery)).data.players[game],[])
+ assert.equal((await req(other,null,'?players='+encodeURIComponent(show))).status,400)
+ assert.equal((await req(other,null,'?players='+encodeURIComponent(Array.from({length:25},(_,i)=>'game:sample-'+i).join(',')))).status,400)
  assert.equal((await req(adult,{action:'upsert',key:game,status:'Completed',visible:true})).data.entries[0].status,'Completed')
  await req(adult,{action:'upsert',key:show,status:'Watching',visible:false})
  const publicResult=await req(other,null,'?profile='+hash(adult))
+ const faces=await req(other,null,playerQuery)
+ assert.equal(faces.status,200);assert.deepEqual(faces.data.players[game],[{id:hash(adult),name:'Test Adult',username:'test_member',avatar:'/profile-avatar/'+hash(adult)+'?v=1',status:'Completed'}])
+ assert.deepEqual((await req(adult,null,playerQuery)).data.players[game],[])
+ assert.equal((await req(other,null,playerQuery+'&people='+encodeURIComponent(game))).status,400)
  assert.equal(publicResult.data.entries.length,1);assert.equal(publicResult.data.entries[0].key,game);assert.equal(publicResult.data.entries[0].visible,undefined);assert.ok(!JSON.stringify(publicResult).includes('One Piece'))
  const shared=publicResult.data.entries[0],thread=model.badgeThread(hash(adult),game,shared.version)
  assert.ok(shared.badgeHref.includes('/badge/'));assert.equal((await model.sharedBadge(thread)).status,'Completed')
@@ -87,6 +97,7 @@ async function counts(uid,target){const r=await social.GET(new Request(origin+'/
  await req(adult,{action:'upsert',key:game,status:'Completed',visible:false})
  assert.equal(await model.canInvite(hash(adult)),false)
  assert.equal(await model.sharedBadge(thread),null)
+ assert.deepEqual((await req(other,null,playerQuery)).data.players[game],[])
  assert.equal((await follow(other,hash(adult),true)).status,404)
  assert.equal((await sendInvite(other,invite)).status,403)
  assert.equal((await req(other,null,'?profile='+hash(adult))).data.entries.length,0)

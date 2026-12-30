@@ -47,7 +47,7 @@
  function renderBadges(d){
   const box=$('interestPublic'),preview=$('profileBadgePreview'),shelf=$('profileFeaturedBadges')
   box.replaceChildren()
-  if(d.self)box.append(anchor('Manage interests →','/account?view=profile&section=interests','memberManage'))
+  if(d.self)box.append(anchor('Manage activity →','/account?view=profile&section=interests','memberManage'))
   if(!d.entries.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3','No shared badges yet'),el('p',d.self?'Share a game or show from My Profile to open your badge discussion.':'Shared badges will appear here.'));box.append(blank)}
   else{const tags=el('div',null,'memberBadgeGrid');tags.append(...d.entries.map(memberBadge));box.append(tags)}
   if(preview&&shelf){preview.replaceChildren(...d.entries.slice(0,4).map(memberBadge));shelf.hidden=!d.entries.length}
@@ -74,7 +74,7 @@
  async function change(body){
   if(busy||!active||token()!==active)return
   busy=true;const at=serial,t=active
-  try{const data=await api('/interests/api',body,t);if(at!==serial)return;entries=data.entries;invites=data.invites;canShare=data.canShare;status(body.action==='delete'?'Removed from your library.':body.action==='invites'?'Invitation preference saved.':'Library updated.');render()}
+  try{const data=await api('/interests/api',body,t);if(at!==serial)return;entries=data.entries;invites=data.invites;canShare=data.canShare;status(body.action==='delete'?'Removed from your activity.':body.action==='invites'?'Invitation preference saved.':'Activity updated.');render()}
   catch(e){if(at===serial){status(e.message);render()}}finally{busy=false}
  }
  function clear(){
@@ -84,7 +84,7 @@
  }
  async function load(){
   const n=++serial,t=token();clear()
-  if(!t){status(page?'Sign in to manage your interests.':'Sign in to view shared interest badges.');if(page){$('interestSignIn').hidden=false;const a=$('interestSignIn');a.href='/account?returnTo='+encodeURIComponent(location.pathname+location.search)}else{const returnTo='/account?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);$('interestPublic').append(' ',anchor('Sign in →',returnTo));if($('profilePrimaryAction'))$('profilePrimaryAction').append(anchor('Follow',returnTo,'memberFollow'))}return}
+  if(!t){status(page?'Sign in to manage your activity.':'Sign in to view shared activity badges.');if(page){$('interestSignIn').hidden=false;const a=$('interestSignIn');a.href='/account?returnTo='+encodeURIComponent(location.pathname+location.search)}else{const returnTo='/account?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);$('interestPublic').append(' ',anchor('Sign in →',returnTo));if($('profilePrimaryAction'))$('profilePrimaryAction').append(anchor('Follow',returnTo,'memberFollow'))}return}
   active=t;status('Loading…')
   try{
    if(showcase){
@@ -121,8 +121,8 @@
    }
    if(people){
     const d=await api('/interests/api?people='+encodeURIComponent(people),null,t);if(n!==serial)return
-    $('interestPeopleTitle').textContent='People who enjoy '+d.title.name
-    const list=$('interestPeopleList');list.replaceChildren(...d.people.map(p=>{const row=el('article',null,'interestEntry'),info=el('div',null,'interestInfo');info.append(anchor(p.name,'/profile/'+p.id),el('small','@'+p.username+' · '+p.status));row.append(el('span',p.name.slice(0,1).toUpperCase(),'interestArt'),info,anchor('View profile →','/profile/'+p.id));return row}));if(!d.people.length)list.append(el('p','No other members have showcased this title yet.'));$('interestPeople').hidden=false;status('');return
+    $('interestPeopleTitle').textContent=(d.title.kind==='game'?'Players of ':'Viewers of ')+d.title.name
+    const list=$('interestPeopleList');list.replaceChildren(...d.people.map(p=>{const row=el('article',null,'interestEntry'),info=el('div',null,'interestInfo');info.append(anchor(p.name,'/profile/'+p.id),el('small','@'+p.username+' · '+p.status));const face=el('span',p.name.slice(0,1).toUpperCase(),'interestArt interestPersonAvatar');if(typeof p.avatar==='string'&&p.avatar.startsWith('/profile-avatar/'+p.id+'?v=')&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)){const img=el('img');img.src=p.avatar;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();face.append(img)}row.append(face,info,anchor('View profile →','/profile/'+p.id));return row}));if(!d.people.length)list.append(el('p','No other members have showcased this title yet.'));$('interestPeople').hidden=false;status('');return
    }
    const d=await api('/interests/api',null,t);if(n!==serial)return
    entries=d.entries;catalog=d.catalog;canShare=d.canShare;invites=d.invites;$('interestProfile').href='/profile/'+d.profile;page.hidden=false;status('')

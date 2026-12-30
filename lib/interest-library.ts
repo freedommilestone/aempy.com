@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto'
 import {get,put} from '@/lib/private-storage'
 import {readDirectory} from './game-directory'
 import {mediaTitles,mediaPath,mediaType} from './media-directory'
-import {getPublicProfile} from './public-profile'
+import {getPublicProfile,getPublicProfileCards} from './public-profile'
 import type {Audience} from './age'
 export type Entry={key:string;status:string;visible:boolean;version?:string}
 type Shelf={entries:Entry[];invites:boolean}
@@ -58,6 +58,31 @@ export async function peopleForTitle(key:string,viewer:string){
  const choices=Object.entries(data).filter(([id,s])=>id!==viewer&&profileKey(id)&&s.entries.some(r=>r.key===key&&r.visible)).slice(0,30)
  const people=(await Promise.all(choices.map(async([id,s])=>{try{const profile=await getPublicProfile(id);const row=s.entries.find(r=>r.key===key&&r.visible);return profile&&row?{id,name:profile.displayName,username:profile.username,avatar:profile.avatarUrl,status:row.status}:null}catch{return null}}))).filter(Boolean)
  return {title,people}
+}
+// Player faces are drawn only from explicitly shared self-reported activity
+// badges, never from signup preferences, private watch history or hidden titles.
+// The calling API must verify an adult member before using this function.
+export async function gamePlayerCards(keys:string[],viewer:string){
+ const requested=[...new Set(keys)]
+ if(!profileKey(viewer)||requested.length<1||requested.length>24||requested.some(key=>!keyValid(key)||!key.startsWith('game:')))throw Error('Invalid game selection.')
+ const [{data},catalog]=await Promise.all([read(),interestCatalog()])
+ const candidates=new Map(requested.filter(key=>catalog.get(key)?.kind==='game').map(key=>[key,[] as {id:string;status:string}[]]))
+ for(const [id,s] of Object.entries(data)){
+  if(id===viewer||!profileKey(id)||!Array.isArray(s?.entries))continue
+  for(const row of s.entries){
+   const list=candidates.get(row.key)
+   if(list&&list.length<6&&row.visible===true&&statuses.game.includes(row.status)&&!list.some(p=>p.id===id))list.push({id,status:row.status})
+  }
+ }
+ const ids=[...new Set([...candidates.values()].flatMap(list=>list.map(p=>p.id)))]
+ // Reuse the bounded public-profile lookup. Failed reads fail closed; no
+ // placeholder members, private records, birthdates or inferred totals.
+ const profiles=new Map<string,Awaited<ReturnType<typeof getPublicProfileCards>>[number]>()
+ for(let i=0;i<ids.length;i+=30)for(const profile of await getPublicProfileCards(ids.slice(i,i+30)))profiles.set(profile.id,profile)
+ return Object.fromEntries([...candidates].map(([key,list])=>[key,list.flatMap(row=>{
+  const profile=profiles.get(row.id)
+  return profile?[{id:profile.id,name:profile.name,username:profile.username,avatar:profile.avatar,status:row.status}]:[]
+ }).slice(0,3)]))
 }
 export async function canInvite(id:string){
  if(!profileKey(id)||!await getPublicProfile(id))return false

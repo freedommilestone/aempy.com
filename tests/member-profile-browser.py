@@ -30,7 +30,7 @@ with sync_playwright() as p:
  expect(page.locator('#profilePrimaryAction a')).to_have_text('Follow')
  expect(page.locator('#profileSocialCounts')).to_be_empty()
  expect(page.get_by_text('No posts to show')).to_be_visible()
- page.get_by_role('tab',name='Badges').click()
+ page.get_by_role('tab',name='Activity').click()
  expect(page.locator('#interestPublic')).to_contain_text('Sign in')
  # Adult profile shows exact data: one follow button next to avatar, posted
  # media, featured visual badge strip, and one section at a time.
@@ -53,11 +53,11 @@ with sync_playwright() as p:
  expect(page.locator('#profileBadgePreview .memberBadge').first.get_by_role('link',name='Discussion →')).to_have_attribute('href',badge)
  page.screenshot(path='/tmp/aempy-member-profile-mobile.png',full_page=False)
  page.get_by_role('link',name='All badges →').click()
- expect(page.get_by_role('tab',name='Badges')).to_have_attribute('aria-selected','true')
+ expect(page.get_by_role('tab',name='Activity')).to_have_attribute('aria-selected','true')
  expect(page.locator('#profilePosts')).to_be_hidden()
  expect(page.locator('#interestPublic .memberBadge')).to_have_count(2)
  page.screenshot(path='/tmp/aempy-member-badges-mobile.png',full_page=False)
- page.get_by_role('tab',name='Badges').press('ArrowRight')
+ page.get_by_role('tab',name='Activity').press('ArrowRight')
  expect(page.locator('#profileCollections')).to_be_visible()
  expect(page.get_by_role('link',name='Adventure favorites',exact=False)).to_be_visible()
  page.get_by_role('tab',name='About').click()
@@ -72,7 +72,7 @@ with sync_playwright() as p:
  state['owner']=True
  page.reload(wait_until='domcontentloaded');expect(page.get_by_role('link',name='Edit profile')).to_be_visible()
  expect(page.get_by_role('button',name='+ Follow')).to_have_count(0)
- page.get_by_role('tab',name='Badges').click();expect(page.get_by_role('link',name='Manage interests →')).to_be_visible()
+ page.get_by_role('tab',name='Activity').click();expect(page.get_by_role('link',name='Manage activity →')).to_be_visible()
  assert not errors,errors
  browser.close()
 print('Member profile browser: guest gates, actual tabs, post and collection cards, fee discussion shortcuts, follow state, owner action and responsive design.')

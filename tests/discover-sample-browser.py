@@ -10,7 +10,7 @@ with sync_playwright() as p:
  writes=[];errors=[]
  page.on('request',lambda r:writes.append(r.url) if r.method=='POST' else None)
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ page.goto(BASE+'/discover?sample=1',wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('344 games')
  expect(page.locator('#discoverCards .discoverTile')).to_have_count(24)
  for width in (320,390,768,1366):
@@ -18,14 +18,19 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
   card=page.locator('#discoverCards .discoverTile').first
   art=card.locator('.discoverGameSlide').first.bounding_box()
-  assert art['width']>200 and art['height']>100,(width,art)
-  assert card.locator('.discoverGameRail').evaluate('el=>el.scrollWidth>el.clientWidth')
+  assert art['width']>120 and art['height']>65,(width,art)
+  assert card.bounding_box()['width']<width/1.5,(width,card.bounding_box())
  page.set_viewport_size({'width':390,'height':844})
  page.locator('header .search').click()
  page.locator('#discoverQuery').fill('Stardew Valley')
  expect(page.locator('#discoverCount')).to_have_text('1 game')
  row=page.locator('#discoverCards .discoverTile').first
- expect(row.locator('.discoverGameSlide')).to_have_count(5)
+ expect(row.locator('.discoverGameSlide')).to_have_count(4)
+ expect(row.locator('.discoverSampleSlide')).to_have_count(1)
+ expect(row.locator('.discoverArtNext')).to_be_visible()
+ row.locator('.discoverArtNext').click()
+ page.wait_for_function("document.querySelector('#discoverCards .discoverGameRail').scrollLeft>0")
+ row.locator('.discoverGameRail').evaluate("e=>e.scrollLeft=0")
  page.locator('#closeDiscoverFilters').click()
  row.scroll_into_view_if_needed()
  row.screenshot(path='/tmp/aempy-discover-game-preview.png')
@@ -40,12 +45,14 @@ with sync_playwright() as p:
  expect(page.locator('.samplePreviewDialog')).to_be_hidden()
  guest=json.loads(page.locator('#discoverSnapshot').text_content())
  assert not any(f['label']=='Steam store screenshot' for g in guest['games'] if str(g['id'])=='1245620' for f in g['frames'])
- page.goto(BASE+'/games/gameboy',wait_until='domcontentloaded')
+ page.goto(BASE+'/games/gameboy?sample=1',wait_until='domcontentloaded')
  missing=page.locator('.discoverTile').filter(has=page.locator('.discoverGameSlide.noArt')).first
  missing.locator('.discoverSampleSlide').click()
  expect(page.locator('.sampleFrameTitle')).to_be_visible()
  expect(page.locator('.samplePreviewDialog')).to_contain_text('Layout example')
  page.locator('[data-sample-close]').click()
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ expect(page.locator('.discoverSampleSlide')).to_have_count(0)
  page.goto(BASE+'/?sample=1',wait_until='domcontentloaded')
  expect(page.locator('.sampleHomeClip')).to_have_count(4)
  expect(page.locator('.sampleFeedNotice')).to_contain_text('No live engagement or payments')

@@ -16,17 +16,16 @@ with sync_playwright() as p:
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  tile=page.locator('.discoverContentRow').first
  expect(tile.locator('.discoverGameText>strong')).to_have_text('Elden Ring')
- expect(tile.locator('.discoverPostPreview')).to_have_count(3)
+ expect(tile.locator('.discoverPostPreview')).to_have_count(1)
+ expect(tile.locator('.discoverTopLabel')).to_have_text('Top video')
  expect(tile.locator('.discoverPostPreview').first).to_have_attribute('href','/watch/TopVideo001')
  expect(tile.locator('.discoverFact-posts')).to_contain_text('4 Aempy posts')
- expect(tile.locator('.discoverPostPreview').nth(2)).to_have_attribute('href','/articles/GameClip001')
+ expect(tile.locator('.discoverPostPreview[href^="/articles/"]')).to_have_count(0)
  expect(page.locator('.discoverDescription,.discoverFacts,.discoverFact-change,.discoverFact-release')).to_have_count(0)
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
- shelf=tile.locator('.discoverContentShelf')
- assert shelf.evaluate('e=>e.scrollWidth>e.clientWidth')
- assert shelf.locator('.discoverPostPreview').first.bounding_box()['width']>250
- shelf.evaluate('e=>e.scrollLeft=e.scrollWidth');page.wait_for_function("document.querySelector('.discoverContentShelf').scrollLeft>0")
- shelf.evaluate('e=>e.scrollLeft=0')
+ assert page.locator('#discoverCards').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==2
+ assert tile.bounding_box()['width']<200
+ assert tile.locator('.discoverTopVideo').bounding_box()['y']>tile.locator('.discoverGameHeader').bounding_box()['y']
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
@@ -43,4 +42,4 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverGameLink')).to_have_attribute('href','/game/1245620')
  assert not errors,errors
  browser.close()
-print('Content-first Discover browser passed: real ranked cards, direct post links, horizontal browse, filtered results, compact stats and no overflow.')
+print('Content-first Discover browser passed: real ranked cards, direct post links, compact creator-first cards, filtered results, compact stats and no overflow.')
