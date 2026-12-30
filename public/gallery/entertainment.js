@@ -13,7 +13,7 @@
  const params=new URLSearchParams(location.search),labels={all:'Latest originals',anime:'Anime',show:'Shows',film:'Films',clip:'Clips',series:'Original series'}
  let mode=Object.hasOwn(labels,params.get('kind'))?params.get('kind'):'all',limit=18
  const picker=$('entertainmentCategoryPicker')
- const reveal=window.mountBrowseSearch?.($('aiSearchPanel'),{label:'Search AI entertainment',input:search,beforeOpen:()=>{picker.open=false}})
+ const reveal=window.mountBrowseSearch?.($('aiSearchPanel'),{label:'Search AI originals',input:search,beforeOpen:()=>{picker.open=false}})
  function filterVisibility(){$('aiFilterClear').hidden=mode==='all'&&!search.value.trim()}
  $('aiFilterDone').onclick=()=>reveal?.close()
  picker.addEventListener('toggle',()=>{if(picker.open)reveal?.close(false)})

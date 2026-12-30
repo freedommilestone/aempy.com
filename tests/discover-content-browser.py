@@ -23,8 +23,8 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverPostPreview[href^="/articles/"]')).to_have_count(0)
  expect(page.locator('.discoverDescription,.discoverFacts,.discoverFact-change,.discoverFact-release')).to_have_count(0)
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
- assert page.locator('#discoverCards').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==2
- assert tile.bounding_box()['width']<200
+ assert page.locator('#discoverCards').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==1
+ assert tile.bounding_box()['width']>300
  assert tile.locator('.discoverTopVideo').bounding_box()['y']>tile.locator('.discoverGameHeader').bounding_box()['y']
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})

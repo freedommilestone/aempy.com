@@ -36,7 +36,7 @@ async function test(){
  assert.equal(model.parseAIInput({...ai,aiUse:'unknown'}),null)
  let html=await(await pages.entertainmentPage('adult')).text()
  assert.ok(html.includes('Be the first to share your original work'))
- assert.ok(html.includes('AI Entertainment'))
+ assert.ok(html.includes('AI Originals'))
  assert.equal((await send(input(),null)).status,403)
  assert.equal((await send(input('Anime000001',{...ai,rightsConfirmed:false}))).status,400)
  assert.equal((await send(input('Anime000001',{...ai,episode:0}))).status,400)

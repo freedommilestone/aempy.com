@@ -72,3 +72,29 @@
 .mediaSearchOptions{display:flex;justify-content:flex-start}
 .mediaSearchOptions .discoverWatchlist{min-height:40px}
 #mediaRefine{overflow-wrap:anywhere}
+
+/* Watch is a reference directory, not a streaming catalogue. Use compact
+   neutral title tiles and only genuine Aempy creator thumbnails. */
+.mediaBrowse #mediaCards{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+.mediaBrowse #mediaCards .mediaTitleTile{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:start;gap:8px;padding:12px;background:#141d22;border:1px solid #303e43;border-radius:12px;min-width:0}
+.mediaBrowse #mediaCards .mediaTitleTile:hover{background:#172128;border-color:#53665b}
+.mediaBrowse #mediaCards .mediaTitleLink{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:13px}
+.mediaBrowse #mediaCards .mediaArt{width:100%;aspect-ratio:4/3;min-width:0;border-radius:8px;gap:4px}
+.mediaBrowse #mediaCards .mediaArt small{display:block;color:#c0cbcc;font-size:10px}
+.mediaBrowse #mediaCards .mediaArt strong{font:850 22px M;color:#e9f0eb}
+.mediaBrowse #mediaCards .mediaTitleInfo strong{font:800 18px/1.25 M;color:#eef2f4}
+.mediaBrowse #mediaCards .mediaTitleInfo small,.mediaCreatorCount{font:550 12px/1.4 M;color:#a6b7c0}
+.mediaBrowse #mediaCards .mediaTitleTile .discoverStar{width:36px;height:36px;min-height:36px}
+.mediaBrowse #mediaCards .mediaTitleTile .gameRating{grid-column:1/-1;margin:0;padding:0;max-width:320px}
+.mediaBrowse #mediaCards .discoverPlayers{grid-column:1/-1;margin:0;justify-content:flex-start;gap:9px}
+.mediaTopVideo{grid-column:1/-1;border-top:1px solid #34414a;padding-top:8px;margin:0;min-width:0}
+.mediaTopLabel{display:block;color:#b6d59b;font:700 10px/1.3 M;margin-bottom:5px}
+.mediaPostPreview{display:grid;grid-template-columns:106px minmax(0,1fr);gap:9px;align-items:center;text-decoration:none;color:#eef2f4;max-width:580px}
+.mediaPreviewImage{display:grid;place-items:center;position:relative;aspect-ratio:16/9;background:#24392c;border-radius:6px;overflow:hidden}
+.mediaPreviewImage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mediaPreviewImage .discoverVideoPlay{position:absolute;bottom:4px;right:6px;filter:drop-shadow(0 1px 3px #000)}
+.mediaPreviewText{display:grid;gap:3px;min-width:0}
+.mediaPreviewText strong{font:750 13px/1.3 M;color:#eef2f4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mediaPreviewText small{font:550 11px/1.3 M;color:#a6b7c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mediaPostPreview:hover .mediaPreviewText strong{color:var(--lime)}
+@media(max-width:760px){.mediaBrowse #mediaCards .mediaTitleTile{padding:10px;gap:7px}.mediaBrowse #mediaCards .mediaTitleLink{grid-template-columns:92px minmax(0,1fr);gap:10px}.mediaBrowse #mediaCards .mediaTitleInfo strong{font-size:16px}.mediaPostPreview{grid-template-columns:86px minmax(0,1fr)}}

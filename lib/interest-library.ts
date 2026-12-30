@@ -62,16 +62,16 @@ export async function peopleForTitle(key:string,viewer:string){
 // Player faces are drawn only from explicitly shared self-reported activity
 // badges, never from signup preferences, private watch history or hidden titles.
 // The calling API must verify an adult member before using this function.
-export async function gamePlayerCards(keys:string[],viewer:string){
+async function titleActivityCards(keys:string[],viewer:string,kind:Title['kind']){
  const requested=[...new Set(keys)]
- if(!profileKey(viewer)||requested.length<1||requested.length>24||requested.some(key=>!keyValid(key)||!key.startsWith('game:')))throw Error('Invalid game selection.')
+ if(!profileKey(viewer)||requested.length<1||requested.length>24||requested.some(key=>!keyValid(key)||!key.startsWith(kind+':')))throw Error('Invalid game selection.')
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
- const candidates=new Map(requested.filter(key=>catalog.get(key)?.kind==='game').map(key=>[key,[] as {id:string;status:string}[]]))
+ const candidates=new Map(requested.filter(key=>catalog.get(key)?.kind===kind).map(key=>[key,[] as {id:string;status:string}[]]))
  for(const [id,s] of Object.entries(data)){
   if(id===viewer||!profileKey(id)||!Array.isArray(s?.entries))continue
   for(const row of s.entries){
    const list=candidates.get(row.key)
-   if(list&&list.length<6&&row.visible===true&&statuses.game.includes(row.status)&&!list.some(p=>p.id===id))list.push({id,status:row.status})
+   if(list&&list.length<6&&row.visible===true&&statuses[kind].includes(row.status)&&!list.some(p=>p.id===id))list.push({id,status:row.status})
   }
  }
  const ids=[...new Set([...candidates.values()].flatMap(list=>list.map(p=>p.id)))]
@@ -84,6 +84,8 @@ export async function gamePlayerCards(keys:string[],viewer:string){
   return profile?[{id:profile.id,name:profile.name,username:profile.username,avatar:profile.avatar,status:row.status}]:[]
  }).slice(0,3)]))
 }
+export const gamePlayerCards=(keys:string[],viewer:string)=>titleActivityCards(keys,viewer,'game')
+export const showViewerCards=(keys:string[],viewer:string)=>titleActivityCards(keys,viewer,'show')
 export async function canInvite(id:string){
  if(!profileKey(id)||!await getPublicProfile(id))return false
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])

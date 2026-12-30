@@ -1,3 +1,4 @@
 import {mediaDirectoryPage} from '../../../lib/media-directory-page'
-export const dynamic='force-static'
-export async function GET(){return mediaDirectoryPage('anime')}
+import {readAudience} from '../../../lib/age-session'
+export const dynamic='force-dynamic'
+export async function GET(req:Request){return mediaDirectoryPage('anime',readAudience(req))}

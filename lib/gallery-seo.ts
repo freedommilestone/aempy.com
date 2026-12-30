@@ -28,10 +28,10 @@ export function htmlResponse(html:string,status=200,privatePage=false){
 }
 export const publicPages:Record<string,{title:string;description:string;image?:string}>={
  '/':{title:siteTitle,description:siteDescription},
- '/entertainment':{title:'Entertainment directory | Anime, movies and AI originals | Aempy',description:'Discover anime series, movies and original AI entertainment with official references, creator reviews and commentary.'},
+ '/entertainment':{title:'Watch | Anime, movies and AI originals | Aempy',description:'Discover anime series, movies and original AI entertainment with official references, creator reviews and commentary.'},
  '/entertainment/anime':{title:'Anime directory | Anime series, films and creators | Aempy',description:'Explore anime titles from One Piece and Naruto to Studio Ghibli films, official references, reviews and creator posts.'},
  '/entertainment/movies':{title:'Movie directory | Films, reviews and creator content | Aempy',description:'Discover movies from science fiction and action to animation, official references and original creator reviews.'},
- '/entertainment/ai':{title:'AI Entertainment | Original anime, shows, films and clips | Aempy',description:'Discover creator-disclosed original AI-generated and AI-assisted entertainment, anime, shows, films, clips and episodic series. Support eligible independent creators.'},
+ '/entertainment/ai':{title:'AI Originals | Anime, shows, films and clips | Aempy',description:'Discover creator-disclosed original AI-generated and AI-assisted entertainment, anime, shows, films, clips and episodic series. Support eligible independent creators.'},
  '/communities':{title:'Communities | Creator-owned gaming and entertainment groups | Aempy',description:'Discover creator-owned communities, join free adult spaces, and create groups around games, anime, movies, AI entertainment and trading cards.'},
  '/collections':{title:'Public collections | Gaming, anime, movies and AI | Aempy',description:'Discover original creator posts through reviewed saved-post collections and public reposts. Explore curated topics and find the original content.'},
  '/games/gameboy':{title:'Game Boy game directory | GB, GBC and GBA classics | Aempy',description:'Browse original Game Boy, Game Boy Color and Game Boy Advance games, Pokémon classics, retro gameplay, guides and official references.'},

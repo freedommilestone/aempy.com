@@ -12,7 +12,7 @@
  const box=$('mediaCards'),genre=$('mediaGenre'),sort=$('mediaSort'),cards=[...box.querySelectorAll('[data-media-card]')],params=new URLSearchParams(location.search)
  let limit=24,watchlist=params.get('saved')==='1'
  const picker=$('entertainmentCategoryPicker')
- const reveal=window.mountBrowseSearch?.($('mediaSearchPanel'),{label:'Search entertainment titles',input:search,beforeOpen:()=>{picker.open=false}})
+ const reveal=window.mountBrowseSearch?.($('mediaSearchPanel'),{label:'Search Watch titles',input:search,beforeOpen:()=>{picker.open=false}})
  function filterVisibility(){$('mediaFilterClear').hidden=!genre.value&&sort.value==='featured'&&!watchlist&&!search.value.trim()}
  $('mediaFilterDone').onclick=()=>reveal?.close()
  picker.addEventListener('toggle',()=>{if(picker.open)reveal?.close(false)})

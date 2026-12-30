@@ -20,7 +20,7 @@ export async function readDiscoverEngagement(){
  return {activity,views}
 }
 export type DiscoverPreview={id:string;title:string;creator:string;href:string;image?:string;kind:'video'|'short'|'article';community:boolean}
-function rankedGamePosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){
+export function rankedGamePosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){
  const postByKey=new Map(posts.map(p=>[repostKey(p),p]))
  const shares=new Map<string,Set<string>>()
  if(Array.isArray(activity?.shares))for(const row of activity.shares){

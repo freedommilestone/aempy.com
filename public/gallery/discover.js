@@ -39,8 +39,6 @@
  genre.value=params.get('genre')||'';if(!genre.value)genre.value=''
  price.value=params.get('price')||'';if(!price.value)price.value=''
  sort.value=params.get('sort')||'featured';if(!sort.value)sort.value='featured'
- try{layout=localStorage.getItem('aempy-directory-view-v2')==='list'?'list':'grid'}catch{}
- if(params.get('layout')==='grid'||params.get('layout')==='list')layout=params.get('layout')
  const picker=$('discoverPlatformPicker'),platformLabel=$('discoverPlatformLabel'),searchPanel=$('discoverSearchPanel'),headerSearch=document.querySelector('header .search')
  const platformNames={all:'All platforms',pc:'PC',mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'}
  function setSearch(open,focus=true){
@@ -257,7 +255,6 @@
   $('clearDiscoverSearch').hidden=!raw
   $('resetDiscoverFilters').hidden=!raw&&collection==='all'&&!genre.value&&!price.value&&sort.value==='featured'&&mobilePlatform==='all'&&consolePlatform==='all'&&gameBoyPlatform==='all'&&tcgFormat==='all'
   select.value=collection
-  document.querySelectorAll('[data-discover-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.discoverView===layout)))
   document.querySelectorAll('[data-discover-mode]').forEach(b=>{
    const m=b.dataset.discoverMode,active=scopes.includes(m)?m===scope:m===collection
    if(b.tagName==='A'){if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
@@ -291,7 +288,6 @@
  $('discoverMore').onclick=()=>{limit+=24;render()}
  select.onchange=()=>{collection=select.value;limit=24;render()}
  for(const field of [genre,price,sort])field.onchange=()=>{limit=24;render()}
- document.querySelectorAll('[data-discover-view]').forEach(b=>b.onclick=()=>{layout=b.dataset.discoverView;try{localStorage.setItem('aempy-directory-view-v2',layout)}catch{}render()})
  document.querySelectorAll('button[data-discover-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.discoverMode))
  document.querySelectorAll('[data-mobile-platform]').forEach(b=>b.onclick=()=>{mobilePlatform=b.dataset.mobilePlatform;limit=24;render()})
  document.querySelectorAll('[data-console-platform]').forEach(b=>b.onclick=()=>{consolePlatform=b.dataset.consolePlatform;limit=24;render()})

@@ -95,7 +95,6 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844})
- page.get_by_role('button',name='Grid view').click()
  page.locator('#closeDiscoverFilters').click()
  expect(tile.locator('.gameRatingLabel')).to_be_visible()
  expect(tile.locator('[data-game-vote]')).to_have_count(0)

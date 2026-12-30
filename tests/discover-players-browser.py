@@ -11,11 +11,11 @@ def session(page,token,notify=True):
  page.evaluate("""([k,t,notify])=>{if(t)localStorage.setItem(k,JSON.stringify({access_token:t,user:{id:t},expires_at:Math.floor(Date.now()/1000)+3600}));else localStorage.removeItem(k);if(notify)window.dispatchEvent(new StorageEvent('storage',{key:k}))}""",[KEY,token,notify])
 def feed(route):
  t=route.request.headers.get('authorization','').replace('Bearer ','')
- keys=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query).get('players',[''])[0].split(',')
+ query=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query);param='viewers' if 'viewers' in query else 'players';keys=query.get(param,[''])[0].split(',')
  requests.append((t,keys))
  assert 1<=len(keys)<=24
  if t not in ('adult-one','adult-two'):return route.fulfill(status=403,json={'error':'Social discovery is available to adults.'})
- route.fulfill(json={'players':{k:members if k==GAME and t=='adult-one' else [] for k in keys}})
+ route.fulfill(json={param:{k:members if k==GAME and t=='adult-one' else [{**members[0],'status':'Watched'}] if k=='show:spirited-away' and t=='adult-one' else [] for k in keys}})
 def age(route):
  token=route.request.headers.get('authorization','').replace('Bearer ','')
  route.fulfill(json={'status':'adult' if token.startswith('adult') else 'teen' if token=='teen' else 'guest'})
@@ -26,6 +26,7 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda r:r.abort())
  page.route(BASE+'/age*',age)
  page.route(BASE+'/interests/api?players=*',feed)
+ page.route(BASE+'/interests/api?viewers=*',feed)
  page.route(BASE+'/boosts*',lambda r:r.fulfill(json={'active':[]}))
  page.route(BASE+'/profile-avatar/**',lambda r:r.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#99ad79"/></svg>',content_type='image/svg+xml'))
  page.goto(BASE+'/discover?q=Elden%20Ring',wait_until='domcontentloaded')
@@ -46,8 +47,14 @@ with sync_playwright() as p:
  page.locator('.discoverGameCard').first.screenshot(path='/tmp/aempy-discover-player-faces.png')
  page.goto(BASE+'/game/'+ID,wait_until='domcontentloaded')
  expect(page.locator('[data-game-players="'+GAME+'"]')).to_be_visible(timeout=15000)
+ page.goto(BASE+'/entertainment?q=Spirited%20Away',wait_until='domcontentloaded')
+ viewer=page.locator('[data-show-viewers="show:spirited-away"]')
+ page.locator('.mediaTitleTile:visible').scroll_into_view_if_needed()
+ expect(viewer).to_be_visible(timeout=15000)
+ expect(viewer.locator('.discoverPlayersLink')).to_have_text('Viewers ›')
+ expect(viewer.locator('.discoverPlayerAvatar')).to_have_attribute('aria-label',__import__('re').compile('Watched'))
  # Switching accounts clears the old response and only new data may render.
- set_audience(page,BASE,'adult','adult-two');session(page,'adult-two');page.goto(BASE+'/discover?q=Elden%20Ring',wait_until='domcontentloaded')
+ set_audience(page,BASE,'adult','adult-two');session(page,'adult-two',False);page.goto(BASE+'/discover?q=Elden%20Ring',wait_until='domcontentloaded')
  expect(page.locator('.discoverPlayerAvatar')).to_have_count(0)
  page.wait_for_timeout(900)
  expect(page.locator('[data-game-players="'+GAME+'"]')).to_be_hidden()

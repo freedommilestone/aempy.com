@@ -717,3 +717,29 @@ body.cleanPost{background:#0c1014}
 .discoverDirectory .discoverGameSlide img:not([hidden]){background:#21352e}
 .discoverDirectory .discoverTopVideo .discoverTopText strong{color:#ebf0f3}
 .discoverDirectory .discoverTopVideo .discoverPostPreview:hover .discoverTopText strong{color:var(--lime)}
+
+/* One game card per row. Keep the photograph wide on phones and use a
+   side-by-side card on larger screens rather than stretching its images. */
+.discoverDirectory #discoverCards.is-grid,.discoverDirectory #discoverCards.is-list{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:stretch}
+.discoverDirectory #discoverCards .discoverGameCard{display:grid!important;grid-template-columns:minmax(170px,30%) minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start}
+.discoverDirectory #discoverCards .discoverGameCard .discoverGameRailWrap{grid-column:1;grid-row:1/4;align-self:stretch;aspect-ratio:16/10;max-height:185px;min-height:0;border-radius:10px 0 0 10px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverGameHeader{grid-column:2;padding:12px 14px 8px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverGameText>strong{font-size:18px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFacts{gap:4px 12px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact strong,.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact small{font-size:12px!important}
+.discoverDirectory #discoverCards .discoverGameCard .discoverPlayers{grid-column:2;margin:0 14px 8px;justify-content:flex-start;gap:9px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo{grid-column:2;margin:0 14px 12px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverPostPreview{grid-template-columns:96px minmax(0,1fr);max-width:550px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverTopText strong{font-size:14px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverTopText small{font-size:11px}
+@media(max-width:760px){
+ .discoverDirectory #discoverCards .discoverGameCard{display:flex!important;flex-direction:column}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverGameRailWrap{width:100%;aspect-ratio:16/8;max-height:160px;border-radius:9px 9px 0 0}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverGameHeader{padding:10px 12px 9px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverGameText>strong{font-size:17px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact strong,.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact small{font-size:11px!important}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverPlayers{margin:0 12px 9px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo{margin:0 12px 12px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverPostPreview{grid-template-columns:86px minmax(0,1fr)}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverTopText strong{font-size:13px}
+}
