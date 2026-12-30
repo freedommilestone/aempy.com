@@ -17,6 +17,7 @@ with sync_playwright() as p:
  expect(page.locator('h1')).to_have_text('Console games.')
  expect(page.locator('#discoverCount')).to_have_text('57 games')
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  expect(page.locator('#consolePlatformFilters')).to_be_visible()
  expect(page.locator('script[src="/gallery/games.js"]')).to_have_count(0)
  expect(page.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/games/console')

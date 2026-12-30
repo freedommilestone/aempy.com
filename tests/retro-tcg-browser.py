@@ -17,6 +17,7 @@ with sync_playwright() as p:
  expect(page).to_have_url(BASE+'/games/gameboy')
  expect(page.locator('#discoverCount')).to_have_text('51 games')
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  expect(page.locator('#gameBoyPlatformFilters')).to_be_visible()
  for button,name,id in [('Game Boy','Pokemon Red','pokemon-red'),('Color','Oracle of Ages','zelda-oracle-of-ages'),('Advance','Pokemon Emerald','pokemon-emerald')]:
   page.locator('#gameBoyPlatformFilters').get_by_role('button',name=button,exact=True).click()
@@ -33,6 +34,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('24 games')
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  page.get_by_role('button',name='Physical cards',exact=True).click()
  expect(page.locator('#discoverCount')).to_have_text('15 games')
  expect(page).to_have_url(BASE+'/games/tcg?platform=tabletop')
@@ -48,6 +50,7 @@ with sync_playwright() as p:
  assert schema['mainEntity']['@type']=='Game' and 'gamePlatform' not in schema['mainEntity']
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  page.get_by_role('button',name='Digital games',exact=True).click()
  expect(page.locator('#discoverCount')).to_have_text('9 games')
  page.locator('#discoverQuery').fill('Pokemon TCG Live')

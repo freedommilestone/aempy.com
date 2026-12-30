@@ -18,10 +18,10 @@ with sync_playwright() as p:
  expect(page.locator('.discoverInsight')).to_have_count(0)
  expect(page.locator('#discoverFilters')).to_be_hidden()
  expect(page.locator('.discoverHeading h1')).to_have_text('Discover.')
- expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Watch')).to_be_visible()
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
  expect(page.locator('.discoverStar')).to_have_count(0)
  assert page.locator('.discoverTile').first.bounding_box()['y']<585,'Initial mobile results should begin above the fold'
- expect(page.get_by_role('heading',name='Featured games')).to_be_visible()
+ expect(page.get_by_role('heading',name='Featured games',exact=True)).to_be_visible()
  expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
  expect(page.locator('.discoverDescription')).to_have_count(0)
  expect(page.locator('.discoverDash')).to_have_count(0)
@@ -34,6 +34,7 @@ with sync_playwright() as p:
  assert len(samples)>0
  best=max(samples,key=lambda g:g['steamSample']['players'])
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  page.locator('#discoverCollection').select_option('steam')
  expect(page.locator('.discoverTile').first.locator('.discoverGameText > strong')).to_have_text(best['name'])
  expect(page.locator('#discoverInfo')).to_contain_text('not live')
@@ -72,7 +73,7 @@ with sync_playwright() as p:
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
  expect(page.locator('[data-discover-view]')).to_have_count(0)
  assert page.locator('#discoverCards').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==1
- if not page.locator('#discoverFilters').is_visible():page.locator('header .search').click()
+ if not page.locator('#discoverSearchPanel').is_visible():page.locator('header .search').click()
  page.locator('#resetDiscoverFilters').click()
  page.locator('#discoverPlatformPicker summary').click()
  page.get_by_role('button',name='All games',exact=True).click()

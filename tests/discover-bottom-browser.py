@@ -1,4 +1,4 @@
-"""Discover's bottom rail stays visual, with optional source details and submission at the end."""
+"""Discover's secondary sponsored rail stays visual, with optional source details and submission at the end."""
 import os
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
@@ -12,14 +12,19 @@ with sync_playwright() as p:
  page.on('request',lambda r:chart_requests.append(r.url) if '/games/steam-snapshot.json' in r.url else None)
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('.discoverHeading a[href="/games/submit"]')).to_have_count(0)
- expect(page.locator('#aiFeatureRail .featuredGame')).to_have_count(6)
+ expect(page.locator('#secondaryGameSponsors .featuredGame')).to_have_count(4)
+ expect(page.locator('#secondaryGameSponsors .sampleGameAd .featureDisclosure')).to_have_count(4)
+ assert all(t=='Sample placement · Not paid' for t in page.locator('#secondaryGameSponsors .featureDisclosure').all_text_contents())
+ assert set(page.locator('#secondaryGameSponsors a').evaluate_all('els=>els.map(e=>e.href)')).isdisjoint(page.locator('#gameSponsors a').evaluate_all('els=>els.map(e=>e.href)'))
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
+ expect(page.get_by_text('Games made with AI tools',exact=True)).to_have_count(0)
  expect(page.locator('#steamTools')).not_to_have_attribute('open','')
  expect(page.locator('.discoverSources')).to_be_hidden()
  assert not chart_requests
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-  rail=page.locator('#aiFeatureRail')
+  rail=page.locator('#secondaryGameSponsors')
   assert rail.evaluate('el=>el.scrollWidth>el.clientWidth')
   sponsored=page.locator('#gameSponsors .featuredGame').first.bounding_box()
   feature=rail.locator('.featuredGame').first.bounding_box()
@@ -27,13 +32,13 @@ with sync_playwright() as p:
   assert abs(sponsored['width']-feature['width'])<=2,(width,sponsored,feature)
   assert page.locator('.discoverSubmitCard').bounding_box()['y']>page.locator('#steamTools').bounding_box()['y']
  page.set_viewport_size({'width':390,'height':844})
- page.locator('.discoverAiFeature').scroll_into_view_if_needed()
- page.locator('.discoverAiFeature').screenshot(path='/tmp/discover-ai-rail.png')
- page.locator('#aiFeatureNext').click()
- expect(page.locator('#aiFeaturePrev')).to_be_enabled()
- assert page.locator('#aiFeatureRail').evaluate('el=>el.scrollLeft')>0
- page.locator('#aiFeaturePrev').click()
- expect(page.locator('#aiFeaturePrev')).to_be_disabled()
+ page.locator('.discoverSecondarySponsor').scroll_into_view_if_needed()
+ page.locator('.discoverSecondarySponsor').screenshot(path='/tmp/discover-secondary-sponsor-rail.png')
+ page.locator('#secondarySponsorNext').click()
+ expect(page.locator('#secondarySponsorPrev')).to_be_enabled()
+ assert page.locator('#secondaryGameSponsors').evaluate('el=>el.scrollLeft')>0
+ page.locator('#secondarySponsorPrev').click()
+ expect(page.locator('#secondarySponsorPrev')).to_be_disabled()
  page.locator('#openCharts').click()
  expect(page.locator('.discoverSources')).to_be_visible()
  expect(page.locator('#chartLoadStatus')).to_be_hidden(timeout=25000)
@@ -46,12 +51,26 @@ with sync_playwright() as p:
  page.locator('.discoverSubmitCard').click()
  expect(page).to_have_url(BASE+'/games/submit')
  expect(page.locator('#submitGate')).to_be_visible()
+ # Two rails share one server-approved inventory response; no duplicated campaign.
+ ads=[{'ad':{'title':title,'sponsor':'Fixture studio','pitch':'Example promotion','theme':'forest','url':'https://store.steampowered.com/app/'+app+'/'},'key':'key'+app,'campaign':'campaign'+app,'proof':'fixture','issued':123} for title,app in [('Top offer','413150'),('Bottom offer','620'),('Third offer','227300')]]
+ page.route(BASE+'/boosts?*',lambda r:r.fulfill(json={'active':ads}))
+ page.route(BASE+'/boosts',lambda r:r.fulfill(json={'counted':True}))
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ expect(page.locator('#gameSponsors .gameAd:not(.sampleGameAd)')).to_have_count(2)
+ expect(page.locator('#secondaryGameSponsors .gameAd:not(.sampleGameAd)')).to_have_count(1)
+ expect(page.locator('#secondaryGameSponsors .featureDisclosure')).to_have_text('Sponsored · Fixture studio')
+ expect(page.locator('#secondaryGameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')
+ expect(page.locator('#secondaryGameSponsors .featureArtwork img')).to_have_attribute('src','/gallery/games/620.jpg')
+ assert len(set(page.locator('#gameSponsors a,#secondaryGameSponsors a').evaluate_all('els=>els.map(e=>e.href)')))==3
+ page.locator('header .search').click()
+ expect(page.locator('.discoverSecondarySponsor')).to_be_hidden()
+ expect(page.locator('.discoverSponsored')).to_be_hidden()
  page.goto(BASE+'/games/mobile',wait_until='domcontentloaded')
- expect(page.locator('#aiFeatureRail')).to_have_count(0)
+ expect(page.locator('#secondaryGameSponsors')).to_have_count(0)
  expect(page.locator('#directorySources')).not_to_have_attribute('open','')
  expect(page.locator('.discoverSubmitCard')).to_have_attribute('href','/games/submit')
  page.locator('#directorySources summary').click()
  expect(page.locator('.discoverSources')).to_be_visible()
  assert not errors,errors
  browser.close()
-print('Discover bottom tests passed: matched carousel dimensions, six AI titles, working navigation, collapsed data, lazy charts, bottom submission and category pages.')
+print('Discover bottom tests passed: matched carousel dimensions, four clearly labeled sample placements, working navigation, collapsed data, lazy charts, bottom submission and category pages.')

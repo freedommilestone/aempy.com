@@ -37,8 +37,14 @@ const sampleAds=[
  {name:'Cities: Skylines',pitch:'Plan neighborhoods, design roads and grow a city.',theme:'sunset'},
  {name:'Terraria',pitch:'Craft, explore and discover a pixel-art sandbox.',theme:'forest'}
 ]
-function sponsoredSamples(entries:DirectoryEntry[]){
- return sampleAds.flatMap(sample=>{
+const secondarySampleAds=[
+ {name:'Euro Truck Simulator 2',pitch:'Explore European roads and build a trucking business.',theme:'sunset'},
+ {name:'Satisfactory',pitch:'Build elaborate factories and explore an alien world.',theme:'forest'},
+ {name:'Portal 2',pitch:'Solve inventive puzzles in a story-driven adventure.',theme:'night'},
+ {name:'Subnautica',pitch:'Discover an underwater world and build your base.',theme:'night'}
+]
+function sponsoredSamples(entries:DirectoryEntry[],ads=sampleAds){
+ return ads.flatMap(sample=>{
   const g=entries.find(x=>x.name===sample.name)
   if(!g)return []
   return ['<a class="gameAd sampleGameAd featuredGame '+e(sample.theme)+'" href="/game/'+e(g.id)+'" data-sample-placement="true"><span class="featureArtwork" aria-hidden="true">'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span><span class="featureShade" aria-hidden="true"></span><small class="featureDisclosure">Sample placement · Not paid</small><div class="featureCopy"><strong>'+e(g.name)+'</strong><span class="featurePitch">'+e(sample.pitch)+'</span><b>Explore game →</b></div></a>']
@@ -55,6 +61,7 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  // directory records, even those with no eligible posts or recorded metrics.
  const entries:ContentEntry[]=discoverMetrics(listing,eligible,publicCatalog.available).map(g=>({...g,...content.get(String(g.id))!,id:g.id,frames:gamePreviewFrames(g,audience)})).sort((a,b)=>Number(!!b.topVideo)-Number(!!a.topVideo)||Number(b.userPostCount>0)-Number(a.userPostCount>0)||Number(b.previews.length>0)-Number(a.previews.length>0)||b.userPostCount-a.userPostCount)
  const samples=sponsoredSamples(entries)
+ const secondarySamples=sponsoredSamples(entries,secondarySampleAds)
  const pagePath=category==='all'?'/discover':'/games/'+category
  const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverSearchPanel').hidden=false;document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')
  const rows=steamSnapshot.games.map((g,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/game/'+g.id+'">'+e(g.name)+'</a></td><td>'+e(g.dev)+'</td><td>'+e(g.genres.join(', '))+'</td></tr>').join('')
@@ -62,6 +69,7 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  const infoCopy=categoryInfo[category]
  let template=page.replace('<!--discover-heading-->',e(infoCopy.title)+'<span>.</span>').replace('<!--discover-subtitle-->',e(infoCopy.subtitle)).replace('<!--discover-total-->',e(entries.length+' games'))
  .replace('<!--sponsored-disclosure-->',samples?'Example placements · No paid sponsorship':'Includes paid placements').replace('<!--sponsored-hidden-->',samples?'':'hidden').replace('<!--sponsored-samples-->',()=>samples)
+ .replace('<!--secondary-sponsored-disclosure-->',secondarySamples?'Example placements · No paid sponsorship':'Includes paid placements').replace('<!--secondary-sponsored-hidden-->',secondarySamples?'':'hidden').replace('<!--secondary-sponsored-samples-->',()=>secondarySamples)
  .replace('<!--discover-list-title-->',e(infoCopy.listTitle)).replace('<!--discover-list-info-->',e(infoCopy.listInfo))
  .replace('<!--discover-genres-->',()=>genres.map(g=>'<option value="'+e(g)+'">'+e(g)+'</option>').join(''))
  .replace('<!--discover-platform-label-->',e(category==='all'?'All platforms':({mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'} as const)[category]))
@@ -69,7 +77,7 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  .replace('<!--discover-count-->',e(entries.length+' games'))
  .replace('<!--discover-post-notice-->',publicCatalog.available?'hidden':'').replace('<!--discover-post-notice-text-->',publicCatalog.available?'':'Posts are temporarily unavailable. Game information is still available.')
  .replace('<!--discover-data-->',()=>jsonScript({games:entries.map(g=>({...g,decision:{facts:g.decision.facts.filter(f=>['review','steam','posts'].includes(f.kind))}})),...twitchSnapshot,sampleMode,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
- if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace(/<!--ai-feature-start-->[\s\S]*?<!--ai-feature-end-->/,'').replace(/<!--steam-chart-start-->[\s\S]*?<!--steam-chart-end-->/,'').replace('id="steamTools"','id="directorySources"').replace('Data sources &amp; Steam charts','Data sources')
+ if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace(/<!--secondary-sponsor-start-->[\s\S]*?<!--secondary-sponsor-end-->/,'').replace(/<!--steam-chart-start-->[\s\S]*?<!--steam-chart-end-->/,'').replace('id="steamTools"','id="directorySources"').replace('Data sources &amp; Steam charts','Data sources')
  else template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>#</th><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
  const html=await withGalleryFooter(template.replace("<!--header-->",header),audience)
  const info=publicPages[pagePath]

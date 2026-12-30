@@ -29,9 +29,18 @@ with sync_playwright() as p:
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+  image=tile.locator('.discoverGameRailWrap').bounding_box()
+  details=tile.locator('.discoverGameHeader').bounding_box()
+  video=tile.locator('.discoverTopVideo').bounding_box()
+  assert image['x']+image['width']<=details['x']+1,(width,image,details)
+  assert abs(image['y']-details['y'])<12,(width,image,details)
+  assert video['y']>=details['y']+details['height']-1,(width,video,details)
+  if width<=760:assert video['x']<=image['x']+5 and video['width']>image['width']*1.8,(width,video,image)
+
  page.set_viewport_size({'width':390,'height':844});tile.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-discover-content-mobile.png')
  page.set_viewport_size({'width':1366,'height':900});tile.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-discover-content-desktop.png')
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  page.locator('#discoverCollection').select_option('content')
  expect(page.locator('#discoverCount')).to_have_text('2 games')
  page.locator('#discoverQuery').fill('Elden Ring')

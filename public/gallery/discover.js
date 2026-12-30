@@ -41,16 +41,21 @@
  sort.value=params.get('sort')||'featured';if(!sort.value)sort.value='featured'
  const picker=$('discoverPlatformPicker'),platformLabel=$('discoverPlatformLabel'),searchPanel=$('discoverSearchPanel'),headerSearch=document.querySelector('header .search')
  const platformNames={all:'All platforms',pc:'PC',mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'}
+ const filterPanel=$('discoverFilters'),filterToggle=$('toggleDiscoverFilters')
+ function setAdvanced(open){
+  filterPanel.hidden=!open;filterToggle.setAttribute('aria-expanded',String(open))
+  if(open){picker.open=false;hideSuggestions()}
+ }
+ filterToggle.onclick=()=>setAdvanced(filterPanel.hidden)
  function setSearch(open,focus=true){
   if(!open)hideSuggestions()
-  searchPanel.hidden=!open;picker.open=false;document.querySelector('.discoverSponsored').hidden=open
+  searchPanel.hidden=!open;picker.open=false;setAdvanced(false);document.querySelectorAll('.discoverSponsored,.discoverSecondarySponsor').forEach(section=>section.hidden=open)
   headerSearch?.setAttribute('aria-expanded',String(open))
   if(open&&focus){searchPanel.scrollIntoView({block:'start'});query.focus({preventScroll:true})}
   if(!open&&focus)headerSearch?.focus({preventScroll:true})
  }
  function closeFilters(){setSearch(false)}
  $('closeDiscoverFilters').onclick=closeFilters
- $('dismissDiscoverSearch').onclick=closeFilters
  document.addEventListener('click',event=>{if(picker.open&&!picker.contains(event.target))picker.open=false})
  document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||searchPanel.hidden||event.defaultPrevented)return
@@ -253,7 +258,10 @@
   $('discoverMore').hidden=items.length<=limit
   $('discoverMore').textContent='Show more games · '+Math.min(items.length,limit)+' of '+items.length
   $('clearDiscoverSearch').hidden=!raw
-  $('resetDiscoverFilters').hidden=!raw&&collection==='all'&&!genre.value&&!price.value&&sort.value==='featured'&&mobilePlatform==='all'&&consolePlatform==='all'&&gameBoyPlatform==='all'&&tcgFormat==='all'
+  const filterCount=[collection!=='all',!!genre.value,!!price.value,sort.value!=='featured',mobilePlatform!=='all',consolePlatform!=='all',gameBoyPlatform!=='all',tcgFormat!=='all'].filter(Boolean).length
+  $('discoverFilterCount').textContent=String(filterCount);$('discoverFilterCount').hidden=!filterCount
+  $('resetDiscoverFilters').hidden=!raw&&!filterCount
+  filterToggle.setAttribute('aria-label',filterCount?'Filters, '+filterCount+' active':'Filters')
   select.value=collection
   document.querySelectorAll('[data-discover-mode]').forEach(b=>{
    const m=b.dataset.discoverMode,active=scopes.includes(m)?m===scope:m===collection
@@ -312,16 +320,6 @@
  function charts(){if(!details)return;details.open=true;details.scrollIntoView({block:'start'});loadCharts().then(()=>$('query')?.focus({preventScroll:true}))}
  if(details)details.addEventListener('toggle',()=>{if(details.open)loadCharts()})
  if(!categoryPage&&params.get('view')==='charts')requestAnimationFrame(charts)
- const aiRail=$('aiFeatureRail'),aiNav=$('aiFeatureNav'),aiPrev=$('aiFeaturePrev'),aiNext=$('aiFeatureNext')
- if(aiRail&&aiNav&&aiPrev&&aiNext){
-  function updateAiNav(){const max=Math.max(0,aiRail.scrollWidth-aiRail.clientWidth);aiNav.hidden=max<4;aiPrev.disabled=aiRail.scrollLeft<4;aiNext.disabled=aiRail.scrollLeft>=max-4}
-  function moveAi(direction){const card=aiRail.firstElementChild;if(!card)return;const gap=parseFloat(getComputedStyle(aiRail).columnGap)||0;aiRail.scrollBy({left:direction*(card.getBoundingClientRect().width+gap),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-  aiPrev.onclick=()=>moveAi(-1);aiNext.onclick=()=>moveAi(1)
-  aiRail.addEventListener('scroll',updateAiNav,{passive:true});window.addEventListener('resize',updateAiNav)
-  if(typeof ResizeObserver==='function')new ResizeObserver(updateAiNav).observe(aiRail)
-  for(const img of aiRail.querySelectorAll('img')){const hide=()=>img.hidden=true;img.addEventListener('error',hide,{once:true});if(img.complete&&!img.naturalWidth)hide()}
-  requestAnimationFrame(updateAiNav)
- }
  window.setupPostNavigation?.(()=>setSearch(searchPanel.hidden))
  headerSearch?.setAttribute('aria-label','Search games');headerSearch?.setAttribute('aria-controls','discoverSearchPanel');headerSearch?.setAttribute('aria-expanded','false')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')

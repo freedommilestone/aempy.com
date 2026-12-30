@@ -1,4 +1,4 @@
-"""Server-rendered Watch cards with mock creator posts; no real traffic."""
+"""Server-rendered Entertainment cards with mock creator posts; no real traffic."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -12,8 +12,8 @@ with sync_playwright() as p:
  page.route(BASE+'/entertainment',lambda r:r.fulfill(body=fixture,content_type='text/html'))
  page.route(BASE+'/entertainment/ratings*',lambda r:r.fulfill(json={'ratings':{'title-spirited-away':{'up':3,'down':1}}}))
  page.goto(BASE+'/entertainment',wait_until='domcontentloaded')
- expect(page.locator('h1')).to_have_text('Watch.')
- expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Watch')).to_have_attribute('aria-current','page')
+ expect(page.locator('h1')).to_have_text('Entertainment.')
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_have_attribute('aria-current','page')
  tile=page.locator('[data-media-card][data-id="spirited-away"]')
  expect(tile.locator('.mediaPostPreview')).to_have_count(1)
  expect(tile.locator('.mediaPostPreview')).to_have_attribute('href','/watch/Media001001')
@@ -35,4 +35,4 @@ with sync_playwright() as p:
  expect(tile.locator('.mediaPostPreview')).to_be_visible()
  assert not errors,errors
  b.close()
-print('Watch browser passed: renamed navigation, one-card rows, top creator video, read-only ratings, hidden social data, search, responsive.')
+print('Entertainment browser passed: renamed navigation, one-card rows, top creator video, read-only ratings, hidden social data, search, responsive.')

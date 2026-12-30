@@ -25,6 +25,7 @@ with sync_playwright() as p:
  assert page.locator('.discoverCards').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
  page.screenshot(path='/tmp/aempy-discover-mobile.png',full_page=False)
  page.locator('header .search').click()
+ page.locator('#toggleDiscoverFilters').click()
  page.locator('#discoverCollection').select_option('twitch')
  expect(page.locator('#discoverCount')).to_have_text('37 games')
  expect(page.locator('#discoverInfo')).to_contain_text('not live rankings')

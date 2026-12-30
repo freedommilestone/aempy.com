@@ -1,11 +1,10 @@
 ;(()=>{
- const region=document.getElementById('gameSponsors')
- if(!region)return
- const carousel=document.getElementById('sponsorCarousel'),nav=document.getElementById('sponsorNav'),prev=document.getElementById('sponsorPrev'),next=document.getElementById('sponsorNext'),disclosure=document.getElementById('sponsoredDisclosure')
- if(!carousel||!nav||!prev||!next||!disclosure)return
- let paid=false
  let games=[]
  try{const snapshot=JSON.parse(document.getElementById('discoverSnapshot')?.textContent||'{}');if(Array.isArray(snapshot.games))games=snapshot.games}catch{}
+ function setupRail(ids){
+ const [region,carousel,nav,prev,next,disclosure]=ids.map(id=>document.getElementById(id))
+ if(!region||!carousel||!nav||!prev||!next||!disclosure)return null
+ let paid=false
  function updateNav(){
   const max=Math.max(0,region.scrollWidth-region.clientWidth)
   nav.hidden=max<4||carousel.hidden
@@ -48,7 +47,7 @@
   card.append(artwork,shade,label,copy)
   if(!paid){paid=true;region.replaceChildren();disclosure.textContent='Includes paid placements';carousel.hidden=false}
   region.append(card);requestAnimationFrame(updateNav)
-  if(typeof IntersectionObserver!=='function')return
+  if(typeof IntersectionObserver!=='function')return true
   let visible=false,timer
   const obstructed=()=>!!document.querySelector('dialog[open]')||!!card.closest('[hidden]')||card.getClientRects().length===0
   function check(){
@@ -66,8 +65,13 @@
   for(const dialog of document.querySelectorAll('dialog'))modal.observe(dialog,{attributes:true,attributeFilter:['open']})
   observer.observe(card)
   document.addEventListener('visibilitychange',check)
+  return true
  }
+ return mount
+ }
+ const rails=[setupRail(['gameSponsors','sponsorCarousel','sponsorNav','sponsorPrev','sponsorNext','sponsoredDisclosure']),setupRail(['secondaryGameSponsors','secondarySponsorCarousel','secondarySponsorNav','secondarySponsorPrev','secondarySponsorNext','secondarySponsoredDisclosure'])].filter(Boolean)
+ if(!rails.length)return
  // Sample cards are editorial previews, never paid campaigns or impression events.
  // Only server-approved adult-audience paid inventory replaces the previews.
- Promise.resolve(window.aempyMemberReady).catch(()=>{}).then(()=>fetch('/boosts?placement=games',{cache:'no-store'})).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.active))data.active.slice(0,3).forEach(mount)}).catch(()=>{})
+ Promise.resolve(window.aempyMemberReady).catch(()=>{}).then(()=>fetch('/boosts?placement=games',{cache:'no-store'})).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.active)){let index=0;const seen=new Set();for(const offer of data.active.slice(0,3)){if(!offer?.ad||seen.has(offer.ad.url))continue;if(rails[index%rails.length](offer)){seen.add(offer.ad.url);index++}}}}).catch(()=>{})
 })()

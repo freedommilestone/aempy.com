@@ -22,7 +22,7 @@ with sync_playwright() as p:
  page.route(BASE+'/boosts*',offer)
  page.route(BASE+'/games/ratings*',rating)
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
- expect(page.get_by_role('heading',name='Featured games')).to_be_visible()
+ expect(page.get_by_role('heading',name='Featured games',exact=True)).to_be_visible()
  expect(page.locator('#gameSponsors .gameAd')).to_have_count(1)
  expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_have_text('Sponsored · Fixture studio')
  expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_be_visible()
@@ -36,7 +36,8 @@ with sync_playwright() as p:
  assert len(impressions)==1 and impressions[0]['campaign']=='fixture-campaign',impressions
  page.locator('header .search').click()
  expect(page.locator('#discoverSearchPanel')).to_be_visible()
- expect(page.locator('#discoverFilters')).to_be_visible()
+ expect(page.locator('#discoverFilters')).to_be_hidden()
+ expect(page.locator('#toggleDiscoverFilters')).to_be_visible()
  expect(page.locator('.discoverSponsored')).to_be_hidden()
  page.locator('#discoverQuery').fill('Counter-Strike 2')
  tile=page.locator('.discoverTile').first
@@ -77,7 +78,7 @@ with sync_playwright() as p:
  expect(page.locator('#gameRatingNotice')).to_contain_text('temporarily unavailable')
  expect(page.locator('.gameRatingBar')).to_have_count(0)
  expect(page.locator('.discoverDash')).to_have_count(0)
- expect(page.get_by_role('link',name='Promote a game')).to_be_visible()
+ expect(page.locator('.discoverSponsored').get_by_role('link',name='Promote a game')).to_be_visible()
  state['unavailable']=True
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
