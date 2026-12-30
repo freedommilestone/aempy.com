@@ -8,6 +8,7 @@ import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
 import {memberStorageKey} from '../../lib/member-session-config'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
+import {accountViewFromSearch,defaultAccountView,type AccountView} from '../../lib/account-view'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -25,7 +26,14 @@ const titles = {
 type Mode = keyof typeof titles
 let exchange: ReturnType<NonNullable<typeof auth>['exchangeCodeForSession']> | undefined
 
-export default function Account({followingPage=false}:{followingPage?:boolean}) {
+export default function Account({followingPage=false,initialView=defaultAccountView}:{followingPage?:boolean;initialView?:AccountView}) {
+  const [view,setView]=useState<AccountView>(initialView)
+  useEffect(()=>{
+    if(followingPage)return
+    const sync=()=>{const next=accountViewFromSearch(location.search);setView(old=>old.tab===next.tab&&old.library===next.library?old:next)}
+    sync();window.addEventListener('popstate',sync)
+    return()=>window.removeEventListener('popstate',sync)
+  },[followingPage,initialView.tab,initialView.library])
   const [sponsoring, setSponsoring] = useState(false)
   const [mode, setMode] = useState<Mode>('login')
   const [user, setUser] = useState<User | null>(null)
@@ -86,7 +94,7 @@ export default function Account({followingPage=false}:{followingPage?:boolean}) 
   function finishInterests(value:Preferences){
     if(!user)return
     setPreferenceRecord({userId:user.id,value})
-    if(editingInterests){setEditingInterests(false);history.replaceState(null,'','/account');return}
+    if(editingInterests){setEditingInterests(false);history.replaceState(null,'','/account?settings=1');setView({tab:'settings',library:'liked'});return}
     const dest=new URLSearchParams(location.search).get('returnTo')
     if(!dest&&!followingPage){location.replace('/');return}
   }
@@ -379,7 +387,7 @@ export default function Account({followingPage=false}:{followingPage?:boolean}) 
   </>
 
   const birthdayField=<label>Date of birth<input type="date" name="birthDate" autoComplete="bday" max={new Date().toISOString().slice(0,10)} required value={birthDate} onChange={e=>setBirthDate(e.target.value)}/></label>
-  if(boot!=='ready')return <AccountLoading followingPage={followingPage} status={boot==='checking'?'Checking your session…':message} onRetry={boot==='unavailable'?()=>{setBoot('checking');retrySession(n=>n+1)}:undefined}/>
+  if(boot!=='ready')return <AccountLoading view={view} followingPage={followingPage} status={boot==='checking'?'Checking your session…':message} onRetry={boot==='unavailable'?()=>{setBoot('checking');retrySession(n=>n+1)}:undefined}/>
 
   if(mode==='signup'&&ageScreen!=='passed')return <form method="post" onSubmit={screenSignup}>
     <h1>{ageScreen==='ineligible'?'Account unavailable':'Before you create an account'}</h1>
@@ -389,15 +397,15 @@ export default function Account({followingPage=false}:{followingPage?:boolean}) 
   if(mode==='profile'&&user) {
     if(activeAge==='ineligible')return <form onSubmit={e=>e.preventDefault()}><h1>Account unavailable</h1><p>Contact <a href="/help">Help &amp; Safety</a> for assistance.</p><button type="button" onClick={signOut}>Sign out</button></form>
     if(activeAge==='required')return <form onSubmit={completeAge}><h1>Confirm your date of birth</h1><p>We need your birthday to personalize content safely. This is private and cannot be changed in your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Save and continue</button><button type="button" onClick={signOut}>Sign out</button></form>
-    if(!activeAge)return <AccountLoading followingPage={followingPage} status={ageError||'Checking content preferences…'} onRetry={ageError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
-    if(activeProfile&&!activePreferences)return <AccountLoading followingPage={followingPage} status='Loading your content preferences…' onSignOut={signOut}/>
+    if(!activeAge)return <AccountLoading view={view} followingPage={followingPage} status={ageError||'Checking content preferences…'} onRetry={ageError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
+    if(activeProfile&&!activePreferences)return <AccountLoading view={view} followingPage={followingPage} status='Loading your content preferences…' onSignOut={signOut}/>
     if(activeProfile&&(!activePreferences?.completed||editingInterests))return <Onboarding key={user.id} getToken={getToken} editing={editingInterests} onComplete={finishInterests}/>
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
-      <AccountHub followingPage={followingPage} key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={getToken} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
+      <AccountHub view={view} onViewChange={setView} followingPage={followingPage} key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={getToken} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
     </>
     if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
-    return <AccountLoading followingPage={followingPage} status={profileError||'Loading your Aempy profile…'} onRetry={profileError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
+    return <AccountLoading view={view} followingPage={followingPage} status={profileError||'Loading your Aempy profile…'} onRetry={profileError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
   }
 
   return <form key={mode} onSubmit={submit} method="post">

@@ -1,0 +1,62 @@
+"""Verify first paint and authenticated view for account deep links, no earnings flash or request."""
+import json,os,time
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+KEY='sb-fyiygeejsylbthfcddgi-auth-token'
+USER={'id':'22000000-0000-0000-0000-000000000001','email':'example@example.test','aud':'authenticated','role':'authenticated','app_metadata':{'provider':'email'},'user_metadata':{},'created_at':'2026-12-28T00:00:00Z'}
+SESSION={'access_token':'mock-access-token','refresh_token':'mock-refresh-token','token_type':'bearer','expires_in':3600,'expires_at':int(time.time())+3600,'user':USER}
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ raw=browser.new_page(java_script_enabled=False,viewport={'width':390,'height':844})
+ for href,heading in [('/account?settings=1','Account settings'),('/account?view=settings','Account settings'),('/account?view=posts','Your posts'),('/account?library=liked','Viewing activity'),('/following','Following & followers')]:
+  raw.goto(BASE+href,wait_until='domcontentloaded')
+  expect(raw.get_by_role('heading',name=heading,exact=True)).to_be_visible()
+  expect(raw.locator('.earningsHero,.earningsHome')).to_have_count(0)
+ raw.goto(BASE+'/account',wait_until='domcontentloaded')
+ expect(raw.get_by_role('heading',name='Estimated creator earnings')).to_be_visible()
+ browser.close()
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=browser.new_page(viewport={'width':390,'height':844})
+ page.add_init_script("localStorage.setItem("+json.dumps(KEY)+","+json.dumps(json.dumps(SESSION))+");window.earningsFrames=[];new MutationObserver(()=>{if(document.querySelector('.earningsHero,.earningsHome'))window.earningsFrames.push(location.search||'dashboard')}).observe(document,{childList:true,subtree:true});")
+ earnings=[];errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.on('request',lambda r:earnings.append(r.url) if '/account/earnings' in r.url else None)
+ def auth(route):
+  cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS'}
+  if route.request.method=='OPTIONS':return route.fulfill(status=200,headers=cors,body='')
+  time.sleep(.25);route.fulfill(json=USER,headers=cors)
+ page.route('https://account-test.supabase.co/**',auth)
+ for endpoint,body in {'age':{'status':'adult'},'profiles':{'profile':{'username':'example_user','displayName':'Example User'}},'preferences':{'preferences':{'topics':[],'games':[],'completed':True}},'videos?catalog=1':[],'timeline':{'me':'fixture','following':[],'shares':[],'totals':{}},'subscriptions':{'channels':[]},'viewers':{},'profiles/social':{'following':0,'followers':0,'people':[]},'interests/api?summary=1':{'entries':[]},'notifications/api':{'unread':0,'preferences':{}},'credits/balance':{'availableCredits':0,'mode':'demo_only','checkoutAvailable':False}}.items():
+  page.route(BASE+'/'+endpoint,(lambda v:lambda r:r.fulfill(json=v))(body))
+ page.route(BASE+'/preferences*',lambda r:r.fulfill(json={'preferences':{'topics':[],'games':[],'completed':True}}))
+ page.route(BASE+'/account/earnings',lambda r:r.fulfill(json={'currency':'usd','periodDays':30,'gross':0,'estimated':0,'comments':0,'earningItems':0,'partial':False,'daily':[],'top':[]}))
+ def verify_settings():
+  expect(page.get_by_role('heading',name='Account settings',exact=True)).to_be_visible()
+  expect(page.get_by_role('heading',name='Sign-in & security')).to_be_visible(timeout=25000)
+  expect(page.get_by_label('Username',exact=True)).to_have_value('example_user')
+  expect(page.locator('.earningsHero,.earningsHome')).to_have_count(0)
+  assert page.evaluate('window.earningsFrames')==[],page.evaluate('window.earningsFrames')
+  assert not earnings,earnings
+ page.goto(BASE+'/account?settings=1',wait_until='domcontentloaded');verify_settings()
+ page.reload(wait_until='domcontentloaded');verify_settings()
+ page.goto(BASE+'/account?view=settings',wait_until='domcontentloaded');verify_settings()
+ # Moving between account sections does not remount auth or show creator content.
+ def menu(label):
+  page.locator('.hubBottomNav a[href="/account"]').click()
+  page.locator('#mobileAccountDrawer').get_by_role('link',name=label,exact=True).click()
+ menu('My posts');expect(page.get_by_role('heading',name='Your posts').first).to_be_visible()
+ menu('Account settings');verify_settings()
+ page.go_back();expect(page.get_by_role('heading',name='Your posts').first).to_be_visible()
+ page.go_forward();verify_settings()
+ # Account drawer from a separate page takes the same direct route.
+ page.goto(BASE+'/save-history',wait_until='domcontentloaded')
+ page.locator('.postBottomNav a[href="/account"]').click()
+ page.locator('#mobileAccountDrawer').get_by_role('link',name='Account settings',exact=True).click()
+ expect(page).to_have_url(BASE+'/account?settings=1');verify_settings()
+ # Normal earnings entry still works when actually selected.
+ with page.expect_request(lambda r:'/account/earnings' in r.url):menu('Earnings dashboard')
+ expect(page.get_by_role('heading',name='Estimated creator earnings')).to_be_visible(timeout=25000)
+ assert len(earnings)>=1
+ assert not errors,errors
+ browser.close()
+print('Account navigation passed: server-rendered destination, verified session, direct Settings, reload, alias, in-account history, external account drawer, no earnings flash/request, explicit earnings dashboard.')

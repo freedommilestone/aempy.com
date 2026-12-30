@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type {Audience} from '../../lib/age'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
+import {defaultAccountView,type AccountView,type AccountTab as Tab,type AccountLibraryTab as LibraryTab} from '../../lib/account-view'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
 import EarningsPanel from './EarningsPanel'
@@ -13,8 +14,6 @@ import '../../public/gallery/mobile-navigation.css'
 
 type Timeline = { me:string; following:string[]; totals:Record<string,Reaction>; shares:{player:string;id:string;key:string;time:number}[] }
 type Data = { posts:Post[]|null; timeline:Timeline|null; channels:Channel[]|null; views:Record<string,number>|null }
-type Tab = 'viewer'|'creator'|'settings'|'posts'
-type LibraryTab = 'liked'|'opened'|'watched'
 const emptyData:Data={posts:null,timeline:null,channels:null,views:null}
 const libraryLabels:Record<LibraryTab,string>={liked:'Liked',opened:'Recently opened',watched:'Playback history'}
 const fmt=(n:number|null)=>n===null?'—':n.toLocaleString('en-US')
@@ -55,7 +54,9 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
 
 // The first paint is the same app workspace, not the sign-in card. No
 // cached identity, private history, or account counters are rendered here.
-export function AccountLoading({status,onRetry,onSignOut,followingPage=false}:{status:string;onRetry?:()=>void;onSignOut?:()=>void;followingPage?:boolean}){
+export function AccountLoading({status,onRetry,onSignOut,followingPage=false,view=defaultAccountView}:{status:string;onRetry?:()=>void;onSignOut?:()=>void;followingPage?:boolean;view?:AccountView}){
+ const isEarnings=!followingPage&&view.tab==='creator'
+ const heading=followingPage?'Following & followers':view.tab==='posts'?'Your posts':sectionLabels[view.tab]
  return <div className="accountHub hubLoading" aria-busy={!onRetry}>
   <header className="hubHeader"><div className="hubHeaderInner">
    <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
@@ -67,8 +68,8 @@ export function AccountLoading({status,onRetry,onSignOut,followingPage=false}:{s
    <section className="hubHero" aria-label="Loading account profile"><div className="hubIdentity"><span className="hubAvatar hubSkeleton" aria-hidden="true"/><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>Account</h1><span className="hubSkeleton hubSkeletonHandle" aria-hidden="true"/></div></div></section>
    <div className="hubWorkspace earningsWorkspace">
     <div className="hubContent">
-     {followingPage?<section className="hubPanel" aria-busy={!onRetry}><h2>Following &amp; followers</h2><p role="status">{status}</p></section>:<section className="earningsHero" aria-busy={!onRetry}><div className="earningsTop"><div><p className="earningsEyebrow">YOUR EARNINGS</p><h2>Estimated creator earnings</h2></div><span className="earningsPeriod">Last 30 days · USD</span></div><div className="hubSkeleton earningsLoadingAmount" aria-hidden="true"/><p role="status">{status}</p><div className="earningsMetrics" aria-hidden="true">{['Gross support','Paid comments','Earning posts & badges'].map(label=><div key={label}><small>{label}</small><span className="hubSkeleton earningsLoadingMetric"/></div>)}</div></section>}
-     {onRetry?<div className="hubPanel"><button type="button" className="hubPrimary" onClick={onRetry}>Try again</button>{onSignOut&&<button type="button" className="hubSecondary" onClick={onSignOut}>Sign out</button>}</div>:followingPage?<div className="hubPanel hubLoadingRows" aria-hidden="true">{[1,2,3].map(n=><div key={n}><span className="hubSkeleton"/><span><i className="hubSkeleton"/><i className="hubSkeleton"/></span></div>)}</div>:<div className="hubPanel earningsChartPanel"><h2>Earnings activity</h2><div className="earningsPlot earningsPlotUnavailable" aria-hidden="true"/></div>}
+     {!isEarnings?<section className="hubWelcome hubLoadingSection" aria-busy={!onRetry}><div><p className="hubEyebrow">{view.tab==='settings'?'ACCOUNT CONTROL':followingPage?'YOUR CONNECTIONS':view.tab==='posts'?'CREATOR TOOLS':'PRIVATE ACTIVITY'}</p><h2>{heading}</h2><p role="status">{status}</p></div></section>:<section className="earningsHero" aria-busy={!onRetry}><div className="earningsTop"><div><p className="earningsEyebrow">YOUR EARNINGS</p><h2>Estimated creator earnings</h2></div><span className="earningsPeriod">Last 30 days · USD</span></div><div className="hubSkeleton earningsLoadingAmount" aria-hidden="true"/><p role="status">{status}</p><div className="earningsMetrics" aria-hidden="true">{['Gross support','Paid comments','Earning posts & badges'].map(label=><div key={label}><small>{label}</small><span className="hubSkeleton earningsLoadingMetric"/></div>)}</div></section>}
+     {onRetry?<div className="hubPanel"><button type="button" className="hubPrimary" onClick={onRetry}>Try again</button>{onSignOut&&<button type="button" className="hubSecondary" onClick={onSignOut}>Sign out</button>}</div>:!isEarnings?<div className="hubPanel hubLoadingRows" aria-hidden="true">{[1,2,3].map(n=><div key={n}><span className="hubSkeleton"/><span><i className="hubSkeleton"/><i className="hubSkeleton"/></span></div>)}</div>:<div className="hubPanel earningsChartPanel"><h2>Earnings activity</h2><div className="earningsPlot earningsPlotUnavailable" aria-hidden="true"/></div>}
     </div>
    </div>
   </div>
@@ -128,8 +129,8 @@ function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<s
  return result.userId===userId?result:{social:null,badges:null,pending:true}
 }
 
-export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring,followingPage=false}:{followingPage?:boolean;user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
- const [tab,setTab]=useState<Tab>('creator')
+export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring,view,onViewChange,followingPage=false}:{followingPage?:boolean;view:AccountView;onViewChange:(view:AccountView)=>void;user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
+ const {tab,library}=view
  const unread=useNotificationUnread({userId:user.id,getToken})
  const accountDrawer=useRef<HTMLDialogElement>(null)
  const accountTrigger=useRef<HTMLAnchorElement>(null)
@@ -180,7 +181,6 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const avatarNode=(src:string|undefined,label:string)=>src?<img src={src} alt="" className="hubProfileImage"/>:label.charAt(0).toUpperCase()
  useEffect(()=>{setDraftName(identity.displayName);setDraftHandle(identity.username)},[identity.displayName,identity.username])
 
- const [library,setLibrary]=useState<LibraryTab>('liked')
  const [data,setData]=useState<Data>(emptyData)
  const [history,setHistory]=useState<History>(emptyHistory)
  const [player,setPlayer]=useState('')
@@ -199,10 +199,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    if(q.get('library')==='following'){location.replace('/following');return}
    if(q.get('library')==='saved'){location.replace('/save-history');return}
    if(view==='library'&&!section){location.replace('/account?view=posts');return}
-   if(q.get('settings')==='1'||view==='settings'){setTab('settings')}
-   else if(view==='posts'){setTab('posts')}
-   else if(view==='library'||section&&Object.hasOwn(libraryLabels,section)){setTab('viewer');setLibrary(section&&Object.hasOwn(libraryLabels,section)?section as LibraryTab:'liked');setLimit(8)}
-   else setTab('creator')
+   if(view==='library'||section&&Object.hasOwn(libraryLabels,section))setLimit(8)
   }
   route()
   try{setHistory(readHistory(localStorage,user.id))}catch{}
@@ -242,13 +239,13 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  },[user.id,version,followingPage])
 
   function chooseTab(next:Tab,filter?:LibraryTab){
-  setTab(next)
-  if(next==='viewer'){setLibrary(filter||'liked');setLimit(8)}
+  onViewChange({tab:next,library:next==='viewer'?filter||'liked':'liked'})
+  if(next==='viewer')setLimit(8)
   const href=next==='creator'?'/account':next==='settings'?'/account?settings=1':next==='posts'?'/account?view=posts':'/account?library='+(filter||'liked')
   if(location.pathname+location.search!==href)window.history.pushState(null,'',href)
   closeAccountDrawer();window.scrollTo({top:0,behavior:'auto'})
  }
- function chooseLibrary(next:LibraryTab){setLibrary(next);setLimit(8);window.history.replaceState(null,'','/account?library='+next)}
+ function chooseLibrary(next:LibraryTab){onViewChange({tab:'viewer',library:next});setLimit(8);window.history.replaceState(null,'','/account?library='+next)}
  function viewLink(e:React.MouseEvent<HTMLAnchorElement>,next:Tab,filter?:LibraryTab){if(followingPage||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();chooseTab(next,filter)}
  const posts=catalog(data.posts||[],[])
  const likes=selection(posts,data.timeline?.totals??null,history,'liked')
