@@ -54,7 +54,7 @@ export async function GET(req:Request){
    const seen=new Set<string>()
    const entries=posts.filter(p=>/^[\w-]{11}$/.test(p.id)&&Number.isFinite(p.created)&&typeof p.channel==='string'&&contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,p.reports.length,moderation)).flatMap(p=>{
     if(seen.has(p.id))return [];seen.add(p.id)
-    return [{id:p.id,key:p.id+'-'+p.created,channel:p.channel,...(own?{mine:!!p.owner&&p.owner===((p.article||p.ai)?account:browser)}:{})}]
+    return [{id:p.id,key:p.id+'-'+p.created,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),...(own?{mine:!!p.owner&&p.owner===((p.article||p.ai)?account:browser)}:{})}]
    })
    for(const p of curated)if(!seen.has(p.id)&&contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,0,moderation))entries.push({id:p.id,key:p.id,channel:p.channel,...(own?{mine:false}:{})})
    return Response.json({entries},{headers:{'Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})

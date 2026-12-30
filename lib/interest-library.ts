@@ -1,16 +1,25 @@
 import 'server-only'
+import {randomBytes} from 'node:crypto'
 import {get,put} from '@vercel/blob'
 import {readDirectory} from './game-directory'
 import {mediaTitles,mediaPath,mediaType} from './media-directory'
 import {getPublicProfile} from './public-profile'
 import type {Audience} from './age'
-export type Entry={key:string;status:string;visible:boolean}
+export type Entry={key:string;status:string;visible:boolean;version?:string}
 type Shelf={entries:Entry[];invites:boolean}
 type State=Record<string,Shelf>
 export type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string}
 const PATH='community/interest-library-v1.json'
 export const profileKey=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
-const keyValid=(v:unknown):v is string=>typeof v==='string'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(v)
+export const keyValid=(v:unknown):v is string=>typeof v==='string'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(v)
+const versionValid=(v:unknown):v is string=>typeof v==='string'&&/^(legacy|[a-f0-9]{32})$/.test(v)
+export const badgePath=(id:string,key:string,version:string)=>'/profile/'+id+'/badge/'+encodeURIComponent(key)+'/'+version
+export const badgeThread=(id:string,key:string,version:string)=>'badge:'+id+':'+key+':'+version
+export function parseBadgeThread(value:unknown){
+ if(typeof value!=='string')return null
+ const m=value.match(/^badge:([a-f0-9]{64}):((?:game|show):[a-z0-9][a-z0-9-]{0,99}):(legacy|[a-f0-9]{32})$/)
+ return m?{id:m[1],key:m[2],version:m[3],thread:value,href:badgePath(m[1],m[2],m[3])}:null
+}
 export const statuses={game:['Playing','Played','Completed'],show:['Watching','Watched','Completed']}
 export async function interestCatalog(){
  const directory=await readDirectory()
@@ -27,19 +36,19 @@ async function read(){
  return {data,etag:b?.blob.etag}
 }
 function shelf(data:State,id:string):Shelf{return Object.hasOwn(data,id)?data[id]:empty()}
-function safeRows(s:Shelf,catalog:Map<string,Title>,visibleOnly=false){
- return s.entries.flatMap(row=>{const title=catalog.get(row.key);return title&&(!visibleOnly||row.visible)?[{...title,status:row.status,visible:row.visible}]:[]})
+function safeRows(s:Shelf,catalog:Map<string,Title>,visibleOnly=false,id?:string){
+ return s.entries.flatMap(row=>{const title=catalog.get(row.key);return title&&(!visibleOnly||row.visible)?[{...title,status:row.status,visible:row.visible,version:versionValid(row.version)?row.version:'legacy',...(id&&row.visible?{badgeHref:badgePath(id,row.key,versionValid(row.version)?row.version:'legacy')}:{})}]:[]})
 }
 export async function ownLibrary(id:string,audience:Audience){
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
  const s=shelf(data,id)
- return {entries:safeRows(s,catalog),catalog:[...catalog.values()],invites:audience==='adult'&&s.invites,canShare:audience==='adult',profile:id}
+ return {entries:safeRows(s,catalog,false,id),catalog:[...catalog.values()],invites:audience==='adult'&&s.invites,canShare:audience==='adult',profile:id}
 }
 export async function publicLibrary(id:string){
  if(!profileKey(id))return {entries:[],invites:false}
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
  const s=shelf(data,id)
- const entries=safeRows(s,catalog,true).map(({visible,...row})=>row)
+ const entries=safeRows(s,catalog,true,id).map(({visible,...row})=>row)
  return {entries,invites:s.invites&&entries.length>0}
 }
 export async function peopleForTitle(key:string,viewer:string){
@@ -69,14 +78,23 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
   if(audience!=='adult'){s.entries=s.entries.map(e=>({...e,visible:false}));s.invites=false}
   if(x.action==='upsert'&&title){
    if(s.entries.length>=150&&!s.entries.some(r=>r.key===title.key))return {status:429,error:'Your library can contain up to 150 titles.'}
-   s.entries=[{key:title.key,status:String(x.status),visible:audience==='adult'&&x.visible===true},...s.entries.filter(r=>r.key!==title.key)]
+   const previous=s.entries.find(r=>r.key===title.key)
+   const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
+   s.entries=[{key:title.key,status:String(x.status),visible:audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
   }else if(x.action==='delete')s.entries=s.entries.filter(r=>r.key!==x.key)
   else if(x.action==='invites')s.invites=audience==='adult'&&x.value===true
   if(!s.entries.some(r=>r.visible))s.invites=false
   if(s.entries.length)data[id]=s;else delete data[id]
   const json=JSON.stringify(data)
   if(Buffer.byteLength(json)>3_000_000)return {status:503,error:'Library capacity reached. Try again later.'}
-  try{await put(PATH,json,{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:!!etag,ifMatch:etag});return {status:200,entries:safeRows(s,catalog),invites:s.invites,canShare:audience==='adult',profile:id}}catch(e){if(i===4)throw e}
+  try{await put(PATH,json,{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:!!etag,ifMatch:etag});return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:audience==='adult',profile:id}}catch(e){if(i===4)throw e}
  }
  throw Error('Library unavailable')
+}
+
+export async function sharedBadge(thread:string){
+ const parsed=parseBadgeThread(thread);if(!parsed)return null
+ const [{data},catalog,profile]=await Promise.all([read(),interestCatalog(),getPublicProfile(parsed.id)])
+ const row=shelf(data,parsed.id).entries.find(r=>r.key===parsed.key&&r.visible&&(versionValid(r.version)?r.version:'legacy')===parsed.version),title=catalog.get(parsed.key)
+ return row&&title&&profile?{...parsed,title,status:row.status,owner:{id:parsed.id,name:profile.displayName,username:profile.username,avatar:profile.avatarUrl}}:null
 }

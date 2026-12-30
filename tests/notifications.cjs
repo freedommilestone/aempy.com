@@ -37,6 +37,8 @@ set('community/subscriptions.json',[['Owned channel',{members:[digest('member:'+
 const community={slug:'indie-devs',name:'Indie Devs',archived:false,review:'approved',owner,members:[{...owner,role:'owner',joined:now-3*day},{...viewer,role:'member',joined:now-2*day}],posts:[{id:'root1',author:owner,title:'PRIVATE_TOPIC',body:'PRIVATE_ROOT',created:now-2*day-1000},{id:'reply1',author:viewer,replyTo:'root1',title:'Reply',body:'PRIVATE_REPLY',created:previous},{id:'root2',author:viewer,title:'PRIVATE_OTHER',body:'PRIVATE_BODY',created:previous},{id:'hidden',author:viewer,title:'SECRET_HIDDEN',hidden:true,created:previous}],reports:[]}
 const invitation={...community,slug:'invite-club',name:'Invite Club',mode:'free',members:[{...owner,role:'owner',joined:now-day}],posts:[],invites:[{target:profile(C),by:profile(A),at:previous}]}
 set('community/creator-communities-v1.json',{communities:[community,invitation]})
+set('community/profile-follows-v1.json',[{from:profile(B),to:profile(A),at:previous}])
+const badgeKey='badge:'+profile(A)+':game:elden-ring:legacy'
 const call=async(uid,action={action:'read'},origin='https://www.aempy.com')=>{
  const r=await route.POST(new Request('https://www.aempy.com/notifications/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(uid?{Authorization:'Bearer '+uid}:{})},body:JSON.stringify(action)}))
  assert.equal(r.headers.get('cache-control'),'private, no-store');return {status:r.status,data:await r.json()}
@@ -52,11 +54,13 @@ const call=async(uid,action={action:'read'},origin='https://www.aempy.com')=>{
  await comments.recordCommentNotice(key,'b'.repeat(64),previous,profile(A),now)
  await comments.recordCommentNotice(otherKey,'c'.repeat(64),previous,profile(B),now)
  assert.equal((await comments.readCommentNotices()).entries.length,3)
+ await comments.recordCommentNotice(badgeKey,'d'.repeat(64),previous,profile(B),now)
  assert.equal((await call(null)).status,401)
  assert.equal((await call(A,{action:'read'},'https://evil.test')).status,403)
  let {data}=await call(A)
  assert.ok(data.unread>=9)
  for(const type of ['like','repost','save','comment','player-follow','channel-follow','community-join','community-post','community-reply'])assert.ok(data.items.some(e=>e.type===type),type)
+ assert.ok(data.items.some(e=>e.type==='profile-follow'));assert.ok(data.items.some(e=>e.type==='badge-comment'&&e.href.includes('/badge/game%3Aelden-ring/legacy')));
  assert.equal(data.items.find(e=>e.type==='like').count,2)
  assert.equal(data.items.find(e=>e.type==='repost').count,1)
  assert.equal(data.items.find(e=>e.type==='save').count,3)
@@ -86,6 +90,7 @@ const call=async(uid,action={action:'read'},origin='https://www.aempy.com')=>{
  community.members=[community.members[0]]
  const invitation={...community,slug:'invite-club',name:'Invite Club',mode:'free',members:[{...owner,role:'owner',joined:now-day}],posts:[],invites:[{target:profile(C),by:profile(A),at:previous}]}
 set('community/creator-communities-v1.json',{communities:[community,invitation]})
+
  assert.ok((await call(B)).data.items.every(e=>e.kind!=='communities'))
  eligible=[other,managed]
  assert.ok((await call(A)).data.items.every(e=>e.title!==p.title))

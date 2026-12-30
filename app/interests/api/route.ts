@@ -1,7 +1,7 @@
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
 import {profileIdFromUser, getPublicProfile} from '../../../lib/public-profile'
-import {ownLibrary,publicLibrary,peopleForTitle,editLibrary,profileKey} from '../../../lib/interest-library'
+import {ownLibrary,publicLibrary,peopleForTitle,editLibrary,profileKey,sharedBadge} from '../../../lib/interest-library'
 export const dynamic='force-dynamic'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 async function context(req:Request){
@@ -16,14 +16,16 @@ export async function GET(req:Request){
   const person=await context(req)
   if(!person)return reply({error:'Sign in to see your library.'},401)
   if(person.audience==='guest')return reply({error:'Confirm your age first.'},403)
-  const url=new URL(req.url),target=url.searchParams.get('profile'),people=url.searchParams.get('people')
-  if(target!==null||people!==null){
+  const url=new URL(req.url),target=url.searchParams.get('profile'),people=url.searchParams.get('people'),badge=url.searchParams.get('badge')
+  if(target!==null||people!==null||badge!==null){
    if(person.audience!=='adult')return reply({error:'Social discovery is available to adults.'},403)
+   if(badge!==null){const data=await sharedBadge(badge);return data?reply({...data,self:data.id===person.id}):reply({error:'Badge is private or unavailable.'},404)}
    if(target!==null){if(!profileKey(target)||!await getPublicProfile(target))return reply({error:'Profile unavailable.'},404);return reply({...await publicLibrary(target),self:target===person.id})}
    const data=await peopleForTitle(people!,person.id)
    return data?reply(data):reply({error:'Title unavailable.'},404)
   }
-  return reply(await ownLibrary(person.id,person.audience))
+  const own=await ownLibrary(person.id,person.audience)
+  return reply(url.searchParams.get('summary')==='1'?{entries:own.entries,canShare:own.canShare,profile:own.profile}:own)
  }catch{return reply({error:'Library temporarily unavailable. Try again.'},503)}
 }
 export async function POST(req:Request){

@@ -148,8 +148,8 @@
    if((action==='search-withdraw'||action==='hide')&&document.getElementById('publicSearchComments')){
     const url=new URL(location.href);url.searchParams.set('comments',id);url.searchParams.delete('paid');location.replace(url.href);return
    }
-   const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable,liveCheckout}=result
-   const payable=enabled&&Number.isInteger(price)&&price>=100
+   const {entries,price,owner,enabled,share,studio,creditsPreview,profile,profileUnavailable,liveCheckout,badge,minimum=100}=result
+   const payable=enabled&&Number.isInteger(price)&&price>=minimum
    const toggle=box.querySelector('.threadToggle .threadLabel')
    if(hasFeatured(box)){const data=summarize(entries,price,enabled);previewCache.set(id,{at:Date.now(),data});renderPreview(box,data)}
    else if(toggle)toggle.textContent='Comments ('+entries.length+')'
@@ -170,14 +170,14 @@
    const supportTitle=document.createElement('strong')
    supportTitle.textContent=payable?money(price)+' per public comment':'Paid comments not open yet'
    const supportNote=document.createElement('p')
-   supportNote.textContent=payable?(Number.isInteger(share)?share+'% goes to the creator. ':'')+'Post a message, image or video to join the conversation.':'You can read the conversation for free. Checkout is unavailable until the creator sets up paid comments.'
+   supportNote.textContent=payable?(Number.isInteger(share)?share+'% goes to the creator. ':'')+(badge?'Ask this member a question or share a tip.':'Post a message, image or video to join the conversation.'):'You can read the conversation for free. Checkout is unavailable until the creator sets up paid comments.'
    support.append(supportTitle,supportNote)
    if(owner){
     const ownerSettings=add('details','','commentOwnerSettings')
     const summary=document.createElement('summary');summary.textContent='Creator comment settings'
     ownerSettings.append(summary)
     const form=document.createElement('form')
-    form.innerHTML='<label>Price per comment (USD)<input name="amount" type="number" min="1" max="500" step="0.01" required placeholder="1.00"></label><button>Save price</button>'
+    form.innerHTML='<label>Price per comment (USD)<input name="amount" type="number" min="'+minimum/100+'" max="500" step="0.01" required placeholder="'+(minimum/100).toFixed(2)+'"></label><button>Save price</button>'
     if(price)form.amount.value=(price/100).toFixed(2)
     form.onsubmit=e=>{e.preventDefault();load(box,'price',{price:Math.round(form.amount.valueAsNumber*100)})}
     const terms=document.createElement('div');terms.className='hint';terms.textContent='You receive 70% of each payment. Aempy keeps 30% and pays Stripe fees.'
@@ -194,6 +194,13 @@
    }else if(!profile){
     add('div',profileUnavailable?'Your profile is temporarily unavailable. Try again shortly.':'Choose your unique @username and display name to comment.','hint')
     add('button',profileUnavailable?'Retry':'Complete your profile →','commentPrimary').onclick=()=>profileUnavailable?load(box):window.signInToParticipate(id)
+   }else if(badge&&owner){
+    add('p','Reply to paid questions for free using the Reply button below.','hint')
+   }else if(badge){
+    const form=add('form','','commentComposer')
+    form.innerHTML='<label>Ask a question<textarea rows="3" name="message" required maxlength="400" placeholder="Ask about their experience, share a tip or say hello…"></textarea></label><button type="submit" class="commentPrimary" '+(payable?'':'disabled')+'>'+(payable?'Pay '+money(price)+' & post comment →':'Checkout unavailable')+'</button>'
+    form.onsubmit=e=>{e.preventDefault();if(form.message.value.trim())load(box,'checkout',{message:form.message.value.trim(),price})}
+    add('p','Direct USD checkout only. Prepaid credits are not available yet. Your comment is published after payment confirmation.','hint')
    }else{
     const identity=add('div','', 'commentIdentity')
     const name=document.createElement('strong');name.textContent=profile.displayName
@@ -270,7 +277,7 @@
    const listHead=add('div','','commentListHead')
    const listTitle=document.createElement('h3');listTitle.textContent='Conversation'
    const order=document.createElement('div');order.className='commentSort';order.setAttribute('aria-label','Sort comments')
-   let sortMode=isWatchPreview(box)?'top':'recent'
+   let sortMode=isWatchPreview(box)||badge?'top':'recent'
    for(const [mode,label] of [['recent','Recent'],['top','Top support']]){
     const b=document.createElement('button');b.type='button';b.dataset.commentSort=mode;b.textContent=label;b.title=mode==='top'?'Highest verified single-comment payment first':'Newest comments first';b.setAttribute('aria-pressed',String(mode===sortMode));order.append(b)
    }
@@ -278,11 +285,12 @@
    const list=add('div','','commentList')
    function renderEntries(){
     order.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.commentSort===sortMode)))
-    const sorted=[...entries].sort((a,b)=>(sortMode==='top'?(recordedAmount(b)||0)-(recordedAmount(a)||0):0)||b.created-a.created)
+    let sorted=[...entries].filter(e=>!badge||!e.ownerReply).sort((a,b)=>(sortMode==='top'?(recordedAmount(b)||0)-(recordedAmount(a)||0):0)||b.created-a.created)
+    if(badge)sorted=sorted.flatMap(e=>[e,...entries.filter(r=>r.ownerReply&&r.replyTo===e.ref)])
     if(!sorted.length){const empty=document.createElement('p');empty.className='commentEmpty';empty.textContent=payable?'No comments yet. Be the first to support this creator.':'No comments yet.';list.replaceChildren(empty);return}
     list.replaceChildren()
     for(const entry of sorted){
-     const reply=document.createElement('div');reply.className='reply'
+     const reply=document.createElement('div');reply.className='reply'+(entry.ownerReply?' badgeOwnerReply':'')
      const row=document.createElement('div');row.className='commentEntryHead'
      const avatar=document.createElement('span');avatar.className='commentAvatar';avatar.textContent=(entry.name||'A').trim().slice(0,2).toUpperCase()
      const identity=document.createElement('div');identity.className='commentEntryIdentity'
@@ -294,6 +302,7 @@
       const image=document.createElement('img');image.src='/profile-avatar/'+entry.profileId;image.alt='';image.loading='lazy';image.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';image.onload=()=>avatar.replaceChildren(image)
      }else identity.append(title,date)
      row.append(avatar,identity)
+     if(entry.ownerReply){const label=document.createElement('span');label.className='commentCount';label.textContent='Creator reply';row.append(label)}
      const amount=recordedAmount(entry)
      if(amount!==null){const tag=document.createElement('span');tag.className='paidCommentBadge';tag.textContent=money(amount)+' support';tag.title='Verified payment for this comment';row.append(tag)}
      reply.append(row)
@@ -332,9 +341,16 @@
       reply.append(player(/\.(mp4|webm)$/.test(entry.media),src))
      }
      const report=document.createElement('a')
-     const postPath=box.closest('.clip')?.querySelector('.title')?.getAttribute('href')||(!/^\/(watch|articles)\//.test(location.pathname)?'/watch/'+id:location.pathname)
+     const postPath=badge?location.pathname:box.closest('.clip')?.querySelector('.title')?.getAttribute('href')||(!/^\/(watch|articles)\//.test(location.pathname)?'/watch/'+id:location.pathname)
      report.href='/help?'+new URLSearchParams({topic:'content',location:'https://www.aempy.com'+postPath,reference:entry.ref||''})+'#contact'
      report.className='commentReport';report.textContent='Report or request removal';reply.append(report)
+     if(badge&&owner&&!entry.ownerReply&&amount!==null){
+      const answer=document.createElement('details'),summary=document.createElement('summary');summary.textContent=entries.some(e=>e.ownerReply&&e.replyTo===entry.ref)?'Edit your reply':'Reply for free'
+      const form=document.createElement('form');form.innerHTML='<label>Your reply<textarea name="message" rows="2" required maxlength="400"></textarea></label><button>Post reply</button>'
+      form.message.value=entries.find(e=>e.ownerReply&&e.replyTo===entry.ref)?.message||''
+      form.onsubmit=e=>{e.preventDefault();if(form.message.value.trim())load(box,'owner-reply',{message:form.message.value.trim(),ref:entry.ref})}
+      answer.append(summary,form);reply.append(answer)
+     }
      if(studio){const hide=document.createElement('button');hide.type='button';hide.textContent='Hide comment';hide.onclick=()=>load(box,'hide',{ref:entry.ref});reply.append(hide)}
      list.append(reply)
     }

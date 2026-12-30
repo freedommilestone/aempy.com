@@ -13,3 +13,9 @@
 .interestsPage #interestStatus:empty{display:none}
 .interestsPage #interestResults:empty{display:none}
 @media(max-width:600px){.cleanPost main.interestsPage{padding:0 14px;margin:18px auto 86px}.interestEntry{gap:9px}.interestEntry .interestControls{padding-left:67px;gap:6px}.interestEntry .interestControls .interestLink{padding:9px 8px}.interestsPage .interestEntry button{min-height:38px}.interestEntry select{max-width:110px}.interestSetting{padding:13px}}
+.badgePage #badgeIdentity[hidden],.badgePage #badgeDiscussion[hidden]{display:none!important}
+.badgePage .identityHero{margin:12px 0}.badgePage .badgeIcon{font-size:15px;border-radius:14px}
+.badgePage .threadBody{padding:8px 0 0}.badgePage .threadBody .reply{padding:12px 0}.badgePage .threadBody .reply.badgeOwnerReply{margin-left:20px;border-left:2px solid #53694a;padding-left:12px}
+.badgePage .threadBody .reply details{margin-top:10px}.badgePage .threadBody button{width:auto;height:auto;min-height:38px}
+.profileSocial #profileSocialCounts{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.profileSocialCount{display:grid;gap:2px;min-width:74px}.profileSocialCount strong{font-weight:800;font-size:23px}.profileSocialCount small{font-size:12px;color:#b4c5ce}.profileSocial #profileSocialCounts button{margin-left:auto;width:auto;min-width:100px;height:auto}.profileSocial #profileSocialStatus:empty{display:none}.profileSocial:has(#profileSocialCounts:empty):has(#profileSocialStatus:empty){display:none}.interestBadge .interestBadgeDiscussion{color:var(--lime);margin-top:4px;font-size:11px}
+.badgePage .badgeIcon{position:relative;overflow:hidden}.badgePage .badgeIcon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

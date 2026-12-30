@@ -98,7 +98,11 @@ export async function POST(req:Request){
    liked:row.liked.length,videos:row.videos.length,
    myLike:row.liked.includes(me),mySave:row.videos.includes(me)
   }]))
-  return reply({me,following:[...following],shares:state.shares.map(({player,id,key,time})=>({player,id,key,time})),totals})
+  let profileFollowing:string[]|undefined
+  if(action==='read'&&accountId&&readAudience(req)==='adult'){
+   try{const rows=(await (await import('../../lib/profile-social')).readProfileFollows()).rows;profileFollowing=rows.filter(r=>r.from===profileIdFromUser(accountId!)).map(r=>r.to)}catch{}
+  }
+  return reply({me,following:[...following],...(profileFollowing?{profileFollowing}:{}),shares:state.shares.map(({player,id,key,time})=>({player,id,key,time})),totals})
  }
  return reply(null,503)
 }

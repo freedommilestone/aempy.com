@@ -74,14 +74,38 @@
    ['/help','Help &amp; safety','M12 22a10 10 0 1 1 10-10 10 10 0 0 1-10 10zM9 9a3 3 0 1 1 4 2.8L12 14m0 3h.01']
   ].map(([href,label,path])=>'<a href="'+href+'"'+(location.pathname===href?' aria-current="page"':'')+'>'+glyph(path)+'<span>'+label+'</span><span class="mobileAccountArrow" aria-hidden="true">›</span></a>').join('')+'</nav></div>'
   document.body.append(drawer)
+  const creditLink=drawer.querySelector('a[href="/credits"]')
+  const creditBadge=document.createElement('span');creditBadge.className='accountCreditBadge';creditBadge.hidden=true;creditBadge.setAttribute('aria-live','polite')
+  creditLink.insertBefore(creditBadge,creditLink.querySelector('.mobileAccountArrow'))
+  let creditRequest=null,creditExpiry=null
+  function clearCredit(){creditRequest?.abort();creditRequest=null;clearTimeout(creditExpiry);creditBadge.hidden=true;creditBadge.replaceChildren()}
+  async function refreshCredit(){
+   clearCredit()
+   const currentSession=session(),current=currentSession?.access_token;if(!current||!drawer.open)return
+   creditExpiry=setTimeout(refreshCredit,Math.min(2147483647,Math.max(0,currentSession.expires_at*1000-Date.now()+50)))
+   const request=new AbortController();creditRequest=request
+   const timer=setTimeout(()=>request.abort(),10000)
+   try{
+    const response=await fetch('/credits/balance',{headers:{Authorization:'Bearer '+current},cache:'no-store',signal:request.signal})
+    if(!response.ok)return
+    const data=await response.json()
+    if(creditRequest!==request||session()?.access_token!==current||!drawer.open||data.mode!=='demo_only'||data.checkoutAvailable!==false||data.availableCredits!==0)return
+    const value=document.createElement('strong');value.textContent=data.availableCredits.toLocaleString('en-US')+' credits'
+    const mode=document.createElement('small');mode.textContent='Demo only'
+    creditBadge.replaceChildren(value,mode);creditBadge.hidden=false
+   }catch{}finally{clearTimeout(timer);if(creditRequest===request)creditRequest=null}
+  }
+  window.addEventListener('storage',e=>{if(e.key===authKey||e.key===null)refreshCredit()})
+  window.addEventListener('pagehide',clearCredit)
+  document.addEventListener('visibilitychange',()=>{if(drawer.open&&!document.hidden)refreshCredit()})
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',drawer.id);trigger.setAttribute('aria-expanded','false')
   trigger.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-   e.preventDefault();drawer.showModal();trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
+   e.preventDefault();drawer.showModal();refreshCredit();trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
   })
   drawer.querySelector('.mobileAccountClose').onclick=()=>drawer.close()
   drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()})
-  drawer.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});window.dispatchEvent(new Event('aempy-account-drawer'))})
+  drawer.addEventListener('close',()=>{clearCredit();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});window.dispatchEvent(new Event('aempy-account-drawer'))})
   window.addEventListener('pageshow',()=>{if(drawer.open)drawer.close()})
  }
  // Post detail navigation can mount asynchronously, after DOMContentLoaded.

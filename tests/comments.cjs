@@ -11,9 +11,9 @@ let admin=false,checkout,verified,member=true,hasProfile=true,activeUser='test-u
 mock['../../lib/age-session']=mock['../../../lib/age-session']={readAudience:()=>audience,adultMember:async()=>member}
 mock['../../../lib/studio-auth']=mock['../../lib/studio-auth']=mock['./studio-auth']={hasStudioSession:async()=>admin}
 mock['next/headers']={cookies:()=>new Map()}
-mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:'test-user'}:null,verifiedProfile:async()=>member?{user:{id:activeUser},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
+mock['./member']=mock['../../lib/member']={articleAuthor:async()=>null,verifiedMember:async()=>member?{id:activeUser}:null,verifiedProfile:async()=>member?{user:{id:activeUser},profile:hasProfile?{username:'real_player',displayName:'Real Player'}:null}:null}
 mock['./profile']=load('lib/profile.ts')
-mock['../../lib/public-profile']={profileIdFromUser:uid=> (uid==='test-user'?'a':'b').repeat(64)}
+mock['./public-profile']=mock['../../lib/public-profile']={profileIdFromUser:uid=> (uid==='test-user'?'a':'b').repeat(64)}
 mock['../../lib/credits-preview']=load('lib/credits-preview.ts')
 mock['@vercel/blob']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
@@ -34,12 +34,53 @@ mock['../../lib/comment-search-policy']=mock['../../../lib/comment-search-policy
 mock['../../../lib/post-moderation']=mock['./post-moderation']
 mock['../../../lib/age']=load('lib/age.ts')
 mock['../../../lib/gallery-posts']={readPublicCatalog:async()=>({moderationAvailable:true,posts:[{id:'E3Huy2cdih0',art:'/fixture.jpg'}]})}
+let badgeVisible=true
+const badgeOwner='a'.repeat(64),badge='badge:'+badgeOwner+':game:elden-ring:legacy'
+mock['./interest-library']={parseBadgeThread:id=>id===badge?{id:badgeOwner,key:'game:elden-ring',version:'legacy',thread:id,href:'/profile/'+badgeOwner+'/badge/game%3Aelden-ring/legacy'}:null,sharedBadge:async id=>badgeVisible&&id===badge?{}:null}
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts'),click=load('app/comments/click/route.ts')
 const id='E3Huy2cdih0'
 const send=(action,price=101,extra={})=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({id,action,price,name:'Imposter',username:'fake_handle',message:'Good game',...extra})}))
 const notify=signature=>hook.POST(new Request('https://example.org',{method:'POST',headers:{'stripe-signature':signature}}))
+async function badgeTest(){
+ process.env.STRIPE_SECRET_KEY='sk_live_mock';process.env.STRIPE_COMMENT_WEBHOOK_SECRET='mock'
+ admin=false;member=true;hasProfile=true;audience='adult';activeUser='test-user';stripeDown=false;badgeVisible=true
+ const b=(action,price=200,extra={})=>send(action,price,{id:badge,...extra})
+ assert.equal((await b('read')).status,200)
+ assert.equal((await b('price',100)).status,400)
+ assert.equal((await b('price')).status,200)
+ storage.set('comment-payouts/live/badge-profile-'+badgeOwner+'.json','{"id":"acct_test"}')
+ assert.equal((await b('checkout')).status,403,'owner must not pay their own badge')
+ activeUser='supporter'
+ assert.equal((await b('price',300)).status,403)
+ assert.equal((await b('checkout',200,{searchConsent:true})).status,400)
+ assert.equal((await b('checkout',200,{sponsorUrl:'https://example.org'})).status,400)
+ assert.equal((await b('checkout',200)).status,200)
+ assert.equal(checkout.payment_intent_data.transfer_data.amount,140)
+ assert.equal(checkout.metadata.thread,badge);assert.equal(checkout.metadata.price,'200')
+ assert.ok(checkout.success_url.includes('/badge/game%3Aelden-ring/legacy?comments='))
+ assert.equal((await (await b('read')).json()).entries.length,0)
+ verified={metadata:checkout.metadata,mode:'payment',currency:'usd',payment_status:'paid',amount_total:200,id:'cs_live_badge',created:Math.floor(Date.now()/1000),livemode:true}
+ assert.equal((await notify('invalid')).status,400)
+ badgeVisible=false
+ assert.equal((await b('checkout')).status,404)
+ await notify('valid');await notify('valid')
+ assert.equal((await lib.read(badge)).thread.entries.length,1,'confirmed checkout retained despite hidden badge')
+ assert.equal((await b('read')).status,404)
+ badgeVisible=true
+ const receipt=(await (await b('read')).json()).entries[0].ref
+ assert.equal((await b('owner-reply',200,{ref:receipt,message:'Helpful reply'})).status,403)
+ activeUser='test-user'
+ assert.equal((await b('owner-reply',200,{ref:receipt,message:'Helpful reply'})).status,200)
+ assert.equal((await b('owner-reply',200,{ref:receipt,message:'Updated reply'})).status,200)
+ let result=(await (await b('read')).json()).entries
+ assert.equal(result.length,2);assert.equal(result.find(e=>e.ownerReply).message,'Updated reply')
+ assert.equal(result.find(e=>e.ownerReply).amount,undefined)
+ assert.ok(result.every(e=>!e.receipt))
+ activeUser='supporter';member=false;assert.equal((await b('read')).status,403)
+ console.log('Badge discussion tests passed: owner-only pricing and free replies, live-only checkout, destination amount, hidden badge protection, signed webhook idempotency.')
+}
 async function test(){
  process.env.STRIPE_SECRET_KEY='sk_test_mock'
  process.env.AEMPY_CREDITS_DEMO='1'
@@ -211,4 +252,4 @@ async function test(){
  const rotated=(await tracker.readSponsorClicks(networkId)).row;assert.equal(rotated.count,501);assert.equal(rotated.seen.length,1)
  console.log('Paid comment route tests passed: secure sponsored URLs, live consent, approval-only links, private receipt projection, click deduplication, age gate, owner metrics, withdrawal and hide')
 }
-test()
+test().then(badgeTest).catch(e=>{console.error(e);process.exit(1)})

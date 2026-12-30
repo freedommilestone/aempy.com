@@ -59,7 +59,7 @@ async function test(){
  assert.ok(manifest.entries.some(x=>x.id===first.id&&x.mine===true))
  assert.ok(manifest.entries.some(x=>x.id==='Anime000003'&&x.mine===false))
  assert.ok(manifest.entries.some(x=>x.id==='E3Huy2cdih0'&&x.key==='E3Huy2cdih0'))
- assert.ok(manifest.entries.every(x=>Object.keys(x).every(k=>['id','key','channel','mine'].includes(k))))
+ assert.ok(manifest.entries.every(x=>Object.keys(x).every(k=>['id','key','channel','mine','profileId'].includes(k))))
  let posts=await(await read(null)).json();assert.equal(posts.find(x=>x.id===first.id).mine,false)
  posts=await(await read('B')).json();assert.equal(posts.find(x=>x.id===first.id).mine,false)
  posts=await(await read('A')).json();assert.equal(posts.find(x=>x.id===first.id).mine,true)

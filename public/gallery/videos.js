@@ -195,7 +195,7 @@ function counter(n){
  if(!n)return ''
  return `<span class="actionCount" title="${n.toLocaleString()}">${compactCount.format(n)}</span>`
 }
-let social={me:'',following:[],shares:[]},trendReady=false
+let social={me:'',following:[],profileFollowing:[],shares:[]},trendReady=false
 const target=new URLSearchParams(location.search).get('player')
 const player=location.pathname==='/'&&/^[a-f0-9]{20}$/.test(target||'')?target:''
 const cleanHome=location.pathname==='/'&&!player
@@ -228,7 +228,7 @@ async function timeline(action='read',id,value,signal){
  const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
  if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return}
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
- social=await response.json()
+ const nextSocial=await response.json();social={...nextSocial,profileFollowing:Array.isArray(nextSocial.profileFollowing)?nextSocial.profileFollowing:action==='read'?[]:social.profileFollowing||[]}
  if(action==='liked'||action==='videos'){
   localReactions[action].delete(id)
   try{localStorage.setItem(storageKey(action),JSON.stringify([...localReactions[action]]))}catch{}
@@ -614,7 +614,7 @@ function writeArticle(v){
 }
 const HOME_BATCH=16,HOME_CHECK_MS=60000
 let homePageLimit=HOME_BATCH,homeOrder=[],homeShown=0,homePaid=null,homeFreshKeys=new Set(),pendingHomeUpdates=[],homeChecking=false,homeRefreshing=false,homeLastCheck=0,homeGeneration=0,homeReady=false
-const homeFilterMatches=row=>source==='mine'?!!member&&row.mine===true:source==='following'?sets.following.has(row.channel)||byVideo.get(row.key)?.some(s=>social.following.includes(s.player)):source==='all'||source==='trending'
+const homeFilterMatches=row=>source==='mine'?!!member&&row.mine===true:source==='following'?sets.following.has(row.channel)||social.profileFollowing?.includes(row.profileId)||byVideo.get(row.key)?.some(s=>social.following.includes(s.player)):source==='all'||source==='trending'
 function updateHomeIndicator(){
  if(!cleanHome)return
  const button=$('homeNewPosts'),refresh=$('homeRefresh')
@@ -925,7 +925,7 @@ function render(){
  if(channel)$('categories').innerHTML=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Articles','Articles']].map(([type,label])=>'<button data-type="'+type+'" aria-pressed="'+(selected===type)+'">'+label+'</button>').join('')
  else if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
  const matchesType=v=>cleanHome||selected==='All'||(channel?(selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Articles'&&v.article):selected===v.category)
- const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,channelLabel(v),v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,trending:true,community:!v.art,mine:!!v.mine&&(!cleanHome||!!member),saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||!!viaFriend(v)})[source])
+ const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,channelLabel(v),v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,trending:true,community:!v.art,mine:!!v.mine&&(!cleanHome||!!member),saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:sets.following.has(v.channel)||social.profileFollowing?.includes(v.profileId)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
   filtered.sort((a,b)=>when(b)-when(a))

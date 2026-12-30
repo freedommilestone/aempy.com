@@ -8,12 +8,12 @@ posts=[
  {'id':'OwnVideo001','title':'My cozy clip','channel':'My channel','game':'Cozy Farm','category':'Gameplay','created':now-1000,'mine':True},
  {'id':'OwnArticle1','title':'My guide','channel':'My channel','game':'Cozy Farm','category':'Articles','created':now-2000,'mine':True,'article':True,'minutes':1,'description':'An original guide.'},
  {'id':'ViralVideo1','title':'Trending clip','channel':'Viral channel','game':'Battle Game','category':'Highlights','created':now-86400000},
- {'id':'PaidVideo01','title':'Sponsored clip','channel':'Sponsor','game':'Other','category':'Gameplay','created':now-86400000*2}
+ {'id':'PaidVideo01','title':'Sponsored clip','profileId':'a'*64,'channel':'Sponsor','game':'Other','category':'Gameplay','created':now-86400000*2}
 ]
 def constant(value):return lambda r:r.fulfill(json=value)
 def bind(page,guest=False):
  page.route('https://www.youtube.com/**',lambda r:r.abort());page.route('https://www.youtube-nocookie.com/**',lambda r:r.abort());page.route('https://i.ytimg.com/**',lambda r:r.abort())
- every={'viewers':{'ViralVideo1':500,'OwnVideo001':4},'timeline':{'me':'testplayer','following':[],'shares':[{'player':'someone','key':'ViralVideo1-'+str(posts[2]['created']),'id':'ViralVideo1','time':now-1000}],'totals':{'ViralVideo1-'+str(posts[2]['created']):{'liked':99,'videos':30}}},'subscriptions':{'studio':False,'channels':[{'channel':'Viral channel','count':5,'following':True}]},'boosts':{'active':[{'key':'PaidVideo01-'+str(posts[3]['created']),'campaign':'test'}],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None},'preferences':{'preferences':{'topics':[],'games':['cozy'],'completed':True},'signals':{'exact':['cozyfarm'],'related':[],'categories':[],'ai':[]}},'age':{'status':'adult'}}
+ every={'viewers':{'ViralVideo1':500,'OwnVideo001':4},'timeline':{'me':'testplayer','following':[],'profileFollowing':['a'*64],'shares':[{'player':'someone','key':'ViralVideo1-'+str(posts[2]['created']),'id':'ViralVideo1','time':now-1000}],'totals':{'ViralVideo1-'+str(posts[2]['created']):{'liked':99,'videos':30}}},'subscriptions':{'studio':False,'channels':[{'channel':'Viral channel','count':5,'following':True}]},'boosts':{'active':[{'key':'PaidVideo01-'+str(posts[3]['created']),'campaign':'test'}],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None},'preferences':{'preferences':{'topics':[],'games':['cozy'],'completed':True},'signals':{'exact':['cozyfarm'],'related':[],'categories':[],'ai':[]}},'age':{'status':'adult'}}
  for name,data in every.items():page.route(BASE+'/'+name+'*',constant(data))
  page.route(BASE+'/videos*',constant([] if guest else posts))
  if not guest:
@@ -56,7 +56,7 @@ with sync_playwright() as p:
   assert page.locator('#sections button').evaluate_all('rows=>rows.every(x=>Math.abs(x.getBoundingClientRect().top-rows[0].getBoundingClientRect().top)<2)')
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-trending-mobile.png',full_page=False)
  page.get_by_role('button',name='Following',exact=True).click()
- expect(page.locator('#videos .clip')).to_have_count(1);expect(page.locator('#videos .title')).to_have_text('Trending clip')
+ expect(page.locator('#videos .clip')).to_have_count(2);expect(page.locator('#videos .title',has_text='Trending clip')).to_be_visible();expect(page.locator('#videos .title',has_text='Sponsored clip')).to_be_visible()
  page.get_by_role('button',name='Your Posts',exact=True).click()
  expect(page).to_have_url(BASE+'/?feed=mine')
  expect(page.locator('#videos .clip')).to_have_count(2)

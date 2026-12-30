@@ -4,7 +4,7 @@ import {creditsPreviewEnabled} from '../../lib/credits-preview'
 import {profileIdFromUser} from '../../lib/public-profile'
 import {verifiedProfile,verifiedMember} from '../../lib/member'
 import {put,del} from '@vercel/blob'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,createHash} from 'node:crypto'
 import {subject,read,update,payment,destination,uploadFormat,commentReference,type Entry} from '../../lib/paid-comments'
 import {safeSponsorUrl,validSponsorId} from '../../lib/sponsor-url'
 import {readSponsorClicks} from '../../lib/comment-sponsors'
@@ -21,7 +21,7 @@ async function publicEntry(e:Entry,viewer:string|undefined,studio:boolean){
  if(mine&&e.live===true&&validSponsorId(e.sponsorId)){
   try{count=(await readSponsorClicks(e.sponsorId)).row.count}catch{/* Do not block thread reads */}
  }
- return {ref:commentReference(e.receipt),name:e.name,username:e.username,profileId:e.profileId,message:e.message,created:e.created,amount:e.amount,
+ return {ref:commentReference(e.receipt),name:e.name,username:e.username,profileId:e.profileId,message:e.message,created:e.created,amount:e.amount,...(e.ownerReply?{ownerReply:true,replyTo:e.replyTo}:{}),
   ...(e.media?{media:e.media.startsWith('yt:')?e.media:'attachment.'+e.media.split('.').pop()}:{}),
   ...(url?{sponsorUrl:url,sponsorId:e.sponsorId}:{}),
   ...(mine||studio?{searchStatus:e.searchConsent===true?searchableCommentStatus(e):undefined}:{}),
@@ -37,8 +37,9 @@ export async function POST(req:Request){
   const input=form?JSON.parse(String(form.get('payload'))):await req.json()
   const {id,action,price,message,ref,youtube,sponsorUrl:rawSponsor,searchConsent:rawConsent}=input
   const studioAccess=await hasStudioSession()
+  const badge=typeof id==='string'&&id.startsWith('badge:')
   if(!studioAccess){
-   const adult=action==='preview'||action==='read'?readAudience(req)==='adult':await adultMember(req)
+   const adult=!badge&&(action==='preview'||action==='read')?readAudience(req)==='adult':await adultMember(req)
    if(!adult)return action==='preview'?reply({ageRestricted:true,enabled:false}):fail('Comments and paid interactions require an eligible adult account.',403)
   }
   // The signed-in profile is authoritative; a client cannot choose a different
@@ -63,7 +64,8 @@ export async function POST(req:Request){
   if(!item)return fail('Post unavailable.',404)
   const {key,owner,studio,back,payee}=item
   const base='https://www.aempy.com'+back+'?comments='+encodeURIComponent(id)
-  const config=payment()
+  const config=badge&&!process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')?null:payment()
+  const minimum=badge?200:100
   // Lightweight public feed preview, never return receipts, attachment URLs or account identity.
   // Only the visible feed requests this; the full thread remains a separate action.
   if(action==='preview'){
@@ -71,7 +73,7 @@ export async function POST(req:Request){
    const entries=thread.entries.filter(e=>e.message||e.media)
    const top=entries.filter(e=>e.name&&Number.isInteger(e.amount)&&e.amount!>=100&&e.amount!<=50000)
     .sort((a,b)=>b.amount!-a.amount!||b.created-a.created)[0]
-   const validPrice=Number.isInteger(thread.price)&&thread.price>=100&&thread.price<=50000
+   const validPrice=Number.isInteger(thread.price)&&thread.price>=minimum&&thread.price<=50000
    let enabled=false
    if(config&&validPrice){
     try{
@@ -93,8 +95,21 @@ export async function POST(req:Request){
   }
   if(action==='price'){
    if(!owner)return fail('Only the publisher can set the price.',403)
-   if(!Number.isInteger(price)||price<100||price>50000)return fail('Choose $1 to $500.')
+   if(!Number.isInteger(price)||price<minimum||price>50000)return fail('Choose $'+minimum/100+' to $500.')
    await update(key,t=>{t.price=price})
+  }else if(action==='owner-reply'){
+   if(!badge||!owner||!identity?.profile)return fail('Only the badge owner can reply.',403)
+   if(typeof message!=='string'||!message.trim()||message.length>400||typeof ref!=='string')return fail('Write a reply of 1–400 characters.')
+   let found=false
+   await update(key,t=>{
+    const parent=t.entries.find(e=>commentReference(e.receipt)===ref&&!e.ownerReply&&!!e.name&&!!e.amount)
+    if(!parent)return false
+    found=true
+    const receipt=createHash('sha256').update('aempy-badge-owner-reply:'+key+':'+parent.receipt).digest('hex'),previous=t.entries.find(e=>e.receipt===receipt)
+    const data={receipt,name:identity!.profile!.displayName,username:identity!.profile!.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),created:previous?.created||Date.now(),replyTo:ref,ownerReply:true as const}
+    if(previous)Object.assign(previous,data);else t.entries.unshift(data)
+   })
+   if(!found)return fail('Comment unavailable.',404)
   }else if(action==='hide'){
    if(!studio)return fail('Studio access required.',403)
    await update(key,t=>{const entry=t.entries.find(e=>commentReference(e.receipt)===ref);if(entry){entry.name='';entry.message='';delete entry.username;delete entry.profileId;delete entry.media;delete entry.searchConsent;delete entry.searchReview;delete entry.sponsorUrl;delete entry.sponsorId}})
@@ -109,13 +124,15 @@ export async function POST(req:Request){
   // A successful privacy withdrawal/hide stays successful even when Stripe
   // is offline. Checkout itself still fails closed without verified payouts.
   const account=config?await destination(config.stripe,payee).catch(()=>null):null
-  const enabled=!!config&&account?.capabilities?.transfers==='active'&&account.payouts_enabled
+  const enabled=!!config&&account?.capabilities?.transfers==='active'&&account.payouts_enabled&&(!badge||thread.price>=minimum)
   const share=config?.share
   if(action!=='checkout'){
    const viewer=identity?profileIdFromUser(identity.user.id):undefined
-   const entries=await Promise.all(thread.entries.filter(e=>e.message||e.media).map(e=>publicEntry(e,viewer,studio)))
-   return reply({owner,studio,share,enabled,liveCheckout:process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true,profile:identity?.profile??null,profileUnavailable,creditsPreview:creditsPreviewEnabled(),price:thread.price,entries})
+   const entries=await Promise.all(thread.entries.filter(e=>(e.message||e.media)&&(!e.replyTo||thread.entries.some(parent=>commentReference(parent.receipt)===e.replyTo&&!!parent.name))).map(e=>publicEntry(e,viewer,studio)))
+   return reply({owner,studio,share,enabled,liveCheckout:process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true,profile:identity?.profile??null,profileUnavailable,creditsPreview:!badge&&creditsPreviewEnabled(),badge,minimum,price:thread.price,entries})
   }
+  if(badge&&(form||youtube||rawSponsor||rawConsent===true))return fail('Badge discussions support text comments only.')
+  if(badge&&owner)return fail('Reply to your supporters without paying.',403)
   if(!config||!account||!enabled||!thread.price)return fail('Paid comments are not open yet.',409)
   if(price!==thread.price)return fail('The price changed. Reopen comments to review it.',409)
   if(typeof message!=='string'||(!message.trim()&&!upload&&!youtube)||message.length>400)return fail('Enter a comment or attachment.')
@@ -141,7 +158,7 @@ export async function POST(req:Request){
   }
   const session=await config.stripe.checkout.sessions.create({
    mode:'payment',payment_method_types:['card'],success_url:base+'&paid={CHECKOUT_SESSION_ID}',cancel_url:base,
-   line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:'Post: '+id}}}],
+   line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:badge?'Interest badge discussion':'Post: '+id}}}],
    payment_intent_data:{transfer_data:{destination:account.id,amount:Math.round(thread.price*config.share/100)}},
    metadata:{product:'aempy-comment',thread:key,id,name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price),...(consent?{searchConsent:'yes'}:{}),...(sponsorUrl?{sponsorUrl}:{})}
   }).catch(async error=>{

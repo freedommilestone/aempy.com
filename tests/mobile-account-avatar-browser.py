@@ -9,7 +9,9 @@ photo='/profile-avatar/'+'a'*64+'?v=1'
 photo2='/profile-avatar/'+'a'*64+'?v=2'
 profile={'username':'player','displayName':'Jake Example','publicId':'a'*64,'avatarUrl':photo}
 current={'profile':profile,'status':200}
-calls=[];images=[]
+calls=[];images=[];credit_calls=[]
+def credit_api(route):
+ credit_calls.append(route.request.headers.get('authorization'));route.fulfill(json={'availableCredits':0,'mode':'demo_only','checkoutAvailable':False})
 avatar=io.BytesIO()
 Image.new('RGB',(192,192),'#527961').save(avatar,format='JPEG')
 def mock(body):
@@ -32,6 +34,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('https://**/*',lambda r:r.abort())
  page.route(BASE+'/profiles',profile_api)
+ page.route(BASE+'/credits/balance',credit_api)
  page.route(BASE+'/profile-avatar/**',photo_api)
  for endpoint,body in {'age':{'status':'guest'},'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'boosts':{'active':[],'plans':{}},'viewers':{},'comments':{'ageRestricted':True},'notifications/api':{'unread':0},'preferences':{'preferences':{'completed':True},'signals':{}}}.items():
   page.route(BASE+'/'+endpoint+'*',mock(body))
@@ -47,6 +50,9 @@ with sync_playwright() as p:
  expect(link).to_have_accessible_name('Account')
  link.click();expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.get_by_role('link',name='Save history')).to_be_visible()
+ expect(page.locator('#mobileAccountDrawer a[href="/credits"] .accountCreditBadge')).to_contain_text('0 credits')
+ expect(page.locator('#mobileAccountDrawer a[href="/credits"] .accountCreditBadge')).to_contain_text('Demo only')
+ assert credit_calls[-1].startswith('Bearer fake-')
  page.keyboard.press('Escape')
  profile['avatarUrl']=photo2;revised(page)
  expect(link.locator('.mobileAccountAvatar img')).to_have_attribute('src',photo2)
@@ -68,9 +74,13 @@ with sync_playwright() as p:
  expect(link.locator('.mobileAccountAvatar img')).to_have_attribute('src',photo2)
  link.click();expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.get_by_role('link',name='Save history')).to_be_visible()
+ expect(page.locator('#mobileAccountDrawer a[href="/credits"] .accountCreditBadge')).to_contain_text('0 credits')
+ expect(page.locator('#mobileAccountDrawer a[href="/credits"] .accountCreditBadge')).to_contain_text('Demo only')
+ assert credit_calls[-1].startswith('Bearer fake-')
  page.keyboard.press('Escape')
  store(page,None)
  expect(link.locator('.mobileAccountAvatar')).to_be_hidden();expect(link.locator('svg')).to_be_visible()
+ link.click();expect(page.locator('#mobileAccountDrawer .accountCreditBadge')).to_be_hidden();page.keyboard.press('Escape')
  calls_before=len(calls)
  store(page,{**session,'expires_at':int(time.time())-5})
  expect(link.locator('svg')).to_be_visible()

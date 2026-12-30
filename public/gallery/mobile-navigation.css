@@ -26,3 +26,10 @@ html:has(.mobileAccountDrawer[open]){overflow:hidden}
 .mobileAccountAvatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .mobileAccountAvatar[hidden],.mobileAccountAvatar img[hidden],:is(.homeBottomNav,.postBottomNav) a[href="/account"]>svg[hidden]{display:none!important}
 .hubBottomNav a[aria-current=page] .mobileAccountAvatar{border-color:#d5ff64}
+.accountCreditBadge{display:grid;gap:2px;text-align:right;margin-left:auto;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;line-height:1.15}
+.accountCreditBadge strong{font-size:13px;font-weight:800;color:#d5ff64}
+.accountCreditBadge small{font-size:10px!important;color:#a8b9c4;font-weight:650;letter-spacing:0!important;margin:0!important}
+.accountCreditBadge[hidden]{display:none!important}
+.mobileAccountDrawer .accountCreditBadge+.mobileAccountArrow{margin-left:0}
+.mobileAccountDrawer nav a:has(.accountCreditBadge){gap:8px}
+@media(max-width:350px){.mobileAccountDrawer nav a:has(.accountCreditBadge){font-size:13px;padding-inline:6px}.accountCreditBadge strong{font-size:12px}}

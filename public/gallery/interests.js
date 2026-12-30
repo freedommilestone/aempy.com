@@ -12,9 +12,11 @@
  const api=async (url,body,t=token())=>{if(!t)throw Error('Sign in to continue.');const res=await fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+t,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});const r=await res.json();if(t!==token())throw Error('Account changed.');if(!res.ok)throw Error(r.error||'Could not connect. Try again.');return r}
  function titleRow(t,editable=false){
   const row=el('article',null,editable?'interestEntry':'interestBadge'),info=el('div',null,'interestInfo')
-  info.append(anchor(t.name,t.href),el('small',[t.label,t.status].filter(Boolean).join(' · ')))
+  info.append(anchor(t.name,t.badgeHref||t.href),el('small',[t.label,t.status].filter(Boolean).join(' · ')))
   row.append(art(t),info)
+  if(!editable&&t.badgeHref)info.append(anchor('Discussion →',t.badgeHref,'interestBadgeDiscussion'))
   if(editable){
+   if(t.visible&&t.badgeHref)info.append(anchor('Open discussion →',t.badgeHref,'interestBadgeDiscussion'))
    const controls=el('div',null,'interestControls'),select=el('select')
    select.setAttribute('aria-label','Status for '+t.name)
    for(const v of statuses[t.kind]){const opt=el('option',v);opt.value=v;select.append(opt)}
@@ -52,7 +54,7 @@
  function clear(){
   active=null;entries=[];catalog=[];invites=false
   if(page){page.hidden=true;$('interestPeople').hidden=true;$('interestList').replaceChildren();$('interestResults').replaceChildren();$('interestPeopleList').replaceChildren();$('interestSignIn').hidden=true}
-  else{$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true}
+  else{$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true;$('profileSocialCounts')?.replaceChildren();if($('profileSocialStatus'))$('profileSocialStatus').textContent=''}
  }
  async function load(){
   const n=++serial,t=token();clear()
@@ -60,7 +62,17 @@
   active=t;status('Loading…')
   try{
    if(showcase){
-    const id=showcase.dataset.interestProfile,d=await api('/interests/api?profile='+encodeURIComponent(id),null,t);if(n!==serial)return
+    const id=showcase.dataset.interestProfile
+    const socialBox=$('profileSocialCounts')
+    function renderSocial(s){
+     if(n!==serial||!socialBox)return
+     socialBox.replaceChildren()
+     for(const [count,label] of [[s.followers,'Followers'],[s.following,'Following']]){const card=el('div',null,'profileSocialCount');card.append(el('strong',String(count)),el('small',label));socialBox.append(card)}
+     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','primary');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};socialBox.append(b)}
+     if(s.self&&!s.discoverable)$('profileSocialStatus').textContent='Share a badge to let adult members follow your profile.'
+    }
+    api('/profiles/social?profile='+encodeURIComponent(id),null,t).then(renderSocial).catch(()=>{})
+    const d=await api('/interests/api?profile='+encodeURIComponent(id),null,t);if(n!==serial)return
     const box=$('interestPublic');box.replaceChildren()
     if(d.self)box.append(anchor('Manage my interests →','/interests'))
     if(!d.entries.length)box.append(el('p','No shared badges yet.'))

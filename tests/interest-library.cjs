@@ -17,13 +17,15 @@ function load(file){
   return require(name)
  },out);return out
 }
-const route=load('app/interests/api/route.ts'),model=load('lib/interest-library.ts'),communities=load('lib/communities.ts'),communityApi=load('app/communities/api/route.ts')
+const route=load('app/interests/api/route.ts'),model=load('lib/interest-library.ts'),communities=load('lib/communities.ts'),social=load('app/profiles/social/route.ts'),communityApi=load('app/communities/api/route.ts')
 const origin='https://www.aempy.com',game='game:elden-ring',show='show:one-piece'
 async function req(uid,body,query='',requestOrigin=origin){
  const r=await route[body?'POST':'GET'](new Request(origin+'/interests/api'+query,{method:body?'POST':'GET',headers:{Origin:requestOrigin,'Content-Type':'application/json',...(uid?{Authorization:'Bearer '+uid}:{})},...(body?{body:JSON.stringify(body)}:{})}))
  assert.equal(r.headers.get('cache-control'),'private, no-store');return {status:r.status,data:await r.json()}
 }
 async function sendInvite(uid,x){const r=await communityApi.POST(new Request(origin+'/communities/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+uid},body:JSON.stringify(x)}));return {status:r.status,data:await r.json()}}
+async function follow(uid,target,value){const r=await social.POST(new Request(origin+'/profiles/social',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+uid},body:JSON.stringify({profile:target,value})}));return {status:r.status,data:await r.json()}}
+async function counts(uid,target){const r=await social.GET(new Request(origin+'/profiles/social'+(target?'?profile='+target:''),{headers:{Authorization:'Bearer '+uid}}));return {status:r.status,data:await r.json()}}
 ;(async()=>{
  assert.equal((await req(null)).status,401)
  assert.equal((await req(adult,{action:'upsert',key:'game:fake',status:'Played',visible:true})).status,400)
@@ -37,6 +39,18 @@ async function sendInvite(uid,x){const r=await communityApi.POST(new Request(ori
  await req(adult,{action:'upsert',key:show,status:'Watching',visible:false})
  const publicResult=await req(other,null,'?profile='+hash(adult))
  assert.equal(publicResult.data.entries.length,1);assert.equal(publicResult.data.entries[0].key,game);assert.equal(publicResult.data.entries[0].visible,undefined);assert.ok(!JSON.stringify(publicResult).includes('One Piece'))
+ const shared=publicResult.data.entries[0],thread=model.badgeThread(hash(adult),game,shared.version)
+ assert.ok(shared.badgeHref.includes('/badge/'));assert.equal((await model.sharedBadge(thread)).status,'Completed')
+ assert.equal((await req(other,null,'?badge='+encodeURIComponent(thread))).status,200)
+ assert.equal((await req(teen,null,'?badge='+encodeURIComponent(thread))).status,403)
+ assert.equal((await follow(teen,hash(adult),true)).status,403)
+ assert.equal((await follow(adult,hash(other),true)).status,404)
+ assert.equal((await follow(other,hash(adult),true)).status,200)
+ assert.equal((await follow(other,hash(adult),true)).data.followers,1)
+ assert.equal((await counts(other)).data.following,1);assert.equal((await counts(other)).data.people[0].id,hash(adult))
+ assert.equal((await counts(other,hash(adult))).data.people,undefined)
+ assert.equal((await counts(adult)).data.followers,1)
+ assert.equal((await follow(other,hash(adult),false)).data.followers,0)
  assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people[0].id,hash(adult))
  assert.equal((await req(other,null,'?people='+encodeURIComponent(show))).data.people.length,0)
  assert.equal((await req(other)).data.entries.length,0)
@@ -59,10 +73,13 @@ async function sendInvite(uid,x){const r=await communityApi.POST(new Request(ori
  db.set('community/creator-communities-v1.json',{stream:JSON.stringify(state),blob:{etag:String(++etag)}});assert.equal((await sendInvite(other,invite)).status,200);assert.equal((await sendInvite('outsider',invite)).status,403);assert.equal((await sendInvite(teen,invite)).status,403);assert.equal((await sendInvite(other,{...invite,target:hash(teen)})).status,403)
  await req(adult,{action:'upsert',key:game,status:'Completed',visible:false})
  assert.equal(await model.canInvite(hash(adult)),false)
+ assert.equal(await model.sharedBadge(thread),null)
+ assert.equal((await follow(other,hash(adult),true)).status,404)
  assert.equal((await sendInvite(other,invite)).status,403)
  assert.equal((await req(other,null,'?profile='+hash(adult))).data.entries.length,0)
  assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people.length,0)
  await req(adult,{action:'delete',key:show})
  assert.equal((await req(adult)).data.entries.length,1)
+ await req(adult,{action:'delete',key:game});const newBadge=await req(adult,{action:'upsert',key:game,status:'Played',visible:true});assert.notEqual(newBadge.data.entries[0].version,shared.version);assert.equal(await model.sharedBadge(thread),null)
  console.log('Interest library passed: account isolation, guest and teen gates, private default, public opt-in, hide/delete, shared discovery, invitation opt-in, moderator-only deduplicated invitation, no automatic membership.')
 })().catch(e=>{console.error(e);process.exit(1)})

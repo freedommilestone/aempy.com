@@ -77,12 +77,67 @@ export function AccountLoading({status,onRetry,onSignOut}:{status:string;onRetry
  </div>
 }
 
+
+function useCreditBalance(userId:string,getToken:()=>Promise<string|null>,drawerOpen:boolean){
+ const [value,setValue]=useState<{userId:string;credits:number}|null>(null)
+ const ref=useRef(getToken);ref.current=getToken
+ useEffect(()=>{
+  const controller=new AbortController();setValue(null)
+  async function refresh(){
+   try{
+    const token=await ref.current();if(!token||controller.signal.aborted)return
+    const r=await fetch('/credits/balance',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
+    if(!r.ok)return
+    const d=await r.json()
+    if(!controller.signal.aborted&&d.mode==='demo_only'&&d.checkoutAvailable===false&&d.availableCredits===0)setValue({userId,credits:d.availableCredits})
+   }catch{}
+  }
+  refresh()
+  return()=>controller.abort()
+ },[userId,drawerOpen])
+ return value?.userId===userId?value.credits:null
+}
+function CreditBadge({balance}:{balance:number|null}){
+ return balance===null?<span className="accountCreditBadge"><small>Demo only</small></span>:<span className="accountCreditBadge"><strong>{balance.toLocaleString('en-US')} credits</strong><small>Demo only</small></span>
+}
+
+
+type InterestBadge={key:string;name:string;kind:'game'|'show';label:string;href:string;status:string;visible:boolean;badgeHref?:string}
+type ProfileSocial={following:number;followers:number;people?:{id:string;name:string;username:string;avatar?:string;channelKey?:string}[]}
+function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<string|null>){
+ const ref=useRef(getToken);ref.current=getToken
+ const [result,setResult]=useState<{userId:string;social:ProfileSocial|null;badges:InterestBadge[]|null}>({userId,social:null,badges:null})
+ useEffect(()=>{
+  let active=true,controller:AbortController|undefined
+  function assign(value:Partial<typeof result>){if(active)setResult(old=>({...old,...value,userId}))}
+  async function load(){
+   controller?.abort();controller=new AbortController();const signal=controller.signal
+   try{
+    const token=await ref.current();if(!token||signal.aborted)return
+    async function request(url:string){const r=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal});if(!r.ok)throw Error('Unavailable');return r.json()}
+    await Promise.allSettled([
+     request('/interests/api?summary=1').then(v=>{if(!signal.aborted&&Array.isArray(v.entries))assign({badges:v.entries})}),
+     ...(audience==='adult'?[request('/profiles/social').then(v=>{if(!signal.aborted&&Number.isSafeInteger(v.following)&&Number.isSafeInteger(v.followers))assign({social:v})})]:[])
+    ])
+   }catch{}
+  }
+  setResult({userId,social:null,badges:null});load()
+  const visible=()=>{if(!document.hidden)load()}
+  window.addEventListener('pageshow',visible);document.addEventListener('visibilitychange',visible)
+  return()=>{active=false;controller?.abort();window.removeEventListener('pageshow',visible);document.removeEventListener('visibilitychange',visible)}
+ },[userId,audience])
+ return result.userId===userId?result:{social:null,badges:null}
+}
+
 export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring}:{user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const [tab,setTab]=useState<Tab>('viewer')
  const unread=useNotificationUnread({userId:user.id,getToken})
  const accountDrawer=useRef<HTMLDialogElement>(null)
  const accountTrigger=useRef<HTMLAnchorElement>(null)
  const [drawerOpen,setDrawerOpen]=useState(false)
+ const creditBalance=useCreditBalance(user.id,getToken,drawerOpen)
+ const {social:profileSocial,badges:interestBadges}=useAccountSocial(user.id,audience,getToken)
+ const profilePeople=profileSocial?.people||[]
  function openAccountDrawer(e:React.MouseEvent<HTMLAnchorElement>){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!accountDrawer.current?.showModal)return
   e.preventDefault();accountDrawer.current.showModal();setDrawerOpen(true)
@@ -186,6 +241,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const opened=byHistory(posts,history.opened)
  const watched=byHistory(posts,history.watched)
  const followed=(data.channels||[]).filter(c=>c.following)
+ const distinctChannels=followed.filter(c=>!profilePeople.some(p=>p.channelKey===c.channel))
  const channelLabels=new Map(posts.filter(p=>p.channelLabel).map(p=>[p.channel,p.channelLabel!]))
  const managed=(data.channels||[]).filter(c=>c.managedByMe)
  const creator=creatorPosts(posts,managed,player).sort((a,b)=>b.created-a.created)
@@ -200,7 +256,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const primary=managed.find(c=>c.channel===player)||managed[0]
  const channelExists=!!primary||creator.some(p=>(p.article||p.ai)&&p.channel===player)
  const list=library==='saved'?saved:library==='liked'?likes:library==='opened'?opened:watched
- const allCount=library==='saved'?(data.timeline&&data.posts?fmt(saved.length):'—'):library==='liked'?(data.timeline&&data.posts?fmt(likes.length):'—'):library==='opened'?(data.posts?fmt(opened.length):'—'):library==='watched'?(data.posts?fmt(watched.length):'—'):data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'
+ const allCount=library==='saved'?(data.timeline&&data.posts?fmt(saved.length):'—'):library==='liked'?(data.timeline&&data.posts?fmt(likes.length):'—'):library==='opened'?(data.posts?fmt(opened.length):'—'):library==='watched'?(data.posts?fmt(watched.length):'—'):data.channels&&data.timeline?fmt(distinctChannels.length+data.timeline.following.length+profilePeople.length):'—'
  const name=player||'Your Aempy account'
  const complete=[{title:'Create your Aempy account',done:true},{title:'Publish your first account-owned post',done:creator.some(p=>p.mine&&(p.article||p.ai)),href:'/create?type=article'},{title:'Set up your channel bio and links',done:!!(primary?.profile?.bio||primary?.profile?.links?.length),href:primary?channelHref(primary.channel):undefined},{title:'Review paid-comment settings',done:false,href:creator[0]?postHref(creator[0]):undefined}]
  function clearHistory(){
@@ -208,7 +264,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   try{localStorage.removeItem('aempy-'+user.id+'-opened');localStorage.removeItem('aempy-'+user.id+'-watched')}catch{}
   setHistory(old=>({...old,opened:[],watched:[]}));setStatus('Viewing history cleared on this device.')
  }
- const libraryCounts:Record<LibraryTab,string>={saved:data.timeline&&data.posts?fmt(saved.length):'—',liked:data.timeline&&data.posts?fmt(likes.length):'—',opened:data.posts?fmt(opened.length):'—',watched:data.posts?fmt(watched.length):'—',following:data.channels&&data.timeline?fmt(followed.length+data.timeline.following.length):'—'}
+ const libraryCounts:Record<LibraryTab,string>={saved:data.timeline&&data.posts?fmt(saved.length):'—',liked:data.timeline&&data.posts?fmt(likes.length):'—',opened:data.posts?fmt(opened.length):'—',watched:data.posts?fmt(watched.length):'—',following:data.channels&&data.timeline?fmt(distinctChannels.length+data.timeline.following.length+profilePeople.length):'—'}
  const recent=opened.length?opened:watched
  const completed=complete.filter(step=>step.done).length
  return <div className="accountHub" id="hubTop">
@@ -223,6 +279,12 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   <div className="hubFrame">
    <section className="hubHero" aria-label="Your account profile">
     <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>View public profile →</a>}</div></div>
+    <div className="hubSocialStats" aria-label="Profile relationships">
+     <button type="button" onClick={()=>{chooseTab('viewer');chooseLibrary('following');requestAnimationFrame(()=>document.getElementById('hubSavedPosts')?.scrollIntoView({block:'start'}))}}><strong>{fmt(profileSocial?.following??null)}</strong><span>Following people</span></button>
+     <div><strong>{fmt(profileSocial?.followers??null)}</strong><span>Followers</span></div>
+     <div><strong>{data.channels?fmt(followed.length):'—'}</strong><span>Channels followed</span></div>
+     {primary&&<div><strong>{fmt(primary.count)}</strong><span>Channel subscribers</span></div>}
+    </div>
     <div className="hubHeroLinks"><a className="hubSecondary" href="/communities?view=mine"><Glyph name="following"/> My communities</a><a className="hubSecondary" href="/?feed=following"><Glyph name="following"/> Following feed</a><button className="hubSecondary" type="button" onClick={()=>chooseTab('creator')}><Glyph name="creator"/> Creator tools</button></div>
    </section>
    <div className="hubWorkspace">
@@ -234,7 +296,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       <small>MORE FROM AEMPY</small><a href="/interests"><Glyph name="collections"/> My interests <Glyph name="arrow"/></a><a href="/collections/manage"><Glyph name="collections"/> My collections <Glyph name="arrow"/></a>
       <a href="/notifications"><Glyph name="following"/> Notifications <Glyph name="arrow"/></a>
       <a href="/communities/create"><Glyph name="creator"/> Create community <Glyph name="arrow"/></a><a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
-      <a href="/credits"><Glyph name="wallet"/> Try credits · Demo →</a>
+      <a href="/credits"><Glyph name="wallet"/> Aempy Credits <CreditBadge balance={creditBalance}/></a>
       <a href="/help"><Glyph name="help"/> Help &amp; safety <Glyph name="arrow"/></a>
      </div>
     </aside>
@@ -243,15 +305,20 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
      {loading&&tab==='creator'&&!creatorReady&&<p className="hubMuted" role="status">Loading creator activity…</p>}
      {tab==='viewer'&&<div className="hubContent">
       <section className="hubWelcome"><div><p className="hubEyebrow">YOUR COLLECTION</p><h2>Your gaming library</h2><p>Return to your favorites, pick up where you left off, and find creators you follow.</p></div><a className="hubPrimary" href="/discover">Discover <Glyph name="arrow"/></a></section>
+      <section className="hubPanel hubInterestPanel" id="hubSocial">
+       <div className="hubTitle"><div><h2>My interests</h2><p>Showcase your experience. Open a shared badge to manage its paid discussion.</p></div><a className="hubTextButton" href="/interests">Manage →</a></div>
+       {interestBadges===null?<p className="hubMuted">Loading your badges…</p>:interestBadges.length===0?<div className="hubNote"><span>No games or shows added yet.</span><a href="/interests" className="hubTextButton">Add interests →</a></div>:<div className="hubInterestBadges">{interestBadges.slice(0,8).map(b=><a className="hubInterestBadge" key={b.key} href={b.visible&&b.badgeHref?b.badgeHref:'/interests?add='+encodeURIComponent(b.key)}><span className="hubInterestIcon"><Glyph name={b.kind==='game'?'discover':'watched'}/></span><span><strong>{b.name}</strong><small>{b.status} · {b.visible?'Shared':'Private'}</small>{b.visible&&<small className="hubBadgeAction">Discussion →</small>}</span></a>)}</div>}
+       {interestBadges&&interestBadges.length>8&&<a className="hubTextButton" href="/interests">View all {interestBadges.length} interests →</a>}
+      </section>
       <nav className="hubLibraryGrid" aria-label="Library filters">
        {(Object.keys(libraryLabels) as LibraryTab[]).map(key=><button key={key} type="button" aria-pressed={library===key} onClick={()=>chooseLibrary(key)} aria-label={libraryLabels[key]}><Glyph name={key}/><strong>{libraryCounts[key]}</strong><span>{libraryLabels[key]}</span></button>)}
       </nav>
       <section id="hubSavedPosts" className="hubPanel hubCollection">
-       <div className="hubTitle"><div><h2>{libraryLabels[library]}</h2><p>{library==='saved'?'Your watchlist of posts to return to.':library==='liked'?'Posts you have liked.':library==='opened'?'Posts you opened directly on this device.':library==='watched'?'Videos that started playing on this device, including feed previews.':'Channels and players you follow.'}</p></div><span className="hubCount">{allCount}</span></div>
+       <div className="hubTitle"><div><h2>{libraryLabels[library]}</h2><p>{library==='saved'?'Your watchlist of posts to return to.':library==='liked'?'Posts you have liked.':library==='opened'?'Posts you opened directly on this device.':library==='watched'?'Videos that started playing on this device, including feed previews.':'Profiles, channels and players you follow.'}</p></div><span className="hubCount">{allCount}</span></div>
        {library==='saved'&&<div className="hubLibraryLinks hubFollowingLink"><a className="hubSecondary" href="/save-history"><Glyph name="saved"/> Open Save history</a><a className="hubSecondary" href="/collections/manage"><Glyph name="collections"/> My collections</a></div>}
        {library==='following'&&<a className="hubSecondary hubFollowingLink" href="/?feed=following"><Glyph name="following"/> Open following feed</a>}
        {(library==='opened'||library==='watched')&&<div className="hubNote"><span>{library==='opened'?'History is stored on this device.':'Playback starts are not watch time or completion.'}</span><button type="button" className="hubTextButton" onClick={clearHistory}>Clear history</button></div>}
-       {library==='following'?<div className="hubFollowing">{followed.length||data.timeline?.following.length?<>{followed.slice(0,limit).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>View channel <Glyph name="arrow"/></span></a>)}{(data.timeline?.following||[]).slice(0,limit).map(id=><a className="hubFollow" key={id} href={'/collections/player/'+encodeURIComponent(id)}><span className="hubMiniAvatar">P</span><strong>Player {id.slice(0,7)}</strong><span>View timeline <Glyph name="arrow"/></span></a>)}</>:<Empty title={data.channels?'No followed channels yet':'Following data unavailable'} description="Find creators and players you enjoy. Follow them to build your personal feed."/>}{followed.length>limit||(data.timeline?.following.length||0)>limit?<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>:null}</div>:
+       {library==='following'?<div className="hubFollowing">{profilePeople.length||followed.length||data.timeline?.following.length?<>{profilePeople.slice(0,limit).map(p=><a className="hubFollow" key={p.id} href={'/profile/'+p.id}><span className="hubMiniAvatar">{p.name.slice(0,1).toUpperCase()}</span><strong>{p.name} @{p.username}</strong><span>View profile <Glyph name="arrow"/></span></a>)}{distinctChannels.slice(0,limit).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>View channel <Glyph name="arrow"/></span></a>)}{(data.timeline?.following||[]).slice(0,limit).map(id=><a className="hubFollow" key={id} href={'/collections/player/'+encodeURIComponent(id)}><span className="hubMiniAvatar">P</span><strong>Player {id.slice(0,7)}</strong><span>View timeline <Glyph name="arrow"/></span></a>)}</>:<Empty title={data.channels?'No followed channels yet':'Following data unavailable'} description="Find creators and players you enjoy. Follow them to build your personal feed."/>}{profilePeople.length>limit||followed.length>limit||(data.timeline?.following.length||0)>limit?<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>:null}</div>:
         list.length?<><div className="hubCards">{list.slice(0,limit).map(p=><PostCard key={p.id} post={p}/>)}</div>{list.length>limit&&<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>}</>:<Empty title={loading?'Loading your collection…':!data.timeline&&(library==='saved'||library==='liked')?'Activity unavailable':'Nothing here yet'} description={library==='saved'?'Save posts you want to return to.':library==='liked'?'Like posts to build a collection of favorites.':'Open or play gaming posts to start a history.'}/>}
        <p className="hubMuted hubCollectionNote">Likes and saves sync when signed in. Viewing history stays on this device.</p>
        <div className="hubNote"><span>Public reposts: {data.timeline&&data.posts?fmt(ownReposts.length):'—'}. Your private saves are not shared.</span><a className="hubTextButton" href={publicCollectionHref}>{ownReposts.length?'View public collection':'Explore collections'} →</a></div>
@@ -303,7 +370,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       </section>
       <section className="hubPanel"><h2>Sign-in &amp; security</h2><p>These details are private.</p><div className="hubSetting"><span>Content preferences</span><strong>{audience==='adult'?'Standard content':'Teen-appropriate content'}</strong></div><div className="hubSetting"><span>Date of birth</span><strong>Confirmed privately</strong></div><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; channel access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external channel.</p></details></section>
       <section className="hubPanel"><h2>Activity &amp; preferences</h2><div className="hubSetting"><span>Interests and creator follows</span><a className="hubSecondary" href="/account?interests=1">Edit preferences →</a></div><div className="hubSetting"><span>Viewing history on this device</span><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div></section>
-      <section className="hubPanel"><h2>Creator &amp; business tools</h2><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits">No-money demo →</a></div><div className="hubSetting"><span>Creator monetization</span><a className="hubTextButton" href="/why-aempy">Why Aempy →</a></div></section>
+      <section className="hubPanel"><h2>Creator &amp; business tools</h2><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits"><CreditBadge balance={creditBalance}/> Open →</a></div><div className="hubSetting"><span>Creator monetization</span><a className="hubTextButton" href="/why-aempy">Why Aempy →</a></div></section>
       <section className="hubPanel hubSupport"><h2>Support &amp; privacy</h2><div className="hubSetting"><span>Need help?</span><a className="hubTextButton" href="/help">Help &amp; safety →</a></div><div className="hubSetting"><span>Your privacy</span><a className="hubTextButton" href="/privacy">Privacy policy →</a></div><button type="button" className="hubSignOut" onClick={onSignOut}>Sign out</button></section>
      </div>}
     </div>
@@ -320,7 +387,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
      <a href="/save-history"><Glyph name="saved"/><span>Save history</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/communities"><Glyph name="communities"/><span>Communities</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/collections/manage"><Glyph name="collections"/><span>My collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
-     <a href="/credits"><Glyph name="wallet"/><span>Aempy Credits</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/credits"><Glyph name="wallet"/><span>Aempy Credits</span><CreditBadge balance={creditBalance}/><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/help"><Glyph name="help"/><span>Help &amp; safety</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
     </nav>
    </div>

@@ -1,5 +1,5 @@
 import {recordCommentNotice} from './comment-notices'
-import {articleAuthor} from './member'
+import {articleAuthor,verifiedMember} from './member'
 import {normalizedUsername,validDisplayName,validPublicId} from './profile'
 import {get,put} from '@vercel/blob'
 import {createHash,randomBytes} from 'node:crypto'
@@ -12,9 +12,22 @@ import {hiddenPost,readVisibility} from './post-moderation'
 export const picks = new Set(['c80dVYcL69E','-cSFPIwMEq4','fDLAFIhfFy4','0d-U2QL2Qvc','E3Huy2cdih0','FYH9n37B7Yw','8X2kIfS6fb8','ot7uXNQskhs','UAO2urG23S4','gOE2BVRCUkM','JldMvQMO_5U'])
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
 export const commentReference=(receipt:string)=>digest('aempy-comment-ref:'+receipt)
-export type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number, confirmedAt?:number,live?:true,searchConsent?:boolean,searchReview?:{at:number;version:string;status:'approved'|'rejected'},sponsorUrl?:string,sponsorId?:string}
+export type Entry={amount?:number,media?:string,receipt:string, name:string, username?:string, profileId?:string, message:string, created:number, confirmedAt?:number,live?:true,searchConsent?:boolean,searchReview?:{at:number;version:string;status:'approved'|'rejected'},sponsorUrl?:string,sponsorId?:string,replyTo?:string,ownerReply?:true}
 type Thread={price:number, entries:Entry[]}
-export async function subject(id:string,req?:Request,allowHidden=false){
+type CommentSubject={key:string;owner:boolean;studio:boolean;back:string;payee:string;badge?:true}
+export async function subject(id:string,req?:Request,allowHidden=false):Promise<CommentSubject|null>{
+ if(typeof id==='string'&&id.startsWith('badge:')){
+  const model=await import('./interest-library'),parsed=model.parseBadgeThread(id)
+  if(!parsed)return null
+  // A cleared/hidden badge cannot be read or charged. A signed checkout
+  // already in flight still records its confirmed receipt privately.
+  if(!allowHidden&&!await model.sharedBadge(id))return null
+  const studio=await hasStudioSession()
+  const user=req?await verifiedMember(req):null
+  const owner=!!user&&(await import('./public-profile')).profileIdFromUser(user.id)===parsed.id
+  return {key:id,owner,studio,back:parsed.href,payee:'badge-profile-'+parsed.id,badge:true}
+ }
+
  const article=id==='ai-tools-for-indie-game-developers'
  if(!article&&!/^[\w-]{11}$/.test(id))return null
  const moderation=allowHidden?{}:await readVisibility()
@@ -69,11 +82,11 @@ export async function publish(s:Stripe.Checkout.Session){
  if(!m||m.product!=='aempy-comment'||s.mode!=='payment'||s.payment_status!=='paid'||s.currency!=='usd'||s.amount_total!==Number(m.price)||Number(m.price)<100||!m.name||(!m.message&&!validUpload(m.media)&&!/^yt:[\w-]{11}$/.test(m.media)))return
  if(m.username&&(!normalizedUsername(m.username)||normalizedUsername(m.username)!==m.username||!validDisplayName(m.name)))return
  const item=await subject(m.id,undefined,true)
- if(!item||item.key!==m.thread)return
+ if(!item||item.key!==m.thread||item.badge&&(Number(m.price)<200||s.livemode!==true))return
  const receipt=digest(s.id)
  const firstConfirmation=Date.now()
  const live=s.livemode===true
- const searchConsent=live&&m.searchConsent==='yes'
+ const searchConsent=!item.badge&&live&&m.searchConsent==='yes'
  const sponsorUrl=searchConsent?safeSponsorUrl(m.sponsorUrl):null
  let noticeAt=firstConfirmation
  await update(item.key,t=>{
