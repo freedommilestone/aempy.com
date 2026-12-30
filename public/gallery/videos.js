@@ -594,10 +594,12 @@ function writeArticle(v){
  <label>Title<input name="title" required maxlength="150" placeholder="Give your article a title"></label>
  <label>Game<input name="game" required maxlength="65" placeholder="Game title"></label>
  <label>Article<textarea name="description" required rows="10" maxlength="20000" placeholder="Share your guide, review or story…"></textarea></label>
+ <label>Short description (optional)<textarea name="summary" rows="2" maxlength="200" placeholder="Search preview"></textarea></label>
+ <label>Tags (optional)<input name="tags" maxlength="600" placeholder="Comma-separated tags"></label>
  <small>Public on Aempy · Posting as ${esc(v?.channel||(social.me?handle(social.me):'your player account'))}</small>
  <div role="alert"></div><button class="primary">${v?'Save changes':'Publish article'}</button></form>`)
  const form=$('writeForm')
- if(v)for(const key of ['title','game','description'])form.elements[key].value=v[key]
+ if(v){for(const key of ['title','game','description','summary'])form.elements[key].value=v[key]||'';form.elements.tags.value=(v.tags||[]).join(', ')}
  form.elements.title.focus()
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -715,7 +717,7 @@ function setupCleanHome(){
  const create=document.createElement('a')
  create.className='homeCreate'
  create.href='/create'
- create.innerHTML=icon('create')+'<span>Create</span>'
+ create.innerHTML=icon('create')+'<span>Post</span>'
  header.insertBefore(create,header.querySelector('.memberLink'))
  const refresh=document.createElement('button');refresh.id='homeRefresh';refresh.type='button';refresh.setAttribute('aria-label','Refresh feed');refresh.title='Refresh feed'
  refresh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -756,7 +758,7 @@ function setupCleanHome(){
  const mobile=document.createElement('nav')
  mobile.className='homeBottomNav'
  mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/discover">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
+ mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/discover">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Post</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
  document.body.append(mobile)
  window.dispatchEvent(new Event('aempy-mobile-nav'))
  document.querySelector('.composer').hidden=true
@@ -764,7 +766,7 @@ function setupCleanHome(){
 setupCleanHome()
 const aiKindLabels={anime:'Anime',show:'Shows',film:'Films',clip:'Clips'}
 const aiUseLabels={generated:'AI-generated',assisted:'AI-assisted'}
-function aiDisclosure(v){return v.ai?`<div class="aiPostDisclosure"><strong>${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')} · ${esc(aiKindLabels[v.ai.type]||'Entertainment')}</strong><span>Creator disclosed AI use · YouTube source: ${esc(v.ai.sourceChannel)}</span>${v.ai.seriesId?`<a href="/series/${esc(v.ai.seriesId)}">${esc(v.ai.seriesTitle)} · Episode ${esc(v.ai.episode)} →</a>`:''}</div>`:v.sourceChannel?'<p class="aiPostDisclosure">YouTube source: '+esc(v.sourceChannel)+'</p>':''}
+function aiDisclosure(v){return (v.ai?`<div class="aiPostDisclosure"><strong>${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')} · ${esc(aiKindLabels[v.ai.type]||'Entertainment')}</strong><span>Creator disclosed AI use · YouTube source: ${esc(v.ai.sourceChannel)}</span>${v.ai.seriesId?`<a href="/series/${esc(v.ai.seriesId)}">${esc(v.ai.seriesTitle)} · Episode ${esc(v.ai.episode)} →</a>`:''}</div>`:v.sourceChannel?'<p class="aiPostDisclosure">YouTube source: '+esc(v.sourceChannel)+'</p>':'')+(v.sourceTitle?'<p class="aiPostDisclosure">Original video title: '+esc(v.sourceTitle)+'</p>':'')}
 function aiBadge(v){return v.ai?`<span class="aiBadge">${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')}</span>`:''}
 function channelItem(v){
  const meta=`<div class="channelClipMeta"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
@@ -1127,8 +1129,9 @@ async function videoDetails(v){
   }
  }
  function editor(){
-  box.innerHTML=`<form id="editDetails">${v.art?'':formatField(v.short)}${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
+  box.innerHTML=`<form id="editDetails">${v.art?'':'<label>Title<input name="title" maxlength="150" required></label>'+formatField(v.short)}${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
   const form=$('editDetails')
+  if(!v.art)form.elements.title.value=v.title
   form.description.value=description
   form.tags.value=tags.join(', ')
   form.description.focus()
@@ -1139,13 +1142,14 @@ async function videoDetails(v){
    const buttons=form.querySelectorAll('button')
    buttons.forEach(b=>b.disabled=true)
    try{
-    const r=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,short:v.art?undefined:form.elements.format.value==='short'})})
+    const r=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,...(!v.art?{title:form.elements.title.value,short:form.elements.format.value==='short'}:{})})})
     const result=await r.json()
     if(!r.ok)throw Error(result.message)
     const saved=v.art?result:result.find(p=>p.id===v.id)
     description=saved.description
     tags=saved.tags
     if(!v.art){
+     if(saved.title!==v.title){location.reload();return}
      v.short=saved.short
      document.querySelector('.watchBody .media').classList.toggle('portrait',!!v.short)
     }

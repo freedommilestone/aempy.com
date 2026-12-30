@@ -10,7 +10,7 @@ window.setupPostNavigation=(searchPosts)=>{
  nav.innerHTML='<a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
  const createLink=document.createElement('a')
  createLink.className='postCreate';createLink.href='/create'
- createLink.innerHTML=create+'<span>Create</span>'
+ createLink.innerHTML=create+'<span>Post</span>'
  header.insertBefore(createLink,header.querySelector('.memberLink'))
  const search=header.querySelector('.search')
  search.removeAttribute('onclick')
@@ -21,7 +21,7 @@ window.setupPostNavigation=(searchPosts)=>{
  document.addEventListener('click',e=>{if(!header.contains(e.target)){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})
  const mobile=document.createElement('nav')
  mobile.className='postBottomNav';mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/discover">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/create">'+create+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+account+'<span>Account</span></a>'
+ mobile.innerHTML='<a href="/">'+home+'<span>Home</span></a><a href="/discover">'+discover+'<span>Discover</span></a><a class="postMobileCreate" href="/create">'+create+'<span>Post</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+account+'<span>Account</span></a>'
  if(location.pathname==='/notifications')mobile.querySelector('a[href="/notifications"]').setAttribute('aria-current','page')
  document.body.append(mobile)
  window.dispatchEvent(new Event('aempy-mobile-nav'))

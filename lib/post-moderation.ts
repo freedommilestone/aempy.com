@@ -24,7 +24,7 @@ type ReviewAction='reviewing'|'hide'|'restore'|'dismiss'|'age-teen'|'age-adult'
 export type Report={id:string;postId:string;reason:Reason;details:string;created:number;updated:number;status:ReportStatus;reporter:string;rateKey?:string;postTitle?:string;postChannel?:string;postPath?:string}
 type Decision={visibility?:Visibility;ageReview?:{audience:'teen'|'adult';version:string};history:{action:ReviewAction;at:number;note:string}[]}
 type State={reports:Report[];decisions:Record<string,Decision>}
-type StoredPost={id:string;title:string;channel:string;article?:boolean;created:number;description?:string;reports?:string[];game?:string;category?:string;tags?:string[];ai?:unknown;short?:boolean}
+type StoredPost={id:string;title:string;channel:string;article?:boolean;created:number;description?:string;summary?:string;sourceTitle?:string;reports?:string[];game?:string;category?:string;tags?:string[];ai?:unknown;short?:boolean}
 export type ModerationPost={id:string;title:string;channel:string;article?:boolean;description?:string;legacyReports:number;path:string;curated?:boolean;editorial?:boolean;ageVersion?:string;ageSuitable?:boolean}
 const store='moderation/post-reports.json'
 const empty=():State=>({reports:[],decisions:{}})
@@ -49,8 +49,8 @@ export function hiddenPost(id:string,legacyCount:number,decisions:State['decisio
 }
 // An approval is tied to the exact stored version, so edits and reuploads
 // must be reviewed again. Restriction always overrides the starter allowlist.
-export function ageVersion(p:{id:string;created?:number;title?:string;description?:string;game?:string;category?:string;tags?:string[];ai?:unknown;article?:boolean;short?:boolean}){
- return createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short])).digest('hex')
+export function ageVersion(p:{id:string;created?:number;title?:string;description?:string;summary?:string;sourceTitle?:string;game?:string;category?:string;tags?:string[];ai?:unknown;article?:boolean;short?:boolean}){
+ return createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short,...(p.summary||p.sourceTitle?[p.summary||'',p.sourceTitle||'']:[])])).digest('hex')
 }
 export function ageSuitable(p:Parameters<typeof ageVersion>[0],decisions:State['decisions']):boolean|undefined{
  const review=decisions[p.id]?.ageReview

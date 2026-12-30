@@ -335,3 +335,45 @@
 .connectionsSearchToggle{width:40px;min-height:40px;display:grid;place-items:center;padding:0;border:1px solid #34434c;border-radius:50%;background:transparent;color:#c6d3db}
 .connectionsSearchToggle svg{width:20px;height:20px}
 .connectionsSearchToggle[aria-expanded=true]{color:var(--lime);background:#253529}
+
+/* One personal profile workspace: content first, secondary controls on demand. */
+.accountHub .myProfileIdentity{max-width:950px;margin:0 auto 16px;background:#151e22;border-color:#2c3940}
+.accountHub .myProfileIdentity .hubSocialStats>a{display:flex;flex-direction:column;gap:3px;min-width:65px;padding:4px 0}
+.accountHub .myProfileIdentity .hubSocialStats>a:hover span{color:var(--hub-lime)}
+.myProfileWelcome h2{margin:0}
+.myProfileTabs{display:flex;border-bottom:1px solid var(--hub-edge);gap:0}
+.accountHub .myProfileTabs a{flex:1;text-align:center;color:#aebbc7;padding:12px 8px;border-bottom:2px solid transparent;font-weight:750}
+.accountHub .myProfileTabs a[aria-current=page]{color:var(--hub-lime);border-bottom-color:var(--hub-lime)}
+.myProfileInterests{display:grid;gap:14px}
+.myInterestSearch[hidden]{display:none!important}
+.myInterestSearch{display:grid;gap:12px;padding:12px;background:#10171c;border:1px solid var(--hub-edge);border-radius:10px}
+.myInterestSearch label,.myBadgeControls label{display:grid;gap:6px;font-size:12px;color:#bac8ce}
+.accountHub .myInterestSearch input,.accountHub .myInterestSearch select,.accountHub .myBadgeControls select{width:100%;min-width:0;min-height:40px;border-radius:8px;background:#10171c;border:1px solid #45545d;color:#edf2f7;padding:8px;font:inherit}
+.myBadgeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.myBadgeCard{min-width:0;border:1px solid var(--hub-edge);border-radius:10px;background:#10171c;padding:11px}
+.myBadgeInfo,.myBadgeResult{display:flex;align-items:center;gap:10px;min-width:0}
+.myBadgeInfo>div,.myBadgeResult>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.myBadgeName{font-weight:800;font-size:14px;display:block}
+.myBadgeInfo small,.myBadgeResult small{display:block;font-size:11px;margin-top:3px}
+.myBadgeCover{position:relative;display:grid;place-items:center;width:48px;height:64px;flex:none;border-radius:6px;overflow:hidden;background:#2b3d2b;color:var(--hub-lime);font-size:10px}
+.myBadgeCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.myBadgeCover img[hidden]{display:none}
+.myBadgeResults{display:grid;gap:7px}
+.myBadgeResult{padding:7px;border-top:1px solid var(--hub-edge)}
+.myBadgeControls,.myBadgePrivacy{margin-top:10px;border-top:1px solid var(--hub-edge);padding-top:9px;font-size:12px}
+.myBadgeControls summary,.myBadgePrivacy summary{cursor:pointer;color:#b9c9d0;min-height:30px}
+.myBadgeActions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.myBadgePrivacy label{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+.myBadgePrivacy small{display:block}
+.accountHub .myProfileInterests button:disabled{opacity:.55;cursor:default}
+@media(max-width:600px){.accountHub .myProfileIdentity{padding:14px;gap:10px}.accountHub .myProfileIdentity .hubAvatar{width:48px;height:48px}.accountHub .myProfileIdentity .hubHeroLinks{display:flex}.myProfileInterests{padding:12px}.myBadgeGrid{grid-template-columns:1fr}.myBadgeCard{padding:10px}.myProfileWelcome{padding:0}.myProfileWelcome h2{font-size:23px}}
+/* Avoid a second heading or full-width edit row taking over a phone screen. */
+.accountHub .myProfileIdentity .hubEyebrow{display:none}
+@media(max-width:760px){
+ .accountHub:not(.hubLoading) .myProfileIdentity{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .accountHub:not(.hubLoading) .myProfileIdentity .hubIdentity{grid-column:1/-1}
+ .accountHub:not(.hubLoading) .myProfileIdentity .hubSocialStats{grid-column:1;grid-row:2;display:flex;gap:14px;width:auto;border:0;padding:0}
+ .accountHub:not(.hubLoading) .myProfileIdentity .hubHeroLinks{grid-column:2;grid-row:2;display:flex;width:auto;justify-content:flex-end}
+ .accountHub .myProfileIdentity .hubHeroLinks a{flex:initial;white-space:nowrap;min-height:38px;padding:8px 11px}
+ .accountHub .myProfileInterests .hubTitle .hubPrimary{flex:none;white-space:nowrap;font-size:12px;padding:8px 10px;min-height:38px}
+}

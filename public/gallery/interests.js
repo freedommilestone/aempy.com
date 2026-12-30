@@ -47,8 +47,8 @@
  function renderBadges(d){
   const box=$('interestPublic'),preview=$('profileBadgePreview'),shelf=$('profileFeaturedBadges')
   box.replaceChildren()
-  if(d.self)box.append(anchor('Manage my interests →','/interests','memberManage'))
-  if(!d.entries.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3','No shared badges yet'),el('p',d.self?'Share a game or show from My interests to open your badge discussion.':'Shared badges will appear here.'));box.append(blank)}
+  if(d.self)box.append(anchor('Manage interests →','/account?view=profile&section=interests','memberManage'))
+  if(!d.entries.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3','No shared badges yet'),el('p',d.self?'Share a game or show from My Profile to open your badge discussion.':'Shared badges will appear here.'));box.append(blank)}
   else{const tags=el('div',null,'memberBadgeGrid');tags.append(...d.entries.map(memberBadge));box.append(tags)}
   if(preview&&shelf){preview.replaceChildren(...d.entries.slice(0,4).map(memberBadge));shelf.hidden=!d.entries.length}
   ownerActions(d.self)

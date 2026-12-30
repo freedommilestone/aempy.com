@@ -7,7 +7,7 @@
  const returnPath=(format)=>'/create?type='+format+(topic==='ai'?'&topic=ai':topic==='entertainment'?'&topic=entertainment'+(mediaSelect(format).value?'&title='+encodeURIComponent(mediaSelect(format).value):''):format==='article'&&$('articleGame').value?'&game='+encodeURIComponent($('articleGame').value):'')
  const signIn=()=>'/account?returnTo='+encodeURIComponent(returnPath('article'))
  const mediaSelect=format=>$(format==='article'?'articleMedia':'videoMedia')
- let type='video',topic='gaming',busy=false,previewId=''
+ let type='video',topic='gaming',busy=false,previewId='',metaId='',source=null,metadataTimer,metadataRequest=null,suggestionRequest=null
  window.setupPostNavigation()
  for(const link of document.querySelectorAll('.postBottomNav .postMobileCreate,header .postCreate')){link.setAttribute('aria-current','page');link.addEventListener('click',e=>e.preventDefault())}
  if(token())document.querySelector('.memberLink').textContent='Account'
@@ -30,14 +30,17 @@
   const article=type==='article',parsed=article?null:videoLink($('videoUrl').value)
   if(parsed){
    if(parsed.id!==previewId){previewId=parsed.id;img.src='https://i.ytimg.com/vi/'+parsed.id+'/hqdefault.jpg';img.hidden=false;mini.src=img.src;$('mobileLinkPreview').hidden=false}
-   $('videoLinkHint').textContent='Link format looks good. Availability is checked when you publish.'
+   $('videoLinkHint').textContent=source&&metaId===parsed.id?'Original YouTube source credited.':'Link looks good. Availability is checked before posting.'
   }else{previewId='';img.hidden=true;img.removeAttribute('src');mini.removeAttribute('src');$('mobileLinkPreview').hidden=true;$('videoLinkHint').textContent=$('videoUrl').value?'Use a public YouTube video or Shorts URL.':'YouTube videos, Shorts and public recordings are supported.'}
   $('mediaPreview').classList.toggle('shortPreview',type==='short')
   $('mediaPreview').classList.toggle('articlePreview',article)
-  $('previewTitle').textContent=article?$('articleTitle').value.trim()||'Your article':type==='short'?'Your Short':'Your video'
+  $('previewTitle').textContent=article?$('articleTitle').value.trim()||'Your article':$('videoPostTitle').value.trim()||(source&&metaId===parsed?.id?source.title:type==='short'?'Your Short':'Your video')
   $('previewMeta').textContent=article?$('articleContent').value.trim().slice(0,180)||'Your article preview appears here.':parsed?(topic==='ai'?['AI Entertainment',$('aiType').selectedOptions[0]?.textContent].filter(Boolean).join(' · '):[topic==='entertainment'?$('videoMedia').selectedOptions[0]?.textContent:$('videoGame').value.trim(),$('videoCategory').value].filter(Boolean).join(' · ')):'Paste a link to preview its thumbnail.'
-  $('previewNote').textContent=article?'Preview only. Articles are published as text.':'Video title and channel are verified during publishing.'
+  $('previewNote').textContent=article?'Preview only. Articles are published as text.':source&&metaId===parsed?.id?'YouTube source: '+source.channel:'Source is verified before posting.'
+  $('mobileSourceTitle').textContent=$('videoPostTitle').value.trim()||(source&&metaId===parsed?.id?source.title:'Video preview')
+  $('mobileSourceChannel').textContent=source&&metaId===parsed?.id?'YouTube: '+source.channel:'Source is verified before posting.'
   $('articleCount').textContent=$('articleContent').value.length.toLocaleString()+' / 20,000 characters'
+  renderTagChoices('video');renderTagChoices('article')
  }
  function select(next){
   if(busy)return
@@ -67,7 +70,7 @@
   if(window.AEMPY_AUDIENCE==='teen'){$('aiGate').querySelector('h3').textContent='Publishing is not available for this account';$('aiGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
   const nextSignIn='/account?returnTo='+encodeURIComponent(returnPath(type))
   $('aiSignIn').href=nextSignIn;$('aiSignUp').href=nextSignIn+'&signup=1'
-  $('videoOwnership').textContent=ai?'Your Aempy profile owns this listing. The original YouTube channel is credited; payout eligibility and rights still apply.':'Your post appears on your Aempy profile. The original YouTube source is credited.'
+  $('videoOwnership').textContent='Only post content you own or have permission to share. The original YouTube source stays credited.'
   choices.find(b=>b.dataset.createType==='article').hidden=ai
   topicChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.createTopic===topic)))
   $('articleGate').hidden=eligible()
@@ -76,17 +79,102 @@
   $('articleSignIn').href=signIn()
   $('articleSignUp').href=signIn()+'&signup=1'
   $('videoTitle').textContent=type==='short'?'Share a Short':'Share a video'
-  $('publishVideo').textContent=type==='short'?'Publish Short →':'Publish video →'
+  $('publishVideo').textContent=type==='short'?'Post Short →':'Post video →'
   const url=new URL(location.href);url.searchParams.set('type',type);if(topic!=='gaming')url.searchParams.set('topic',topic);else url.searchParams.delete('topic');if(ent&&mediaSelect(type).value)url.searchParams.set('title',mediaSelect(type).value);else url.searchParams.delete('title');history.replaceState(null,'',url.pathname+url.search)
-  refreshPreview()
+  refreshPreview();scheduleMetadata()
  }
  function errorFor(tags){
   const values=[...new Set(tags.split(',').map(s=>s.trim().replace(/^#+/,'').trim()).filter(Boolean))]
   return values.length>12||values.some(t=>t.length>40)?'Use up to 12 tags, each 40 characters or fewer.':''
  }
+ const activeFormat=()=>type==='article'?'article':'video'
+ function draft(format){
+  const article=format==='article',game=article?$('articleGame').value:$('videoGame').value
+  const subject=topic==='gaming'?game.trim():topic==='entertainment'?(mediaSelect(format).value?mediaSelect(format).selectedOptions[0]?.textContent?.split(' · ')[0]||'':''):$('aiSeries').value.trim()||'AI Entertainment'
+  return {format:article?'article':type==='short'?'short':'video',topic,subject,category:article?'Article':topic==='ai'?$('aiType').selectedOptions[0]?.textContent||'':$('videoCategory').value,title:(article?$('articleTitle'):$('videoPostTitle')).value.trim(),content:(article?$('articleContent'):$('videoDescription')).value.trim().slice(0,6000),summary:article?$('articleSummary').value.trim():'',...(!article?{videoId:videoLink($('videoUrl').value)?.id}:{})}
+ }
+ function tagList(value){return [...new Map(value.split(',').map(t=>t.trim().replace(/^#+/,'')).filter(Boolean).map(t=>[t.toLowerCase(),t])).values()]}
+ function renderTagChoices(format){
+  const d=draft(format),field=$(format+'Tags'),current=tagList(field.value)
+  const all=[d.subject,d.category==='Article'?'':d.category,d.format==='short'?'Shorts':'',d.topic==='ai'?'AI entertainment':''].filter(t=>t&&t.length<=40)
+  const tags=[...new Map(all.map(t=>[t.toLowerCase(),t])).values()].filter(t=>!current.some(c=>c.toLowerCase()===t.toLowerCase()))
+  const box=$(format+'TagChoices');box.replaceChildren()
+  for(const tag of tags){
+   const b=document.createElement('button');b.type='button';b.textContent='+ '+tag;b.disabled=current.length>=12
+   b.onclick=()=>{const now=tagList(field.value);if(now.length<12&&!now.some(t=>t.toLowerCase()===tag.toLowerCase()))field.value=[...now,tag].join(', ');renderTagChoices(format)}
+   box.append(b)
+  }
+ }
+ function clearSuggestion(format){
+  $(format+'Suggestions').replaceChildren();$(format+'Suggestions').hidden=true;$(format+'SuggestStatus').textContent=''
+ }
+ function applySuggestion(format,data){
+  const s=data.suggestions,article=format==='article'
+  if(s.title)(article?$('articleTitle'):$('videoPostTitle')).value=s.title.slice(0,150)
+  if(s.description)(article?$('articleSummary'):$('videoDescription')).value=s.description
+  if(Array.isArray(s.tags)&&s.tags.length)$(format+'Tags').value=s.tags.join(', ')
+  $(format+'Details').open=true
+  clearSuggestion(format);$(format+'SuggestStatus').textContent='Suggestions added. You can edit them before posting.';refreshPreview()
+ }
+ function displaySuggestions(format,data){
+  const box=$(format+'Suggestions'),s=data.suggestions,snapshot=JSON.stringify(draft(format));box.replaceChildren()
+  if(!s||typeof s.title!=='string'||typeof s.description!=='string'||!Array.isArray(s.tags))return
+  const h=document.createElement('strong');h.textContent=data.mode==='ai'?'AI recommendations':'Draft-based recommendations';box.append(h)
+  for(const [label,value] of [['Title',s.title],['Description',s.description],['Tags',s.tags.join(', ')]])if(value){const row=document.createElement('div'),heading=document.createElement('small'),text=document.createElement('p');heading.textContent=label;text.textContent=value;row.append(heading,text);box.append(row)}
+  const apply=document.createElement('button');apply.type='button';apply.className='createPrimary';apply.textContent='Use suggestions';apply.onclick=()=>{if(snapshot!==JSON.stringify(draft(format))){clearSuggestion(format);$(format+'SuggestStatus').textContent='Your draft changed. Generate suggestions again.';return}applySuggestion(format,data)};box.append(apply);box.hidden=false
+ }
+ async function suggestionApi(payload,controller){
+  const accessToken=token();if(!accessToken)throw Error('Sign in first.')
+  const response=await fetch('/create/suggestions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},body:JSON.stringify(payload),signal:controller.signal,cache:'no-store'})
+  const data=await response.json();if(accessToken!==token())throw Error('Session changed.')
+  if(!response.ok)throw Error(data.error||'Suggestions unavailable. Continue manually.')
+  return data
+ }
+ function scheduleMetadata(){
+  const parsed=type==='article'?null:videoLink($('videoUrl').value)
+  if(!parsed){clearTimeout(metadataTimer);metadataRequest?.abort();if(metaId)clearSuggestion('video');metaId='';source=null;$('videoBasic').hidden=true;return}
+  if(parsed.id===metaId||!eligible())return
+  clearTimeout(metadataTimer);metadataRequest?.abort();metaId=parsed.id;source=null;$('videoBasic').hidden=true;clearSuggestion('video')
+  metadataTimer=setTimeout(async()=>{
+   if(type==='article'||videoLink($('videoUrl').value)?.id!==parsed.id||!eligible())return
+   const controller=new AbortController();metadataRequest=controller
+   try{const result=await suggestionApi({...draft('video'),videoId:parsed.id,action:'preview'},controller);if(controller.signal.aborted||metaId!==parsed.id)return;source=result.source||null;$('videoBasic').hidden=!source;refreshPreview()}
+   catch{if(!controller.signal.aborted&&metaId===parsed.id)$('videoLinkHint').textContent='Preview unavailable. You can still post a valid public link.'}
+   finally{if(metadataRequest===controller)metadataRequest=null}
+  },500)
+ }
+ async function suggest(format){
+  if(!eligible()||busy||suggestionRequest)return
+  const d=draft(format),status=$(format+'SuggestStatus'),button=$(format+'Suggest')
+  clearSuggestion(format)
+  if(format==='article'&&!d.content)return status.textContent='Write a little of your article first.'
+  if(format==='video'&&!d.videoId)return status.textContent='Paste a public YouTube link first.'
+  if(!d.subject)return status.textContent='Choose a game, show or topic first.'
+  const controller=new AbortController();suggestionRequest=controller;button.disabled=true;status.textContent='Preparing suggestions…'
+  const snapshot=JSON.stringify(d)
+  try{
+   const result=await suggestionApi({...d,action:'suggest'},controller)
+   if(controller.signal.aborted||activeFormat()!==format||snapshot!==JSON.stringify(draft(format))){status.textContent='Draft changed. Request suggestions again when ready.';return}
+   if(format==='video'&&result.source){source=result.source;metaId=d.videoId;refreshPreview()}
+   displaySuggestions(format,result);status.textContent=result.notice||'Review the suggested metadata before using it.'
+  }catch(error){if(!controller.signal.aborted)status.textContent=error.message||'Suggestions unavailable. You can still post manually.'}
+  finally{if(suggestionRequest===controller)suggestionRequest=null;button.disabled=false}
+ }
+ $('videoBasic').addEventListener('click',()=>{
+  const d=draft('video');if(!source||metaId!==d.videoId)return
+  const base=d.title||source.title,subject=d.subject
+  const title=subject&&!base.toLowerCase().includes(subject.toLowerCase())&&base.length+subject.length<140?base+' | '+subject:base
+  const description=(d.content||source.title).replace(/[<>]/g,'').slice(0,200)
+  const tags=[...new Set([subject,d.category,d.format==='short'?'Shorts':'',d.topic==='ai'?'AI entertainment':''].filter(t=>t&&t.length<=40&&!t.includes(',')))]
+  clearSuggestion('video');displaySuggestions('video',{mode:'basic',suggestions:{title:title.replace(/[<>]/g,'').slice(0,150),description,tags}})
+ })
+ $('videoSuggest').addEventListener('click',()=>suggest('video'))
+ $('articleSuggest').addEventListener('click',()=>suggest('article'))
+ // Invalidate old suggestions when the creator changes the source or topic.
+ function invalidateSuggestions(){suggestionRequest?.abort();suggestionRequest=null;clearSuggestion('video');clearSuggestion('article')}
  async function publish(form,body,headers,status){
   if(busy)return
-  busy=true;form.querySelector('button[type=submit]').disabled=true;[...choices,...topicChoices].forEach(b=>b.disabled=true)
+  suggestionRequest?.abort();suggestionRequest=null;busy=true;form.querySelector('button[type=submit]').disabled=true;[...choices,...topicChoices].forEach(b=>b.disabled=true)
   status.textContent='Publishing…';status.classList.remove('createError')
   try{
    const response=await fetch('/videos',{method:'POST',headers,body:JSON.stringify(body)})
@@ -101,7 +189,7 @@
    $('successLink').href=link;$('successLink').textContent=link==='/'?'Browse Home →':'View your post →'
    $('createLayout').hidden=true;$('createSuccess').hidden=false;$('createSuccess').focus()
    window.scrollTo({top:0,behavior:'auto'})
-   form.reset();status.textContent=''
+   form.reset();invalidateSuggestions();$('videoBasic').hidden=true;status.textContent=''
   }catch(error){status.textContent=error.message||'Could not publish. Try again.';status.classList.add('createError')}
   finally{busy=false;form.querySelector('button[type=submit]').disabled=false;[...choices,...topicChoices].forEach(b=>b.disabled=false)}
  }
@@ -114,7 +202,7 @@
   if(!parsed)return fail(status,'Enter a valid public YouTube video or Shorts link.')
   if(topic==='gaming'&&!values.game?.trim())return fail(status,'Enter a game title.')
   const tagError=errorFor(values.tags);if(tagError)return fail(status,tagError)
-  const body={action:'post',id:parsed.id,short:type==='short',game:values.game,category:values.category,description:values.description,tags:values.tags}
+  const body={action:'post',id:parsed.id,short:type==='short',game:values.game,category:values.category,description:values.description,tags:values.tags,...(values.title?.trim()?{title:values.title.trim()}:{})}
   const headers={'Content-Type':'application/json',...(token()?{Authorization:'Bearer '+token()}:{})}
   if(topic==='entertainment'){if(!values.mediaTitleId||!values.mediaRights)return fail(status,'Choose a title and confirm your rights.');body.mediaTitleId=values.mediaTitleId;body.rightsConfirmed=true;delete body.game}
   if(topic==='ai'){
@@ -135,13 +223,13 @@
   const values=Object.fromEntries(new FormData(articleForm))
   if(!values.title.trim()||!(topic==='entertainment'?values.mediaTitleId&&values.mediaRights:values.game?.trim())||!values.description.trim())return fail(status,'Enter a title, game and article text.')
   const tagError=errorFor(values.tags);if(tagError)return fail(status,tagError)
-  publish(articleForm,{action:'article',title:values.title,...(topic==='entertainment'?{mediaTitleId:values.mediaTitleId,rightsConfirmed:true}:{game:values.game}),description:values.description,tags:values.tags},{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},status)
+  publish(articleForm,{action:'article',title:values.title,...(topic==='entertainment'?{mediaTitleId:values.mediaTitleId,rightsConfirmed:true}:{game:values.game}),description:values.description,tags:values.tags,...(values.summary?.trim()?{summary:values.summary.trim()}:{})},{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},status)
  })
- choices.forEach(button=>button.addEventListener('click',()=>select(button.dataset.createType)))
- topicChoices.forEach(button=>button.addEventListener('click',()=>{if(busy)return;topic=button.dataset.createTopic;select(type)}))
- $('videoUrl').addEventListener('input',()=>{const parsed=videoLink($('videoUrl').value);if(parsed?.short&&type==='video')select('short');else refreshPreview()})
- for(const id of ['videoGame','videoCategory','articleTitle','articleContent','aiType','aiUse','aiSeries','aiEpisode'])$(id).addEventListener('input',refreshPreview)
- $('createAnother').addEventListener('click',()=>{$('createSuccess').hidden=true;$('createLayout').hidden=false;select('video');choices[0].focus()})
+ choices.forEach(button=>button.addEventListener('click',()=>{if(type!==button.dataset.createType)invalidateSuggestions();select(button.dataset.createType)}))
+ topicChoices.forEach(button=>button.addEventListener('click',()=>{if(busy)return;if(topic!==button.dataset.createTopic)invalidateSuggestions();topic=button.dataset.createTopic;select(type)}))
+ $('videoUrl').addEventListener('input',()=>{const parsed=videoLink($('videoUrl').value);if(parsed?.short&&type==='video')select('short');else{refreshPreview();scheduleMetadata()}})
+ for(const id of ['videoGame','videoCategory','articleTitle','articleContent','aiType','aiUse','aiSeries','aiEpisode','videoPostTitle','videoDescription','videoTags','articleSummary','articleTags'])$(id).addEventListener('input',refreshPreview)
+ $('createAnother').addEventListener('click',()=>{invalidateSuggestions();source=null;metaId='';$('createSuccess').hidden=true;$('createLayout').hidden=false;select('video');choices[0].focus()})
  if(query.get('topic')==='ai')topic='ai'
  if(query.get('topic')==='entertainment'){topic='entertainment';const title=query.get('title')||'';$('videoMedia').value=title;$('articleMedia').value=title}
  for(const format of ['video','article'])mediaSelect(format).addEventListener('change',()=>{const url=new URL(location.href);mediaSelect(format).value?url.searchParams.set('title',mediaSelect(format).value):url.searchParams.delete('title');history.replaceState(null,'',url.pathname+url.search);$('aiSignIn').href='/account?returnTo='+encodeURIComponent(returnPath(type));$('aiSignUp').href=$('aiSignIn').href+'&signup=1';$('articleSignIn').href=signIn();$('articleSignUp').href=signIn()+'&signup=1';refreshPreview()})

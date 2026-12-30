@@ -3,7 +3,11 @@ import {redirect} from 'next/navigation'
 import {accountViewFromQuery} from '../../lib/account-view'
 import './account.css'
 
-export const metadata = { title: 'Your account | Aempy', description: 'Create or access your Aempy account.' }
+export async function generateMetadata({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const q=await searchParams
+ const profile=q.view==='profile'||q.view==='posts'||q.view==='library'&&!q.library
+ return {title:profile?'My Profile | Aempy':'Your account | Aempy',description:profile?'Manage your posts and interest badges.':'Create or access your Aempy account.',robots:{index:false,follow:false}}
+}
 
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const q=await searchParams
@@ -12,7 +16,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   if(!q.code&&!q.error&&!q.reset&&!q.returnTo&&!q.settings&&!q.interests){
     if(q.library==='following')redirect('/following')
     if(q.library==='saved')redirect('/save-history')
-    if(q.view==='library'&&!q.library)redirect('/account?view=posts')
+    if(q.view==='library'&&!q.library||q.view==='posts')redirect('/account?view=profile')
   }
   const initialView=accountViewFromQuery(key=>{const value=q[key];return typeof value==='string'?value:null})
   return <main className="playerAuth">

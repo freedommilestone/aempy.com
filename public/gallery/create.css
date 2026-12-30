@@ -96,3 +96,61 @@
 #successSeries[hidden]{display:none!important}
 
 @media(max-width:500px){.createTopics{gap:4px}.createTopics button{min-width:0;font-size:11px;padding:7px 4px;white-space:normal;text-align:center}}
+
+/* A post composer, not a multi-step wizard. */
+.createPage .createHeading{align-items:center;margin:5px 0 14px}
+.createPage .createHeading h1{font-size:clamp(28px,4vw,36px);margin:0}
+.createPage .createMain{width:min(100%,950px)}
+.createPage .createStep{margin-bottom:9px}
+.createPage .createTypeCard{padding:12px}
+.createPage .createTypes button{display:flex;justify-content:center;align-items:center;gap:7px;padding:10px 6px;min-height:42px;text-align:center}
+.createPage .createTypes button svg{width:18px;height:18px}
+.createPage .createTopics{margin-bottom:8px}
+.createPage .createTopics button{min-height:38px;padding:8px 6px;font-size:12px}
+.createPage .createCard{border-radius:12px}
+.createPage .createPublish{padding-top:11px}
+.createPage .createPublish .createPrimary{margin-top:8px}
+.createPage .postAssist{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:9px 0}
+.createPage .suggestButton{min-height:38px;font-size:12px;padding:8px 10px;color:var(--lime);border-color:#4d6544}
+.createPage .postAssist>small{font:500 11px/1.4 M;color:#9babba}
+.createPage .postAssist>p,.postSuggestions{grid-column:1/-1}
+.postSuggestions{display:grid;gap:9px;background:#10191e;border:1px solid #415a45;padding:12px;border-radius:10px}
+.postSuggestions>strong{font:750 13px M;color:var(--lime)}
+.postSuggestions small{font:650 10px M;color:#aebbc7;text-transform:uppercase;letter-spacing:.04em}
+.postSuggestions p{font:500 13px/1.5 M;margin:4px 0;overflow-wrap:anywhere}
+.postSuggestions .createPrimary{justify-self:start}
+.postTagChoices{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.postTagChoices button{background:#1d2c23;color:var(--lime);border:1px solid #435940;border-radius:999px;min-height:32px;padding:5px 10px;font:650 11px M;overflow-wrap:anywhere;max-width:100%}
+.postTagChoices:empty{display:none}
+.createPage .postDetails{margin:0;padding:11px}
+.createPage .postDetails summary{display:flex;justify-content:space-between;gap:6px}
+.createPage .createRights{font:600 12px/1.45 M;align-items:flex-start}
+.createPage .createRights input{width:18px;height:18px;min-height:18px;flex:none;padding:0;accent-color:var(--lime)}
+.createPage .createRights span{flex:1;min-width:0}
+@media(max-width:760px){
+ .createPage .createMain{padding:6px 12px 24px}
+ .createPage .createHeading{margin:6px 0 10px}
+ .createPage .createHeading h1{font-size:28px}
+ .createPage .createAside{display:none}
+ .createPage .createFormCard{padding:12px}
+ .createPage .createFields{grid-template-columns:1fr 1fr;gap:7px}
+ .createPage .createFields select,.createPage .createFields input{padding:8px}
+ .createPage .createTypes button{font-size:12px;min-height:40px}
+ .createPage .createTopics button{font-size:11px}
+ .mobileLinkPreview strong{overflow-wrap:anywhere}
+}
+.createPage .basicSuggestion{grid-column:1/-1;justify-self:start;font-size:12px;min-height:36px;padding:7px 10px}
+.createPage .postAssist>p:empty{display:none}
+@media(max-width:760px){
+ .createPage .backHome{display:none}
+ .createPage .createHeading{margin:6px 0 9px}
+ .createPage .createFields{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .createPage #videoAIFields .createFields{grid-template-columns:1fr}
+ .createPage .createMain{padding-bottom:18px}
+ .createPage .siteFooter{display:none}
+}
+@media(max-width:760px){
+ /* The fixed bottom navigation must never cover the final submit control. */
+ .createPage .createMain{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .createPage .createPublish{scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom))}
+}

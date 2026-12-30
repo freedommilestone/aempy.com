@@ -8,7 +8,7 @@ SESSION={'access_token':'mock-access-token','refresh_token':'mock-refresh-token'
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  raw=browser.new_page(java_script_enabled=False,viewport={'width':390,'height':844})
- for href,heading in [('/account?settings=1','Account settings'),('/account?view=settings','Account settings'),('/account?view=posts','Your posts'),('/account?library=liked','Viewing activity'),('/following','Following & followers')]:
+ for href,heading in [('/account?settings=1','Account settings'),('/account?view=settings','Account settings'),('/account?view=posts','My Profile'),('/account?view=profile&section=interests','My Profile'),('/interests?add=game%3Aelden-ring','My Profile'),('/account?library=liked','Viewing activity'),('/following','Following & followers')]:
   raw.goto(BASE+href,wait_until='domcontentloaded')
   expect(raw.get_by_role('heading',name=heading,exact=True)).to_be_visible()
   expect(raw.locator('.earningsHero,.earningsHome')).to_have_count(0)
@@ -44,9 +44,9 @@ with sync_playwright() as p:
  def menu(label):
   page.locator('.hubBottomNav a[href="/account"]').click()
   page.locator('#mobileAccountDrawer').get_by_role('link',name=label,exact=True).click()
- menu('My posts');expect(page.get_by_role('heading',name='Your posts').first).to_be_visible()
+ menu('My Profile');expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
  menu('Account settings');verify_settings()
- page.go_back();expect(page.get_by_role('heading',name='Your posts').first).to_be_visible()
+ page.go_back();expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
  page.go_forward();verify_settings()
  # Account drawer from a separate page takes the same direct route.
  page.goto(BASE+'/save-history',wait_until='domcontentloaded')

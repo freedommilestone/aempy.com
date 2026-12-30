@@ -72,7 +72,7 @@ with sync_playwright() as p:
  state['owner']=True
  page.reload(wait_until='domcontentloaded');expect(page.get_by_role('link',name='Edit profile')).to_be_visible()
  expect(page.get_by_role('button',name='+ Follow')).to_have_count(0)
- page.get_by_role('tab',name='Badges').click();expect(page.get_by_role('link',name='Manage my interests →')).to_be_visible()
+ page.get_by_role('tab',name='Badges').click();expect(page.get_by_role('link',name='Manage interests →')).to_be_visible()
  assert not errors,errors
  browser.close()
 print('Member profile browser: guest gates, actual tabs, post and collection cards, fee discussion shortcuts, follow state, owner action and responsive design.')

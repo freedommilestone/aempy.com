@@ -54,10 +54,10 @@ async function test(){
  assert.notEqual(secondSeries,seriesId)
  r=await send(input('Film0000001',{type:'film',aiUse:'assisted',rightsConfirmed:true}));assert.equal(r.status,200)
  assert.equal((await r.json()).find(x=>x.id==='Film0000001').ai.seriesId,undefined)
- r=await send({action:'post',id:'Game0000001',game:'Elden Ring',category:'Gameplay',tags:'',description:''},'A');assert.equal(r.status,200)
+ r=await send({action:'post',id:'Game0000001',game:'Elden Ring',category:'Gameplay',title:'Elden Ring boss fight',tags:'',description:''},'A');assert.equal(r.status,200)
  // Ordinary videos now belong to the verified account and credit the original source.
  const ordinary=(await(await read('A')).json()).find(x=>x.id==='Game0000001')
- assert.equal(ordinary.channel,'Player aaaaaaa');assert.equal(ordinary.sourceChannel,'Source & <Studio>');assert.ok(ordinary.profileId&&ordinary.mine)
+ assert.equal(ordinary.title,'Elden Ring boss fight');assert.equal(ordinary.sourceTitle,'Original AI work Game0000001');assert.equal(ordinary.channel,'Player aaaaaaa');assert.equal(ordinary.sourceChannel,'Source & <Studio>');assert.ok(ordinary.profileId&&ordinary.mine)
  assert.equal((await(await read('B')).json()).find(x=>x.id==='Game0000001').mine,false)
  // Linking an older browser post preserves its original payment destination,
  // published time and discussion key, and requires explicit consent.
@@ -122,13 +122,13 @@ async function test(){
  const media=load('lib/media-directory.ts'),mediaPages=load('lib/media-directory-page.ts')
  assert.equal(media.mediaTitles.length,87)
  assert.equal(media.mediaScope('anime').length,39);assert.equal(media.mediaScope('movies').length,63)
- const review={action:'article',title:'A review of One Piece',description:'An original creator review of the anime.',mediaTitleId:'one-piece',rightsConfirmed:true,tags:'review',game:'Fake game'}
+ const review={action:'article',title:'A review of One Piece',summary:'One Piece review and analysis.',description:'An original creator review of the anime.',mediaTitleId:'one-piece',rightsConfirmed:true,tags:'review',game:'Fake game'}
  assert.equal((await send({...review,rightsConfirmed:false})).status,400)
  assert.equal((await send({...review,mediaTitleId:'not-a-title'})).status,400)
  const reviewResult=await send(review,'B');assert.equal(reviewResult.status,200)
  const reviewed=(await reviewResult.json())[0];assert.equal(reviewed.game,'One Piece');assert.equal(reviewed.mediaTitleId,'one-piece');assert.ok(reviewed.mine);assert.ok(!('rightsConfirmed' in reviewed))
  const pubReview=(await catalog.readPublicCatalog()).posts.find(p=>p.id===reviewed.id)
- assert.equal(catalog.gameMatch(pubReview,{aliases:['onepiece']}),false)
+ assert.equal(catalog.gameMatch(pubReview,{aliases:['onepiece']}),false);assert.equal(catalog.postDescription(pubReview),'One Piece review and analysis.');assert.equal(pubReview.description,'An original creator review of the anime.')
  assert.ok(media.mediaMatch(pubReview,media.mediaById('one-piece')))
  let titlePage=await(await mediaPages.mediaTitlePage('one-piece','guest')).text();assert.ok(!titlePage.includes('/articles/'+reviewed.id))
  titlePage=await(await mediaPages.mediaTitlePage('one-piece','adult')).text();assert.ok(titlePage.includes('/articles/'+reviewed.id));assert.ok(!titlePage.includes(ownerB))

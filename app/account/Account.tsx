@@ -30,10 +30,10 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   const [view,setView]=useState<AccountView>(initialView)
   useEffect(()=>{
     if(followingPage)return
-    const sync=()=>{const next=accountViewFromSearch(location.search);setView(old=>old.tab===next.tab&&old.library===next.library?old:next)}
+    const sync=()=>{const next=accountViewFromSearch(location.search);setView(old=>old.tab===next.tab&&old.library===next.library&&old.profileSection===next.profileSection&&old.add===next.add?old:next)}
     sync();window.addEventListener('popstate',sync)
     return()=>window.removeEventListener('popstate',sync)
-  },[followingPage,initialView.tab,initialView.library])
+  },[followingPage,initialView.tab,initialView.library,initialView.profileSection,initialView.add])
   const [sponsoring, setSponsoring] = useState(false)
   const [mode, setMode] = useState<Mode>('login')
   const [user, setUser] = useState<User | null>(null)
@@ -96,7 +96,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
     setPreferenceRecord({userId:user.id,value})
     if(editingInterests){setEditingInterests(false);history.replaceState(null,'','/account?settings=1');setView({tab:'settings',library:'liked'});return}
     const dest=new URLSearchParams(location.search).get('returnTo')
-    if(!dest&&!followingPage){location.replace('/');return}
+    if(!dest&&!followingPage&&view.tab!=='profile'){location.replace('/');return}
   }
 
   async function ageRequest(date?:string,signal?:AbortSignal,bearer?:string){
