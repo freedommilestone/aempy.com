@@ -1,0 +1,57 @@
+"""Discover's bottom rail stays visual, with optional source details and submission at the end."""
+import os
+from playwright.sync_api import sync_playwright,expect
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ page.route('https://**/*',lambda r:r.abort())
+ page.route(BASE+'/boosts?*',lambda r:r.fulfill(json={'active':[]}))
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ chart_requests=[]
+ page.on('request',lambda r:chart_requests.append(r.url) if '/games/steam-snapshot.json' in r.url else None)
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ expect(page.locator('.discoverHeading a[href="/games/submit"]')).to_have_count(0)
+ expect(page.locator('#aiFeatureRail .featuredGame')).to_have_count(6)
+ expect(page.locator('#steamTools')).not_to_have_attribute('open','')
+ expect(page.locator('.discoverSources')).to_be_hidden()
+ assert not chart_requests
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+  rail=page.locator('#aiFeatureRail')
+  assert rail.evaluate('el=>el.scrollWidth>el.clientWidth')
+  sponsored=page.locator('#gameSponsors .featuredGame').first.bounding_box()
+  feature=rail.locator('.featuredGame').first.bounding_box()
+  assert abs(sponsored['height']-feature['height'])<=1
+  assert abs(sponsored['width']-feature['width'])<=2,(width,sponsored,feature)
+  assert page.locator('.discoverSubmitCard').bounding_box()['y']>page.locator('#steamTools').bounding_box()['y']
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('.discoverAiFeature').scroll_into_view_if_needed()
+ page.locator('.discoverAiFeature').screenshot(path='/tmp/discover-ai-rail.png')
+ page.locator('#aiFeatureNext').click()
+ expect(page.locator('#aiFeaturePrev')).to_be_enabled()
+ assert page.locator('#aiFeatureRail').evaluate('el=>el.scrollLeft')>0
+ page.locator('#aiFeaturePrev').click()
+ expect(page.locator('#aiFeaturePrev')).to_be_disabled()
+ page.locator('#openCharts').click()
+ expect(page.locator('.discoverSources')).to_be_visible()
+ expect(page.locator('#chartLoadStatus')).to_be_hidden(timeout=25000)
+ assert chart_requests
+ expect(page.locator('.discoverSources a[href="/games/directory.json"]')).to_be_visible()
+ page.locator('#openCharts').click()
+ expect(page.locator('.discoverSources')).to_be_hidden()
+ page.locator('.discoverSubmitCard').scroll_into_view_if_needed()
+ page.locator('.discoverSubmitCard').screenshot(path='/tmp/discover-submit-card.png')
+ page.locator('.discoverSubmitCard').click()
+ expect(page).to_have_url(BASE+'/games/submit')
+ expect(page.locator('#submitGate')).to_be_visible()
+ page.goto(BASE+'/games/mobile',wait_until='domcontentloaded')
+ expect(page.locator('#aiFeatureRail')).to_have_count(0)
+ expect(page.locator('#directorySources')).not_to_have_attribute('open','')
+ expect(page.locator('.discoverSubmitCard')).to_have_attribute('href','/games/submit')
+ page.locator('#directorySources summary').click()
+ expect(page.locator('.discoverSources')).to_be_visible()
+ assert not errors,errors
+ browser.close()
+print('Discover bottom tests passed: matched carousel dimensions, six AI titles, working navigation, collapsed data, lazy charts, bottom submission and category pages.')

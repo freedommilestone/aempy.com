@@ -14,6 +14,13 @@ with sync_playwright() as p:
  page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
  page.goto(BASE+'/',wait_until='domcontentloaded')
  footer=page.locator('footer.siteFooter')
+ expected=['/why-aempy','/how-it-works','/advertise','/help','/community-guidelines','/privacy','/terms']
+ assert footer.locator('nav a').evaluate_all('(links)=>links.map(a=>a.getAttribute("href"))')==expected
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert footer.evaluate('el=>el.scrollWidth<=el.clientWidth'),f'Footer overflows at {width}'
+  expect(footer.get_by_role('link',name='Privacy',exact=True)).to_be_visible()
+ page.set_viewport_size({'width':1366,'height':900})
  expect(footer.get_by_role('link',name='Advertise',exact=True)).to_have_attribute('href','/advertise')
  expect(footer.get_by_role('link',name='How it works',exact=True)).to_have_attribute('href','/how-it-works')
  footer.get_by_role('link',name='Advertise',exact=True).click()
@@ -35,7 +42,7 @@ with sync_playwright() as p:
  expect(page.get_by_role('link',name='Explore advertising →')).to_have_attribute('href','/advertise')
  expect(page.get_by_role('link',name='Start creating →')).to_have_attribute('href','/account?signup=1')
  page.get_by_text('Is Aempy free to use?',exact=True).click()
- expect(page.get_by_text('Watching public content and reading comments are free.',exact=False)).to_be_visible()
+ expect(page.get_by_text('Watching eligible public content is free. Eligible signed-in adults can read comments for free.',exact=False)).to_be_visible()
  page.evaluate('window.scrollTo(0,0)')
  page.set_viewport_size({'width':390,'height':844})
  expect(page.locator('.postBottomNav')).to_be_visible()

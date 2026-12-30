@@ -17,7 +17,7 @@
   <div class="createEditor">
    <div class="createCard createTypeCard">
     <div class="createStep"><h2>What are you posting?</h2></div>
-    <div class="createTopics" role="group" aria-label="Content category"><button type="button" data-create-topic="gaming" aria-pressed="true">Gaming</button><button type="button" data-create-topic="entertainment" aria-pressed="false">Anime &amp; movies</button><button type="button" data-create-topic="ai" aria-pressed="false">AI Entertainment</button></div>
+    <div class="createTopics" role="group" aria-label="Content category"><button type="button" data-create-topic="gaming" aria-pressed="true">Games</button><button type="button" data-create-topic="entertainment" aria-pressed="false">Entertainment</button></div>
     <div class="createTypes" role="group" aria-label="Content format">
      <button type="button" data-create-type="video" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Video</strong></button>
      <button type="button" data-create-type="short" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Short</strong></button>
@@ -32,9 +32,10 @@
      <input id="videoUrl" type="url" name="url" required maxlength="600" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" inputmode="url">
      <div id="videoLinkHint" class="createFieldHint" role="status">Paste a public YouTube link.</div>
      <div id="mobileLinkPreview" class="mobileLinkPreview" hidden><img id="mobileThumb" alt="YouTube thumbnail preview"><div><strong id="mobileSourceTitle">Video preview</strong><small id="mobileSourceChannel">Source is verified when you post.</small></div></div>
+     <div id="originalProductionRow" class="originalProductionRow" hidden><label class="createRights"><input id="originalProduction" type="checkbox" aria-controls="videoAIFields"><span>Original AI production</span></label></div>
      <div class="createFields" id="videoGameFields">
       <div id="videoGameInput"><label for="videoGame">Game <span class="required">Required</span></label><input id="videoGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
-      <div id="videoMediaInput" hidden><label for="videoMedia">Anime or movie <span class="required">Required</span></label><select id="videoMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--media-options--></select></div>
+      <div id="videoMediaInput" hidden><label for="videoMedia">Anime, movie or show <span class="required">Required</span></label><select id="videoMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--media-options--></select></div>
       <div><label for="videoCategory">Category</label><select id="videoCategory" name="category"><option>Gameplay</option><option>Highlights</option><option>Guides</option><option>Speedruns</option><option>Reviews</option><option>Trailers</option></select></div>
      </div>
      <div id="videoMediaRightsRow" hidden><label class="createRights"><input id="videoMediaRights" name="mediaRights" type="checkbox" disabled><span>I confirm this review, commentary or clip is original or authorized, and I have permission for any included copyrighted material.</span></label><small class="createFieldHint">Do not re-upload episodes, films or unauthorized clips.</small></div>
@@ -57,7 +58,7 @@
     <form id="articleForm" method="post" hidden>
 
      <div id="articleGameInput"><label for="articleGame">Game <span class="required">Required</span></label><input id="articleGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
-     <div id="articleMediaInput" hidden><label for="articleMedia">Anime or movie <span class="required">Required</span></label><select id="articleMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--article-media-options--></select><label class="createRights"><input id="articleMediaRights" name="mediaRights" type="checkbox" disabled><span>I confirm this is my original review, analysis or authorized work.</span></label></div>
+     <div id="articleMediaInput" hidden><label for="articleMedia">Anime, movie or show <span class="required">Required</span></label><select id="articleMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--article-media-options--></select><label class="createRights"><input id="articleMediaRights" name="mediaRights" type="checkbox" disabled><span>I confirm this is my original review, analysis or authorized work.</span></label></div>
      <label for="articleContent">Article <span class="required">Required</span></label><textarea id="articleContent" name="description" required maxlength="20000" rows="10" placeholder="Share your guide, review, story or experience…"></textarea><small class="createFieldHint" id="articleCount">0 / 20,000 characters</small>
      <div class="postAssist"><button type="button" class="createSecondary suggestButton" id="articleSuggest">✦ AI suggestions</button><small>Optional. Sends your draft to AI; never rewrites the article.</small><div id="articleSuggestions" class="postSuggestions" hidden></div><p id="articleSuggestStatus" class="createFieldHint" role="status"></p></div>
      <label for="articleTitle">Title <span class="required">Required</span></label><input id="articleTitle" name="title" required maxlength="150" placeholder="Give your article a clear title">

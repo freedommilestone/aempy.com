@@ -35,7 +35,7 @@
   $('mediaPreview').classList.toggle('shortPreview',type==='short')
   $('mediaPreview').classList.toggle('articlePreview',article)
   $('previewTitle').textContent=article?$('articleTitle').value.trim()||'Your article':$('videoPostTitle').value.trim()||(source&&metaId===parsed?.id?source.title:type==='short'?'Your Short':'Your video')
-  $('previewMeta').textContent=article?$('articleContent').value.trim().slice(0,180)||'Your article preview appears here.':parsed?(topic==='ai'?['AI Entertainment',$('aiType').selectedOptions[0]?.textContent].filter(Boolean).join(' · '):[topic==='entertainment'?$('videoMedia').selectedOptions[0]?.textContent:$('videoGame').value.trim(),$('videoCategory').value].filter(Boolean).join(' · ')):'Paste a link to preview its thumbnail.'
+  $('previewMeta').textContent=article?$('articleContent').value.trim().slice(0,180)||'Your article preview appears here.':parsed?(topic==='ai'?['Original production',$('aiType').selectedOptions[0]?.textContent].filter(Boolean).join(' · '):[topic==='entertainment'?$('videoMedia').selectedOptions[0]?.textContent:$('videoGame').value.trim(),$('videoCategory').value].filter(Boolean).join(' · ')):'Paste a link to preview its thumbnail.'
   $('previewNote').textContent=article?'Preview only. Articles are published as text.':source&&metaId===parsed?.id?'YouTube source: '+source.channel:'Source is verified before posting.'
   $('mobileSourceTitle').textContent=$('videoPostTitle').value.trim()||(source&&metaId===parsed?.id?source.title:'Video preview')
   $('mobileSourceChannel').textContent=source&&metaId===parsed?.id?'YouTube: '+source.channel:'Source is verified before posting.'
@@ -54,6 +54,8 @@
   $('videoEditor').hidden=article
   $('articleEditor').hidden=!article
   const ai=topic==='ai',ent=topic==='entertainment'
+  $('originalProductionRow').hidden=topic==='gaming'||article
+  $('originalProduction').checked=ai;$('originalProduction').disabled=topic==='gaming'||article
   gamingFields.hidden=ai;aiFields.hidden=!ai
   for(const el of gamingFields.querySelectorAll('input,select'))el.disabled=ai
   for(const el of aiFields.querySelectorAll('input,select'))el.disabled=!ai
@@ -72,7 +74,7 @@
   $('aiSignIn').href=nextSignIn;$('aiSignUp').href=nextSignIn+'&signup=1'
   $('videoOwnership').textContent='Only post content you own or have permission to share. The original YouTube source stays credited.'
   choices.find(b=>b.dataset.createType==='article').hidden=ai
-  topicChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.createTopic===topic)))
+  topicChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.createTopic===(ai?'entertainment':topic))))
   $('articleGate').hidden=eligible()
   articleForm.hidden=!eligible()
   if(window.AEMPY_AUDIENCE==='teen'){$('articleGate').querySelector('h3').textContent='Publishing is not available for this account';$('articleGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
@@ -174,7 +176,7 @@
  function invalidateSuggestions(){suggestionRequest?.abort();suggestionRequest=null;clearSuggestion('video');clearSuggestion('article')}
  async function publish(form,body,headers,status){
   if(busy)return
-  suggestionRequest?.abort();suggestionRequest=null;busy=true;form.querySelector('button[type=submit]').disabled=true;[...choices,...topicChoices].forEach(b=>b.disabled=true)
+  suggestionRequest?.abort();suggestionRequest=null;busy=true;form.querySelector('button[type=submit]').disabled=true;[...choices,...topicChoices].forEach(b=>b.disabled=true);$('originalProduction').disabled=true
   status.textContent='Publishing…';status.classList.remove('createError')
   try{
    const response=await fetch('/videos',{method:'POST',headers,body:JSON.stringify(body)})
@@ -191,7 +193,7 @@
    window.scrollTo({top:0,behavior:'auto'})
    form.reset();invalidateSuggestions();$('videoBasic').hidden=true;status.textContent=''
   }catch(error){status.textContent=error.message||'Could not publish. Try again.';status.classList.add('createError')}
-  finally{busy=false;form.querySelector('button[type=submit]').disabled=false;[...choices,...topicChoices].forEach(b=>b.disabled=false)}
+  finally{busy=false;form.querySelector('button[type=submit]').disabled=false;[...choices,...topicChoices].forEach(b=>b.disabled=false);$('originalProduction').disabled=topic==='gaming'||type==='article'}
  }
  function fail(status,message){status.textContent=message;status.classList.add('createError')}
  videoForm.addEventListener('submit',event=>{
@@ -226,7 +228,19 @@
   publish(articleForm,{action:'article',title:values.title,...(topic==='entertainment'?{mediaTitleId:values.mediaTitleId,rightsConfirmed:true}:{game:values.game}),description:values.description,tags:values.tags,...(values.summary?.trim()?{summary:values.summary.trim()}:{})},{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},status)
  })
  choices.forEach(button=>button.addEventListener('click',()=>{if(type!==button.dataset.createType)invalidateSuggestions();select(button.dataset.createType)}))
- topicChoices.forEach(button=>button.addEventListener('click',()=>{if(busy)return;if(topic!==button.dataset.createTopic)invalidateSuggestions();topic=button.dataset.createTopic;select(type)}))
+ topicChoices.forEach(button=>button.addEventListener('click',()=>{
+  if(busy)return
+  const next=button.dataset.createTopic
+  // An original production is part of Entertainment, not another tab.
+  // Re-selecting its tab keeps the creator's chosen disclosure and fields.
+  if(topic==='ai'&&next==='entertainment')return
+  if(topic!==next)invalidateSuggestions()
+  topic=next;select(type)
+ }))
+ $('originalProduction').addEventListener('change',()=>{
+  if(busy||topic==='gaming'||type==='article')return
+  invalidateSuggestions();topic=$('originalProduction').checked?'ai':'entertainment';select(type)
+ })
  $('videoUrl').addEventListener('input',()=>{const parsed=videoLink($('videoUrl').value);if(parsed?.short&&type==='video')select('short');else{refreshPreview();scheduleMetadata()}})
  for(const id of ['videoGame','videoCategory','articleTitle','articleContent','aiType','aiUse','aiSeries','aiEpisode','videoPostTitle','videoDescription','videoTags','articleSummary','articleTags'])$(id).addEventListener('input',refreshPreview)
  $('createAnother').addEventListener('click',()=>{invalidateSuggestions();source=null;metaId='';$('createSuccess').hidden=true;$('createLayout').hidden=false;select('video');choices[0].focus()})

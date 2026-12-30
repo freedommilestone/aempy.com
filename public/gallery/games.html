@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/gallery/discover.css">
 <!--header-->
 <main class="discoverMain discoverDirectory">
-<div class="discoverHeading"><div><h1><!--discover-heading--></h1><p><!--discover-subtitle--></p></div><a class="discoverSubmit" href="/games/submit">＋ Submit game</a></div>
+<div class="discoverHeading"><div><h1><!--discover-heading--></h1><p><!--discover-subtitle--></p></div></div>
 <nav class="discoverWorlds" aria-label="Discover content"><a href="/discover" aria-current="page">Games</a><a href="/entertainment">Entertainment</a></nav>
 <div id="discoverSearchPanel" class="discoverSearchPanel" role="region" aria-label="Search and filter games" hidden><div class="discoverSearchPanelHead"><h2>Search games</h2><button type="button" id="dismissDiscoverSearch" aria-label="Close search">×</button></div><div class="discoverSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="discoverQuery" type="search" placeholder="Search games, genres or studios" aria-label="Search all games" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="discoverSuggestions" aria-expanded="false" autocomplete="off" maxlength="160"><button id="clearDiscoverSearch" type="button" aria-label="Clear search" hidden>×</button></div>
 <div id="discoverSuggestions" class="discoverSuggestions" role="listbox" aria-label="Game search suggestions" hidden></div><span id="discoverSuggestionStatus" class="discoverSrOnly" role="status" aria-live="polite"></span>
@@ -43,61 +43,29 @@
  <div class="discoverCarousel" id="sponsorCarousel" <!--sponsored-hidden-->><div id="gameSponsors" role="region" aria-label="Featured game carousel" tabindex="0"><!--sponsored-samples--></div><div class="discoverCarouselNav" id="sponsorNav" hidden><button type="button" id="sponsorPrev" aria-label="Previous sponsored game">‹</button><button type="button" id="sponsorNext" aria-label="Next sponsored game">›</button></div></div>
 </section>
 <div class="discoverListHeading"><div><h2 id="discoverTitle"><!--discover-list-title--></h2><p id="discoverInfo"><!--discover-list-info--></p></div><div id="discoverCount" aria-live="polite"><!--discover-count--></div></div>
-<p id="gameRatingNotice" class="discoverSrOnly" role="status">Community ratings · one vote per signed-in member</p>
+<p id="gameRatingNotice" class="discoverSrOnly" role="status">Community ratings</p>
 <p id="discoverPostNotice" class="discoverPostNotice" role="status" <!--discover-post-notice-->><!--discover-post-notice-text--></p>
 <div id="discoverCards" class="discoverCards is-list"><!--discover-cards--></div>
 <div id="discoverEmpty" hidden><strong>No games match these filters.</strong><p>Try a different search or clear your filters.</p><button type="button" id="resetDiscoverEmpty">Clear filters</button><a href="/games/submit">Submit a missing game →</a></div>
 <button id="discoverMore" type="button" class="discoverMore" hidden>Show more games</button>
-<div class="discoverSources"><button type="button" id="openCharts">Steam charts ↗</button><span>Steam reviews and player counts are dated samples, not live. Post counts reflect age-appropriate listings; community votes are separate from Steam reviews. Open a game for details.</span><a href="/games/directory.json">Public directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · selected 30-day snapshot</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
-<details id="aiTools" class="discoverExpandable"><summary>Discover games made with AI tools</summary>
-<div class="aiShelf" role="region" aria-labelledby="aiTitle">
-<div class="aiHead"><h2 id="aiTitle">New games made with AI tools</h2><button aria-controls="aiGames" aria-expanded="false" id="allAI">View all 6</button></div>
-<div class="aiSource">How developers used AI, according to their Steam disclosures</div>
-<div id="aiGames">
-<a href="https://store.steampowered.com/app/5246700/" target="_blank" rel="noopener">
-<img alt="" src="/gallery/ai-games/5246700.jpg">
-<small>Real-time strategy · Dec 15, 2026</small>
-<strong>Defilade</strong>
-<span>The team used AI to tune smoke and explosions against real footage and to help create buildings.</span>
-<b>View on Steam ↗</b>
-</a>
-<a href="https://store.steampowered.com/app/5533400/" target="_blank" rel="noopener">
-<img alt="" src="/gallery/ai-games/5533400.jpg">
-<small>Colony defense · Dec 14, 2026</small>
-<strong>Dropnauts</strong>
-<span>The developers used AI for reference images and to generate some assets through Blender scripts.</span>
-<b>View on Steam ↗</b>
-</a>
-<a href="https://store.steampowered.com/app/2828020/" target="_blank" rel="noopener">
-<img alt="" src="/gallery/ai-games/2828020.jpg">
-<small>City builder · Dec 10, 2026</small>
-<strong>Citystate Metropolis</strong>
-<span>AI provided starting material for shop signs around the city and audio samples for the soundtrack.</span>
-<b>View on Steam ↗</b>
-</a>
-<a href="https://store.steampowered.com/app/5275590/" target="_blank" rel="noopener">
-<img alt="" src="/gallery/ai-games/5275590.jpg">
-<small>Physics sandbox · Dec 4, 2026</small>
-<strong>Dirt Town</strong>
-<span>The team used AI-generated artwork for some of the 3D models in this road-building sandbox.</span>
-<b>View on Steam ↗</b>
-</a>
-<a href="https://store.steampowered.com/app/5185890/" target="_blank" rel="noopener">
-<img alt="" src="/gallery/ai-games/5185890.jpg">
-<small>Horde defense · Nov 13, 2026</small>
-<strong>Zombies Aren’t Real</strong>
-<span>AI coding tools helped with development. The team also used AI for parts of the interface and translations.</span>
-<b>View on Steam ↗</b>
-</a>
-<a href="https://store.steampowered.com/app/5378110/" target="_blank" rel="noopener">
-<img alt="" src="/gallery/ai-games/5378110.jpg">
-<small>Co-op simulation · Nov 12, 2026</small>
-<strong>One More Lawn</strong>
-<span>The developer used ElevenLabs for sound effects and Suno for radio songs, then edited and mixed the tracks.</span>
-<b>View on Steam ↗</b>
-</a></div></div>
-</details>
-<details id="steamTools" class="discoverExpandable"><summary>Steam charts and detailed filters</summary>
+<!--ai-feature-start-->
+<section class="discoverAiFeature" aria-labelledby="aiTitle">
+ <div class="discoverSponsoredHead"><div><h2 id="aiTitle">Games made with AI tools</h2><p>Developer-disclosed AI use</p></div></div>
+ <div class="discoverCarousel"><div id="aiFeatureRail" role="region" aria-label="Games made with AI tools carousel" tabindex="0">
+  <a class="featuredGame aiFeatureCard" href="https://store.steampowered.com/app/5246700/" target="_blank" rel="noopener" title="The team used AI to tune smoke and explosions against real footage and to help create buildings."><span class="featureArtwork" aria-hidden="true"><img alt="" src="/gallery/ai-games/5246700.jpg" loading="lazy" decoding="async"></span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>Defilade</strong><span class="featurePitch">The team used AI to tune smoke and explosions against real footage and to help create buildings.</span><b>View on Steam ↗</b></div></a>
+  <a class="featuredGame aiFeatureCard" href="https://store.steampowered.com/app/5533400/" target="_blank" rel="noopener" title="The developers used AI for reference images and to generate some assets through Blender scripts."><span class="featureArtwork" aria-hidden="true"><img alt="" src="/gallery/ai-games/5533400.jpg" loading="lazy" decoding="async"></span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>Dropnauts</strong><span class="featurePitch">The developers used AI for reference images and to generate some assets through Blender scripts.</span><b>View on Steam ↗</b></div></a>
+  <a class="featuredGame aiFeatureCard" href="https://store.steampowered.com/app/2828020/" target="_blank" rel="noopener" title="AI provided starting material for shop signs around the city and audio samples for the soundtrack."><span class="featureArtwork" aria-hidden="true"><img alt="" src="/gallery/ai-games/2828020.jpg" loading="lazy" decoding="async"></span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>Citystate Metropolis</strong><span class="featurePitch">AI provided starting material for shop signs around the city and audio samples for the soundtrack.</span><b>View on Steam ↗</b></div></a>
+  <a class="featuredGame aiFeatureCard" href="https://store.steampowered.com/app/5275590/" target="_blank" rel="noopener" title="The team used AI-generated artwork for some of the 3D models in this road-building sandbox."><span class="featureArtwork" aria-hidden="true"><img alt="" src="/gallery/ai-games/5275590.jpg" loading="lazy" decoding="async"></span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>Dirt Town</strong><span class="featurePitch">The team used AI-generated artwork for some of the 3D models in this road-building sandbox.</span><b>View on Steam ↗</b></div></a>
+  <a class="featuredGame aiFeatureCard" href="https://store.steampowered.com/app/5185890/" target="_blank" rel="noopener" title="AI coding tools helped with development. The team also used AI for parts of the interface and translations."><span class="featureArtwork" aria-hidden="true"><img alt="" src="/gallery/ai-games/5185890.jpg" loading="lazy" decoding="async"></span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>Zombies Aren’t Real</strong><span class="featurePitch">AI coding tools helped with development. The team also used AI for parts of the interface and translations.</span><b>View on Steam ↗</b></div></a>
+  <a class="featuredGame aiFeatureCard" href="https://store.steampowered.com/app/5378110/" target="_blank" rel="noopener" title="The developer used ElevenLabs for sound effects and Suno for radio songs, then edited and mixed the tracks."><span class="featureArtwork" aria-hidden="true"><img alt="" src="/gallery/ai-games/5378110.jpg" loading="lazy" decoding="async"></span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>One More Lawn</strong><span class="featurePitch">The developer used ElevenLabs for sound effects and Suno for radio songs, then edited and mixed the tracks.</span><b>View on Steam ↗</b></div></a>
+ </div><div class="discoverCarouselNav" id="aiFeatureNav" hidden><button type="button" id="aiFeaturePrev" aria-label="Previous AI-assisted game">‹</button><button type="button" id="aiFeatureNext" aria-label="Next AI-assisted game">›</button></div></div>
+</section>
+<!--ai-feature-end-->
+<details id="steamTools" class="discoverExpandable discoverData"><summary id="openCharts">Data sources &amp; Steam charts</summary>
+<div class="discoverSources"><span>Steam reviews and player counts are dated samples, not live. Post counts reflect age-appropriate listings; community votes are separate from Steam reviews. Open a game for details.</span><a href="/games/directory.json">Public directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · selected 30-day snapshot</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
+
+<!--steam-chart-start-->
+
 <div class="heading"><h2>Steam charts</h2><div id="stamp"></div></div>
 <div id="chartLoadStatus" role="status">Open Steam charts to load detailed data.</div>
 <div id="leaders"></div>
@@ -119,7 +87,11 @@
 <div id="empty" hidden>No matching games. <button id="reset">Show all games</button></div>
 <div class="note"><div id="total" aria-live="polite"></div>Steam concurrent players · Changes compare sampled counts · <a href="https://steamcharts.com/" target="_blank" rel="noopener">Steam Charts ↗</a></div>
 <div class="sources">US Steam prices · <a href="https://steamspy.com/">SteamSpy</a> estimates · Catalog and review snapshot <time id="asOf"></time>. Other platform listings are curated and partial.</div>
+<!--steam-chart-end-->
 </details>
+<section class="discoverSubmitSection" aria-label="Submit a game">
+ <a class="discoverSubmitCard" href="/games/submit"><span><strong>Missing a game?</strong><small>Help everyone discover another title.</small></span><span class="discoverSubmitAction">＋ Submit game</span></a>
+</section>
 </main>
 <!--site-footer-->
 <dialog><button class="close" aria-label="Close" onclick="panel.close()">×</button><article></article></dialog>

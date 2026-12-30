@@ -1,9 +1,9 @@
 ;(()=>{
  // A shared, server-backed approval widget for every Discover category.
- window.setupDirectoryRatings=({endpoint,scope}={endpoint:'/games/ratings'})=>{
+ window.setupDirectoryRatings=({endpoint,scope,readOnly=false,gamePage=false}={endpoint:'/games/ratings'})=>{
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const root=document,notice=document.getElementById('gameRatingNotice')
- const defaultNotice='Community ratings · one vote per signed-in member'
+ const defaultNotice=readOnly?'Community ratings':gamePage?'One vote per signed-in member.':'Community ratings · one vote per signed-in member'
  function apiUrl(mine=false){const url=new URL(endpoint,location.origin);if(scope)url.searchParams.set('scope',scope);if(mine)url.searchParams.set('mine','1');return url.pathname+url.search}
  const ratingKey='sb-fyiygeejsylbthfcddgi-auth-token'
  let ratings=Object.create(null),myRatings=Object.create(null),ratingsState='loading',rejectedToken=null,ratingRequest=null,ratingSerial=0,eligible=null,canVote=true
@@ -15,20 +15,23 @@
  }
  function signInToRate(){location.assign('/account?returnTo='+encodeURIComponent(location.pathname+location.search))}
  function validRating(r){return r&&Number.isSafeInteger(r.up)&&r.up>=0&&Number.isSafeInteger(r.down)&&r.down>=0&&Number.isSafeInteger(r.up+r.down)}
- function setRatingNotice(message){if(notice)notice.textContent=message}
+ function setRatingNotice(message){if(notice){notice.textContent=message;if(gamePage)notice.classList.toggle('gameVoteSrOnly',message===defaultNotice)}}
  function ratingInner(g,compactEmpty=false){
   const id=String(g.id),r=ratings[id],allowed=!eligible||eligible.has(id),known=allowed&&(validRating(r)||ratingsState==='ready'),up=validRating(r)?r.up:0,down=validRating(r)?r.down:0,total=up+down
   const percent=total?Math.round(100*up/total):0
   const label=!known?(ratingsState==='loading'?'Loading rating…':'Rating unavailable'):total?percent+'% positive · '+total.toLocaleString()+(total===1?' vote':' votes'):'No votes yet'
   const description=total?up+' positive, '+down+' negative votes for '+g.name:label+' for '+g.name
+  // Discover consumes public aggregate ratings only. No actions, sign-in
+  // prompts or personal vote state are produced on directory cards.
+  if(readOnly)return known&&total?'<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div><div class="gameRatingBar has-votes" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div></div>':''
   const selected=myRatings[id]
   const token=ratingToken(),guest=!token||token===rejectedToken,needsAge=!guest&&!canVote
-  const actions=!allowed?'':guest||needsAge?'<a class="gameRatingSignIn" href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'" aria-label="'+(needsAge?'Confirm age to vote for ':'Sign in to vote for ')+esc(g.name)+'">'+(needsAge?'Confirm age to vote':compactEmpty?'Rate game':'Sign in to vote')+'</a>':['up','down'].map(direction=>'<button type="button" data-game-vote="'+direction+'" data-game-id="'+esc(id)+'" aria-label="'+(direction==='up'?'Recommend ':'Not recommend ')+esc(g.name)+'" title="'+(direction==='up'?'Recommend':'Not recommended')+'" aria-pressed="'+(selected===direction)+'" '+(voting.has(id)||ratingsState==='loading'?'disabled':'')+'>'+thumb+'</button>').join('')
+  const actions=!allowed?'':guest||needsAge?'<a class="gameRatingSignIn" href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'" aria-label="'+(needsAge?'Confirm age to vote for ':'Sign in to vote for ')+esc(g.name)+'">'+(needsAge?'Confirm age to vote':compactEmpty?'Rate game':'Sign in to vote')+'</a>':['up','down'].map(direction=>'<button type="button" data-game-vote="'+direction+'" data-game-id="'+esc(id)+'" aria-label="'+(direction==='up'?'Recommend ':'Not recommend ')+esc(g.name)+'" title="'+(direction==='up'?'Recommend':'Not recommended')+'" aria-pressed="'+(selected===direction)+'" '+(voting.has(id)||ratingsState==='loading'||gamePage&&ratingsState!=='ready'?'disabled':'')+'>'+thumb+'</button>').join('')
   if(compactEmpty){
    if(!allowed)return ''
    return (known&&total?'<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div><div class="gameRatingBar has-votes" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div></div>':!guest&&!needsAge?'<span class="gameRatingPrompt">Recommend this game?</span>':'')+(actions?'<div class="gameRatingActions" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>':'')
   }
-  return '<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div><div class="gameRatingBar'+(total?' has-votes':'')+'" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div></div><div class="gameRatingActions" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>'
+  return '<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div>'+(gamePage&&!total?'':'<div class="gameRatingBar'+(total?' has-votes':'')+'" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div>')+'</div><div class="gameRatingActions" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>'
  }
  function info(node){return {id:node.dataset.ratingId,name:node.dataset.ratingName}}
  function renderRating(node){const compact=node.dataset.ratingCompact==='true';node.innerHTML=ratingInner(info(node),compact);if(compact){node.hidden=!node.innerHTML;node.classList.toggle('has-votes',!!node.querySelector('.gameRatingBar.has-votes'))}}
@@ -40,10 +43,10 @@
  }
  function refreshRatingCards(){for(const node of root.querySelectorAll('[data-rating-id][data-rating-name]'))renderRating(node)}
  async function loadRatings(){
-  await window.aempyMemberReady
+  if(!readOnly)await window.aempyMemberReady
   const serial=++ratingSerial;ratingRequest?.abort()
   const controller=new AbortController();ratingRequest=controller
-  const token=ratingToken()
+  const token=readOnly?null:ratingToken()
   myRatings=Object.create(null);ratings=Object.create(null);eligible=null;canVote=true;ratingsState='loading';refreshRatingCards()
   const timeout=setTimeout(()=>controller.abort(),10000)
   try{
@@ -52,7 +55,7 @@
    else if(response.ok)rejectedToken=null
    if(!response.ok)throw Error()
    const payload=await response.json()
-   if(serial!==ratingSerial||ratingToken()!==token)return
+   if(serial!==ratingSerial||!readOnly&&ratingToken()!==token)return
    if(!payload.ratings||typeof payload.ratings!=='object'||Array.isArray(payload.ratings))throw Error()
    ratings=Object.create(null);eligible=Array.isArray(payload.eligible)?new Set(payload.eligible):null;canVote=payload.canVote!==false
    for(const [id,r] of Object.entries(payload.ratings))if(validRating(r))ratings[id]=r
@@ -64,7 +67,7 @@
  }
  async function voteGame(button){
   const node=button.closest('[data-rating-id][data-rating-name]'),g=node&&info(node),id=g?.id,direction=button.dataset.gameVote
-  if(!g||!['up','down'].includes(direction)||voting.has(id)||eligible&&!eligible.has(id))return
+  if(readOnly||!g||!['up','down'].includes(direction)||voting.has(id)||eligible&&!eligible.has(id))return
   const token=ratingToken()
   if(!token||token===rejectedToken||!canVote){signInToRate();return}
   const vote=myRatings[id]===direction?null:direction
@@ -83,13 +86,13 @@
   finally{voting.delete(id);updateRating(g,direction,node)}
  }
 
- root.addEventListener('click',e=>{
+ if(!readOnly)root.addEventListener('click',e=>{
   const link=e.target.closest('.gameRatingSignIn')
   if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();signInToRate();return}
   const button=e.target.closest('[data-game-vote]')
   if(button)voteGame(button)
  })
- window.addEventListener('storage',e=>{if(e.key===ratingKey||e.key===null)loadRatings()})
+ if(!readOnly)window.addEventListener('storage',e=>{if(e.key===ratingKey||e.key===null)loadRatings()})
  window.addEventListener('pageshow',e=>{if(e.persisted)loadRatings()})
  if(root.querySelector('[data-rating-id][data-rating-name]'))loadRatings()
  return {refresh:refreshRatingCards}

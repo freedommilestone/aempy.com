@@ -84,9 +84,13 @@ with sync_playwright() as p:
  page.goto(BASE+'/series/'+series_id,wait_until='domcontentloaded')
  expect(page.locator('.entertainmentSeriesHero .gameRatingLabel')).to_have_text('100% positive · 1 vote')
  expect(original.locator('.gameRatingLabel')).to_have_text('67% positive · 3 votes')
- store(page,'account-two')
+ # Adult content reloads when the authenticated identity changes. Wait for
+ # that security transition before inspecting the next account's votes.
+ with page.expect_navigation(wait_until='domcontentloaded'):
+  store(page,'account-two')
  expect(original.locator('[data-game-vote=down]')).to_have_attribute('aria-pressed','false')
- store(page,'age-required')
+ with page.expect_navigation(wait_until='domcontentloaded'):
+  store(page,'age-required')
  expect(original.get_by_role('link',name=re.compile('Confirm age to vote'))).to_be_visible()
  expect(original.locator('[data-game-vote]')).to_have_count(0)
  assert not errors,errors

@@ -154,3 +154,11 @@
  .createPage .createMain{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  .createPage .createPublish{scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
+
+
+/* Two content categories; original AI production is a single optional
+   disclosure inside entertainment videos. */
+.createPage .createTopics button{font-size:13px;min-height:40px}
+.createPage .originalProductionRow{display:flex;align-items:center;gap:7px;padding:2px 0;margin:0}
+.createPage .originalProductionRow .createRights{display:flex;align-items:center;gap:8px;font:650 13px/1.4 M;color:#c7d6dd;margin:0;min-height:36px}
+.createPage .originalProductionRow input{appearance:auto;accent-color:var(--lime);width:18px;height:18px;min-height:18px;margin:0;padding:0;flex:none}

@@ -126,7 +126,8 @@ const gameInfo=window.AEMPY_GAME
 const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
 const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
 const matchesGame=v=>!v.ai&&!v.mediaTitleId&&gameInfo.aliases.includes(normalizedGame(v.game))
-let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false
+let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false,gamePostOrder='top'
+const gameSeedRank=new Map((gameInfo?.postOrder||[]).map((id,index)=>[id,index]))
 if(game){
  const [id,name]=game
  const input=$('videoSearch'),create='/create?type=video&game='+encodeURIComponent(name)
@@ -153,6 +154,7 @@ if(game){
  addEventListener('storage',e=>{if(e.key==='aempy-watch')updateSaved()})
  addEventListener('aempy-watch-updated',updateSaved)
  $('gameShowMore').onclick=()=>{gameLimit+=18;render()}
+ $('gamePostOrder').onchange=()=>{gamePostOrder=$('gamePostOrder').value==='new'?'new':'top';gameLimit=18;render()}
  const nav=document.querySelector('.gameSectionNav')
  function activeSection(){
   const selected=['#gameAbout','#gameSimilar'].includes(location.hash)?location.hash:'#gamePosts'
@@ -907,16 +909,26 @@ function renderGameHub(){
  const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Guides','Guides'],['Articles','Articles']]
  $('categories').innerHTML=kinds.map(([key,label])=>'<button type="button" data-type="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')
  const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Articles'&&v.article
- const filtered=items.filter(v=>match(v)&&[v.title,v.channel,channelLabel(v),v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.created-a.created)
+ const filtered=items.filter(v=>match(v)&&[v.title,v.channel,channelLabel(v),v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query))
+ const safe=n=>Number.isFinite(n)&&n>0?n:0
+ const scores=new Map(filtered.map(v=>{
+  const totals=social.totals?.[videoKey(v)],shares=new Set(sharesFor(v).filter(r=>r.id===v.id).map(r=>r.player)).size
+  return [v.id,3*safe(totals?.liked)+4*safe(totals?.videos)+5*shares+2*Math.log1p(safe(counts.get(v.id)))]
+ }))
+ if(gamePostOrder==='new')filtered.sort((a,b)=>b.created-a.created)
+ else filtered.sort((a,b)=>Number(!b.art)-Number(!a.art)||
+  (loaded||social.totals?scores.get(b.id)-scores.get(a.id):(gameSeedRank.get(a.id)??Number.MAX_SAFE_INTEGER)-(gameSeedRank.get(b.id)??Number.MAX_SAFE_INTEGER))||
+  Number(!!a.article)-Number(!!b.article)||b.created-a.created||a.id.localeCompare(b.id))
+ $('heading').textContent=gamePostOrder==='new'?'Latest posts':'Top posts'
  if(gameFresh){$('gamePostCount').textContent=items.length+' '+(items.length===1?'post':'posts')+' on Aempy'}
  else if(gameLoadFailed)$('gamePostCount').textContent=items.length?'Showing available posts':'Posts temporarily unavailable'
- $('gameResultCount').textContent=filtered.length?filtered.length+' '+(filtered.length===1?'post':'posts'):''
+ $('gameResultCount').textContent=(query||selected!=='All')?filtered.length+' '+(filtered.length===1?'post':'posts'):''
  $('videos').className='gamePostGrid'
  if(filtered.length)$('videos').innerHTML=filtered.slice(0,gameLimit).map(gameItem).join('')
  else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search or choose All posts.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
  else{
   const link='/create?type=video&game='+encodeURIComponent(gameInfo.name)
-  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'Be the first to post')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':(gameInfo.genres?.includes('Trading Card Game')?'Share a deck guide, card opening, match or review for ':'Share gameplay, a guide, review or highlight from ')+esc(gameInfo.name)+'.')+'</p><div class="gameEmptyActions">'+(gameLoadFailed?'':'<a class="directoryCreate" href="'+link+'">＋ Create post</a>')+'<a href="#gameAbout">Game information →</a></div></div>'
+  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'Be the first to post')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':(gameInfo.genres?.includes('Trading Card Game')?'Share a deck guide, card opening, match or review for ':'Share gameplay, a guide, review or highlight from ')+esc(gameInfo.name)+'.')+'</p><div class="gameEmptyActions">'+(gameLoadFailed?'':'<a class="directoryCreate" href="'+link+'">＋ Post</a>')+'<a href="#gameAbout">Game information →</a></div></div>'
  }
  $('gameShowMore').hidden=filtered.length<=gameLimit
  for(const img of $('videos').querySelectorAll('.thumb img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -1367,7 +1379,7 @@ async function init(){
  await Promise.all([sync,boostReady,loadInterestPreferences()])
  // Counts may arrive after initial posts; rerank once at data completion,
  // never jump the feed on each autoplay or individual reaction.
- ready.then(()=>{trendReady=true;if(cleanHome&&source==='trending'&&!document.querySelector('.threadBody'))render()})
+ ready.then(()=>{trendReady=true;if((game||cleanHome&&source==='trending')&&!document.querySelector('.threadBody'))render()})
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{

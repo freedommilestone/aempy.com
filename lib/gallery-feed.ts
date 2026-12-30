@@ -7,6 +7,7 @@ import {withGalleryFooter} from './gallery-footer'
 import {seoHtml,canonical,htmlResponse,htmlEscape as e,jsonScript,siteTitle,siteDescription} from './gallery-seo'
 import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescription,postTitle,postSchema,cards,watchFallback,thumb} from './gallery-posts'
 import {gameHub} from './game-hub'
+import {rankGamePosts,readDiscoverEngagement} from './discover-content'
 import {approvedSearchComments,publicCommentHtml} from './public-comments'
 import {readPublicReposts,repostedPosts,topicForPost,profileCollection,profileCollectionPath,topicById} from './repost-discovery'
 function collectionBadge(d:{count:number;href:string;name:string}){return '<a class="repostDiscoveryLink" href="'+e(d.href)+'">'+d.count+' '+(d.count===1?'public repost':'public reposts')+' · Explore '+e(d.name)+' →</a>'}
@@ -55,12 +56,12 @@ export async function galleryFeed(page:Page){
   }
   if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Source unavailable | Aempy'}
  }else if(page.kind==='game'){
-  const directory=await readDirectory()
+  const [directory,engagement]=await Promise.all([readDirectory(),readDiscoverEngagement()])
   const redirected=directory.redirects[page.id||'']
   if(redirected)return new Response(null,{status:308,headers:{Location:'/game/'+redirected}})
   const game=directory.games.find(g=>String(g.id)===page.id)
   if(!game)return new Response('Game unavailable',{status:!directory.available&&process.env.VERCEL_ENV==='production'?503:404,headers:{'X-Robots-Tag':'noindex, follow'}})
-  currentGame=game;mainClass='gamePage gameHub';url='/game/'+game.id;initial=posts.filter(p=>gameMatch(p,game))
+  currentGame=game;mainClass='gamePage gameHub';url='/game/'+game.id;initial=rankGamePosts(posts.filter(p=>gameMatch(p,game)),engagement.activity,engagement.views)
   title=game.name+' | Game directory, gameplay and guides | Aempy';description=gameSummary(game)
   image=game.art?.startsWith('/')?canonical(game.art):game.art||undefined
   const facts=publicGame(game)
@@ -94,7 +95,7 @@ export async function galleryFeed(page:Page){
   .replace('<div id="videos"></div>',()=>collectionLink+'<div id="videos">'+(page.kind==='home'&&page.feed==='mine'?'<div class="empty"><p>Your posts appear here after sign-in.</p><a href="/account?returnTo=%2F%3Ffeed%3Dmine">Your account →</a></div>':gameSections&&!initial.length?gameSections.empty:cards(initial))+'</div>')
   .replace('<div id="games"></div>',()=>'<div id="games">'+popularGamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
   .replace('id="heading">For you','id="heading">'+e(page.kind==='channel'?(status===200?page.id:'Channel unavailable'):page.kind==='game'?currentGame?.name+' videos':page.kind==='home'?'Gaming videos and creators':'For you'))
-  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available}:null)+';</script>')
+  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available,postOrder:initial.map(p=>p.id)}:null)+';</script>')
  if(page.kind==='game')html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage"><header>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
  html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/trending-rank.js"></script><script src="/gallery/videos.js">')

@@ -302,14 +302,22 @@
  }
  const details=$('steamTools')
  function charts(){if(!details)return;details.open=true;details.scrollIntoView({block:'start'});loadCharts().then(()=>$('query')?.focus({preventScroll:true}))}
- $('openCharts')?.addEventListener('click',charts)
  if(details)details.addEventListener('toggle',()=>{if(details.open)loadCharts()})
  if(!categoryPage&&params.get('view')==='charts')requestAnimationFrame(charts)
- $('allAI')?.addEventListener('click',function(){const list=$('aiGames'),on=list.classList.toggle('expanded');this.setAttribute('aria-expanded',String(on));this.textContent=on?'Show less':'View all '+list.childElementCount})
+ const aiRail=$('aiFeatureRail'),aiNav=$('aiFeatureNav'),aiPrev=$('aiFeaturePrev'),aiNext=$('aiFeatureNext')
+ if(aiRail&&aiNav&&aiPrev&&aiNext){
+  function updateAiNav(){const max=Math.max(0,aiRail.scrollWidth-aiRail.clientWidth);aiNav.hidden=max<4;aiPrev.disabled=aiRail.scrollLeft<4;aiNext.disabled=aiRail.scrollLeft>=max-4}
+  function moveAi(direction){const card=aiRail.firstElementChild;if(!card)return;const gap=parseFloat(getComputedStyle(aiRail).columnGap)||0;aiRail.scrollBy({left:direction*(card.getBoundingClientRect().width+gap),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  aiPrev.onclick=()=>moveAi(-1);aiNext.onclick=()=>moveAi(1)
+  aiRail.addEventListener('scroll',updateAiNav,{passive:true});window.addEventListener('resize',updateAiNav)
+  if(typeof ResizeObserver==='function')new ResizeObserver(updateAiNav).observe(aiRail)
+  for(const img of aiRail.querySelectorAll('img')){const hide=()=>img.hidden=true;img.addEventListener('error',hide,{once:true});if(img.complete&&!img.naturalWidth)hide()}
+  requestAnimationFrame(updateAiNav)
+ }
  window.setupPostNavigation?.(()=>setSearch(searchPanel.hidden))
  headerSearch?.setAttribute('aria-label','Search games');headerSearch?.setAttribute('aria-controls','discoverSearchPanel');headerSearch?.setAttribute('aria-expanded','false')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
  document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  render(false)
- ratingController=window.setupDirectoryRatings?.({endpoint:'/games/ratings'})
+ ratingController=window.setupDirectoryRatings?.({endpoint:'/games/ratings',readOnly:true})
 })()

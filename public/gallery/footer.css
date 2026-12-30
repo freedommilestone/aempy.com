@@ -1,18 +1,15 @@
 /* Public-site links sit below content without competing with feed navigation. */
-footer.siteFooter{display:block;height:auto;min-height:0;margin:0;border:0;border-top:1px solid #29343d;padding:25px 18px 28px;background:#11171c;color:#aab7c2;font:550 13px/1.5 M,Arial,sans-serif;letter-spacing:normal;position:relative;z-index:1}
-.siteFooterInner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+footer.siteFooter{display:block;height:auto;min-height:0;margin:0;border:0;border-top:1px solid #29343d;padding:18px 18px 20px;background:#11171c;color:#aab7c2;font:550 13px/1.5 M,Arial,sans-serif;letter-spacing:normal;position:relative;z-index:1}
+.siteFooterInner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
 .siteFooter .footerBrand{font:900 24px/1 M,Arial,sans-serif;letter-spacing:-.04em;text-decoration:none;color:#faf7f2}
 .siteFooter .footerBrand span{color:#d5ff64}
-.siteFooter .footerCopy{color:#aab7c2}
-.siteFooter nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
-.siteFooter nav a{color:#e2e9ef;font:650 13px M,Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.siteFooter nav{margin-left:auto;display:flex;gap:0 18px;flex:1;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.siteFooter nav a{color:#bfcbd4;font:600 13px/1.4 M,Arial,sans-serif;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:32px}
 .siteFooter nav a:hover,.siteFooter nav a:focus-visible{color:#d5ff64;text-decoration:underline}
 @media(max-width:760px),(max-aspect-ratio:6/5){
- .siteFooterInner{display:grid;grid-template-columns:1fr;gap:9px}
- .siteFooter nav{margin:5px 0 0;gap:18px}
+ .siteFooterInner{display:grid;grid-template-columns:1fr;gap:5px}
+ .siteFooter nav{margin:0;gap:0 16px;justify-content:flex-start}
+ .siteFooter nav a{min-height:36px}
  body.cleanHome footer.siteFooter,body.cleanPost footer.siteFooter{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
  body.cleanHome main,body.cleanPost main.watchPage,body.cleanChannel main.channelPage,body.cleanPost .editorialPost,body.infoPage main{padding-bottom:24px}
 }
-
-.siteFooter nav{gap:9px 16px;flex:1 1 500px;justify-content:flex-end}
-@media(max-width:760px),(max-aspect-ratio:6/5){.siteFooter nav{flex:none;justify-content:flex-start;gap:12px 18px}}

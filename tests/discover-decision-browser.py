@@ -56,7 +56,7 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverFact-review')).to_have_count(0)
  expect(tile.locator('.gameRatingBar')).to_have_count(0)
  expect(tile.locator('.gameRatingLabel')).to_have_count(0)
- expect(tile.get_by_role('link',name='Sign in to vote for Grand Theft Auto VI')).to_be_visible()
+ expect(tile.locator('.gameRatingSignIn,[data-game-vote]')).to_have_count(0)
  page.locator('#discoverQuery').clear()
  page.locator('#closeDiscoverFilters').click()
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()

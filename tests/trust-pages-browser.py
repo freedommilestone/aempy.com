@@ -25,9 +25,10 @@ with sync_playwright() as p:
  page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
  page.goto(BASE+'/',wait_until='domcontentloaded')
  footer=page.locator('footer.siteFooter')
- for label,path in [('About','/about'),('Help & safety','/help'),('Community guidelines','/community-guidelines'),('Privacy','/privacy'),('Terms','/terms')]:
+ for label,path in [('Help & safety','/help'),('Community guidelines','/community-guidelines'),('Privacy','/privacy'),('Terms','/terms')]:
   expect(footer.get_by_role('link',name=label,exact=True)).to_have_attribute('href',path)
- footer.get_by_role('link',name='About',exact=True).click()
+ footer.get_by_role('link',name='Why Aempy',exact=True).click()
+ page.get_by_role('link',name='About Aempy',exact=True).click()
  expect(page.get_by_role('heading',name='Small creators deserve a real chance.')).to_be_visible()
  page.goto(BASE+'/community-guidelines',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='Keep Aempy welcoming.')).to_be_visible()

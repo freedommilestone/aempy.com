@@ -1,4 +1,4 @@
-"""Guest and authenticated Discover voting with mocked APIs, no live votes."""
+"""Public read-only Discover ratings and individual game voting with mock APIs."""
 import json,os,time,urllib.parse,re
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
@@ -8,10 +8,12 @@ NAME='Grand Theft Auto VI'
 ratings={ID:{'up':7,'down':3}}
 mine={}
 requests=[]
+reads=[]
 def token(r):return r.request.headers.get('authorization','').replace('Bearer ','')
 def route_rating(r):
  t=token(r)
  if r.request.method=='GET':
+  reads.append((t,r.request.url))
   r.fulfill(json={'ratings':ratings,**({'mine':mine.get(t,{})} if t else {})})
   return
  requests.append((t,r.request.post_data_json))
@@ -37,11 +39,20 @@ with sync_playwright() as p:
  tile=page.locator('.discoverTile');expect(tile).to_have_count(1)
  expect(tile.locator('.gameRatingLabel')).to_have_text('70% positive · 10 votes')
  expect(tile.locator('.gameRatingBar')).to_have_attribute('aria-label','7 positive, 3 negative votes for '+NAME)
- expect(tile.get_by_role('link',name='Sign in to vote for '+NAME)).to_be_visible()
- expect(tile.locator('[data-game-vote]')).to_have_count(0)
- href=tile.get_by_role('link',name='Sign in to vote for '+NAME).get_attribute('href')
- assert '/discover?q=' in urllib.parse.parse_qs(urllib.parse.urlparse(href).query)['returnTo'][0]
+ expect(tile.locator('.gameRatingSignIn,[data-game-vote],.gameRatingActions')).to_have_count(0)
  assert not requests
+ store(page,'account-one')
+ expect(tile.locator('.gameRatingLabel')).to_have_text('70% positive · 10 votes')
+ expect(tile.locator('.gameRatingSignIn,[data-game-vote],.gameRatingActions')).to_have_count(0)
+ assert all(not tok and 'mine=' not in url for tok,url in reads),reads
+ store(page,None)
+ tile.locator('.discoverGameLink').click()
+ expect(page).to_have_url(BASE+'/game/'+ID)
+ tile=page.locator('#gameCommunityRating')
+ expect(tile.locator('.gameRatingLabel')).to_have_text('70% positive · 10 votes')
+ signin=tile.get_by_role('link',name='Sign in to vote for '+NAME)
+ expect(signin).to_be_visible()
+ assert urllib.parse.parse_qs(urllib.parse.urlparse(signin.get_attribute('href')).query)['returnTo'][0]=='/game/'+ID
  store(page,'account-one')
  up=tile.get_by_role('button',name='Recommend '+NAME,exact=True)
  down=tile.get_by_role('button',name='Not recommend '+NAME,exact=True)
@@ -69,28 +80,33 @@ with sync_playwright() as p:
  expect(page.locator('#gameRatingNotice')).to_contain_text('could not be saved')
  expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
  expect(up).to_have_attribute('aria-pressed','false')
+ # Public summary updates after navigating back, even for a signed-in user.
+ page.goto(BASE+'/discover?q=GTA%20VI',wait_until='domcontentloaded')
+ tile=page.locator('.discoverTile')
+ expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
+ expect(tile.locator('.gameRatingSignIn,[data-game-vote],.gameRatingActions')).to_have_count(0)
  page.locator('header .search').click()
  page.locator('#discoverQuery').fill('Elden Ring')
- expect(page.locator('.gameRatingLabel')).to_have_count(0)
- expect(page.locator('.gameRatingBar')).to_have_count(0)
- expect(page.locator('.gameRatingPrompt')).to_have_text('Recommend this game?')
- assert page.locator('.gameRatingBar.has-votes').count()==0
+ expect(page.locator('.gameRatingLabel,.gameRatingBar,.gameRatingPrompt')).to_have_count(0)
  page.locator('#discoverQuery').fill('GTA VI')
  expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
- # Navigation, grid and narrow mobile remain usable.
- expect(tile.get_by_role('link',name=re.compile(NAME)).first).to_have_attribute('href','/game/'+ID)
- expect(page.locator('[data-discover-save]')).to_have_count(0)
+ expect(tile.locator('.discoverGameLink')).to_have_attribute('href','/game/'+ID)
  for width in [320,390,768,1366]:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844})
- page.screenshot(path='/tmp/aempy-discover-ratings-mobile.png')
  page.get_by_role('button',name='Grid view').click()
  page.locator('#closeDiscoverFilters').click()
- assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
- expect(up).to_be_visible()
- store(page,None);expect(tile.get_by_role('link',name='Sign in to vote for '+NAME)).to_be_visible()
+ expect(tile.locator('.gameRatingLabel')).to_be_visible()
  expect(tile.locator('[data-game-vote]')).to_have_count(0)
+ store(page,None)
+ expect(tile.locator('.gameRatingLabel')).to_have_text('73% positive · 11 votes')
+ expect(tile.locator('.gameRatingSignIn')).to_have_count(0)
+ page.goto(BASE+'/game/'+ID,wait_until='domcontentloaded')
+ expect(page.locator('#gameCommunityRating .gameRatingSignIn')).to_be_visible()
+ for width in [320,390,768,1366]:
+  page.set_viewport_size({'width':width,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+ page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-game-rating-mobile.png')
  assert not errors,errors
  browser.close()
-print('Discover rating browser tests passed: guest sign-in, authentic count/ratio, switch/remove, account swap, reload, errors, unrated, mobile/grid with collapsed search.')
+print('Game rating browser tests passed: public-only Discover, individual game voting, account isolation, switch/remove, reload, errors, unrated, mobile/grid.')

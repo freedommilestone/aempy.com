@@ -41,7 +41,7 @@ with sync_playwright() as p:
    expect(page.locator('#discoverCards .discoverTile')).to_have_count(344)
    data=json.loads(page.locator('script[type="application/ld+json"]').text_content())
    assert data['mainEntity']['numberOfItems']==344
-   expect(page.locator('.discoverSubmit')).to_have_attribute('href','/games/submit')
+   expect(page.locator('.discoverSubmitCard')).to_have_attribute('href','/games/submit')
  # HTTP response, not just DOM rendering.
  response=context.request.get(BASE+'/sitemap.xml')
  assert response.ok and '<video:video>' in response.text()
