@@ -83,7 +83,7 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  assert.ok(html.includes('CollectionPage')&&html.includes('rel="canonical"'))
  const map=await collections.savedCollectionSitemapEntries(publicPosts);assert.ok(map.entries.some(e=>e.path===href))
  const xml=await(await sitemap.GET()).text();assert.ok(xml.includes('https://www.aempy.com'+href+'</loc><lastmod>'));assert.ok(xml.includes('https://www.aempy.com/collections</loc>'));assert.ok(!xml.includes('/collections/manage'));assert.ok(!xml.includes(ownerId))
- res=await directory.collectionsPage('guest');html=await res.text();assert.equal(res.headers.get('x-robots-tag'),null);assert.ok(html.includes(href)&&html.includes('Public saved collections'))
+ res=await directory.collectionsPage('guest');html=await res.text();assert.equal(res.headers.get('x-robots-tag'),null);assert.ok(html.includes(href)&&html.includes('Public saved collections'));fs.writeFileSync('/tmp/aempy-public-saved-collections.html',html)
  res=await pages.manageSavedCollectionsPage();html=await res.text();assert.equal(res.headers.get('x-robots-tag'),'noindex, nofollow');assert.ok(html.includes('Saved &amp; Collections')&&html.includes('data-initial-tab="collections"'));assert.ok(!html.includes('Best &lt;MMORPG&gt; guides'))
  fs.writeFileSync('/tmp/aempy-saved-manage.html',html)
  const edited=(await call({action:'edit',id,name:'Changed name',description})).collection

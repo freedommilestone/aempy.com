@@ -1,6 +1,6 @@
 ;(()=>{
  const $=id=>document.getElementById(id),search=$('mediaSearch')
- window.setupPostNavigation?.(()=>{if(search){search.scrollIntoView({block:'center'});search.focus({preventScroll:true})}else location.href='/entertainment?search=1'})
+ window.setupPostNavigation?.(()=>location.href='/entertainment?search=1')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
  document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
@@ -11,25 +11,13 @@
  if(!search)return
  const box=$('mediaCards'),genre=$('mediaGenre'),sort=$('mediaSort'),cards=[...box.querySelectorAll('[data-media-card]')],params=new URLSearchParams(location.search)
  let limit=24,watchlist=params.get('saved')==='1'
- const picker=$('entertainmentCategoryPicker'),toggle=$('mediaFilterToggle'),panel=$('mediaFilters')
- let filtersOpen=false
- function filterVisibility(){
-  panel.hidden=!filtersOpen;toggle.setAttribute('aria-expanded',String(filtersOpen))
-  const active=Number(!!genre.value)+Number(sort.value!=='featured')
-  $('mediaFilterLabel').textContent='Filters'+(active?' · '+active:'')
-  $('mediaFilterClear').hidden=!active
- }
- function closeFilters(){filtersOpen=false;filterVisibility();toggle.focus({preventScroll:true})}
- toggle.onclick=()=>{picker.open=false;filtersOpen=!filtersOpen;filterVisibility()}
- $('mediaFilterDone').onclick=closeFilters
- picker.addEventListener('toggle',()=>{if(picker.open){filtersOpen=false;filterVisibility()}})
+ const picker=$('entertainmentCategoryPicker')
+ const reveal=window.mountBrowseSearch?.($('mediaSearchPanel'),{label:'Search entertainment titles',input:search,beforeOpen:()=>{picker.open=false}})
+ function filterVisibility(){$('mediaFilterClear').hidden=!genre.value&&sort.value==='featured'&&!watchlist&&!search.value.trim()}
+ $('mediaFilterDone').onclick=()=>reveal?.close()
+ picker.addEventListener('toggle',()=>{if(picker.open)reveal?.close(false)})
  document.addEventListener('click',event=>{if(picker.open&&!picker.contains(event.target))picker.open=false})
- document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape')return
-  if(picker.open){picker.open=false;picker.querySelector('summary').focus({preventScroll:true})}
-  else if(filtersOpen){closeFilters()}
- })
-
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented&&picker.open){picker.open=false;picker.querySelector('summary').focus({preventScroll:true})}})
  $('mediaTitle').dataset.defaultTitle=$('mediaTitle').textContent
  search.value=params.get('q')||'';genre.value=params.get('genre')||'';if(!genre.value)genre.value='';sort.value=params.get('sort')||'featured';if(!sort.value)sort.value='featured'
  function render(update=true){
@@ -43,7 +31,8 @@
   $('mediaSaved').setAttribute('aria-pressed',String(watchlist))
   const savedCount=cards.filter(c=>list.has(c.dataset.id)).length
   $('mediaWatchlistCount').textContent=savedCount?(savedCount>99?'99+':String(savedCount)):''
-  $('mediaTitle').textContent=watchlist?'Your watchlist':$('mediaTitle').dataset.defaultTitle
+  $('mediaTitle').textContent=watchlist?'Your watchlist':search.value.trim()?'Search results':$('mediaTitle').dataset.defaultTitle
+  const refine=$('mediaRefine');if(refine){refine.textContent=[search.value.trim()?search.value.trim():'',genre.value,sort.value!=='featured'?sort.selectedOptions[0]?.textContent:''].filter(Boolean).join(' · ');refine.hidden=!refine.textContent}
   $('clearMediaSearch').hidden=!search.value.trim()
   filterVisibility()
   if(update){const url=new URL(location.href);for(const [key,value] of [['q',search.value.trim()],['genre',genre.value],['sort',sort.value==='featured'?'':sort.value],['saved',watchlist?'1':'']])value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url.pathname+url.search)}
@@ -51,10 +40,10 @@
  for(const field of [search,genre,sort])field.addEventListener(field===search?'input':'change',()=>{limit=24;render()})
  $('mediaSaved').onclick=()=>{watchlist=!watchlist;if(watchlist){search.value='';genre.value='';sort.value='featured'}limit=24;render()}
  $('clearMediaSearch').onclick=()=>{search.value='';limit=24;render();search.focus()}
- $('mediaFilterClear').onclick=()=>{genre.value='';sort.value='featured';limit=24;render()}
+ $('mediaFilterClear').onclick=()=>{search.value='';genre.value='';sort.value='featured';watchlist=false;limit=24;render()}
  window.addEventListener('storage',event=>{if(event.key==='aempy-media-watchlist'){updateStars();render()}})
  $('mediaMore').onclick=()=>{limit+=24;render()}
- $('mediaReset').onclick=()=>{search.value='';genre.value='';sort.value='featured';watchlist=false;limit=24;render();search.focus()}
+ $('mediaReset').onclick=()=>{search.value='';genre.value='';sort.value='featured';watchlist=false;limit=24;render();reveal?.open()}
  render(false)
- if(params.get('search')==='1')search.focus({preventScroll:true})
+ if(params.get('search')==='1')reveal?.open()
 })()

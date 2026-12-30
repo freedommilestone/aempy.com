@@ -132,8 +132,8 @@ if(game){
  const input=$('videoSearch'),create='/create?type=video&game='+encodeURIComponent(name)
  input.placeholder='Search posts'
  input.setAttribute('aria-label','Search '+name+' posts')
- $('gameControls').hidden=false
- window.setupPostNavigation(()=>{input.scrollIntoView({block:'center'});input.focus({preventScroll:true})})
+ window.setupPostNavigation()
+ window.mountBrowseSearch?.($('gameControls'),{label:'Search '+name+' posts',input})
  for(const link of document.querySelectorAll('.postCreate,.postMobileCreate'))link.href=create
  document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')

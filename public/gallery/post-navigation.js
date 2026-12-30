@@ -97,3 +97,41 @@ window.mountPostSearch=(lookup,{label,emptyHint,resultPath})=>{
  document.addEventListener('keydown',e=>{if(!lookup.hidden&&e.key==='Escape'){e.preventDefault();hide(true)}})
  return {update,hide}
 }
+
+/* Browsing pages keep their content visible by default. Open a local search
+   panel from the existing header icon; do not add another persistent toolbar. */
+window.mountBrowseSearch=(panel,{label='Search this page',heading='Search & filter',input=panel?.querySelector('input[type=search]'),beforeOpen,autoOpen=false,extraTrigger}={})=>{
+ if(!panel)return null
+ const trigger=document.querySelector('header .search')
+ if(!trigger)return null
+ const setExpanded=open=>{for(const b of [trigger,extraTrigger])if(b){b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-controls',panel.id)}}
+ if(!panel.id)panel.id='browseSearchPanel'
+ panel.classList.add('browseSearchPanel');panel.setAttribute('role','region');panel.setAttribute('aria-label',heading)
+ const head=document.createElement('div');head.className='browseSearchHead'
+ const title=document.createElement('strong');title.textContent=heading
+ const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='browseSearchClose';dismiss.setAttribute('aria-label','Close search');dismiss.textContent='×'
+ head.append(title,dismiss);panel.prepend(head)
+ let opener=trigger
+ function close(focus=true){
+  panel.hidden=true;setExpanded(false)
+  if(focus)opener?.focus({preventScroll:true})
+  for(const details of panel.querySelectorAll('details[open]'))details.open=false
+ }
+ function open(focus=true,source=trigger){
+  beforeOpen?.();opener=source;panel.hidden=false;setExpanded(true)
+  if(focus){panel.scrollIntoView({block:'start'});input?.focus({preventScroll:true})}
+ }
+ function toggle(source=trigger){if(panel.hidden)open(true,source);else close()}
+ trigger.setAttribute('aria-label',label);trigger.onclick=()=>toggle(trigger)
+ if(extraTrigger)extraTrigger.onclick=()=>toggle(extraTrigger)
+ dismiss.onclick=()=>close()
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||panel.hidden)return
+  const expanded=panel.querySelector('details[open]')
+  if(expanded){expanded.open=false;expanded.querySelector('summary')?.focus({preventScroll:true})}else close()
+  e.preventDefault()
+ })
+ close(false)
+ if(autoOpen)open(false)
+ return {open,close,toggle,isOpen:()=>!panel.hidden}
+}

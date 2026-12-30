@@ -330,3 +330,8 @@
 .connectionsSearchIcon{width:19px;height:19px;flex:none}
 .connectionAvatar{position:relative}
 .connectionAvatar img{position:absolute;inset:0}
+.connectionsSearch[hidden]{display:none!important}
+.connectionsSearchTools{display:flex;gap:7px;align-items:center;flex:none}
+.connectionsSearchToggle{width:40px;min-height:40px;display:grid;place-items:center;padding:0;border:1px solid #34434c;border-radius:50%;background:transparent;color:#c6d3db}
+.connectionsSearchToggle svg{width:20px;height:20px}
+.connectionsSearchToggle[aria-expanded=true]{color:var(--lime);background:#253529}

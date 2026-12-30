@@ -66,6 +66,8 @@ with sync_playwright() as p:
     expect(page.get_by_role('link',name='Shared Fan',exact=False)).to_be_visible()
     expect(page.get_by_role('link',name='Xbox',exact=False)).to_be_visible()
     expect(page.get_by_role('heading',name='Estimated creator earnings')).to_have_count(0)
+    expect(page.get_by_role('searchbox',name='Search following')).to_be_hidden()
+    page.get_by_role('button',name='Search following').click()
     page.get_by_role('searchbox',name='Search following').fill('shared_fan')
     expect(page.locator('.connectionRow')).to_have_count(1)
     page.get_by_role('searchbox',name='Search following').clear()

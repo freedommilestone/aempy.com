@@ -42,6 +42,9 @@ with sync_playwright() as p:
  expect(page.locator('.saveHistoryCard')).to_have_count(3)
  expect(page.get_by_text('Always private · Only you can see this list.')).to_be_visible()
  expect(page.locator('.saveHistoryDate')).to_have_count(1)
+ expect(page.locator('#historySearchPanel')).to_be_hidden()
+ page.locator('header .search').click()
+ expect(page.locator('#historySearch')).to_be_focused()
  page.get_by_role('button',name='Articles',exact=True).click()
  expect(page.locator('.saveHistoryCard')).to_have_count(1)
  expect(page.locator('.saveHistoryTitle')).to_have_text('Build article')
@@ -49,6 +52,8 @@ with sync_playwright() as p:
  page.get_by_role('searchbox',name='Search save history').fill('Boss')
  expect(page.locator('.saveHistoryCard')).to_have_count(2)
  page.locator('#historySearch').fill('')
+ page.get_by_role('button',name='Close search').click()
+ expect(page.locator('#historySearchPanel')).to_be_hidden()
  expect(page.locator('.saveHistoryCollection').first).to_have_attribute('href','/save-history?tab=collections&post=Saved000001&key=Saved000001-1')
  for w in [320,390,768,1366]:
   page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
@@ -59,8 +64,11 @@ with sync_playwright() as p:
  assert calls[-1][0]=='unsave'
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#historyCount')).to_have_text('2 posts')
+ page.locator('header .search').click();page.locator('#historySearch').fill('Boss')
+ page.get_by_role('button',name='Close search').click()
  set_session(page,'account-two')
  expect(page.locator('.saveHistoryTitle')).to_have_text(d['title'])
+ expect(page.locator('#historyRefine')).to_be_hidden();expect(page.locator('#historySearch')).to_have_value('')
  assert a['title'] not in page.locator('#historyList').text_content()
  set_session(page,None)
  expect(page.locator('#historyGate')).to_be_visible()

@@ -48,3 +48,4 @@
 @media(max-width:350px){.saveHistoryCard{grid-template-columns:95px minmax(0,1fr) 40px;gap:7px}.saveHistorySkeleton{grid-template-columns:95px 1fr}.saveHistoryRemove{width:39px}.saveHistoryHeading h1{font-size:28px}.saveHistoryHeading p{max-width:180px}}
 
 .saveHistorySearch input:focus{outline:none!important;border:0!important;box-shadow:none!important}
+#historyRefine{margin:4px 0 9px;font:550 12px/1.4 M;color:#aebfc8;overflow-wrap:anywhere}

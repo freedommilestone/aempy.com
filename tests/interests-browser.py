@@ -39,6 +39,7 @@ with sync_playwright() as p:
  expect(page.locator('#interestSignIn')).to_be_visible();assert not calls
  session(page,'one')
  expect(page.locator('#interestSearch')).to_have_value('Elden Ring')
+ expect(page.locator('#interestSearchPanel')).to_be_visible()
  page.locator('#interestResults').get_by_role('button',name='＋ Add').click()
  expect(page.locator('#interestList')).to_contain_text('Elden Ring')
  expect(page.locator('#interestList').get_by_role('button',name='Private · Show')).to_be_visible()

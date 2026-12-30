@@ -62,3 +62,18 @@
  .cleanPost:has(.postBottomNav) header .menu,.cleanPost:has(.postBottomNav) header nav,.cleanPost:has(.postBottomNav) header nav.open{display:none!important}
  .cleanPost:has(.postBottomNav) header .search{margin-left:auto;width:44px;height:44px}
 }
+
+/* Consistent progressive disclosure for local browsing search and filters. */
+.browseSearchPanel[hidden]{display:none!important}
+.cleanPost .browseSearchPanel{position:relative;display:grid;gap:10px;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;margin:0 0 14px;border:1px solid #34434c;border-radius:11px;background:#141c23;scroll-margin-top:76px}
+.browseSearchHead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.browseSearchHead strong{font:760 14px/1.25 M,Arial,sans-serif;color:#e7eff3}
+.browseSearchClose{display:grid;place-items:center;width:40px;height:40px;min-height:40px;background:#1c2830;border:1px solid #3b4b54;border-radius:8px;color:#c9d6dc;font:500 24px/1 Arial;flex:none}
+.browseSearchClose:hover{color:var(--lime)}
+.browseSearchPanel .discoverFilters,.browseSearchPanel .communityFilters{margin:0;padding:0;border:0;background:none}
+.browseSearchPanel .discoverSearch input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.browseSearchPanel .discoverFilters select{max-width:none}
+@media(max-width:760px){.cleanPost .browseSearchPanel{padding:10px;margin-bottom:11px;scroll-margin-top:70px}.browseSearchClose{min-height:44px;width:44px;height:44px}}
+.browseSearchHead{grid-column:1/-1}
+.browseSearchPanel .profilePostSearch{max-width:none;width:100%}
+.browseSearchPanel .profilePostSearch input{font-size:16px;min-height:44px}

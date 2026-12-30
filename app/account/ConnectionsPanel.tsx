@@ -18,8 +18,10 @@ export default function ConnectionsPanel({userId,audience,following,followingCou
  const [view,setView]=useState<'following'|'followers'>(()=>typeof window!=='undefined'&&new URLSearchParams(location.search).get('view')==='followers'?'followers':'following'),[query,setQuery]=useState(''),[limit,setLimit]=useState(30)
  const [result,setResult]=useState<FollowersResult|null>(null),[loading,setLoading]=useState(false),[failed,setFailed]=useState(false),[attempt,retry]=useState(0),[offset,setOffset]=useState(0)
  const tokenRef=useRef(getToken);tokenRef.current=getToken
+ const [searchOpen,setSearchOpen]=useState(false),searchRef=useRef<HTMLInputElement>(null),searchButton=useRef<HTMLButtonElement>(null)
+ useEffect(()=>{if(searchOpen)searchRef.current?.focus()},[searchOpen])
  useEffect(()=>{
-  function readView(){setView(new URLSearchParams(location.search).get('view')==='followers'?'followers':'following');setQuery('');setLimit(30);setOffset(0);setResult(null)}
+  function readView(){setView(new URLSearchParams(location.search).get('view')==='followers'?'followers':'following');setQuery('');setSearchOpen(false);setLimit(30);setOffset(0);setResult(null)}
   window.addEventListener('popstate',readView);return()=>window.removeEventListener('popstate',readView)
  },[])
  useEffect(()=>{
@@ -40,7 +42,7 @@ export default function ConnectionsPanel({userId,audience,following,followingCou
  function select(e:React.MouseEvent<HTMLAnchorElement>,next:'following'|'followers'){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault();if(next===view)return
-  setView(next);setQuery('');setLimit(30)
+  setView(next);setQuery('');setSearchOpen(false);setLimit(30)
   if(next==='followers'){setResult(null);setOffset(0)}
   window.history.pushState(null,'',next==='followers'?'/following?view=followers':'/following')
  }
@@ -51,8 +53,8 @@ export default function ConnectionsPanel({userId,audience,following,followingCou
   <nav className="connectionsTabs" aria-label="Connections"><a href="/following" aria-current={view==='following'?'page':undefined} onClick={e=>select(e,'following')}><strong>{followingCount}</strong> Following</a><a href="/following?view=followers" aria-current={view==='followers'?'page':undefined} onClick={e=>select(e,'followers')}><strong>{followersCount}</strong> Followers</a></nav>
   <div className="hubPanel connectionsList">
    {view==='following'?<>
-    <div className="connectionsListHead"><h2>People &amp; sources you follow</h2><span>{matching.length?Math.min(matching.length,limit)+' shown':''}</span></div>
-    <label className="connectionsSearch"><svg className="connectionsSearchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(30)}} placeholder="Search your following" aria-label="Search following"/></label>
+    <div className="connectionsListHead"><h2>People &amp; sources you follow</h2><div className="connectionsSearchTools"><span>{matching.length?Math.min(matching.length,limit)+' shown':''}</span><button type="button" ref={searchButton} className="connectionsSearchToggle" aria-label="Search following" aria-expanded={searchOpen} aria-controls="connectionsSearchPanel" onClick={()=>setSearchOpen(v=>!v)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></div></div>
+    <label id="connectionsSearchPanel" className="connectionsSearch" hidden={!searchOpen}><svg className="connectionsSearchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input ref={searchRef} type="search" onKeyDown={e=>{if(e.key==='Escape'){setSearchOpen(false);searchButton.current?.focus()}}} value={query} onChange={e=>{setQuery(e.target.value);setLimit(30)}} placeholder="Search your following" aria-label="Search following"/></label>
     {!followingReady&&<p className="connectionsNote" role="status">{followingLoading?'Loading connections…':<>Some following records are unavailable. <button type="button" className="hubTextButton" onClick={onRetry}>Try again</button></>}</p>}
     {matching.slice(0,limit).map(row=><ConnectionRow key={row.id} row={row}/>)}
     {matching.length>limit&&<button className="hubSecondary" onClick={()=>setLimit(n=>n+30)}>Show more</button>}

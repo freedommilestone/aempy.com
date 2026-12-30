@@ -27,7 +27,9 @@
    $('communityCount').textContent=n+' listed';$('communityEmpty').hidden=n>0
   }
   $('communitySearch').addEventListener('input',filter);$('communityCategory').onchange=filter;$('communityMode').onchange=filter
+  let reveal
   const switchTab=async mine=>{
+   if(mine)reveal?.close(false)
    $('communityBrowse').hidden=mine;$('communityMine').hidden=!mine
    $('browseCommunities').setAttribute('aria-pressed',String(!mine));$('myCommunities').setAttribute('aria-pressed',String(mine))
    if(mine){
@@ -37,6 +39,7 @@
    }
   }
   $('browseCommunities').onclick=()=>switchTab(false);$('myCommunities').onclick=()=>switchTab(true)
+  reveal=window.mountBrowseSearch?.($('communitySearchPanel'),{label:'Search communities',input:$('communitySearch'),beforeOpen:()=>switchTab(false)})
   if(new URLSearchParams(location.search).get('view')==='mine')switchTab(true)
   return
  }

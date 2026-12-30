@@ -7,11 +7,15 @@
  const pending=new Set()
  function token(){try{const s=JSON.parse(localStorage.getItem(key)||'null');return typeof s?.access_token==='string'&&s.user?.id&&Number.isFinite(s.expires_at)&&s.expires_at>Date.now()/1000?s.access_token:null}catch{return null}}
  const hub=window.aempySavedHub
+ function memberId(){try{const s=JSON.parse(localStorage.getItem(key)||'null');return token()?s.user.id:null}catch{return null}}
+ let searchOwner=memberId()
+ function resetSearchForAccount(){const id=memberId();if(id!==searchOwner){searchOwner=id;search.value='';filter='all';limit=24}}
+
  function textElement(tag,value,cls){const el=document.createElement(tag);el.textContent=String(value??'');if(cls)el.className=cls;return el}
  function validPost(p){return p&&typeof p.id==='string'&&/^[\w-]{11}$/.test(p.id)&&typeof p.key==='string'&&(p.key===p.id||p.key.startsWith(p.id+'-')&&/^\d{1,16}$/.test(p.key.slice(12)))&&['/watch/'+p.id,'/articles/'+p.id].includes(p.href)&&['video','short','article'].includes(p.kind)&&typeof p.title==='string'}
  const norm=v=>String(v||'').normalize('NFKC').toLowerCase().trim()
  function goAccount(){location.assign('/account?returnTo=%2Fsave-history')}
- function clear(){posts=[];loaded=false;activeToken=null;list.replaceChildren();$('historyCount').textContent='';empty.hidden=true;more.hidden=true;pending.clear()}
+ function clear(){resetSearchForAccount();const refine=$('historyRefine');if(refine){refine.textContent='';refine.hidden=true}posts=[];loaded=false;activeToken=null;list.replaceChildren();$('historyCount').textContent='';empty.hidden=true;more.hidden=true;pending.clear()}
  function showGate(message,label='Sign in'){clear();skeleton.hidden=true;status.textContent=message;gate.hidden=false;signIn.textContent=label}
  function imageUrl(value){try{const u=new URL(value,location.origin);return u.protocol==='https:'&&(u.origin===location.origin||u.hostname==='www.aempy.com'||u.hostname==='i.ytimg.com')?u.href:null}catch{return null}}
  const kindLabels={video:'Video',short:'Short',article:'Article'}
@@ -39,6 +43,7 @@
   const q=norm(search.value),terms=q.split(/\s+/).filter(Boolean)
   const matches=posts.filter(p=>(filter==='all'||p.kind===filter)&&terms.every(t=>norm([p.title,p.channel,p.game,p.category].join(' ')).includes(t)))
   list.replaceChildren(...matches.slice(0,limit).map(createCard))
+  const refine=$('historyRefine');if(refine){refine.textContent=[search.value.trim()?'Search: '+search.value.trim():'',filter!=='all'?kindLabels[filter]+'s':''].filter(Boolean).join(' · ');refine.hidden=!refine.textContent}
   $('historyCount').textContent=posts.length>=500?'500 posts shown':matches.length.toLocaleString()+(matches.length===1?' post':' posts')
   empty.hidden=matches.length!==0
   $('historyEmptyTitle').textContent=posts.length?'No matching saved posts':'Nothing saved yet'

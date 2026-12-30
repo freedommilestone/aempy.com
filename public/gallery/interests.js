@@ -8,6 +8,7 @@
  const anchor=(text,url,cls)=>{const a=el('a',text,cls);a.href=url;return a}
  const statuses={game:['Playing','Played','Completed'],show:['Watching','Watched','Completed']}
  const art=t=>{const cover=el('div',t.kind==='game'?'GAME':'SHOW','interestArt');if(t.art){try{const u=new URL(t.art,location.origin);if(u.origin===location.origin||u.protocol==='https:'&&['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com'].includes(u.hostname)){const i=el('img');i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';i.src=u.href;i.onerror=()=>i.remove();cover.append(i)}}catch{}}return cover}
+ let reveal
  let entries=[],catalog=[],canShare=false,invites=false,filter='all',active=null,serial=0,busy=false
  const status=msg=>{if(page)$('interestStatus').textContent=msg;else $('interestPublic').textContent=msg}
  const api=async (url,body,t=token())=>{if(!t)throw Error('Sign in to continue.');const res=await fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+t,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});const r=await res.json();if(t!==token())throw Error('Account changed.');if(!res.ok)throw Error(r.error||'Could not connect. Try again.');return r}
@@ -125,13 +126,14 @@
    }
    const d=await api('/interests/api',null,t);if(n!==serial)return
    entries=d.entries;catalog=d.catalog;canShare=d.canShare;invites=d.invites;$('interestProfile').href='/profile/'+d.profile;page.hidden=false;status('')
-   const chosen=catalog.find(t=>t.key===add);if(chosen)$('interestSearch').value=chosen.name
+   const chosen=catalog.find(t=>t.key===add);if(chosen){$('interestSearch').value=chosen.name;reveal?.open(false)}
    render()
   }catch(e){if(n===serial){status(e.message);if(page)$('interestSignIn').hidden=false}}
  }
  if(page){
   if(people){document.querySelector('.interestHero h1').textContent='Find people';document.querySelector('.interestHero p:last-child').textContent='Connect through games, anime and movies you enjoy.'}
-  window.setupPostNavigation?.(()=>{$('interestSearch').focus()})
+  window.setupPostNavigation?.()
+  reveal=window.mountBrowseSearch?.($('interestSearchPanel'),{label:'Find a game or show',heading:'Find a title',input:$('interestSearch'),extraTrigger:$('interestAdd')})
   $('interestSearch').oninput=renderSearch;$('interestTabs').onclick=e=>{const b=e.target.closest('button[data-kind]');if(b){filter=b.dataset.kind;render()}}
   $('allowInvites').onchange=e=>change({action:'invites',value:e.target.checked})
  }

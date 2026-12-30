@@ -67,3 +67,8 @@
 .mediaDirectory .mediaTitleTile .gameRating{grid-column:1/-1}
 .mediaDirectory .mediaTitleTile .discoverStar{align-self:start;justify-self:end}
 .mediaHero .gameRating{max-width:500px;margin-top:12px}
+.mediaCategoryBar{display:flex!important;justify-content:flex-start;max-width:230px;margin:6px 0 11px!important}
+.mediaCategoryBar .discoverPlatformPicker{width:100%}
+.mediaSearchOptions{display:flex;justify-content:flex-start}
+.mediaSearchOptions .discoverWatchlist{min-height:40px}
+#mediaRefine{overflow-wrap:anywhere}

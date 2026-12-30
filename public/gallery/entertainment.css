@@ -94,3 +94,5 @@
 .seriesGrid .gameRatingSummary{flex-basis:100%}
 .seriesGrid .gameRatingActions{margin-left:auto}
 .entertainmentSeriesHero .gameRating{margin-top:12px;max-width:500px}
+.entertainmentMain .mediaCategoryBar{display:flex!important;justify-content:flex-start;max-width:230px;margin:6px 0 11px!important}
+.entertainmentMain .mediaCategoryBar .discoverPlatformPicker{width:100%}

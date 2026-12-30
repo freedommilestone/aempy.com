@@ -1,8 +1,10 @@
 ;(()=>{
  const root=document.querySelector('[data-member-profile]');if(!root)return
+ let reveal
  const tabs=[...root.querySelectorAll('.memberTabs [data-profile-tab]')],panels=[...root.querySelectorAll('[data-profile-panel]')]
  function select(id,update=false){
   if(!panels.some(p=>p.id===id))id='profilePosts'
+  if(id!=='profilePosts')reveal?.close(false)
   for(const panel of panels){panel.hidden=panel.id!==id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',panel.id+'Tab')}
   tabs.forEach(a=>{const on=a.dataset.profileTab===id;a.id=a.dataset.profileTab+'Tab';a.setAttribute('role','tab');a.setAttribute('aria-controls',a.dataset.profileTab);a.setAttribute('aria-selected',String(on));a.tabIndex=on?0:-1;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
   if(update&&location.hash!=='#'+id)history.replaceState(null,'',location.pathname+location.search+'#'+id)
@@ -16,6 +18,7 @@
  })
  addEventListener('hashchange',()=>select(location.hash.slice(1)))
  select(location.hash.slice(1))
+ reveal=window.mountBrowseSearch?.(document.getElementById('profilePostsSearchPanel'),{label:'Search profile posts',input:document.getElementById('profileSearch'),beforeOpen:()=>select('profilePosts',true)})
  function accountLabel(){const link=document.querySelector('header .memberLink');if(link)link.textContent=window.aempyMemberSession?.()?'Account':'Sign in'}
  Promise.resolve(window.aempyMemberReady).then(accountLabel)
  addEventListener('storage',accountLabel)

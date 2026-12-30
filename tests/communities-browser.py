@@ -41,6 +41,8 @@ with sync_playwright() as p:
  page.locator('.postBottomNav a[href="/account"]').click()
  expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_have_attribute('aria-current','page')
  page.get_by_role('button',name='Close account menu').click()
+ expect(page.locator('#communitySearchPanel')).to_be_hidden()
+ page.locator('header .search').click()
  page.locator('#communitySearch').fill('unmatched')
  expect(page.get_by_role('heading',name='Start something together')).to_be_visible()
  page.locator('#communitySearch').fill('Indie')
