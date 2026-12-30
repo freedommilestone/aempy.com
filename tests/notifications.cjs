@@ -35,7 +35,8 @@ const timeline={reactions:{[key]:{liked:[player(A),player(B),player(C)],videos:[
 set('community/reposts.json',timeline)
 set('community/subscriptions.json',[['Owned channel',{members:[digest('member:'+B+':Owned channel'),digest('member:'+A+':Owned channel')],noticeFollows:{[digest('member:'+B+':Owned channel')]:previous,[digest('member:'+A+':Owned channel')]:previous}}],['Managed channel',{manager:A,members:['fake-member-hash'],noticeFollows:{'fake-member-hash':previous}}]])
 const community={slug:'indie-devs',name:'Indie Devs',archived:false,review:'approved',owner,members:[{...owner,role:'owner',joined:now-3*day},{...viewer,role:'member',joined:now-2*day}],posts:[{id:'root1',author:owner,title:'PRIVATE_TOPIC',body:'PRIVATE_ROOT',created:now-2*day-1000},{id:'reply1',author:viewer,replyTo:'root1',title:'Reply',body:'PRIVATE_REPLY',created:previous},{id:'root2',author:viewer,title:'PRIVATE_OTHER',body:'PRIVATE_BODY',created:previous},{id:'hidden',author:viewer,title:'SECRET_HIDDEN',hidden:true,created:previous}],reports:[]}
-set('community/creator-communities-v1.json',{communities:[community]})
+const invitation={...community,slug:'invite-club',name:'Invite Club',mode:'free',members:[{...owner,role:'owner',joined:now-day}],posts:[],invites:[{target:profile(C),by:profile(A),at:previous}]}
+set('community/creator-communities-v1.json',{communities:[community,invitation]})
 const call=async(uid,action={action:'read'},origin='https://www.aempy.com')=>{
  const r=await route.POST(new Request('https://www.aempy.com/notifications/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(uid?{Authorization:'Bearer '+uid}:{})},body:JSON.stringify(action)}))
  assert.equal(r.headers.get('cache-control'),'private, no-store');return {status:r.status,data:await r.json()}
@@ -69,7 +70,8 @@ const call=async(uid,action={action:'read'},origin='https://www.aempy.com')=>{
  assert.equal(marked.data.items.find(e=>e.id===first.id).unread,false)
  assert.equal((await call(A,{action:'read',summary:true})).data.items,undefined)
  assert.equal((await call(B,{action:'mark',id:first.id,at:first.at})).status,404)
- const b=(await call(B)).data;assert.ok(!b.items.some(e=>['like','repost','save','comment','channel-follow','community-join'].includes(e.type)))
+ const invited=(await call(C)).data;assert.equal(invited.items.filter(e=>e.type==='community-invite').length,1);assert.equal(invited.items.find(e=>e.type==='community-invite').href,'/communities/invite-club');assert.ok(!data.items.some(e=>e.type==='community-invite'));
+ const b=(await call(B)).data;assert.ok(!b.items.some(e=>e.type==='community-invite'));assert.ok(!b.items.some(e=>['like','repost','save','comment','channel-follow','community-join'].includes(e.type)))
  assert.ok(b.items.some(e=>e.type==='community-post')===false,'joined after owner discussion')
  const all=await call(A,{action:'markAll',through:now})
  assert.equal(all.data.unread,0)
@@ -82,7 +84,8 @@ const call=async(uid,action={action:'read'},origin='https://www.aempy.com')=>{
  assert.ok(teen.items.every(e=>e.title!==p.title&&e.kind!=='communities'&&e.kind!=='comments'))
  adult=true
  community.members=[community.members[0]]
- set('community/creator-communities-v1.json',{communities:[community]})
+ const invitation={...community,slug:'invite-club',name:'Invite Club',mode:'free',members:[{...owner,role:'owner',joined:now-day}],posts:[],invites:[{target:profile(C),by:profile(A),at:previous}]}
+set('community/creator-communities-v1.json',{communities:[community,invitation]})
  assert.ok((await call(B)).data.items.every(e=>e.kind!=='communities'))
  eligible=[other,managed]
  assert.ok((await call(A)).data.items.every(e=>e.title!==p.title))

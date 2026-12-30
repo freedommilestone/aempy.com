@@ -50,7 +50,8 @@ export async function galleryFeed(page:Page){
   const profileId=initial.find(p=>p.profileId)?.profileId
   if(profileId){
    const reposts=await readPublicReposts(),count=profileCollection(repostedPosts(posts,reposts.shares,audience),profileId).length
-   if(count)collectionLink='<a class="repostDiscoveryLink" href="'+e(profileCollectionPath(profileId))+'">Public repost collection · '+count+' '+(count===1?'post':'posts')+' →</a>'
+   collectionLink='<a class="repostDiscoveryLink" href="/profile/'+e(profileId)+'">Profile &amp; interests →</a>'
+   if(count)collectionLink+='<a class="repostDiscoveryLink" href="'+e(profileCollectionPath(profileId))+'">Public repost collection · '+count+' '+(count===1?'post':'posts')+' →</a>'
   }
   if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Channel unavailable | Aempy'}
  }else if(page.kind==='game'){

@@ -1,0 +1,98 @@
+;(()=>{
+ const $=id=>document.getElementById(id),sessionKey='sb-fyiygeejsylbthfcddgi-auth-token',page=$('interestManage'),showcase=document.querySelector('[data-interest-profile]')
+ if(!page&&!showcase)return
+ const q=new URLSearchParams(location.search),people=q.get('people'),add=q.get('add')
+ const token=()=>{try{const s=JSON.parse(localStorage.getItem(sessionKey)||'null');return s?.user?.id&&typeof s.access_token==='string'&&s.expires_at>Date.now()/1000?s.access_token:null}catch{return null}}
+ const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
+ const anchor=(text,url,cls)=>{const a=el('a',text,cls);a.href=url;return a}
+ const statuses={game:['Playing','Played','Completed'],show:['Watching','Watched','Completed']}
+ const art=t=>{const cover=el('div',t.kind==='game'?'GAME':'SHOW','interestArt');if(t.art){try{const u=new URL(t.art,location.origin);if(u.origin===location.origin||u.protocol==='https:'&&['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com'].includes(u.hostname)){const i=el('img');i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';i.src=u.href;i.onerror=()=>i.remove();cover.append(i)}}catch{}}return cover}
+ let entries=[],catalog=[],canShare=false,invites=false,filter='all',active=null,serial=0,busy=false
+ const status=msg=>{if(page)$('interestStatus').textContent=msg;else $('interestPublic').textContent=msg}
+ const api=async (url,body,t=token())=>{if(!t)throw Error('Sign in to continue.');const res=await fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+t,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});const r=await res.json();if(t!==token())throw Error('Account changed.');if(!res.ok)throw Error(r.error||'Could not connect. Try again.');return r}
+ function titleRow(t,editable=false){
+  const row=el('article',null,editable?'interestEntry':'interestBadge'),info=el('div',null,'interestInfo')
+  info.append(anchor(t.name,t.href),el('small',[t.label,t.status].filter(Boolean).join(' · ')))
+  row.append(art(t),info)
+  if(editable){
+   const controls=el('div',null,'interestControls'),select=el('select')
+   select.setAttribute('aria-label','Status for '+t.name)
+   for(const v of statuses[t.kind]){const opt=el('option',v);opt.value=v;select.append(opt)}
+   select.value=t.status;select.onchange=()=>change({action:'upsert',key:t.key,status:select.value,visible:t.visible})
+   const visibility=el('button',t.visible?'Public · Hide':'Private · Show');visibility.type='button';visibility.disabled=!canShare;visibility.title=canShare?'Change profile visibility':'Public badges are available to adult accounts';visibility.onclick=()=>change({action:'upsert',key:t.key,status:t.status,visible:!t.visible})
+   const remove=el('button','Remove');remove.type='button';remove.setAttribute('aria-label','Remove '+t.name);remove.onclick=()=>change({action:'delete',key:t.key})
+   controls.append(select,visibility,remove);if(canShare)controls.append(anchor('Find people →','/interests?people='+encodeURIComponent(t.key),'interestLink'));row.append(controls)
+  }
+  return row
+ }
+ function render(){
+  if(!page||!active)return
+  const visible=entries.filter(t=>filter==='all'||t.kind===filter)
+  $('interestList').replaceChildren(...(visible.length?visible.map(t=>titleRow(t,true)):[el('p','No titles here yet. Search above to add one.')]))
+  $('inviteSetting').hidden=!canShare
+  $('allowInvites').checked=invites;$('allowInvites').disabled=!entries.some(t=>t.visible)
+  for(const b of $('interestTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.kind===filter))
+  renderSearch()
+ }
+ function renderSearch(){
+  const search=$('interestSearch').value.trim().toLowerCase(),result=$('interestResults')
+  const found=search?catalog.filter(t=>t.name.toLowerCase().includes(search)&&!entries.some(e=>e.key===t.key)).slice(0,12):[]
+  result.replaceChildren(...found.map(t=>{
+   const row=el('div',null,'interestEntry'),info=el('div',null,'interestInfo'),button=el('button','＋ Add')
+   info.append(el('strong',t.name),el('small',t.label));button.type='button';button.onclick=async()=>{await change({action:'upsert',key:t.key,status:statuses[t.kind][1],visible:false});if(entries.some(e=>e.key===t.key)){$('interestSearch').value='';renderSearch()}};row.append(art(t),info,button);return row
+  }))
+  if(search&&!found.length)result.append(el('p','No new matching titles.'))
+ }
+ async function change(body){
+  if(busy||!active||token()!==active)return
+  busy=true;const at=serial,t=active
+  try{const data=await api('/interests/api',body,t);if(at!==serial)return;entries=data.entries;invites=data.invites;canShare=data.canShare;status(body.action==='delete'?'Removed from your library.':body.action==='invites'?'Invitation preference saved.':'Library updated.');render()}
+  catch(e){if(at===serial){status(e.message);render()}}finally{busy=false}
+ }
+ function clear(){
+  active=null;entries=[];catalog=[];invites=false
+  if(page){page.hidden=true;$('interestPeople').hidden=true;$('interestList').replaceChildren();$('interestResults').replaceChildren();$('interestPeopleList').replaceChildren();$('interestSignIn').hidden=true}
+  else{$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true}
+ }
+ async function load(){
+  const n=++serial,t=token();clear()
+  if(!t){status(page?'Sign in to manage your interests.':'Sign in to view shared interest badges.');if(page){$('interestSignIn').hidden=false;const a=$('interestSignIn');a.href='/account?returnTo='+encodeURIComponent(location.pathname+location.search)}else $('interestPublic').append(' ',anchor('Sign in →','/account?returnTo='+encodeURIComponent(location.pathname)));return}
+  active=t;status('Loading…')
+  try{
+   if(showcase){
+    const id=showcase.dataset.interestProfile,d=await api('/interests/api?profile='+encodeURIComponent(id),null,t);if(n!==serial)return
+    const box=$('interestPublic');box.replaceChildren()
+    if(d.self)box.append(anchor('Manage my interests →','/interests'))
+    if(!d.entries.length)box.append(el('p','No shared badges yet.'))
+    else{const tags=el('div',null,'interestTags');tags.append(...d.entries.map(r=>titleRow(r)));box.append(tags,el('small','Self-reported interests and achievements.'))}
+    if(d.invites&&!d.self){
+     const data=await api('/communities/api',{action:'mine'},t).catch(()=>null);if(n!==serial||!data)return
+     const options=data.communities.filter(c=>['owner','moderator'].includes(c.role)&&c.review==='approved'&&!c.archived)
+     if(options.length){const wrap=$('interestInvite'),select=el('select'),button=el('button','Send invitation','primary'),msg=el('small');select.setAttribute('aria-label','Choose a community');for(const c of options){const o=el('option',c.name+(c.mode==='paid'?' · paid community':''));o.value=c.slug;select.append(o)}button.onclick=async()=>{button.disabled=true;try{await api('/communities/api',{action:'invite',slug:select.value,target:id},t);if(n===serial)msg.textContent='Invitation sent. They can decide whether to join.'}catch(e){if(n===serial)msg.textContent=e.message}finally{button.disabled=false}};wrap.append(select,button,msg);wrap.hidden=false}
+    }
+    return
+   }
+   if(people){
+    const d=await api('/interests/api?people='+encodeURIComponent(people),null,t);if(n!==serial)return
+    $('interestPeopleTitle').textContent='People who enjoy '+d.title.name
+    const list=$('interestPeopleList');list.replaceChildren(...d.people.map(p=>{const row=el('article',null,'interestEntry'),info=el('div',null,'interestInfo');info.append(anchor(p.name,'/profile/'+p.id),el('small','@'+p.username+' · '+p.status));row.append(el('span',p.name.slice(0,1).toUpperCase(),'interestArt'),info,anchor('View profile →','/profile/'+p.id));return row}));if(!d.people.length)list.append(el('p','No other members have showcased this title yet.'));$('interestPeople').hidden=false;status('');return
+   }
+   const d=await api('/interests/api',null,t);if(n!==serial)return
+   entries=d.entries;catalog=d.catalog;canShare=d.canShare;invites=d.invites;$('interestProfile').href='/profile/'+d.profile;page.hidden=false;status('')
+   const chosen=catalog.find(t=>t.key===add);if(chosen)$('interestSearch').value=chosen.name
+   render()
+  }catch(e){if(n===serial){status(e.message);if(page)$('interestSignIn').hidden=false}}
+ }
+ if(page){
+  if(people){document.querySelector('.interestHero h1').textContent='Find people';document.querySelector('.interestHero p:last-child').textContent='Connect through games, anime and movies you enjoy.'}
+  window.setupPostNavigation?.(()=>{$('interestSearch').focus()})
+  $('interestSearch').oninput=renderSearch;$('interestTabs').onclick=e=>{const b=e.target.closest('button[data-kind]');if(b){filter=b.dataset.kind;render()}}
+  $('allowInvites').onchange=e=>change({action:'invites',value:e.target.checked})
+ }
+ window.addEventListener('storage',e=>{if(e.key===sessionKey||e.key===null)load()})
+ window.addEventListener('pagehide',e=>{if(e.persisted){serial++;clear()}})
+ window.addEventListener('pageshow',e=>{if(e.persisted)load()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token()!==active)load()})
+ setInterval(()=>{if(token()!==active)load()},30000)
+ load()
+})()

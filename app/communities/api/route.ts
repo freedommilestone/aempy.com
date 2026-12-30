@@ -16,6 +16,7 @@ export async function POST(req:Request){
   if(!member)return reply({error:'Sign in to join or create communities.'},401)
   if(audience!=='adult')return reply({error:'Communities are currently available to signed-in adult accounts.'},403)
   if(!member.profile)return reply({error:'Complete your public username and display name first.'},403)
+  if(x.action==='invite'&&!await (await import('../../../lib/interest-library')).canInvite(x.target))return reply({error:'This member does not accept invitations.'},403)
   const result=await updateCommunities(s=>communityAction(s,{id:profileIdFromUser(member.user.id),name:member.profile!.displayName,username:member.profile!.username},x))
   return reply(result.data,result.status)
  }catch{return reply({error:'Community service temporarily unavailable. Try again.'},503)}

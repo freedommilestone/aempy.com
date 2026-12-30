@@ -71,6 +71,10 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
   for(const c of communities){
    if(!visibleCommunity(c))continue
    const member=c.members.find(m=>m.id===profile)
+   if(!member&&c.review==='approved'&&!c.banned?.includes(profile)){
+    const invite=(c.invites||[]).find(i=>i.target===profile&&c.members.some(m=>m.id===i.by&&(m.role==='owner'||m.role==='moderator'))&&validTime(i.at,now))
+    if(invite)add(grouped('communities','community-invite',c.slug,invite.at,c.name,'invited you to join','/communities/'+c.slug))
+   }
    if(!member)continue
    const manager=member.role==='owner'||member.role==='moderator',href='/communities/'+c.slug
    if(manager)for(const m of c.members)if(m.id!==profile&&m.joined>=member.joined)add(grouped('communities','community-join',c.slug,m.joined,c.name,'joined your community',href))
@@ -104,6 +108,7 @@ function format(e:Event){
  else if(e.type==='repost')message=countText(e.count,'person','people')+' reposted your post.'
  else if(e.type==='player-follow'||e.type==='channel-follow')message=countText(e.count,'new follower','new followers')+' followed '+(e.type==='player-follow'?'your player profile.':'your channel.')
  else if(e.type==='comment')message=countText(e.count,'confirmed paid comment','confirmed paid comments')+' received.'
+ else if(e.type==='community-invite')message='You were invited to join this community. Review it before joining.'
  else if(e.type==='community-join')message=countText(e.count,'new member','new members')+' joined your community.'
  else if(e.type==='community-reply')message=countText(e.count,'new reply','new replies')+' in your community.'
  else message=countText(e.count,'new discussion','new discussions')+' in your community.'

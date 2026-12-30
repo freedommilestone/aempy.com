@@ -9,7 +9,7 @@ type Person={id:string;name:string;username:string}
 type Member=Person&{role:Role;joined:number}
 type Post={id:string;author:Person;title:string;body:string;created:number;hidden?:boolean;replyTo?:string}
 type Report={id:string;postId?:string;by:string;reason:string;created:number;resolved?:boolean}
-export type Community={slug:string;name:string;description:string;rules:string;category:Category;mode:'free'|'paid';priceCents:number;owner:Person;created:number;updated:number;review:'pending'|'approved'|'hidden';archived:boolean;members:Member[];banned:string[];posts:Post[];reports:Report[]}
+export type Community={slug:string;name:string;description:string;rules:string;category:Category;mode:'free'|'paid';priceCents:number;owner:Person;created:number;updated:number;review:'pending'|'approved'|'hidden';archived:boolean;members:Member[];banned:string[];posts:Post[];reports:Report[];invites?:{target:string;by:string;at:number}[]}
 type State={communities:Community[]}
 const PATH='community/creator-communities-v1.json'
 const reserved=new Set(['api','create','new','admin','studio','support','aempy','collections','communities','settings','login','account','official','help','search','mine'])
@@ -76,6 +76,15 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
   const values=settings({...x,mode:c.mode})
   if(!values||x.accept!==true)return fail(400,'Check the settings and confirm the rules.')
   Object.assign(c,values,{review:'pending',updated:now});return detail(c,p,true)
+ }
+ if(x.action==='invite'){
+  if(!manager||c.review!=='approved')return fail(403,'Only owners or moderators of approved communities can send invitations.')
+  if(typeof x.target!=='string'||!/^[a-f0-9]{64}$/.test(x.target)||x.target===p.id||c.banned.includes(x.target)||c.members.some(m=>m.id===x.target))return fail(400,'This member cannot be invited.')
+  const recent=(c.invites||[]).filter(i=>i.at>now-30*86400000)
+  if(recent.some(i=>i.target===x.target))return done({invited:true})
+  if(recent.length>=100||recent.filter(i=>i.by===p.id&&i.at>now-86400000).length>=5||list.reduce((n,g)=>n+(g.invites||[]).filter(i=>i.by===p.id&&i.at>now-86400000).length,0)>=10)return fail(429,'Daily invitation limit reached.')
+  c.invites=[...recent,{target:x.target,by:p.id,at:now}]
+  return done({invited:true},true)
  }
  if(x.action==='join'){
   if(member)return detail(c,p)

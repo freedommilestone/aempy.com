@@ -1,0 +1,68 @@
+const ts=require('typescript'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),crypto=require('node:crypto')
+const db=new Map(),mods=new Map(),hash=s=>crypto.createHash('sha256').update(s).digest('hex'),adult='adult',other='other',teen='teen'
+let etag=0,conflict=false
+const blob={get:async key=>db.get(key)||null,put:async(key,data,opts)=>{assert.equal(opts.access,'private');assert.equal(opts.ifMatch,db.get(key)?.blob.etag);if(conflict){conflict=false;throw Error('conflict')}db.set(key,{stream:data,blob:{etag:String(++etag)}})}}
+function load(file){
+ file=path.resolve(file);if(mods.has(file))return mods.get(file)
+ const out={};mods.set(file,out)
+ new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText)(name=>{
+  if(name==='@vercel/blob')return blob
+  if(name==='server-only')return {}
+  if(name.endsWith('/member'))return {memberContext:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},client:{from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{birth_date:id===teen?'2010-01-01':'1990-01-01'}})})})})}}:null},verifiedProfile:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},profile:{displayName:'Test Member',username:'test_member'}}:null}}
+  if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':'adult'}
+  if(name.endsWith('/public-profile'))return {getPublicProfile:async id=>({displayName:id===hash(adult)?'Test Adult':'Test Member',username:'test_member'}),profileIdFromUser:hash}
+  if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'elden-ring',name:'Elden Ring',genre:'RPG'}]})}
+  if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
+  if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')
+  return require(name)
+ },out);return out
+}
+const route=load('app/interests/api/route.ts'),model=load('lib/interest-library.ts'),communities=load('lib/communities.ts'),communityApi=load('app/communities/api/route.ts')
+const origin='https://www.aempy.com',game='game:elden-ring',show='show:one-piece'
+async function req(uid,body,query='',requestOrigin=origin){
+ const r=await route[body?'POST':'GET'](new Request(origin+'/interests/api'+query,{method:body?'POST':'GET',headers:{Origin:requestOrigin,'Content-Type':'application/json',...(uid?{Authorization:'Bearer '+uid}:{})},...(body?{body:JSON.stringify(body)}:{})}))
+ assert.equal(r.headers.get('cache-control'),'private, no-store');return {status:r.status,data:await r.json()}
+}
+async function sendInvite(uid,x){const r=await communityApi.POST(new Request(origin+'/communities/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+uid},body:JSON.stringify(x)}));return {status:r.status,data:await r.json()}}
+;(async()=>{
+ assert.equal((await req(null)).status,401)
+ assert.equal((await req(adult,{action:'upsert',key:'game:fake',status:'Played',visible:true})).status,400)
+ assert.equal((await req(adult,{action:'upsert',key:game,status:'Watched',visible:true})).status,400)
+ assert.equal((await req(adult,{action:'upsert',key:game,status:'Played',visible:false},'','https://evil.test')).status,403)
+ conflict=true
+ assert.equal((await req(adult,{action:'upsert',key:game,status:'Played',visible:false})).status,200)
+ assert.equal((await req(other,null,'?profile='+hash(adult))).data.entries.length,0)
+ assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people.length,0)
+ assert.equal((await req(adult,{action:'upsert',key:game,status:'Completed',visible:true})).data.entries[0].status,'Completed')
+ await req(adult,{action:'upsert',key:show,status:'Watching',visible:false})
+ const publicResult=await req(other,null,'?profile='+hash(adult))
+ assert.equal(publicResult.data.entries.length,1);assert.equal(publicResult.data.entries[0].key,game);assert.equal(publicResult.data.entries[0].visible,undefined);assert.ok(!JSON.stringify(publicResult).includes('One Piece'))
+ assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people[0].id,hash(adult))
+ assert.equal((await req(other,null,'?people='+encodeURIComponent(show))).data.people.length,0)
+ assert.equal((await req(other)).data.entries.length,0)
+ assert.equal((await req(teen,null,'?profile='+hash(adult))).status,403)
+ assert.equal((await req(teen,{action:'upsert',key:game,status:'Played',visible:true})).data.entries[0].visible,false)
+ assert.equal((await req(teen,{action:'invites',value:true})).data.invites,false)
+ assert.equal(await model.canInvite(hash(adult)),false)
+ assert.equal((await req(adult,{action:'invites',value:true})).data.invites,true)
+ assert.equal(await model.canInvite(hash(adult)),true)
+ const state={communities:[]},owner={id:hash(other),name:'Owner',username:'owner'},target=hash(adult),outsider={id:hash('outsider'),name:'Outsider',username:'outside'}
+ const c=communities.communityAction(state,owner,{action:'create',slug:'interest-club',name:'Interest Club',description:'A genuine gaming community for fans.',rules:'Be kind to others.',category:'Gaming',mode:'free',accept:true});assert.equal(c.status,200)
+ const invite={action:'invite',slug:'interest-club',target}
+ assert.equal(communities.communityAction(state,owner,invite).status,403)
+ state.communities[0].review='approved'
+ assert.equal(communities.communityAction(state,outsider,invite).status,403)
+ assert.equal(communities.communityAction(state,owner,invite).status,200)
+ assert.equal(communities.communityAction(state,owner,invite).changed,false)
+ assert.equal(state.communities[0].members.length,1);assert.equal(state.communities[0].invites.length,1)
+ assert.ok(!JSON.stringify(communities.publicCommunity(state.communities[0])).includes(target))
+ db.set('community/creator-communities-v1.json',{stream:JSON.stringify(state),blob:{etag:String(++etag)}});assert.equal((await sendInvite(other,invite)).status,200);assert.equal((await sendInvite('outsider',invite)).status,403);assert.equal((await sendInvite(teen,invite)).status,403);assert.equal((await sendInvite(other,{...invite,target:hash(teen)})).status,403)
+ await req(adult,{action:'upsert',key:game,status:'Completed',visible:false})
+ assert.equal(await model.canInvite(hash(adult)),false)
+ assert.equal((await sendInvite(other,invite)).status,403)
+ assert.equal((await req(other,null,'?profile='+hash(adult))).data.entries.length,0)
+ assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people.length,0)
+ await req(adult,{action:'delete',key:show})
+ assert.equal((await req(adult)).data.entries.length,1)
+ console.log('Interest library passed: account isolation, guest and teen gates, private default, public opt-in, hide/delete, shared discovery, invitation opt-in, moderator-only deduplicated invitation, no automatic membership.')
+})().catch(e=>{console.error(e);process.exit(1)})

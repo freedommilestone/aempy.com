@@ -1,0 +1,41 @@
+import {memberContext} from '../../../lib/member'
+import {audienceFromBirthdate} from '../../../lib/age'
+import {profileIdFromUser, getPublicProfile} from '../../../lib/public-profile'
+import {ownLibrary,publicLibrary,peopleForTitle,editLibrary,profileKey} from '../../../lib/interest-library'
+export const dynamic='force-dynamic'
+const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
+async function context(req:Request){
+ const member=await memberContext(req)
+ if(!member)return null
+ const {data,error}=await member.client.from('aempy_birthdays').select('birth_date').eq('user_id',member.user.id).maybeSingle()
+ if(error)throw error
+ return {id:profileIdFromUser(member.user.id),audience:audienceFromBirthdate(data?.birth_date)}
+}
+export async function GET(req:Request){
+ try{
+  const person=await context(req)
+  if(!person)return reply({error:'Sign in to see your library.'},401)
+  if(person.audience==='guest')return reply({error:'Confirm your age first.'},403)
+  const url=new URL(req.url),target=url.searchParams.get('profile'),people=url.searchParams.get('people')
+  if(target!==null||people!==null){
+   if(person.audience!=='adult')return reply({error:'Social discovery is available to adults.'},403)
+   if(target!==null){if(!profileKey(target)||!await getPublicProfile(target))return reply({error:'Profile unavailable.'},404);return reply({...await publicLibrary(target),self:target===person.id})}
+   const data=await peopleForTitle(people!,person.id)
+   return data?reply(data):reply({error:'Title unavailable.'},404)
+  }
+  return reply(await ownLibrary(person.id,person.audience))
+ }catch{return reply({error:'Library temporarily unavailable. Try again.'},503)}
+}
+export async function POST(req:Request){
+ if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'Invalid request.'},403)
+ try{
+  const person=await context(req)
+  if(!person)return reply({error:'Sign in first.'},401)
+  if(Number(req.headers.get('content-length'))>2000)return reply({error:'Request too large.'},413)
+  const raw=await req.text();if(raw.length>2000)return reply({error:'Request too large.'},413)
+  const x=JSON.parse(raw);if(!x||typeof x!=='object'||Array.isArray(x))return reply({error:'Invalid request.'},400)
+  if(x.visible===true||x.action==='invites'&&x.value===true){if(!await getPublicProfile(person.id))return reply({error:'Complete your public profile first.'},403)}
+  const result=await editLibrary(person.id,person.audience,x)
+  return reply(result,result.status)
+ }catch{return reply({error:'Library temporarily unavailable. Try again.'},503)}
+}

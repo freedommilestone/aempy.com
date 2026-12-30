@@ -222,7 +222,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   </header>
   <div className="hubFrame">
    <section className="hubHero" aria-label="Your account profile">
-    <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>About this account →</a>}</div></div>
+    <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>View public profile →</a>}</div></div>
     <div className="hubHeroLinks"><a className="hubSecondary" href="/communities?view=mine"><Glyph name="following"/> My communities</a><a className="hubSecondary" href="/?feed=following"><Glyph name="following"/> Following feed</a><button className="hubSecondary" type="button" onClick={()=>chooseTab('creator')}><Glyph name="creator"/> Creator tools</button></div>
    </section>
    <div className="hubWorkspace">
@@ -231,7 +231,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       {(Object.keys(sectionLabels) as Tab[]).map(key=><button key={key} type="button" onClick={()=>chooseTab(key)} aria-pressed={tab===key}><Glyph name={key}/><span>{sectionLabels[key]}</span><span className="hubNavArrow"><Glyph name="arrow"/></span></button>)}
      </nav>
      <div className="hubSidebarExtras">
-      <small>MORE FROM AEMPY</small><a href="/collections/manage"><Glyph name="collections"/> My collections <Glyph name="arrow"/></a>
+      <small>MORE FROM AEMPY</small><a href="/interests"><Glyph name="collections"/> My interests <Glyph name="arrow"/></a><a href="/collections/manage"><Glyph name="collections"/> My collections <Glyph name="arrow"/></a>
       <a href="/notifications"><Glyph name="following"/> Notifications <Glyph name="arrow"/></a>
       <a href="/communities/create"><Glyph name="creator"/> Create community <Glyph name="arrow"/></a><a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
       <a href="/credits"><Glyph name="wallet"/> Try credits · Demo →</a>
@@ -316,6 +316,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     <div className="mobileAccountHead"><h2 id="mobileAccountTitle">Account</h2><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
     <nav aria-label="Account menu">
      <a href="/account" aria-current="page" onClick={e=>{e.preventDefault();closeAccountDrawer()}}><Glyph name="account"/><span>My account</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/interests"><Glyph name="collections"/><span>My interests</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/save-history"><Glyph name="saved"/><span>Save history</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/communities"><Glyph name="communities"/><span>Communities</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/collections/manage"><Glyph name="collections"/><span>My collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
