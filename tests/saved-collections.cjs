@@ -51,6 +51,7 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  assert.deepEqual((await(await historyReq('other')).json()).posts.map(p=>p.id),[ids[1]])
  assert.ok(!JSON.stringify(historyData).includes(ownerId)&&!JSON.stringify(historyData).includes(privateSaver))
  const shell=await historyPage.saveHistoryPage(),shellHtml=await shell.text()
+ fs.writeFileSync('/tmp/aempy-save-history.html',shellHtml)
  assert.match(shell.headers.get('x-robots-tag'),/noindex/);assert.ok(shellHtml.includes('Save history')&&!shellHtml.includes(ids[0])&&!shellHtml.includes('Creator dashboard'))
  let mine=await call({action:'mine',postId:ids[2],key:key(posts[2])})
  assert.equal(mine.status,200);assert.ok(mine.saves.some(p=>p.id===ids[0]&&p.savedAt===1798501000010));assert.ok(mine.saves.some(p=>p.id===ids[3]));assert.ok(!mine.saves.some(p=>p.id===ids[1]));assert.equal(mine.candidate.id,ids[2])
@@ -83,7 +84,7 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  const map=await collections.savedCollectionSitemapEntries(publicPosts);assert.ok(map.entries.some(e=>e.path===href))
  const xml=await(await sitemap.GET()).text();assert.ok(xml.includes('https://www.aempy.com'+href+'</loc><lastmod>'));assert.ok(xml.includes('https://www.aempy.com/collections</loc>'));assert.ok(!xml.includes('/collections/manage'));assert.ok(!xml.includes(ownerId))
  res=await directory.collectionsPage('guest');html=await res.text();assert.equal(res.headers.get('x-robots-tag'),null);assert.ok(html.includes(href)&&html.includes('Public saved collections'))
- res=await pages.manageSavedCollectionsPage();html=await res.text();assert.equal(res.headers.get('x-robots-tag'),'noindex, follow');assert.ok(!html.includes('Best &lt;MMORPG&gt; guides'))
+ res=await pages.manageSavedCollectionsPage();html=await res.text();assert.equal(res.headers.get('x-robots-tag'),'noindex, nofollow');assert.ok(html.includes('Saved &amp; Collections')&&html.includes('data-initial-tab="collections"'));assert.ok(!html.includes('Best &lt;MMORPG&gt; guides'))
  fs.writeFileSync('/tmp/aempy-saved-manage.html',html)
  const edited=(await call({action:'edit',id,name:'Changed name',description})).collection
  assert.equal(edited.status,'private');assert.equal((await pages.savedCollectionPage(id)).status,404)

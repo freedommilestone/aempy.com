@@ -400,9 +400,8 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
      <a href="/account?view=posts" aria-current={tab==='posts'?'page':undefined} onClick={e=>viewLink(e,'posts')}><Glyph name="creator"/><span>My posts</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/account?settings=1" aria-current={tab==='settings'?'page':undefined} onClick={e=>viewLink(e,'settings')}><Glyph name="settings"/><span>Account settings</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/interests"><Glyph name="collections"/><span>My interests</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
-     <a href="/save-history"><Glyph name="saved"/><span>Save history</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/save-history"><Glyph name="saved"/><span>Saved &amp; Collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/communities"><Glyph name="communities"/><span>Communities</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
-     <a href="/collections/manage"><Glyph name="collections"/><span>My collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/credits"><Glyph name="wallet"/><span>Aempy Credits</span><CreditBadge balance={creditBalance}/><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/help"><Glyph name="help"/><span>Help &amp; safety</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
     </nav>

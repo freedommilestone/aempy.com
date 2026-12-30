@@ -32,7 +32,7 @@ with sync_playwright() as p:
  page.route(BASE+'/profiles',lambda r:r.fulfill(json={'profile':{'username':'tester','displayName':'Test Viewer'}}))
  page.route(BASE+'/notifications/api',lambda r:r.fulfill(json={'unread':0}))
  page.goto(BASE+'/save-history',wait_until='domcontentloaded')
- expect(page.get_by_role('heading',name='Save history.')).to_be_visible()
+ expect(page.get_by_role('heading',name='Saved & Collections.')).to_be_visible()
  expect(page.locator('#historyGate')).to_be_visible()
  assert not calls
  expect(page.locator('#historyList article')).to_have_count(0)
@@ -49,7 +49,7 @@ with sync_playwright() as p:
  page.get_by_role('searchbox',name='Search save history').fill('Boss')
  expect(page.locator('.saveHistoryCard')).to_have_count(2)
  page.locator('#historySearch').fill('')
- expect(page.locator('.saveHistoryCollection').first).to_have_attribute('href','/collections/manage?post=Saved000001&key=Saved000001-1')
+ expect(page.locator('.saveHistoryCollection').first).to_have_attribute('href','/save-history?tab=collections&post=Saved000001&key=Saved000001-1')
  for w in [320,390,768,1366]:
   page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-save-history-mobile.png')

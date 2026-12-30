@@ -41,9 +41,10 @@ with sync_playwright() as p:
     page.goto(BASE+'/collections/manage?post=Saved000003&key=Saved000003-1',wait_until='domcontentloaded')
     expect(page.get_by_role('link',name='Sign in',exact=True).last).to_be_visible()
     assert not calls
-    page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({access_token:'mock-token'}))")
+    page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({access_token:'mock-token',user:{id:'tester'},expires_at:Date.now()/1000+3600}))")
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('#savedWorkspace')).to_be_visible()
+    page.locator('#savedNew').click()
     page.locator('#savedCreate input').fill('Favorite game guides')
     page.locator('#savedCreate textarea').fill('Helpful guides from different creators.')
     page.get_by_role('button',name='Create private collection').click()
@@ -51,6 +52,7 @@ with sync_playwright() as p:
     expect(page.locator('#savedPublish button')).to_be_disabled()
     page.get_by_role('button',name='Add to collection',exact=True).click()
     expect(page.locator('#savedItems')).to_contain_text('Guide 3')
+    page.locator('.savedFromLibrary summary').click()
     for i in (0,1):
         page.locator('#savedLibrary').select_option(posts[i]['key'])
         page.get_by_role('button',name='Add selected post').click()
@@ -73,7 +75,7 @@ with sync_playwright() as p:
     expect(page.locator('#savedPublish button')).to_be_disabled()
     page.locator('#savedEdit input').fill('Updated guides')
     page.locator('#savedEdit button').click()
-    expect(page.locator('#savedSelect')).to_contain_text('Updated guides')
+    expect(page.locator('#savedDetailTitle')).to_have_text('Updated guides')
     page.on('dialog',lambda d:d.accept())
     page.get_by_role('button',name='Delete collection').click()
     expect(page.locator('#savedEditor')).to_be_hidden()

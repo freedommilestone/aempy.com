@@ -6,8 +6,7 @@
  let posts=[],filter='all',limit=24,generation=0,controller,activeToken=null,loaded=false
  const pending=new Set()
  function token(){try{const s=JSON.parse(localStorage.getItem(key)||'null');return typeof s?.access_token==='string'&&s.user?.id&&Number.isFinite(s.expires_at)&&s.expires_at>Date.now()/1000?s.access_token:null}catch{return null}}
- window.setupPostNavigation?.(()=>{search.scrollIntoView({block:'center'});search.focus({preventScroll:true})})
- document.querySelector('.postBottomNav a[href="/account"]')?.setAttribute('aria-current','page')
+ const hub=window.aempySavedHub
  function textElement(tag,value,cls){const el=document.createElement(tag);el.textContent=String(value??'');if(cls)el.className=cls;return el}
  function validPost(p){return p&&typeof p.id==='string'&&/^[\w-]{11}$/.test(p.id)&&typeof p.key==='string'&&(p.key===p.id||p.key.startsWith(p.id+'-')&&/^\d{1,16}$/.test(p.key.slice(12)))&&['/watch/'+p.id,'/articles/'+p.id].includes(p.href)&&['video','short','article'].includes(p.kind)&&typeof p.title==='string'}
  const norm=v=>String(v||'').normalize('NFKC').toLowerCase().trim()
@@ -29,7 +28,7 @@
    const date=new Date(p.savedAt);if(Number.isFinite(date.valueOf()))info.append(textElement('small','Saved '+date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),'saveHistoryDate'))
   }
   const actions=document.createElement('div');actions.className='saveHistoryActions'
-  const collection=textElement('a','Add to collection','saveHistoryCollection');collection.href='/collections/manage?post='+encodeURIComponent(p.id)+'&key='+encodeURIComponent(p.key)
+  const collection=textElement('a','Add to collection','saveHistoryCollection');collection.href='/save-history?tab=collections&post='+encodeURIComponent(p.id)+'&key='+encodeURIComponent(p.key);collection.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();hub.show('collections',{postId:p.id,key:p.key});document.getElementById('libraryCollectionsTab').focus()}
   const remove=document.createElement('button');remove.type='button';remove.className='saveHistoryRemove';remove.setAttribute('aria-label','Unsave '+p.title);remove.title='Remove from save history';remove.disabled=pending.has(p.id)
   remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5zM9 10h6"/></svg>'
   remove.onclick=()=>unsave(p,remove)
@@ -75,18 +74,19 @@
    if(!r.ok)throw Error()
    const result=await r.json()
    if(token()!==t)return
-   if(result.totals?.[p.key]?.mySave!==false){await load();return}
-   posts=posts.filter(x=>x.key!==p.key);render();status.textContent='Removed from save history.'
+   if(result.totals?.[p.key]?.mySave!==false){await load();window.dispatchEvent(new Event('aempy:librarysaveschanged'));return}
+   posts=posts.filter(x=>x.key!==p.key);render();status.textContent='Removed from save history.';window.dispatchEvent(new Event('aempy:librarysaveschanged'))
   }catch{if(token()===t)status.textContent='Could not remove the saved post. Please try again.'}
   finally{pending.delete(p.id);if(button.isConnected)button.disabled=false}
  }
  search.oninput=()=>{limit=24;render()}
  filters.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;filter=b.dataset.kind;limit=24;render()})
  more.onclick=()=>{limit+=24;render()}
- window.addEventListener('storage',e=>{if(e.key===key||e.key===null)load()})
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){generation++;controller?.abort();clear();if(hub.active()==='history')load()}})
+ window.addEventListener('aempy:librarytab',e=>{if(e.detail.tab==='history'&&(!loaded||token()!==activeToken))load()})
  window.addEventListener('pagehide',e=>{if(e.persisted){generation++;controller?.abort();clear();skeleton.hidden=false;status.textContent='Loading your save history…'}})
- window.addEventListener('pageshow',e=>{if(e.persisted)load()})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token()!==activeToken&&loaded)load()})
- setInterval(()=>{if(loaded&&token()!==activeToken)load()},30000)
- load()
+ window.addEventListener('pageshow',e=>{if(e.persisted&&hub.active()==='history')load()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token()!==activeToken&&loaded){clear();if(hub.active()==='history')load()}})
+ setInterval(()=>{if(loaded&&token()!==activeToken){clear();if(hub.active()==='history')load()}},30000)
+ if(hub.active()==='history')load()
 })()

@@ -1,0 +1,48 @@
+/* A single familiar bookmark library. Keep the folder view separate from editor details. */
+.saveHistoryPage .savedLibraryMain{position:relative;max-width:1050px}
+.savedLibraryMain [hidden]{display:none!important}
+.savedLibraryMain .saveHistoryHeading{margin-bottom:18px}
+.savedLibraryTabs{display:flex;gap:24px;border-bottom:1px solid #34434d;margin-bottom:18px}
+.savedLibraryTabs button{min-height:46px;padding:4px 5px 10px;background:transparent;border:0;border-bottom:3px solid transparent;color:#afc0ca;font:760 15px/1.2 M,system-ui,sans-serif;cursor:pointer}
+.savedLibraryTabs button[aria-selected=true]{border-bottom-color:var(--lime);color:var(--lime)}
+.savedLibraryPrivacy{display:flex;align-items:center;gap:8px;color:#b2c2ca;font:550 12px/1.4 M,system-ui,sans-serif;margin:0 0 13px}
+.savedLibraryPrivacy svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+.savedFolderHead,.savedDetailHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.savedFolderHead h2,.savedDetailHead h2{font:800 21px/1.25 M,system-ui,sans-serif;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.savedFolderHead p,#savedFolderEmpty{font:550 13px/1.45 M,system-ui,sans-serif;color:#bdc8cf;margin:5px 0}
+.savedFolderHead .repostPrimary{min-height:44px}
+#savedCandidatePrompt{font:650 13px/1.5 M,system-ui,sans-serif;color:#e0edcc;background:#1a2b20;border:1px solid #496143;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.savedFolderGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.savedFolderCard{min-width:0;display:block;text-align:left;border-radius:12px;background:#151e25;border:1px solid #35434e;padding:0;overflow:hidden;color:#eef3f5;cursor:pointer}
+.savedFolderCard:focus-visible,.savedLibraryTabs button:focus-visible,.savedBack:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.savedFolderCard:hover{border-color:#b9cf8a}
+.savedFolderCover{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(135deg,#273b30,#17242c);color:#9ab0a0;overflow:hidden}
+.savedFolderCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.savedFolderCover svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5}
+.savedFolderCaption{display:grid;gap:6px;padding:11px 12px 13px;min-width:0}
+.savedFolderCaption strong{font:780 15px/1.25 M,system-ui,sans-serif;overflow-wrap:anywhere}
+.savedFolderCaption small{font:550 12px/1.35 M,system-ui,sans-serif;color:#adbec8;overflow-wrap:anywhere}
+.savedFolderCard[data-visibility=approved] .savedFolderCaption small{color:#cce6a1}
+.savedBack{background:none;color:#bfcdd6;border:none;padding:6px 0;min-height:44px;font:650 13px M,system-ui,sans-serif}
+.savedLibraryMain .savedPanel{padding:16px}
+.savedLibraryMain .savedDetailHead{align-items:flex-start}
+.savedLibraryMain .savedDetailHead .savedVisibility{margin:0;font:600 12px/1.4 M,system-ui,sans-serif}
+.savedLibraryMain .savedFromLibrary{display:block;border:1px solid #34434d;border-radius:8px;padding:0 11px;margin:13px 0}
+.savedLibraryMain .savedFromLibrary summary{min-height:44px;display:flex;align-items:center;color:var(--lime);font:650 13px M,system-ui,sans-serif;cursor:pointer}
+.savedLibraryMain .savedFromLibrary[open]{padding-bottom:11px}
+.savedLibraryMain #savedAddLibrary{margin:9px 0 0}
+.savedLibraryMain #savedStatus{min-height:0;margin:6px 0 12px}
+.savedLibraryMain #savedStatus:empty{display:none}
+.savedLibraryMain .savedItem .savedItemIdentity{display:flex;align-items:center;gap:10px;min-width:0}
+.savedItemCover{width:84px;aspect-ratio:16/10;flex:none;background:#24332e;border-radius:7px;overflow:hidden;display:grid;place-items:center;color:#a8bdac;font-size:10px}
+.savedItemCover img{width:100%;height:100%;object-fit:cover}
+.savedItemIdentity>div{min-width:0;overflow-wrap:anywhere}
+.savedItemTools{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.savedLibraryMain .savedItemOrganize[open]{padding-bottom:4px}
+.savedLibraryMain #savedCandidate{background:#1a2b20;border-radius:8px;padding:10px 12px;margin:10px 0}
+.savedLibraryMain #savedCandidate h3{margin:0 0 4px}
+.savedLibraryMain #savedSettings{margin-bottom:0}
+.savedLibraryMain .saveHistoryActions{align-self:start}
+@media(max-width:640px){.savedFolderGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.savedFolderCaption{padding:10px}.savedFolderCaption strong{font-size:14px}.savedFolderHead{align-items:center}.savedFolderHead h2{font-size:19px}.savedFolderHead p{max-width:260px}.savedLibraryMain .savedPanel{padding:11px}.savedItemCover{width:66px}.savedLibraryMain .saveHistoryHeading h1{font-size:clamp(25px,7vw,32px)}.savedLibraryTabs{gap:20px}.savedLibraryTabs button{font-size:14px}.savedLibraryMain .savedDetailHead h2{font-size:19px}}
+.savedItemCover svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+.savedItemCover{position:relative}.savedItemCover img{position:absolute;inset:0}

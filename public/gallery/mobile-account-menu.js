@@ -69,12 +69,11 @@
    ['/account?view=posts','My posts','M4 5h16v14H4zM8 10h8M8 14h6'],
    ['/account?settings=1','Account settings','M12 3v3m0 12v3M3 12h3m12 0h3M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
    ['/interests','My interests','M3 6h18v15H3zM3 6V3h7l2 3M7 11h10M7 15h7'],
-   ['/save-history','Save history','M5 3h14v18l-7-5-7 5z'],
+   ['/save-history','Saved &amp; Collections','M5 3h14v18l-7-5-7 5z'],
    ['/communities','Communities','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3'],
-   ['/collections/manage','My collections','M3 6h18v15H3zM3 6V3h7l2 3M7 11h10M7 15h7'],
    ['/credits','Aempy Credits','M4 5h15a2 2 0 0 1 2 2v12H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM21 10h-6v5h6'],
    ['/help','Help &amp; safety','M12 22a10 10 0 1 1 10-10 10 10 0 0 1-10 10zM9 9a3 3 0 1 1 4 2.8L12 14m0 3h.01']
-  ].map(([href,label,path])=>'<a href="'+href+'"'+(location.pathname===href?' aria-current="page"':'')+'>'+glyph(path)+'<span>'+label+'</span><span class="mobileAccountArrow" aria-hidden="true">›</span></a>').join('')+'</nav></div>'
+  ].map(([href,label,path])=>'<a href="'+href+'"'+((location.pathname===href||href==='/save-history'&&location.pathname==='/collections/manage')?' aria-current="page"':'')+'>'+glyph(path)+'<span>'+label+'</span><span class="mobileAccountArrow" aria-hidden="true">›</span></a>').join('')+'</nav></div>'
   document.body.append(drawer)
   const creditLink=drawer.querySelector('a[href="/credits"]')
   const creditBadge=document.createElement('span');creditBadge.className='accountCreditBadge';creditBadge.hidden=true;creditBadge.setAttribute('aria-live','polite')

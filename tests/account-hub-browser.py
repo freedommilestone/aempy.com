@@ -126,7 +126,8 @@ with sync_playwright() as p:
     page.keyboard.press('Escape')
     expect(page.locator('#mobileAccountDrawer')).to_be_hidden()
     page.locator('.hubBottomNav a[href="/account"]').click()
-    expect(page.get_by_role("link",name="Save history",exact=True)).to_have_attribute("href","/save-history")
+    expect(page.get_by_role("link",name="Saved & Collections",exact=True)).to_have_attribute("href","/save-history")
+    expect(page.locator('#mobileAccountDrawer a[href="/collections/manage"]')).to_have_count(0)
     page.keyboard.press("Escape")
     page.get_by_role('link',name='View followers list').click()
     expect(page).to_have_url(BASE+'/following?view=followers')
@@ -156,7 +157,7 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading',name='Shared from this browser')).to_be_visible(timeout=25000)
     page.goto(BASE+"/account?library=saved",wait_until="domcontentloaded")
     expect(page).to_have_url(BASE+"/save-history")
-    expect(page.get_by_role('heading',name='Save history',exact=False)).to_be_visible(timeout=25000)
+    expect(page.get_by_role('heading',name='Saved & Collections.',exact=True)).to_be_visible(timeout=25000)
     zero={'currency':'usd','periodDays':30,'gross':0,'estimated':0,'comments':0,'earningItems':0,'partial':False,'daily':[dict(day=x['day'],gross=0,estimated=0,comments=0) for x in daily],'top':[]}
     page.route(BASE+'/account/earnings',handler_for(zero))
     page.goto(BASE+'/account',wait_until='domcontentloaded')
