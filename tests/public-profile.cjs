@@ -3,6 +3,9 @@ const ts=require('typescript'),fs=require('fs'),path=require('path'),assert=requ
 const cache=new Map(),uid='11111111-1111-1111-1111-111111111111',hash=v=>createHash('sha256').update(v).digest('hex'),owner=hash('aempy-player:user:'+uid),id=hash('aempy-public-profile:'+owner),channel='Player '+owner.slice(0,7)
 const row={public_id:id,channel_key:channel,username:'test_creator',display_name:'New Name',channel_name:'New Channel',created_at:'2026-12-28T12:00:00Z',tracking_since:'2026-12-29T12:00:00Z',username_changes:['2026-12-29T12:05:00Z'],display_name_changes:[],channel_name_changes:['2026-12-29T12:05:00Z','2026-12-29T12:07:00Z'],avatar_changes:[],has_avatar:false}
 const post={id:'MockVideo01',article:true,title:'Original work',channel,owner:'member:'+owner,game:'Elden Ring',category:'Articles',created:1798412522000,reports:[]}
+const video={...post,id:'MockVideo02',article:false,title:'A shared gameplay video',category:'Gameplay',sourceChannel:'Original source'}
+const short={...video,id:'MockVideo03',short:true,title:'A quick game clip'}
+const saved={id:'c'.repeat(32),owner:'b'.repeat(64),profileId:id,name:'Adventure favorites',description:'A curated set of favorite gaming posts.',created:1798412522000,updated:1798412522000,status:'approved',entries:[{id:'FYH9n37B7Yw',key:'FYH9n37B7Yw'}]}
 const fake={createClient:()=>({from(name){assert.equal(name,'aempy_public_profiles');return {select(){return this},eq(key,value){assert.equal(key,'public_id');return {maybeSingle:async()=>({data:value===id?row:null})}},in(key,values){assert.ok(['public_id','channel_key'].includes(key));return Promise.resolve({data:values.includes(key==='public_id'?id:channel)?[row]:[]})}}}})}
 process.env.NEXT_PUBLIC_SUPABASE_URL='https://test.invalid';process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='test-only'
 function load(file){
@@ -12,7 +15,7 @@ function load(file){
   if(name==='server-only')return {}
   if(name==='@supabase/supabase-js')return fake
   if(name.endsWith('/age-session'))return {readAudience:req=>req.headers.get('x-test-audience')==='adult'?'adult':'guest',adultMember:async req=>!!req.headers.get('authorization')}
-  if(name==='@vercel/blob')return {get:async key=>key==='community/videos.json'?{stream:JSON.stringify([post])}:null}
+  if(name==='@vercel/blob')return {get:async key=>key==='community/videos.json'?{stream:JSON.stringify([post,video,short])}:key==='community/saved-collections-v1.json'?{stream:JSON.stringify({collections:[saved]}),blob:{etag:'synthetic'}}:null}
   if(name==='next/headers')return {cookies:async()=>({get:()=>undefined})}
   if(name.startsWith('.')){const target=path.resolve(path.dirname(file),name);return target.endsWith('.json')?require(target):load(target+'.ts')}
   return require(name)
@@ -27,7 +30,9 @@ function load(file){
  assert.equal(p.channel,channel);assert.equal(p.channelLabel,'New Name');assert.equal(p.profileId,id);assert.ok(!('owner' in p))
  const response=await profile.GET(new Request('https://www.aempy.com/profile/'+id,{headers:{'x-test-audience':'adult'}}),{params:Promise.resolve({id})}),html=await response.text()
  assert.equal(response.status,200);assert.ok(html.includes('New Name'));assert.ok(!html.includes('New Channel'));assert.ok(html.includes('Original work'));assert.ok(html.includes('@test_creator'));assert.ok(html.includes('Dec 29, 2026'));assert.ok(!html.includes('/channel/@'+encodeURIComponent(channel)));assert.ok(!html.includes(uid));assert.ok(!html.includes(owner));assert.ok(html.includes('noindex'))
- const guest=await (await profile.GET(new Request('https://www.aempy.com/profile/'+id),{params:Promise.resolve({id})})).text();assert.ok(!guest.includes('Original work'));fs.writeFileSync('/tmp/aempy-public-profile-fixture.html',guest)
+ const guest=await (await profile.GET(new Request('https://www.aempy.com/profile/'+id),{params:Promise.resolve({id})})).text();assert.ok(!guest.includes('Original work'));fs.writeFileSync('/tmp/aempy-public-profile-fixture.html',guest);fs.writeFileSync('/tmp/aempy-member-profile-adult.html',html)
+ assert.ok(html.includes('A shared gameplay video')&&html.includes('A quick game clip')&&html.includes('Adventure favorites'))
+ const filtered=await (await profile.GET(new Request('https://www.aempy.com/profile/'+id+'?type=video',{headers:{'x-test-audience':'adult'}}),{params:Promise.resolve({id})})).text();assert.ok(filtered.includes('A shared gameplay video')&&!filtered.includes('A quick game clip')&&!filtered.includes('Original work'))
  const redirect=load('app/channel/[name]/route.ts')
  const old=await redirect.GET(new Request('https://www.aempy.com/channel/@'+encodeURIComponent(channel)),{params:Promise.resolve({name:'@'+channel})})
  assert.equal(old.status,308);assert.equal(old.headers.get('location'),'/profile/'+id)

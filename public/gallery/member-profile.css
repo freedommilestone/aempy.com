@@ -1,0 +1,147 @@
+/* A profile is content-first, not an account settings screen. Scoped so the
+   separate badge discussion and private account pages retain their styles. */
+.cleanPost.memberProfilePage main.identityPage{max-width:940px;width:100%;margin:16px auto 84px;padding:0 18px}
+.memberProfilePage .identityPage{color:#f3f6f7}
+.memberProfileShell{min-width:0;overflow:clip;border:1px solid #28343c;border-radius:18px;background:#10171d}
+.memberProfilePage .memberHero{padding:0;margin:0;background:transparent}
+.memberCover{height:145px;background:#172b28;position:relative;isolation:isolate;overflow:hidden}
+.memberCover:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 0%,#56856577,transparent 65%),linear-gradient(120deg,#283e37,#18272f 68%,#253534);opacity:.9}
+.memberCover:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 48px,#c7eaaa10 49px 50px);mask-image:linear-gradient(90deg,transparent,#000)}
+.memberCover span{position:absolute;width:330px;height:330px;border:1px solid #b3e69423;border-radius:50%;right:10%;top:-160px;box-shadow:0 0 0 22px #b3e69410,0 0 0 50px #b3e6940a}
+.memberHead{padding:0 28px 22px;position:relative}
+.memberIdentityRow{display:flex;justify-content:space-between;align-items:flex-end;min-height:70px;gap:12px;margin-top:-45px;position:relative;z-index:1}
+.memberAvatar{display:grid;place-items:center;border:5px solid #10171d;box-sizing:border-box;border-radius:50%;background:#293e36;color:#c3eda5;width:110px;height:110px;flex:none;font-size:39px;font-weight:800;object-fit:cover;line-height:1}
+.memberActions{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0}
+.memberActions #profilePrimaryAction{display:flex;gap:8px}
+.memberProfilePage .memberFollow,.memberProfilePage .memberEdit,.memberProfilePage .memberPrimary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 17px;border:1px solid #d7fa9b;border-radius:100px;background:#d7fa9b;color:#152019;font:750 14px M,Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.memberProfilePage .memberFollow[aria-pressed=true],.memberProfilePage .memberEdit{background:#202b31;border-color:#46555b;color:#ebf3f1}
+.memberProfilePage .memberIconButton{width:42px;height:42px;border-radius:100px;border:1px solid #46555b;background:#202b31;color:#f3f6f7;display:grid;place-items:center;padding:10px;cursor:pointer}
+.memberProfilePage svg{width:20px;height:20px;flex:none}
+.memberProfilePage .memberHead h1{font:800 clamp(25px,4vw,34px)/1.15 M,Arial,sans-serif;margin:12px 0 3px;overflow-wrap:anywhere;color:#f8faf9}
+.memberProfilePage .memberHandle{font:600 15px M,Arial,sans-serif;color:#9dadb4;margin:0 0 10px}
+.memberBio{margin:14px 0 9px;max-width:630px;overflow-wrap:anywhere}
+.memberBio .memberLocation{font-size:13px;color:#9aaeb3}
+.memberLinks{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.memberLinks a{font-size:13px;overflow-wrap:anywhere}
+.memberJoined{display:flex;align-items:center;gap:6px;color:#a7b4bc;font-size:12px;margin:8px 0 13px}
+.memberJoined svg{width:15px;height:15px}
+.memberStats{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.memberStats #profileSocialCounts{display:contents}
+.memberStats .profileSocialCount{background:none;border:0;padding:0;min-width:0;display:flex;gap:6px;align-items:baseline;color:#b2bfc5}
+.memberStats .profileSocialCount strong{font:750 17px M,Arial,sans-serif;color:#f3f6f7}
+.memberStats .profileSocialCount small{font:550 13px M,Arial,sans-serif;color:#aab9bf}
+.memberStatus{margin-top:8px;color:#b7c9bb;font-size:12px}.memberStatus:empty{display:none}
+.memberTabs{display:flex;overflow:auto;scrollbar-width:none;border-block:1px solid #27353e;background:#141d23;padding:0 16px;position:sticky;top:62px;z-index:5}
+.memberTabs a{flex:1;display:flex;justify-content:center;align-items:center;min-height:51px;white-space:nowrap;color:#9eafb8;font:650 14px M,Arial,sans-serif;border-bottom:3px solid transparent;padding:0 12px;text-decoration:none}
+.memberTabs a[aria-selected=true],.memberTabs a[aria-current=page]{border-bottom-color:#c4ef93;color:#f3f6f4;font-weight:750}
+.memberTabs a:focus-visible,.memberActions button:focus-visible,.memberPanel a:focus-visible{outline:2px solid #c4ef93;outline-offset:3px}
+.memberProfilePage .memberPanel{padding:22px 26px 30px;margin:0;min-height:190px;background:#10171d}
+.memberPanel[hidden],.featuredBadgeShelf[hidden],.memberProfilePage [hidden]{display:none!important}
+.memberPanelHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.memberProfilePage .memberPanelHeading h2{font:750 21px/1.25 M,Arial,sans-serif;margin:0;color:#f3f6f7}
+.memberProfilePage .memberPanelHeading p{color:#9badb7;font-size:12px;margin:4px 0 0}
+.memberPanelHeading>a{font-size:13px;white-space:nowrap}
+.memberEmpty,.profileEmpty{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding:29px 14px;min-height:180px;border:1px dashed #30434a;border-radius:14px;background:#151f25}
+.profileEmptyIcon{width:48px;height:48px;display:grid;place-items:center;background:#263a34;border-radius:50%;color:#c7f097;margin-bottom:10px}
+.profileEmptyIcon svg{width:24px;height:24px}
+.memberProfilePage .profileEmpty h3{font-size:17px;margin:3px 0;color:#edf3f0}.memberProfilePage .profileEmpty p{font-size:13px;color:#aebbc1;max-width:330px}
+.profileEmptyAction{margin-top:10px}
+.memberPostGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+.memberPost{min-width:0}
+.memberPostMedia{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:11px;background:#24312f;isolation:isolate}
+.memberPostMedia img{display:block;width:100%;height:100%;object-fit:cover}
+.memberFormat{position:absolute;bottom:8px;right:8px;padding:3px 7px;font-size:10px;color:white;background:#101418d9;border-radius:5px}
+.profilePlayMark{position:absolute;inset:0;margin:auto;width:44px;height:44px;display:grid;place-items:center;background:#0f151cc7;border-radius:50%;color:#fff;box-shadow:0 0 0 1px #ffffff30}
+.profilePlayMark svg{width:23px;height:23px}
+.memberArticle{background:linear-gradient(135deg,#24382f,#202b36);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.memberArticle .articleMark{display:inline-flex;color:#d2efac}
+.memberArticle .articlePreviewText{font-size:14px;color:#e1e9e5;text-overflow:ellipsis;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.memberPostInfo{padding:11px 0 0}.memberProfilePage .memberPostTitle{display:block;color:#f2f5f4;font:700 15px/1.36 M,Arial,sans-serif;overflow-wrap:anywhere}.memberPostInfo p{font-size:12px;color:#9bacb5;margin:5px 0}.memberPostInfo small{font-size:11px;color:#a0afb7}
+.profilePostFilters{display:flex;gap:8px;overflow:auto;scrollbar-width:none;margin:0 0 18px}
+.profilePostFilters a{padding:7px 13px;font-size:12px;font-weight:650;border:1px solid #33434b;background:#17232a;border-radius:50px;color:#cbd5d9;white-space:nowrap}
+.profilePostFilters a[aria-current=page]{background:#d7fa9b;color:#1a291f;border-color:#d7fa9b}
+.profilePostSearch{display:flex;gap:2px;max-width:210px;border:1px solid #35474e;border-radius:8px;background:#151f26}
+.profilePostSearch input{min-width:0;width:100%;border:0;padding:9px 8px;background:none;color:#eff5f3;font:500 12px M,Arial}
+.profilePostSearch button{display:grid;place-items:center;border:0;background:none;color:#c2d0d3;padding:6px 8px;cursor:pointer}
+.memberPaging{display:flex;justify-content:space-between;margin-top:14px}
+.featuredBadgeShelf{margin:0 0 20px;padding-bottom:20px;border-bottom:1px solid #28353c}
+.featuredBadgeList{display:flex;gap:9px;overflow:auto;scrollbar-width:thin;padding-bottom:4px}
+.featuredBadgeList .memberBadge{flex:0 0 150px;min-width:0}
+.memberBadgeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.memberBadge{display:flex;flex-direction:column;min-width:0;border-radius:12px;overflow:hidden;background:#18242b;border:1px solid #2f414a;min-height:140px}
+.memberBadge .interestArt{width:100%;height:78px;border-radius:0;aspect-ratio:auto;background:linear-gradient(125deg,#355544,#263c45);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:750;color:#c7e4c5;position:relative}
+.memberBadge .interestArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.memberBadge .memberBadgeText{display:flex;flex-direction:column;gap:3px;padding:10px;min-width:0;flex:1}
+.memberBadge .memberBadgeTitle{font-size:14px;font-weight:750;color:#eaf1ed;line-height:1.3;overflow-wrap:anywhere}
+.memberBadge .memberBadgeText small{font-size:11px;color:#a8bcb5}
+.memberBadge .memberBadgeCTA{font-size:11px;color:#ceefae;margin-top:auto;padding-top:7px}
+.memberBadgePreviewNote{font-size:12px;color:#a4b9b4;margin:8px 0}
+.memberCollectionGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.memberCollection{display:flex;align-items:center;gap:12px;padding:11px;background:#17232a;border:1px solid #2b3b43;border-radius:12px;color:#e9f1ee!important;min-width:0}
+.memberCollectionArt{width:76px;height:64px;border-radius:7px;background:#2a4037;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:#c1eb9b}
+.memberCollectionArt img{width:33.3%;height:100%;object-fit:cover}
+.memberCollectionArt img:only-child{width:100%}
+.memberCollectionInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.memberCollectionInfo strong{font-size:14px;color:#eef4f1}.memberCollectionInfo small{font-size:12px;color:#a7b7be}
+.memberCollection>svg{width:16px;color:#a7bca8}
+.memberAbout{border:1px solid #2b3b42;border-radius:12px;padding:0 16px;background:#152027}
+.memberAboutRow{padding:16px 0;display:flex;justify-content:space-between;gap:10px}
+.memberAbout>p{padding:0 0 12px;font-size:12px}
+.memberAbout .identityHistoryRow h3{font-size:14px;margin:0}
+.memberAbout .identityHistoryRow p{font-size:12px}
+.memberProfilePage #profileFollowPreference{margin-bottom:15px}
+.memberProfilePage .memberManage{display:inline-block;margin-bottom:14px;font-size:13px}
+.memberProfilePage #interestInvite{margin-top:16px}
+@media(max-width:600px){
+ .cleanPost.memberProfilePage main.identityPage{padding:0;margin:0 auto 75px}
+ .memberProfileShell{border:0;border-radius:0}
+ .memberCover{height:105px}
+ .memberHead{padding:0 16px 18px}
+ .memberIdentityRow{margin-top:-37px;min-height:54px}
+ .memberAvatar{height:86px;width:86px;font-size:30px;border-width:4px}
+ .memberActions{gap:6px;margin-bottom:3px}
+ .memberProfilePage .memberFollow,.memberProfilePage .memberEdit,.memberProfilePage .memberPrimary{min-height:38px;padding:0 14px;font-size:13px}
+ .memberProfilePage .memberIconButton{min-height:38px;width:38px;height:38px;padding:8px}
+ .memberProfilePage .memberHead h1{font-size:26px}
+ .memberStats{gap:14px}
+ .memberStats .profileSocialCount{gap:4px}
+ .memberStats .profileSocialCount strong{font-size:15px}
+ .memberStats .profileSocialCount small{font-size:12px}
+ .memberTabs{padding:0 5px;top:60px}
+ .memberTabs a{min-height:49px;padding:0 9px;font-size:13px}
+ .memberProfilePage .memberPanel{padding:18px 14px 27px}
+ .memberPanelHeading h2{font-size:19px!important}
+ .memberPostGrid{grid-template-columns:minmax(0,1fr);gap:20px}
+ .memberPostMedia{border-radius:9px}
+ .profilePostSearch{max-width:43vw}
+ .memberBadgeGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .memberBadge .interestArt{height:76px}
+ .memberCollectionGrid{grid-template-columns:minmax(0,1fr)}
+ .memberAboutRow{font-size:13px}
+}
+/* Keep the badge discovery strip compact so the first post stays near the fold. */
+.memberJoined span{color:inherit}
+.featuredBadgeShelf{padding-bottom:16px;margin-bottom:16px}
+.featuredBadgeShelf .memberPanelHeading{margin-bottom:10px}
+.featuredBadgeList .memberBadge{flex:0 0 190px;display:flex;flex-direction:row;align-items:center;min-height:86px;padding:8px;gap:9px}
+.featuredBadgeList .memberBadgeCover{flex:none;width:54px}
+.featuredBadgeList .memberBadge .interestArt{width:54px;height:62px;border-radius:7px;font-size:10px}
+.featuredBadgeList .memberBadge .memberBadgeText{padding:0;min-width:0}
+.featuredBadgeList .memberBadge .memberBadgeTitle{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.featuredBadgeList .memberBadge .memberBadgeCTA{padding-top:3px}
+.memberPostMedia:has(img[hidden]){background:radial-gradient(ellipse at 20% 20%,#355044,#182b36)}
+@media(min-width:601px){.memberCover{height:124px}.memberAvatar{width:100px;height:100px}.memberIdentityRow{margin-top:-40px}.memberHead{padding-bottom:18px}}
+@media(max-width:600px){
+ .memberCover{height:84px}
+ .memberAvatar{width:76px;height:76px}
+ .memberIdentityRow{margin-top:-31px}
+ .memberProfilePage .memberHead h1{font-size:25px;margin-top:8px}
+ .memberHead{padding-bottom:14px}
+ .memberJoined{margin:7px 0 9px}
+ .memberProfilePage .memberPanel{padding-top:15px}
+ .featuredBadgeShelf{margin-bottom:14px;padding-bottom:14px}
+ .featuredBadgeList .memberBadge{flex-basis:174px;min-height:80px;padding:7px;gap:7px}
+ .featuredBadgeList .memberBadgeCover{width:46px}
+ .featuredBadgeList .memberBadge .interestArt{width:46px;height:56px}
+ .featuredBadgeList .memberBadge .memberBadgeText small{font-size:10px}
+}

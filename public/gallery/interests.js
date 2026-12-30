@@ -28,6 +28,30 @@
   }
   return row
  }
+ function memberBadge(t){
+  const tile=el('article',null,'memberBadge'),cover=anchor('',t.badgeHref||t.href,'memberBadgeCover'),info=el('div',null,'memberBadgeText')
+  cover.setAttribute('aria-label','Open '+t.name+' badge');cover.append(art(t))
+  info.append(anchor(t.name,t.badgeHref||t.href,'memberBadgeTitle'),el('small',[t.label,t.status].filter(Boolean).join(' · ')))
+  if(t.badgeHref)info.append(anchor('Discussion →',t.badgeHref,'memberBadgeCTA'))
+  tile.append(cover,info);return tile
+ }
+ function ownerActions(self){
+  const primary=$('profilePrimaryAction')
+  if(self&&primary){primary.replaceChildren(anchor('Edit profile','/account?settings=1','memberEdit'))}
+  for(const box of document.querySelectorAll('[data-owner-action]')){
+   box.replaceChildren();box.hidden=!self
+   if(self){const collections=box.closest('#profileCollections');box.append(anchor(collections?'Manage collections':'Create a post',collections?'/collections/manage':'/create','memberPrimary'))}
+  }
+ }
+ function renderBadges(d){
+  const box=$('interestPublic'),preview=$('profileBadgePreview'),shelf=$('profileFeaturedBadges')
+  box.replaceChildren()
+  if(d.self)box.append(anchor('Manage my interests →','/interests','memberManage'))
+  if(!d.entries.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3','No shared badges yet'),el('p',d.self?'Share a game or show from My interests to open your badge discussion.':'Shared badges will appear here.'));box.append(blank)}
+  else{const tags=el('div',null,'memberBadgeGrid');tags.append(...d.entries.map(memberBadge));box.append(tags)}
+  if(preview&&shelf){preview.replaceChildren(...d.entries.slice(0,4).map(memberBadge));shelf.hidden=!d.entries.length}
+  ownerActions(d.self)
+ }
  function render(){
   if(!page||!active)return
   const visible=entries.filter(t=>filter==='all'||t.kind===filter)
@@ -55,32 +79,38 @@
  function clear(){
   active=null;entries=[];catalog=[];invites=false
   if(page){page.hidden=true;$('interestPeople').hidden=true;$('interestList').replaceChildren();$('interestResults').replaceChildren();$('interestPeopleList').replaceChildren();$('interestSignIn').hidden=true}
-  else{$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true;$('profileSocialCounts')?.replaceChildren();if($('profileSocialStatus'))$('profileSocialStatus').textContent=''}
+  else{$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true;$('profileSocialCounts')?.replaceChildren();$('profilePrimaryAction')?.replaceChildren();$('profileFollowPreference')?.replaceChildren();$('profileBadgePreview')?.replaceChildren();if($('profileFeaturedBadges'))$('profileFeaturedBadges').hidden=true;if($('profileSocialStatus'))$('profileSocialStatus').textContent='';ownerActions(false)}
  }
  async function load(){
   const n=++serial,t=token();clear()
-  if(!t){status(page?'Sign in to manage your interests.':'Sign in to view shared interest badges.');if(page){$('interestSignIn').hidden=false;const a=$('interestSignIn');a.href='/account?returnTo='+encodeURIComponent(location.pathname+location.search)}else $('interestPublic').append(' ',anchor('Sign in →','/account?returnTo='+encodeURIComponent(location.pathname)));return}
+  if(!t){status(page?'Sign in to manage your interests.':'Sign in to view shared interest badges.');if(page){$('interestSignIn').hidden=false;const a=$('interestSignIn');a.href='/account?returnTo='+encodeURIComponent(location.pathname+location.search)}else{const returnTo='/account?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);$('interestPublic').append(' ',anchor('Sign in →',returnTo));if($('profilePrimaryAction'))$('profilePrimaryAction').append(anchor('Follow',returnTo,'memberFollow'))}return}
   active=t;status('Loading…')
   try{
    if(showcase){
     const id=showcase.dataset.interestProfile
     const socialBox=$('profileSocialCounts')
     function renderSocial(s){
-     if(n!==serial||!socialBox)return
+     if(n!==serial||!socialBox||t!==token())return
      socialBox.replaceChildren()
-     for(const [count,label] of [[s.followers,'Followers'],[s.following,'Following']]){const card=el('div',null,'profileSocialCount');card.append(el('strong',(label==='Followers'&&s.followersLowerBound?'≥':'')+String(count)),el('small',label));socialBox.append(card)}
-     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','primary');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};socialBox.append(b)}
+     for(const [count,label] of [[s.followers,'Followers'],[s.following,'Following']]){if(!Number.isSafeInteger(count)||count<0)continue;const card=el('div',null,'profileSocialCount');card.append(el('strong',(label==='Followers'&&s.followersLowerBound?'≥':'')+Number(count).toLocaleString()),el('small',label));socialBox.append(card)}
+     const primary=$('profilePrimaryAction')||socialBox,pref=$('profileFollowPreference')||socialBox
+     if(primary!==socialBox)primary.replaceChildren()
+     if(pref!==socialBox)pref.replaceChildren()
+     $('profileSocialStatus').textContent=''
+     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','memberFollow');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};primary.append(b)}
      if(s.self){
-      $('profileSocialStatus').textContent=s.discoverable?'':'Allow eligible adults to follow your profile, even before you publish.'
-      if(!s.discoverable||s.enabled){const b=el('button',s.enabled?'Turn off follower opt-in':'Allow followers','primary');b.type='button';b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{action:'enable',value:!s.enabled},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};socialBox.append(b)}
+      ownerActions(true)
+      if(!s.discoverable||s.enabled){
+       const note=el('p',s.enabled?'Your profile accepts followers without shared posts or badges.':'Allow eligible adults to follow your profile before you publish or share a badge.')
+       const b=el('button',s.enabled?'Turn off follower opt-in':'Allow followers','memberEdit');b.type='button';b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{action:'enable',value:!s.enabled},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}}
+       pref.append(note,b)
+       if(!s.discoverable){const msg=$('profileSocialStatus');const link=anchor('Manage visibility →','#profileAbout');link.dataset.profileTab='profileAbout';msg.append('Followers are off. ',link)}
+      }
      }
     }
     api('/profiles/social?profile='+encodeURIComponent(id),null,t).then(renderSocial).catch(()=>{})
-    const d=await api('/interests/api?profile='+encodeURIComponent(id),null,t);if(n!==serial)return
-    const box=$('interestPublic');box.replaceChildren()
-    if(d.self)box.append(anchor('Manage my interests →','/interests'))
-    if(!d.entries.length)box.append(el('p','No shared badges yet.'))
-    else{const tags=el('div',null,'interestTags');tags.append(...d.entries.map(r=>titleRow(r)));box.append(tags,el('small','Self-reported interests and achievements.'))}
+    const d=await api('/interests/api?profile='+encodeURIComponent(id),null,t);if(n!==serial||t!==token())return
+    renderBadges(d)
     if(d.invites&&!d.self){
      const data=await api('/communities/api',{action:'mine'},t).catch(()=>null);if(n!==serial||!data)return
      const options=data.communities.filter(c=>['owner','moderator'].includes(c.role)&&c.review==='approved'&&!c.archived)

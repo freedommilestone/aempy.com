@@ -55,7 +55,7 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-interests-mobile.png')
  session(page,'two');page.goto(BASE+'/profile/'+profile,wait_until='domcontentloaded')
- expect(page.locator('#interestPublic')).to_contain_text('Elden Ring');expect(page.locator('#interestPublic')).not_to_contain_text('One Piece')
+ page.get_by_role('tab',name='Badges').click();expect(page.locator('#interestPublic')).to_contain_text('Elden Ring');expect(page.locator('#interestPublic')).not_to_contain_text('One Piece')
  page.get_by_role('button',name='Send invitation').click();expect(page.locator('#interestInvite')).to_contain_text('Invitation sent')
  assert calls[-1]['action']=='invite'
  page.goto(BASE+'/interests?people=game%3Aelden-ring',wait_until='domcontentloaded')
