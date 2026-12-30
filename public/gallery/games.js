@@ -33,16 +33,13 @@ const tabs={
  wish:['Most Wishlisted','wish','store','Steam Popular Upcoming wishlist order at the catalog snapshot. Ranks may skip titles.'],
  up:['Gainers','day','charts','Positive 24-hour change in player count.'],
  down:['Losers','day','charts','Negative 24-hour change in player count.'],
- community:['Community','votes','overview','Ranked by recommendations from Aempy visitors.'],
+ community:['Community','votes','overview','Ranked by positive votes from signed-in Aempy members.'],
  saved:['☆ Watchlist','players','overview','Saved on this browser. Star a smaller game before a breakout to earn a badge.']
 }
 $('tabs').innerHTML=Object.entries(tabs).map(([id,[name]])=>'<button data-mode="'+id+'">'+name+(id==='saved'?' <span id="savedCount"></span>':'')+'</button>').join('')
 function storage(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 const discoveries=storage('aempy-discoveries',{})
-const visitor=storage('aempy-visitor',crypto.randomUUID())
-save('aempy-visitor',visitor)
-const voted=new Set(storage('aempy-voted',[]))
 let votes=null,prices={},games=snapshot.games
 const clamp=x=>Math.round(Math.max(0,Math.min(100,x)))
 function metrics(game){
@@ -194,7 +191,7 @@ function detail(g){
  const shots=['/gallery/games/'+g.id+'.jpg',...g.shots]
  const labels=['score','trend','breakout','gem','rating','reviews','recent','growth','minutes','released','wish','updated']
  const stats=labels.map(k=>'<div><small>'+columns[k]+'</small>'+value(g,k)+'</div>').join('')
- const voteLabel=()=> (voted.has(g.id)?'✓ Recommended':'↑ Recommend')+' · '+(votes?.[g.id]??'—')
+ const voteLabel=()=> 'Rate on Discover · '+(votes?.[g.id]??'—')+' positive'
  show(`<div class="profile">
  <div id="photos"><img id="slide" alt="Game preview" src="${shots[0]}"></div>
  <video id="video" playsinline controls hidden></video>
@@ -206,7 +203,7 @@ function detail(g){
  <p>${esc(g.desc)}</p>
  <div class="actions"><strong>${value(g,'price')}</strong>${g.demo?'<a target="_blank" rel="noopener" href="https://store.steampowered.com/app/'+g.demo+'/">Free demo ↗</a>':''}
  ${g.id===1291340?'<a href="https://oskarstalberg.com/Townscaper/" target="_blank" rel="noopener">Browser demo ↗</a>':''}
- <button id="vote">${voteLabel()}</button></div>
+ <a id="vote" href="/discover?q=${encodeURIComponent(g.name)}">${voteLabel()}</a></div>
  <small id="voteMsg" role="status">${g.badge?'✦ Early discovery · you starred it before players doubled.':''}</small>
  <p>${esc(g.modes.join(' · '))}</p>
  ${g.players!=null?'<strong>'+fmt(g.players)+' players</strong>　'+pct(g.day)+' vs 24h ago<h3>24h trend</h3><div id="graph"></div><small>'+date(g.time)+' · <a href="https://steamcharts.com/app/'+g.id+'" target="_blank" rel="noopener">Source ↗</a></small>':'<small>Player history unavailable</small>'}
@@ -245,21 +242,6 @@ function detail(g){
   script.onload=()=>{if(current.isConnected&&panel.open)videoPlayer(g)}
   script.onerror=()=>{if(current.isConnected)$('videoStatus').textContent='Trailer unavailable. Open Steam to watch.'}
   document.head.append(script)
- }
- $('vote').onclick=async e=>{
-  const btn=e.currentTarget
-  btn.disabled=true
-  const vote=!voted.has(g.id)
-  try{
-   const response=await fetch('/games/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitor,id:g.id,vote})})
-   if(!response.ok)throw Error()
-   votes=await response.json()
-   if(vote)voted.add(g.id);else voted.delete(g.id)
-   save('aempy-voted',[...voted])
-   btn.textContent=voteLabel()
-   load(games)
-  }catch{if(btn.isConnected)$('voteMsg').textContent='Vote could not be saved. Please retry.'}
-  finally{btn.disabled=false}
  }
  if(!g.history.length)return
  function plot(h){
@@ -332,7 +314,7 @@ $('method').onclick=()=>show(`<h2>How scores work</h2>
 <p>Trending starts at 50 and adds the percentage change in players over the last 24 hours. Aempy combines 65% positive review share and 35% Trending.</p>
 <p>Breakout uses 75% Trending plus up to 25 points for a smaller audience, falling linearly to zero bonus at 25,000 players. Gem uses 75% positive review share with the same bonus falling to zero at 30,000 reviews. It requires 50 reviews.</p>
 <p>Estimated review growth divides Steam’s last 30 days of reviews by the SteamSpy total minus those recent reviews. Sources count reviews differently. Median hours are SteamSpy playtime estimates, not completion times. Update news is the latest matching announcement in the sample.</p>
-<p>Recommendations count once per browser profile and can be withdrawn. Stars stay on this device. Star a game below 25,000 players and return after it doubles to at least 100 to earn ✦. Clearing browser data resets your watchlist and badges.</p>`)
+<p>Community recommendations count once per signed-in account and can be changed or withdrawn on Discover. Stars stay on this device. Star a game below 25,000 players and return after it doubles to at least 100 to earn ✦. Clearing browser data resets your watchlist and badges.</p>`)
 for(const genre of [...new Set(games.flatMap(g=>g.genres))].sort())if(genre!=='Free To Play')$('genre').add(new Option(genre,genre))
 for(const id of filters)$(id).oninput=render
 $('query').value=new URLSearchParams(location.search).get('q')||''
@@ -353,6 +335,7 @@ async function refresh(endpoint){
   load(games)
  }catch{}
 }
+window.addEventListener('aempy-game-rating',event=>{const {id,up}=event.detail;votes={...(votes||{}),[id]:up};load(games)})
 let started=false
 function beginStats(){if(started)return;started=true;for(const endpoint of ['community','prices','activity']){
  refresh(endpoint)

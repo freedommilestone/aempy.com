@@ -315,3 +315,28 @@ body.cleanPost{background:#0c1014}
 }
 .discoverDirectory .discoverStar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .discoverDirectory .discoverStar[aria-pressed=true] svg{fill:var(--lime);stroke:var(--lime)}
+
+/* Community approval is distinct from Steam reviews and keeps one compact row. */
+:is(.discoverDirectory,.entertainmentMain) #gameRatingNotice{margin:2px 0 8px;color:#a6b5bf;font:550 11px/1.4 M}
+:is(.discoverDirectory,.entertainmentMain) .gameRating{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;margin:2px 0 0;padding:0 1px}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingSummary{flex:1;min-width:0;display:grid;gap:5px}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingLabel{font:650 11px/1.3 M;color:#b6c7ce;overflow-wrap:anywhere}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingBar{height:5px;overflow:hidden;border-radius:5px;background:#34434c}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingBar.has-votes{background:#875052}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingBar span{display:block;height:100%;background:var(--lime);border-radius:5px;width:0}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions{display:flex;gap:4px;flex:none}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button{display:grid;place-items:center;width:41px;height:40px;min-height:40px;border:1px solid #334750;border-radius:8px;color:#b4c5ce;background:#151f25}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button:hover{background:#25343c;color:#e7f0f3}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button[aria-pressed=true][data-game-vote=up]{background:#283b23;border-color:#657b48;color:var(--lime)}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button[aria-pressed=true][data-game-vote=down]{background:#3b272a;border-color:#a25a5c;color:#ffa5a4}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button:disabled{opacity:.45;cursor:wait}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button[data-game-vote=down] svg{transform:rotate(180deg)}
+.discoverDirectory .discoverCards.is-list .discoverStar{align-self:start;margin-top:9px}
+.discoverDirectory .discoverCards.is-grid .gameRating{display:flex;flex-wrap:wrap;padding:0 10px;margin-top:9px;gap:5px}
+.discoverDirectory .discoverCards.is-grid .gameRatingSummary{flex-basis:100%}
+.discoverDirectory .discoverCards.is-grid .gameRatingActions{margin-left:auto}
+@media(max-width:760px){:is(.discoverDirectory,.entertainmentMain) .gameRatingActions button{width:44px;height:44px;min-height:44px}:is(.discoverDirectory,.entertainmentMain) .gameRatingLabel{font-size:11px}.discoverDirectory .discoverCards.is-grid .gameRating{padding-inline:7px}}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingSignIn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 10px;border:1px solid #344750;border-radius:8px;text-decoration:none;color:#b6c7ce;font:650 11px/1.3 M;white-space:nowrap}
+:is(.discoverDirectory,.entertainmentMain) .gameRatingSignIn:hover{color:var(--lime);border-color:#657b48}
+@media(max-width:760px){:is(.discoverDirectory,.entertainmentMain) .gameRatingSignIn{min-height:44px}}

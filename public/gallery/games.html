@@ -41,10 +41,11 @@
 </div><div class="discoverFilterFooter"><div class="discoverView" role="group" aria-label="Directory layout"><button type="button" data-discover-view="list" aria-label="List view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3m4 0h9M4 12h3m4 0h9M4 18h3m4 0h9"/></svg> List</button><button type="button" data-discover-view="grid" aria-label="Grid view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg> Grid</button></div><button type="button" id="resetDiscoverFilters" hidden>Clear</button><button type="button" id="closeDiscoverFilters">Done</button></div></div>
 <div id="gameSponsors" role="region" aria-label="Sponsored games"></div>
 <div class="discoverListHeading"><div><h2 id="discoverTitle"><!--discover-list-title--></h2><p id="discoverInfo"><!--discover-list-info--></p></div><div id="discoverCount" aria-live="polite"><!--discover-count--></div></div>
+<p id="gameRatingNotice" role="status">Community ratings · one vote per signed-in member</p>
 <div id="discoverCards" class="discoverCards is-list"><!--discover-cards--></div>
 <div id="discoverEmpty" hidden><strong>No games match these filters.</strong><p>Try a different search or clear your filters.</p><button type="button" id="resetDiscoverEmpty">Clear filters</button><a href="/games/submit">Submit a missing game →</a></div>
 <button id="discoverMore" type="button" class="discoverMore" hidden>Show more games</button>
-<div class="discoverSources"><button type="button" id="openCharts">Steam charts ↗</button><span>Steam counts and ratings are dated samples, not live. A dash means no data. Aempy post counts reflect public listings.</span><a href="/games/directory.json">Public directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · selected 30-day snapshot</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
+<div class="discoverSources"><button type="button" id="openCharts">Steam charts ↗</button><span>Steam counts and ratings are dated samples, not live. A dash means no data. Aempy post counts reflect public listings. Community ratings reflect signed-in Aempy votes, not Steam reviews.</span><a href="/games/directory.json">Public directory data (JSON)</a><a href="https://twitchmetrics.herokuapp.com/games/viewership" target="_blank" rel="noopener">TwitchMetrics · selected 30-day snapshot</a><a href="https://www.twitch.tv/directory" target="_blank" rel="noopener">Live Twitch directory ↗</a></div>
 <div class="sponsorStrip"><div><strong>Promote a game</strong><small>Sponsored placements from $2 for 250 impressions</small></div><a href="/games/sponsor">Create ad</a></div>
 <details id="aiTools" class="discoverExpandable"><summary>Discover games made with AI tools</summary>
 <div class="aiShelf" role="region" aria-labelledby="aiTitle">
@@ -123,6 +124,7 @@
 <script id="discoverSnapshot" type="application/json"><!--discover-data--></script>
 <script src="/gallery/app.js"></script>
 <script src="/gallery/post-navigation.js"></script>
+<script src="/gallery/directory-ratings.js"></script>
 <script src="/gallery/discover.js"></script>
 <script src="/gallery/sponsors.js"></script>
 </html>

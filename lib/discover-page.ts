@@ -3,6 +3,7 @@ import {discoverMetrics,steamSnapshot,type DirectoryEntry} from "./discover-metr
 import {seoHtml,canonical,publicPages,htmlEscape as e,jsonScript} from "./gallery-seo"
 import {readDirectory} from "./game-directory"
 import {readPublicCatalog} from "./gallery-posts"
+import {ratingMarkup} from './rating-markup'
 import {withGalleryFooter} from "./gallery-footer"
 import {readFile} from "node:fs/promises"
 import path from "node:path"
@@ -23,7 +24,7 @@ function card(g:DirectoryEntry){
  const devices=g.devices.length?g.devices.slice(0,2).join(' · ')+(g.devices.length>2?' +'+(g.devices.length-2):''):''
  const steam=g.steamSample?'<strong title="'+e(g.steamSample.players.toLocaleString('en-US')+' Steam players, sampled '+new Date(g.steamSample.at).toISOString())+'">'+e(compact(g.steamSample.players))+'</strong><small>Steam · '+e(date(g.steamSample.at))+'</small>':'<span class="discoverDash" title="Steam data not available">—</span>'
  const count=g.postCount===null?'<span class="discoverDash" title="Post count unavailable">—</span>':'<strong>'+e((g.partialPosts?'≥':'')+g.postCount)+'</strong><small>'+e(g.postCount===1?'post':'posts')+'</small>'
- return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+(devices?' <span class="discoverDevice">· '+e(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+steam+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+e(g.id)+'" aria-label="Save '+e(g.name)+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button></div>'
+ return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+(devices?' <span class="discoverDevice">· '+e(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+steam+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+e(g.id)+'" aria-label="Save '+e(g.name)+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button>'+ratingMarkup(String(g.id),g.name)+'</div>'
 }
 export async function renderDiscover(category:Category='all'){
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")

@@ -74,6 +74,8 @@
   set('layout',layout,'list')
   history.replaceState(null,'',url.pathname+url.search)
  }
+ let ratingController
+ function ratingCard(g){return '<div class="gameRating" data-rating-id="'+esc(g.id)+'" data-rating-name="'+esc(g.name)+'"><div class="gameRatingSummary"><div class="gameRatingLabel">Community rating</div><div class="gameRatingBar" aria-hidden="true"><span></span></div></div></div>'}
  function card(g,saved){
   const on=saved.has(String(g.id)),devices=g.devices?.length?g.devices.slice(0,2).join(' · ')+(g.devices.length>2?' +'+(g.devices.length-2):''):''
   const initials=g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase()
@@ -87,7 +89,7 @@
    stat='<strong title="'+esc(sample.players.toLocaleString('en-US')+' Steam players, sampled '+new Date(sample.at).toISOString())+'">'+esc(compact(sample.players))+'</strong><small>Steam · '+esc(shortDate(sample.at))+'</small>'+(change==null?'':'<small class="discoverChange '+(change>=0?'positive':'negative')+'">'+(change>0?'+':'')+esc(change.toFixed(1))+'% / 24h</small>')
   }
   const count=g.postCount==null?'<span class="discoverDash" title="Post count unavailable">—</span>':'<strong>'+esc((g.partialPosts?'≥':'')+g.postCount)+'</strong><small>'+esc(g.postCount===1?'post':'posts')+'</small>'
-  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+(devices?' <span class="discoverDevice">· '+esc(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+stat+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+esc(g.id)+'" aria-label="'+(on?'Remove ':'Save ')+esc(g.name)+(on?' from watchlist':'')+'" aria-pressed="'+on+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button></div>'
+  return '<div class="discoverTile"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+(devices?' <span class="discoverDevice">· '+esc(devices)+'</span>':'')+'</span><div class="discoverFacts"><div class="discoverSteam">'+stat+'</div><div class="discoverPosts'+((g.postCount||0)>0?' has-posts':'')+'">'+count+'</div></div></div></div></a><button type="button" class="discoverStar" data-discover-save="'+esc(g.id)+'" aria-label="'+(on?'Remove ':'Save ')+esc(g.name)+(on?' from watchlist':'')+'" aria-pressed="'+on+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6.6 1-4.8 4.7 1.1 6.6-5.9-3.1-5.9 3.1 1.1-6.6L2.4 10l6.6-1z"/></svg></button>'+ratingCard(g)+'</div>'
  }
  function hideBrokenImages(root){
   for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -158,6 +160,7 @@
   document.querySelectorAll('[data-console-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consolePlatform===consolePlatform)))
   document.querySelectorAll('[data-mobile-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mobilePlatform===mobilePlatform)))
   if(updateUrl)saveUrl()
+  ratingController?.refresh()
  }
  function choose(next){
   if(scopes.includes(next)){
@@ -224,4 +227,5 @@
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
  document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  render(false)
+ ratingController=window.setupDirectoryRatings?.({endpoint:'/games/ratings'})
 })()

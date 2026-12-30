@@ -88,3 +88,9 @@
 }
 .entertainmentEmpty a:not(.entertainmentPrimary):not(.entertainmentSecondary){color:var(--lime);font:700 13px/1.4 M;text-decoration:none;padding:12px 4px;min-height:44px}
 .entertainmentEmpty a:not(.entertainmentPrimary):not(.entertainmentSecondary):hover{text-decoration:underline}
+
+.entertainmentCardBody .gameRating{margin:6px 0;border-top:1px solid #34434e;padding-top:7px}
+.seriesGrid .gameRating{flex-wrap:wrap;gap:5px}
+.seriesGrid .gameRatingSummary{flex-basis:100%}
+.seriesGrid .gameRatingActions{margin-left:auto}
+.entertainmentSeriesHero .gameRating{margin-top:12px;max-width:500px}
