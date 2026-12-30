@@ -56,6 +56,9 @@ async function run(){
  assert.equal(publicRows.length,1)
  assert.ok(publicRows.every(row=>!('receipt' in row)&&!('confirmedAt' in row)&&!('amount' in row)&&!('searchReview' in row)))
  let res=await feed.galleryFeed({kind:'article',id:post.id,audience:'guest'}),html=await res.text()
+ assert.equal(res.status,200);assert.ok(!html.includes(good.message)&&!html.includes('Community insights'))
+ res=await feed.galleryFeed({kind:'article',id:post.id,audience:'teen'});assert.ok(!(await res.text()).includes(good.message))
+ res=await feed.galleryFeed({kind:'article',id:post.id,audience:'adult'});html=await res.text()
  assert.equal(res.status,200)
  assert.ok(html.includes('Community insights'))
  assert.ok(html.includes(good.message))
@@ -67,14 +70,19 @@ async function run(){
  for(const x of ['PRIVATE_PAYMENT_RECEIPT','PRIVATE_OWNER','TEST payment','pending private discussion','Unconsented text','changed private comment','attachments/private.jpg','unsafe comment','javascript:alert(1)','Unconsented text'])assert.ok(!html.includes(x),x)
  assert.equal(res.headers.get('cache-control'),'private, no-store')
  fs.writeFileSync('/tmp/aempy-search-comment-article.html',html)
- res=await feed.galleryFeed({kind:'watch',id:'FYH9n37B7Yw',audience:'guest'});html=await res.text();assert.ok(html.includes(good.message));fs.writeFileSync('/tmp/aempy-search-comment-video.html',html)
- res=await feed.galleryFeed({kind:'watch',id:short.id,audience:'guest'});html=await res.text();assert.ok(html.includes(good.message));assert.ok(html.includes('media portrait'));fs.writeFileSync('/tmp/aempy-search-comment-short.html',html)
+ res=await feed.galleryFeed({kind:'watch',id:'FYH9n37B7Yw',audience:'adult'});html=await res.text();assert.ok(html.includes(good.message));fs.writeFileSync('/tmp/aempy-search-comment-video.html',html)
+ res=await feed.galleryFeed({kind:'watch',id:short.id,audience:'adult'});html=await res.text();assert.ok(html.includes(good.message));assert.ok(html.includes('media portrait'));fs.writeFileSync('/tmp/aempy-search-comment-short.html',html)
  fs.writeFileSync('/tmp/aempy-search-comment-posts.json',JSON.stringify([post,short].map(v=>({...v,owner:undefined,reports:undefined,ageSuitable:true}))))
  // Restricted original post never emits reviewed text to guest or adult HTML.
  res=await feed.galleryFeed({kind:'watch',id:'E3Huy2cdih0',audience:'guest'});assert.equal(res.status,403);assert.ok(!(await res.text()).includes(good.message))
  res=await feed.galleryFeed({kind:'watch',id:'E3Huy2cdih0',audience:'adult'});assert.equal(res.status,200);assert.ok(!(await res.text()).includes(good.message))
  res=await feed.galleryFeed({kind:'home',audience:'guest'});assert.ok(!(await res.text()).includes(good.message))
- res=await editorial.GET();html=await res.text();assert.ok(html.includes(good.message));fs.writeFileSync('/tmp/aempy-search-comment-editorial.html',html);assert.equal(res.headers.get('cache-control'),'private, no-store')
+ process.env.STUDIO_SESSION_SECRET='mock-search-cookie'
+ const token='mock.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.signature'
+ const age=load('lib/age-session.ts'),cookie=age.ageCookie('adult',token)
+ const editorialRequest=new Request('https://localhost/articles/ai-tools-for-indie-game-developers',{headers:{cookie:'aempy_age_session='+cookie}})
+ res=await editorial.GET(new Request(editorialRequest.url));assert.ok(!(await res.text()).includes(good.message))
+ res=await editorial.GET(editorialRequest);html=await res.text();assert.ok(html.includes(good.message));fs.writeFileSync('/tmp/aempy-search-comment-editorial.html',html);assert.equal(res.headers.get('cache-control'),'private, no-store')
  outage=true
  res=await feed.galleryFeed({kind:'watch',id:'FYH9n37B7Yw',audience:'guest'});assert.ok(!(await res.text()).includes(good.message))
  outage=false
@@ -98,7 +106,7 @@ async function run(){
  res=await feed.galleryFeed({kind:'article',id:post.id,audience:'guest'});assert.ok(!(await res.text()).includes(good.message))
  storage.set('moderation/post-reports.json',JSON.stringify({reports:[],decisions:{[post.id]:{visibility:'hidden',history:[]},[mod.editorialId]:{visibility:'hidden',history:[]}}}))
  res=await feed.galleryFeed({kind:'article',id:post.id,audience:'guest'});assert.equal(res.status,404);assert.ok(!(await res.text()).includes('Community insights'))
- res=await editorial.GET();assert.equal(res.status,404);assert.ok(!(await res.text()).includes(good.message))
+ res=await editorial.GET(editorialRequest);assert.equal(res.status,404);assert.ok(!(await res.text()).includes(good.message))
  console.log('Comment search passed: explicit consent, live payment, exact review, admin auth/CSRF, escaped text, sponsored link qualifications, duplicate suppression, guest/age gating, revocation and failure closed.')
 }
 run().catch(error=>{console.error(error);process.exit(1)})

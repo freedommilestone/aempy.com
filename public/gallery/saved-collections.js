@@ -1,4 +1,8 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
+ const initialMember=window.aempyMemberSession?.()?.user?.id||null
+ addEventListener('storage',e=>{if((e.key==='sb-fyiygeejsylbthfcddgi-auth-token'||e.key===null)&&(window.aempyMemberSession?.()?.user?.id||null)!==initialMember){document.documentElement.style.visibility='hidden';location.reload()}})
+
  window.setupPostNavigation?.()
  const $=id=>document.getElementById(id),token=()=>{try{return window.memberToken?.()||JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null')?.access_token}catch{return null}}
  const q=new URLSearchParams(location.search),reference={postId:q.get('post'),key:q.get('key')}

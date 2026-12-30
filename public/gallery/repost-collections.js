@@ -1,4 +1,5 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
  window.setupPostNavigation?.()
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
  const search=document.getElementById('savedCollectionSearch'),grid=document.getElementById('savedCollectionGrid'),none=document.getElementById('savedCollectionNoMatches')

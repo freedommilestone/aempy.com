@@ -123,7 +123,7 @@ with sync_playwright() as p:
   sponsor.click()
  assert clicks[-1]=={'id':'a'*32,'post':'Video000001'}
  page.once('dialog',lambda d:d.accept())
- page.get_by_role('button',name='Withdraw from public search').click()
+ page.get_by_role('button',name='Withdraw from reviewed discovery').click()
  expect(sponsor).to_have_count(0)
  expect(page.locator('.sponsorClicks')).to_contain_text('Estimated outbound clicks: 7')
  state['enabled']=False

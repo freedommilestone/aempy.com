@@ -1,5 +1,6 @@
 """Browser test for footer, support form, safety notice and status. No real reports."""
 import os
+from age_browser_helper import set_audience
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 REFERENCE='d1234567-1234-1234-1234-123456789012'
@@ -34,6 +35,9 @@ with sync_playwright() as p:
  expect(page.get_by_role('heading',name='Your information on Aempy.')).to_be_visible()
  page.goto(BASE+'/terms',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='Using Aempy.')).to_be_visible()
+ set_audience(page,BASE,'adult')
+ page.add_init_script("try{if(location.hostname==='127.0.0.1'||location.hostname==='localhost')localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({user:{id:'test'},access_token:'mock-token',expires_at:Date.now()/1000+3600}))}catch{}")
+ page.route(BASE+'/age',handler({'status':'adult'}))
  page.goto(BASE+'/watch/FYH9n37B7Yw',wait_until='domcontentloaded')
  page.locator('#postComments .threadToggle').click()
  expect(page.locator('#postComments .threadBody')).to_contain_text('A public comment')

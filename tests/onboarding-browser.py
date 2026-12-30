@@ -30,7 +30,7 @@ def subscriptions(r):
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
- page.add_init_script("const s="+json.dumps(json.dumps(SESSION))+";localStorage.setItem('sb-account-test-auth-token',s);localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',s)")
+ page.add_init_script("const s="+json.dumps(json.dumps(SESSION))+";localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',s);localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',s)")
  set_audience(page,BASE,'adult','mock-access-token')
  page.route('https://account-test.supabase.co/**',lambda r:r.fulfill(status=200,headers=CORS,json=USER))
  page.route('https://www.youtube.com/**',lambda r:r.abort());page.route('https://www.youtube-nocookie.com/**',lambda r:r.abort());page.route('https://i.ytimg.com/**',lambda r:r.abort())

@@ -12,7 +12,7 @@ async def main():
   page=await browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
   starts={};finishes={};errors=[]
   page.on('pageerror',lambda err:errors.append(str(err)))
-  await page.add_init_script("localStorage.setItem('sb-account-test-auth-token',"+json.dumps(json.dumps(SESSION))+");window.flash=false;new MutationObserver(()=>{if(document.querySelector('.authCard input[name=password]'))window.flash=true}).observe(document,{subtree:true,childList:true});")
+  await page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(SESSION))+");window.flash=false;new MutationObserver(()=>{if(document.querySelector('.authCard input[name=password]'))window.flash=true}).observe(document,{subtree:true,childList:true});")
   async def auth(r):
    if r.request.method=='OPTIONS':return await r.fulfill(status=200,headers=CORS,body='')
    starts['verify']=time.monotonic();await asyncio.sleep(.85);finishes['verify']=time.monotonic()

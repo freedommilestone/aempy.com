@@ -1,4 +1,5 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
  const $=id=>document.getElementById(id)
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
  const token=()=>{try{const s=JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null');return s?.expires_at&&s.expires_at<=Date.now()/1000?null:s?.access_token}catch{return null}}

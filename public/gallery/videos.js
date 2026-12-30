@@ -1,4 +1,5 @@
-(()=>{
+(async()=>{
+ await window.aempyMemberReady
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const counts=new Map()
@@ -91,7 +92,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'
 const labels={all:'For you',trending:'Trending',following:'Following',mine:'Your Posts',community:'Community',saved:'Saved',liked:'Liked posts',reposts:'Reposts'}
 const homeTabs=new Set(['all','trending','following','mine'])
 function session(){
- try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'))}catch{return null}
+ try{const s=JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token'));return s?.expires_at>Date.now()/1000?s:null}catch{return null}
 }
 const member=session()?.user?.id
 const storageKey=name=>'aempy-'+(member?member+'-':'')+name
@@ -433,6 +434,7 @@ function saveSubscription(action,name,value){
   if(action!=='read')alert('Could not save this change. Check your connection or account permissions and try again.')
  })
 }
+window.addEventListener('storage',e=>{if((e.key==='sb-fyiygeejsylbthfcddgi-auth-token'||e.key===null)&&session()?.user?.id!==member){location.reload()}})
 window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}saveSubscription('read');loadInterestPreferences();timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
 
 function profile(items){
@@ -749,6 +751,7 @@ function setupCleanHome(){
  mobile.setAttribute('aria-label','Main navigation')
  mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/discover">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Create</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a><a href="/account">'+icon('account')+'<span>Account</span></a>'
  document.body.append(mobile)
+ window.dispatchEvent(new Event('aempy-mobile-nav'))
  document.querySelector('.composer').hidden=true
 }
 setupCleanHome()
@@ -1023,7 +1026,7 @@ function setupHomePull(){
  document.addEventListener('touchstart',e=>{
   if(e.touches.length!==1){if(pull)clear();return}
   const t=e.touches[0]
-  if(window.scrollY>2||homeRefreshing||!homeReady||!surface.contains(e.target)&&!e.target.closest('.ageFeedNotice')||blocked()||t.clientX<24||t.clientX>innerWidth-24||e.target.closest('input,textarea,select,summary,iframe,video,audio,[contenteditable],.discussion,.postMore,.homeLookup')||(e.target.closest('button')&&!e.target.closest('#sections')))return
+  if(window.scrollY>2||homeRefreshing||!homeReady||!surface.contains(e.target)||blocked()||t.clientX<24||t.clientX>innerWidth-24||e.target.closest('input,textarea,select,summary,iframe,video,audio,[contenteditable],.discussion,.postMore,.homeLookup')||(e.target.closest('button')&&!e.target.closest('#sections')))return
   pull={x:t.clientX,y:t.clientY,dy:0,active:false}
  },{passive:true,capture:true})
  document.addEventListener('touchmove',e=>{
@@ -1331,9 +1334,9 @@ if(player)document.querySelector('.composer').hidden=true
 if(!watchId)render()
 saveSubscription('read')
 async function init(){
+ await window.aempyAgeReady
  const sync=timeline().catch(error=>{social.me='';if(member&&$('status'))$('status').textContent=error.message})
  try{
-  await window.aempyAgeReady
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()
   const incoming=await r.json()

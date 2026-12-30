@@ -4,7 +4,7 @@ import json,os,time
 from playwright.sync_api import sync_playwright,expect
 from age_browser_helper import set_audience
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
-KEY='sb-account-test-auth-token'
+KEY='sb-fyiygeejsylbthfcddgi-auth-token'
 PUBLIC_KEY='sb-fyiygeejsylbthfcddgi-auth-token'
 USER={'id':'22000000-0000-0000-0000-000000000001','email':'creator@example.test','aud':'authenticated','role':'authenticated','app_metadata':{'provider':'email'},'user_metadata':{},'created_at':'2026-12-28T00:00:00Z'}
 def session(access='mock-access-token',refresh='mock-refresh-token',expires=3600):
@@ -42,8 +42,6 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Sign in',exact=True).click()
  expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=20000)
  assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).refresh_token",KEY)=='mock-refresh-token'
- # Supply the mock static navigation key only; real production shares one key.
- page.evaluate("([k,p])=>localStorage.setItem(p,localStorage.getItem(k))",[KEY,PUBLIC_KEY])
  # Record even a transient login-form flash starting with the initial HTML.
  page.add_init_script("""window.sawLogin=false;new MutationObserver(()=>{if(document.querySelector('.authCard input[name=password]'))window.sawLogin=true}).observe(document,{subtree:true,childList:true});""")
  state['delay']=True
@@ -69,9 +67,14 @@ with sync_playwright() as p:
  state['fail']=False;page.get_by_role('button',name='Try again').click()
  expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=20000)
  assert calls.count('password')==1
- # Expired access token should refresh rather than ask for a password.
+ # Expired token while browsing, before visiting Account: the gallery SDK
+ # must rotate it in the background so the user remains signed in.
  page.goto(BASE+'/',wait_until='domcontentloaded')
  page.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))",[KEY,session(expires=-30)])
+ page.reload(wait_until='domcontentloaded')
+ page.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)||'null')?.refresh_token==='rotated-refresh'",arg=KEY,timeout=20000)
+ assert 'refresh' in calls and calls.count('password')==1
+ expect(page.locator('.homeBottomNav a[href="/account"] .mobileAccountAvatar')).to_be_visible(timeout=15000)
  page.goto(BASE+'/account')
  expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=20000)
  assert 'refresh' in calls and calls.count('password')==1

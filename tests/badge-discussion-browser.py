@@ -55,7 +55,7 @@ with sync_playwright() as p:
  for width in [320,390,768,1366]:
   page.set_viewport_size({'width':width,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-badge-discussion-mobile.png')
- page.goto(BASE+'/profile/'+id,wait_until='domcontentloaded');session(page,'viewer')
+ session(page,'viewer');page.goto(BASE+'/profile/'+id,wait_until='domcontentloaded')
  expect(page.locator('#profileSocialCounts')).to_contain_text('Followers')
  page.get_by_role('button',name='+ Follow').click();expect(page.get_by_role('button',name='Following',exact=True)).to_be_visible()
  expect(page.locator('#profileSocialCounts')).to_contain_text('3')

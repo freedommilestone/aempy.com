@@ -1,4 +1,5 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
  const $=id=>document.getElementById(id),key='sb-fyiygeejsylbthfcddgi-auth-token'
  const list=$('historyList'),search=$('historySearch'),status=$('historyStatus'),gate=$('historyGate'),signIn=$('historySignIn'),skeleton=$('historySkeleton')
  const filters=$('historyFilters'),more=$('historyMore'),empty=$('historyEmpty')

@@ -53,7 +53,7 @@
   window.addEventListener('pageshow',e=>refresh(e.persisted===true))
   window.addEventListener('resize',()=>refresh())
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-  refresh(true)
+  Promise.resolve(window.aempyMemberReady).then(()=>refresh(true))
  }
  function init(){
   const trigger=document.querySelector('.homeBottomNav a[href="/account"],.postBottomNav a[href="/account"]')
@@ -101,7 +101,7 @@
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',drawer.id);trigger.setAttribute('aria-expanded','false')
   trigger.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-   e.preventDefault();drawer.showModal();refreshCredit();trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
+   e.preventDefault();drawer.showModal();Promise.resolve(window.aempyRestoreMember?.()).then(refreshCredit);trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
   })
   drawer.querySelector('.mobileAccountClose').onclick=()=>drawer.close()
   drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()})

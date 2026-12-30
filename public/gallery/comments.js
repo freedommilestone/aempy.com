@@ -30,6 +30,7 @@
  let previewBusy=0
  const isFeedPreview=box=>box.dataset.preview==='true'
  const isWatchPreview=box=>box.dataset.preview==='watch'
+ const canRead=box=>window.AEMPY_AUDIENCE==='adult'||box.dataset.thread?.startsWith('badge:')&&!!window.memberToken()
  const hasFeatured=box=>isFeedPreview(box)||isWatchPreview(box)||box.dataset.preview==='detail'
  function summarize(entries,price,enabled){
   const top=[...entries].filter(e=>e.name&&recordedAmount(e)!==null).sort((a,b)=>recordedAmount(b)-recordedAmount(a)||b.created-a.created)[0]
@@ -37,7 +38,7 @@
   return {count:entries.length,price,enabled,top:top?{name:top.name,username:top.username,profileId:top.profileId,amount:top.amount,message:text.slice(0,180).join('')+(text.length>180?'…':''),hasMedia:!!top.media}:null}
  }
  function renderPreview(box,data){
-  if(!hasFeatured(box)||!box.isConnected)return
+  if(!hasFeatured(box)||!box.isConnected||!canRead(box))return
   const preview=box.querySelector('.threadPreview'),label=box.querySelector('.threadLabel'),button=box.querySelector('.threadToggle')
   if(!preview||!label||!button||!Number.isInteger(data?.count)||data.count<0)return
   const paid=data.enabled===true&&Number.isInteger(data.price)&&data.price>=100&&data.price<=50000
@@ -79,7 +80,7 @@
  function pumpPreviews(){
   while(previewBusy<2&&previewQueue.length){
    const box=previewQueue.shift()
-   if(!box.isConnected)continue
+   if(!box.isConnected||!canRead(box))continue
    const rect=box.getBoundingClientRect()
    if(rect.bottom < -250||rect.top > innerHeight+250){previewObserver?.observe(box);continue}
    const id=box.dataset.thread
@@ -93,7 +94,7 @@
     .then(async response=>{
      if(!response.ok)return null
      const data=await response.json()
-     if(data?.ageRestricted){const label=box.querySelector('.threadLabel');if(label)label.textContent='Comments · age restricted';return null}
+     if(data?.ageRestricted)return null
      if(!Number.isInteger(data?.count)||data.count<0)return null
      const fresh=previewCache.get(id)
      if(fresh&&fresh.at>=started)return fresh.data
@@ -121,11 +122,14 @@
  async function load(box,action='read',fields={}){
   const id=box.dataset.thread
   const status=box.querySelector('[role=status]')
-  if(box.dataset.busy)return
+  if(!canRead(box)||box.dataset.busy)return
   box.dataset.busy='1'
   status.textContent=action==='read'?'Loading comments…':'Please wait…'
   const body=box.querySelector('.threadBody')
   try{
+   await window.aempyRestoreMember?.()
+   await window.aempyAgeReady
+   if(!canRead(box))return
    const {upload,...values}=fields
    const payload=JSON.stringify({id,action,...values})
    const data=new FormData()
@@ -153,7 +157,7 @@
    const toggle=box.querySelector('.threadToggle .threadLabel')
    if(hasFeatured(box)){const data=summarize(entries,price,enabled);previewCache.set(id,{at:Date.now(),data});renderPreview(box,data)}
    else if(toggle)toggle.textContent='Comments ('+entries.length+')'
-   status.textContent=action==='price'?'Price saved.':action==='search-withdraw'?'Removed from public search and sponsored display.':''
+   status.textContent=action==='price'?'Price saved.':action==='search-withdraw'?'Removed from reviewed discovery and sponsored display.':''
    body.replaceChildren(status)
    function add(tag,text,cls=''){
     const el=document.createElement(tag)
@@ -222,7 +226,7 @@
       <label>Public HTTPS website <input type="url" name="sponsorUrl" maxlength="400" placeholder="https://yourwebsite.com"></label>
       <p class="hint">Use a relevant website and a text-only comment (30+ characters). Your link appears only after Aempy reviews and approves it. No guaranteed approval, ranking, or traffic. You can view estimated outbound clicks here.</p>
      </details>
-     <label class="searchConsent"><input type="checkbox" name="searchConsent"><span>Allow Aempy to review my comment text, public display name and @username for public search visibility (optional; searchable only if approved). Text-only comments (30+ characters, no links or attachments). External search caches may persist after withdrawal. Sponsored links require this review.</span></label>`:''}
+     <label class="searchConsent"><input type="checkbox" name="searchConsent"><span>Allow Aempy to review my comment text, public display name and @username for discovery among eligible adult members (optional; displayed only if approved). Text-only comments (30+ characters, no links or attachments). External search caches may persist after withdrawal. Sponsored links require this review.</span></label>`:''}
      <button type="submit" class="commentPrimary" ${payable?'':'disabled'}>${payable?'Pay '+money(price)+' & post comment →':'Checkout unavailable'}</button>`
     const file=form.attachment,link=form.youtube,preview=form.querySelector('.mediaPreview'),remove=form.querySelector('.clearMedia')
     function clear(){
@@ -324,8 +328,8 @@
      }
      if(entry.mine&&entry.searchStatus){
       const review=document.createElement('div');review.className='commentSearchStatus hint'
-      review.textContent=entry.searchStatus==='approved'?'Public search review approved.':entry.searchStatus==='rejected'?'Not approved for public search visibility.':'Pending public search and link review.'
-      const withdraw=document.createElement('button');withdraw.type='button';withdraw.textContent='Withdraw from public search'
+      review.textContent=entry.searchStatus==='approved'?'Discovery review approved.':entry.searchStatus==='rejected'?'Not approved for reviewed discovery.':'Pending discovery and link review.'
+      const withdraw=document.createElement('button');withdraw.type='button';withdraw.textContent='Withdraw from reviewed discovery'
       withdraw.onclick=()=>{if(confirm('Remove your comment from Aempy’s searchable section and remove any sponsored link? Search engine caches may take time to update.'))load(box,'search-withdraw',{ref:entry.ref})}
       review.append(document.createElement('br'),withdraw);reply.append(review)
      }
@@ -385,15 +389,25 @@
    if(body){body.remove();if(featured&&!cachedPreview(box)){button.querySelector('.threadLabel').textContent=watch?'Comments':'View comments';if(watch)button.querySelector('.threadCta').textContent='View'}return}
    if(featured){if(feed||watch)box.querySelector('.threadPreview').hidden=true;if(!watch)button.querySelector('.threadLabel').textContent='Hide comments';else button.querySelector('.threadCta').textContent='Close'}
    box.insertAdjacentHTML('beforeend','<div class="threadBody"><div role="status"></div></div>')
+   if(!canRead(box)){
+    const gate=box.querySelector('.threadBody'),status=gate.querySelector('[role=status]')
+    status.textContent=window.AEMPY_AUDIENCE==='teen'?'Comments are unavailable for your age.':'Sign in and confirm your age to view comments.'
+    if(window.AEMPY_AUDIENCE!=='teen'){
+     const link=document.createElement('a');const target=new URL(location.href);target.searchParams.set('comments',box.dataset.thread);link.href='/account?returnTo='+encodeURIComponent(target.pathname+target.search+target.hash);link.textContent='Sign in to view comments →'
+     link.onclick=e=>{e.preventDefault();window.signInToParticipate(box.dataset.thread)}
+     gate.append(link)
+    }
+    return
+   }
    load(box)
   }
-  if(feed||watch){const cached=cachedPreview(box);if(!cached||Date.now()-cached.at>=60000)previewObserver?.observe(box)}
+  if(canRead(box)&&(feed||watch)){const cached=cachedPreview(box);if(!cached||Date.now()-cached.at>=60000)previewObserver?.observe(box)}
  }
  window.openReturnedThread=()=>{
   const id=new URLSearchParams(location.search).get('comments')
   for(const box of document.querySelectorAll('[data-thread]')){
    mount(box)
-   if(box.dataset.thread===id){
+   if(box.dataset.thread===id&&canRead(box)){
     if(!box.querySelector('.threadBody'))box.querySelector('.threadToggle').onclick()
     box.scrollIntoView({block:'center'})
    }
@@ -401,8 +415,8 @@
  }
  if(location.pathname.startsWith('/articles/')&&!document.getElementById('videos')){
   window.openReturnedThread()
-  document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
+  if(window.AEMPY_AUDIENCE==='adult')document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  }else{
-  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild)mount(box);else if((isFeedPreview(box)||isWatchPreview(box))&&!cachedPreview(box))previewObserver?.observe(box)})}
+  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild)mount(box);else if(canRead(box)&&(isFeedPreview(box)||isWatchPreview(box))&&!cachedPreview(box))previewObserver?.observe(box)})}
  }
 })()

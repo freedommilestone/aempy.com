@@ -1,4 +1,8 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
+ const initialMember=window.aempyMemberSession?.()?.user?.id||null
+ addEventListener('storage',e=>{if((e.key==='sb-fyiygeejsylbthfcddgi-auth-token'||e.key===null)&&(window.aempyMemberSession?.()?.user?.id||null)!==initialMember){document.documentElement.style.visibility='hidden';location.reload()}})
+
  const $=id=>document.getElementById(id),page=document.body.dataset.communityPage,slug=document.body.dataset.communitySlug
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
  const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)

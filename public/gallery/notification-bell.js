@@ -8,11 +8,17 @@
   if(location.pathname==='/notifications')bell.setAttribute('aria-current','page')
   header.insertBefore(bell,header.querySelector('.menu')||null)
   const badge=bell.querySelector('.noticeBadge')
-  const mobileBell=document.querySelector('.homeBottomNav a[href="/notifications"],.postBottomNav a[href="/notifications"]')
-  const mobileBadge=mobileBell?document.createElement('span'):null
-  if(mobileBell&&mobileBadge){mobileBadge.className='mobileNoticeBadge';mobileBadge.hidden=true;mobileBadge.setAttribute('aria-hidden','true');mobileBell.append(mobileBadge)}
+  let mobileBell,mobileBadge,lastCount=0
+  function mobile(){
+   const next=document.querySelector('.homeBottomNav a[href="/notifications"],.postBottomNav a[href="/notifications"]')
+   if(next===mobileBell)return
+   mobileBell=next;mobileBadge=next?.querySelector('.mobileNoticeBadge')||null
+   if(next&&!mobileBadge){mobileBadge=document.createElement('span');mobileBadge.className='mobileNoticeBadge';mobileBadge.hidden=true;mobileBadge.setAttribute('aria-hidden','true');next.append(mobileBadge)}
+  }
   const update=n=>{
+   mobile()
    const t=token();bell.hidden=!t;n=t&&Number.isFinite(n)?Math.max(0,n):0
+   lastCount=n
    const label=n>99?'99+':String(n);badge.hidden=!n;badge.textContent=label
    bell.setAttribute('aria-label',n?'Notifications, '+n+' unread':'Notifications')
    if(mobileBell&&mobileBadge){mobileBadge.hidden=!n;mobileBadge.textContent=label;mobileBell.setAttribute('aria-label',n?'Notifications, '+n+' unread':'Notifications')}
@@ -29,13 +35,15 @@
     else if(r.status===401&&token()===t)update(0)
    }catch{}finally{busy=false}
   }
+  window.addEventListener('aempy-mobile-nav',()=>{update(lastCount);refresh(true)})
+  update(0)
   window.addEventListener('aempy-notices',e=>update(Number(e.detail?.unread)))
   if(location.pathname==='/notifications'&&Number.isFinite(window.aempyNoticeCount))update(window.aempyNoticeCount)
   window.addEventListener('storage',()=>refresh(true))
   window.addEventListener('pageshow',()=>refresh())
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
   setInterval(refresh,120000)
-  refresh(true)
+  Promise.resolve(window.aempyMemberReady).then(()=>refresh(true))
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
 })()

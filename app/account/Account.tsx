@@ -6,12 +6,13 @@ import AccountHub, {AccountLoading} from './AccountHub'
 import Onboarding from './Onboarding'
 import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
+import {memberStorageKey} from '../../lib/member-session-config'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 const auth = typeof window !== 'undefined' && url && key
-  ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true } }).auth
+  ? createClient(url, key, { auth: { storageKey: memberStorageKey, flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true } }).auth
   : null
 
 const titles = {
@@ -200,7 +201,7 @@ export default function Account() {
       }
     })
     function invalidSession(error:AuthError|null){
-      return !!error&&(isAuthSessionMissingError(error)||['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used','user_not_found','user_banned','bad_jwt'].includes(error.code||'')||error.status===401||error.status===403)
+      return !!error&&(isAuthSessionMissingError(error)||['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used','user_not_found','user_banned','bad_jwt'].includes(error.code||'')||error.status===401)
     }
     function signedOut(text=''){
       if(cancelled)return

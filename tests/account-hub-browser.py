@@ -25,7 +25,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width":1280,"height":900})
     errors = []
     page.on("pageerror",lambda error:errors.append(str(error)))
-    page.add_init_script("localStorage.setItem('sb-account-test-auth-token',"+json.dumps(json.dumps(SESSION))+");localStorage.setItem("+json.dumps("aempy-"+USER_ID+"-opened")+",JSON.stringify(['"+ARTICLE["id"]+"']));localStorage.setItem("+json.dumps("aempy-"+USER_ID+"-watched")+",JSON.stringify(['"+PICK["id"]+"']));")
+    page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(SESSION))+");localStorage.setItem("+json.dumps("aempy-"+USER_ID+"-opened")+",JSON.stringify(['"+ARTICLE["id"]+"']));localStorage.setItem("+json.dumps("aempy-"+USER_ID+"-watched")+",JSON.stringify(['"+PICK["id"]+"']));")
     def auth_mock(route):
         cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET, POST, OPTIONS"}
         if route.request.method=="OPTIONS": route.fulfill(status=200,headers=cors,body="")

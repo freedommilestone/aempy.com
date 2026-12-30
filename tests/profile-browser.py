@@ -51,7 +51,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(**kwargs)
     page=browser.new_page(viewport={'width':1280,'height':900})
     session_json=json.dumps(json.dumps(SESSION))
-    page.add_init_script("localStorage.setItem('sb-account-test-auth-token',"+session_json+");localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+session_json+");")
+    page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+session_json+");localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+session_json+");")
     page.route('https://account-test.supabase.co/**',auth_mock)
     for endpoint,value in {'videos':[],'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{}}.items():
         page.route(BASE+'/'+endpoint,constant(value))

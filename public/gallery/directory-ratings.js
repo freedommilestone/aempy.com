@@ -35,6 +35,7 @@
  }
  function refreshRatingCards(){for(const node of root.querySelectorAll('[data-rating-id][data-rating-name]'))node.innerHTML=ratingInner(info(node))}
  async function loadRatings(){
+  await window.aempyMemberReady
   const serial=++ratingSerial;ratingRequest?.abort()
   const controller=new AbortController();ratingRequest=controller
   const token=ratingToken()

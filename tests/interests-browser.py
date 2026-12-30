@@ -54,7 +54,7 @@ with sync_playwright() as p:
  for w in [320,390,768,1366]:
   page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-interests-mobile.png')
- page.goto(BASE+'/profile/'+profile,wait_until='domcontentloaded');session(page,'two')
+ session(page,'two');page.goto(BASE+'/profile/'+profile,wait_until='domcontentloaded')
  expect(page.locator('#interestPublic')).to_contain_text('Elden Ring');expect(page.locator('#interestPublic')).not_to_contain_text('One Piece')
  page.get_by_role('button',name='Send invitation').click();expect(page.locator('#interestInvite')).to_contain_text('Invitation sent')
  assert calls[-1]['action']=='invite'

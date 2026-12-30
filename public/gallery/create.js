@@ -1,4 +1,5 @@
-(()=>{
+(async()=>{
+ await window.aempyMemberReady
  const $=id=>document.getElementById(id),query=new URLSearchParams(location.search)
  const videoForm=$('videoForm'),articleForm=$('articleForm')
  const token=()=>window.memberToken()

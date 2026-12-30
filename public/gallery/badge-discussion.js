@@ -1,4 +1,5 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
  const root=document.querySelector('[data-badge]');if(!root)return
  const $=id=>document.getElementById(id),key='sb-fyiygeejsylbthfcddgi-auth-token',thread=root.dataset.badge
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}

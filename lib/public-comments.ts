@@ -34,7 +34,7 @@ export async function approvedSearchComments(post:Pick<PublicPost,'id'|'created'
 type PublicComment=Awaited<ReturnType<typeof approvedSearchComments>>[number]
 export function publicCommentHtml(postId:string,postPath:string,entries:PublicComment[]){
  if(!entries.length)return ''
- return '<div class="publicSearchComments" id="publicSearchComments" role="region" aria-labelledby="publicSearchCommentsTitle"><div class="publicSearchCommentsHeading"><h2 id="publicSearchCommentsTitle">Community insights</h2><p>Public comments shared for search and reviewed by Aempy.</p></div><div class="publicSearchCommentList">'+entries.map(entry=>{
+ return '<div class="publicSearchComments" id="publicSearchComments" role="region" aria-labelledby="publicSearchCommentsTitle"><div class="publicSearchCommentsHeading"><h2 id="publicSearchCommentsTitle">Community insights</h2><p>Comments shared for discovery and reviewed by Aempy. Visible to eligible signed-in adults.</p></div><div class="publicSearchCommentList">'+entries.map(entry=>{
   const date=new Date(entry.created).toISOString()
   const sponsor=entry.sponsorId&&/^[a-f0-9]{32}$/.test(entry.sponsorId)?safeSponsorUrl(entry.sponsorUrl):null
   const sponsorLink=sponsor?'<a class="publicSearchSponsor" href="'+e(sponsor)+'" target="_blank" rel="sponsored ugc nofollow noopener noreferrer" data-sponsor-post="'+e(postId)+'" data-sponsor-id="'+e(entry.sponsorId)+'">Sponsored link · '+e(new URL(sponsor).hostname)+' ↗</a>':''

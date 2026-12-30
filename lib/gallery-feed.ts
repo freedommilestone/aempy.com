@@ -34,10 +34,10 @@ export async function galleryFeed(page:Page){
    if(!topic&&!post.ai&&!post.mediaTitleId&&item){const directory=await readDirectory();topic=topicForPost(post,directory.games)}
    if(topic)discovery={count:item?.shares.length||0,href:topic.href,name:topic.name}
    extra=watchFallback(full,posts,page.origin||canonical(''))
-   const approvedComments=await approvedSearchComments(full)
+   const approvedComments=audience==='adult'?await approvedSearchComments(full):[]
    if(approvedComments.length)extra=extra.replace('<div class="seoRelated">',()=>publicCommentHtml(full.id,postPath(full),approvedComments)+'<div class="seoRelated">')
    if(discovery?.count)extra=extra.replace('<div class="watchTextArea">','<div class="watchTextArea">'+collectionBadge(discovery))
-  }else if(catalog.posts.some(p=>p.id===page.id)){status=403;noindex=true;schema=undefined;title='Age-restricted content | Aempy';description='This post is restricted.';extra='<div class="empty seoWatch"><h1>Age-restricted content</h1><p>'+ (audience==='teen'?'This post is not available with your current content preferences.':'Sign in and confirm your age to access this post if eligible.')+'</p><a href="/account?returnTo='+encodeURIComponent(url)+'">Account settings</a> · <a href="/">Return to Home</a></div>'
+  }else if(catalog.posts.some(p=>p.id===page.id)){status=403;noindex=true;schema=undefined;title='Age-restricted content | Aempy';description='This post is restricted.';extra='<div class="empty seoWatch"><h1>Age-restricted content</h1><p>'+ (audience==='teen'?'This post is not available with your current content preferences.':'Sign in and confirm your age to access this post if eligible.')+'</p><a href="/account?returnTo='+encodeURIComponent(url)+'">'+(audience==='teen'?'Account settings':'Sign in to view')+'</a> · <a href="/">Return to Home</a></div>'
   }else{status=available?404:503;noindex=true;schema=undefined;title='Post unavailable | Aempy';description='This post is unavailable. Discover other gaming videos and articles on Aempy.';extra='<div class="empty seoWatch"><h1>Post unavailable</h1><a href="/">Return to Home</a></div>'}
  }else if(page.kind==='channel'){
   const name=page.id!
@@ -82,7 +82,6 @@ export async function galleryFeed(page:Page){
  if(page.kind==='home'&&page.legacyPlayer)noindex=true
  if(page.kind==='home'&&page.feed==='mine'){initial=[];noindex=true}
  if(page.kind==='home'&&page.feed==='trending')initial=[...initial].sort((a,b)=>b.created-a.created)
- if(page.kind==='home'&&audience!=='adult')extra='<div class="ageFeedNotice"><strong>Age-appropriate feed</strong><span>'+(audience==='teen'?'Only content eligible for your age is shown.':'Sign in and confirm your birthday for eligible access to more content.')+'</span><a href="/account">Account →</a></div>'
  const header=spotlight.slice(spotlight.indexOf('<header>'),spotlight.indexOf('</header>')+9)
   .replace('href="/"',page.kind==='home'?'href="/" aria-current="page"':'href="/"')
   .replace("browse('Search')","document.getElementById('videoSearch').focus()")

@@ -1,4 +1,5 @@
-;(()=>{
+;(async()=>{
+ await window.aempyMemberReady
  const $=id=>document.getElementById(id),sessionKey='sb-fyiygeejsylbthfcddgi-auth-token',page=$('interestManage'),showcase=document.querySelector('[data-interest-profile]')
  if(!page&&!showcase)return
  const q=new URLSearchParams(location.search),people=q.get('people'),add=q.get('add')
