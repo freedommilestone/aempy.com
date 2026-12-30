@@ -252,3 +252,5 @@
 .hubLoading .hubPanel>.hubSecondary{margin-left:10px}
 @media(max-width:760px){.hubLoadingTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.hubLoadingTabs>span{justify-content:center;text-align:center;padding:8px 3px;font-size:11px;line-height:1.2;min-height:44px}.hubLoadingTabs>span svg{width:16px;height:16px}.hubLoadingGrid>div{grid-column:span 2}.hubLoadingGrid>div:nth-last-child(-n+2){grid-column:span 3}.hubLoading .hubFrame{padding-bottom:90px}}
 @media(max-width:350px){.hubLoadingGrid>div,.hubLoadingGrid>div:nth-last-child(-n+2){grid-column:auto}.hubLoadingGrid>div:last-child{grid-column:1/-1}.hubLoadingTabs>span svg{display:none}}
+
+.hubLibraryLinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

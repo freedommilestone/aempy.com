@@ -8,7 +8,7 @@ p={'id':'Saved000001','key':'Saved000001-1','title':'Original guide','channel':'
 q={'id':'Saved000002','key':'Saved000002-1','title':'Original clip','channel':'Creator B','href':'/watch/Saved000002'}
 saved='a'*32;repost='b'*32;custom='c'*32;other='d'*32
 def shelf(id,name,kind,items):return {'id':id,'name':name,'description':'Original selected content.','kind':kind,'status':'private','items':items,'limit':500 if kind!='custom' else 50,'canPublish':bool(items)}
-state=[shelf(saved,'Saved posts','saved',[p]),shelf(repost,'Reposted posts','reposts',[q]),shelf(custom,'Favorite guides','custom',[]),shelf(other,'More favorites','custom',[])]
+state=[shelf(saved,'Save history','saved',[p]),shelf(repost,'Reposted posts','reposts',[q]),shelf(custom,'Favorite guides','custom',[]),shelf(other,'More favorites','custom',[])]
 calls=[]
 def api(body):
  action=body['action'];calls.append(body)
@@ -43,9 +43,10 @@ with sync_playwright() as playwright:
  page.goto(BASE+'/collections/manage',wait_until='domcontentloaded')
  expect(page.locator('#savedWorkspace')).to_be_visible()
  expect(page.locator('#savedSelect')).to_have_value(saved)
- expect(page.locator('#savedAutomatic')).to_contain_text('Automatic collection')
+ expect(page.locator('#savedAutomatic')).to_contain_text('Always-private collection')
  expect(page.locator('#savedDelete')).to_be_hidden()
- expect(page.locator('#savedVisibility')).to_have_text('Private · Only you')
+ expect(page.locator('#savedPublish')).to_be_hidden()
+ expect(page.locator('#savedVisibility')).to_have_text('Always private · Only you')
  expect(page.locator('#savedCount')).to_have_text('(1/500)')
  expect(page.locator('#savedItems')).to_contain_text(p['title'])
  page.locator('.savedItemOrganize summary').click()

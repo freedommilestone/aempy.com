@@ -33,7 +33,7 @@ const sameRefs=(a:Entry[],b:Entry[])=>a.length===b.length&&a.every((x,i)=>sameRe
 const collectionLimit=(c:SavedCollection)=>c.auto?AUTO_LIMIT:LIMIT
 const autoId=(owner:string,kind:AutoKind)=>createHash('sha256').update('aempy-default-collection:'+owner+':'+kind).digest('hex').slice(0,32)
 const touch=(c:SavedCollection,now:number)=>{if(c.status!=='hidden')c.status='private';c.updated=Math.max(now,c.updated+1)}
-type ActivityState={shares?:{player?:string;id?:string;key?:string}[];reactions?:Record<string,{videos?:string[]}>}
+type ActivityState={shares?:{player?:string;id?:string;key?:string}[];reactions?:Record<string,{videos?:string[];savedAt?:Record<string,number>}>}
 async function readActivity():Promise<ActivityState>{
  const blob=await get(REACTIONS_PATH,{access:'private',useCache:false})
  const state:ActivityState=blob?.stream?await new Response(blob.stream).json():{shares:[],reactions:{}}
@@ -42,7 +42,7 @@ async function readActivity():Promise<ActivityState>{
 }
 function activityRefs(state:ActivityState,player:string,kind:AutoKind):Entry[]{
  if(kind==='reposts')return distinct((state.shares||[]).filter(r=>r.player===player).map(r=>({id:r.id,key:r.key})).filter(validRef)).slice(0,AUTO_LIMIT)
- return distinct(Object.entries(state.reactions||{}).reverse().filter(([,r])=>Array.isArray(r?.videos)&&r.videos.includes(player)).map(([key])=>({id:key.slice(0,11),key})).filter(validRef)).slice(0,AUTO_LIMIT)
+ return distinct(Object.entries(state.reactions||{}).reverse().filter(([,r])=>Array.isArray(r?.videos)&&r.videos.includes(player)).sort(([,a],[,b])=>(b?.savedAt?.[player]||0)-(a?.savedAt?.[player]||0)).map(([key])=>({id:key.slice(0,11),key})).filter(validRef)).slice(0,AUTO_LIMIT)
 }
 // Merge live saves/reposts into a persistent, editable shelf. The timeline
 // remains the source of truth, so a failed separate collection write cannot
@@ -70,7 +70,7 @@ function syncAutomatic(s:State,activity:ActivityState,userId?:string,now=Date.no
   const source=activityRefs(activity,player,kind)
   if(!source.length||s.collections.some(c=>c.owner===owner&&c.auto?.kind===kind))continue
   if(s.collections.length>=1000)throw Error('Collection storage is full.')
-  s.collections.push({id:autoId(owner,kind),owner,name:kind==='saved'?'Saved posts':'Reposted posts',description:kind==='saved'?'Posts you save on Aempy.':'Posts you repost on Aempy.',created:now,updated:now,status:'private',entries:[],auto:{kind,player,managed:[],excluded:[]}})
+  s.collections.push({id:autoId(owner,kind),owner,name:kind==='saved'?'Save history':'Reposted posts',description:kind==='saved'?'Posts you save on Aempy.':'Posts you repost on Aempy.',created:now,updated:now,status:'private',entries:[],auto:{kind,player,managed:[],excluded:[]}})
   changed=true
  }
  for(const c of s.collections)if(c.auto&&(!owner||c.owner===owner))changed=reconcile(c,activityRefs(activity,c.auto.player,c.auto.kind),now)||changed
@@ -80,9 +80,16 @@ export async function readSavedCollections(userId?:string,skipSync=false){
  const blob=await get(PATH,{access:'private',useCache:false})
  const s:State=blob?.stream?await new Response(blob.stream).json():{collections:[]}
  if(!s||!Array.isArray(s.collections)||s.collections.some(c=>!validId(c.id)||typeof c.owner!=='string'||!/^[a-f0-9]{64}$/.test(c.owner)||!settings(c)||!Number.isFinite(c.updated)||!Number.isFinite(c.created)||!['private','pending','approved','hidden'].includes(c.status)||!Array.isArray(c.entries)||c.entries.some(x=>!validRef(x))||c.auto!==undefined&&(!c.auto||!['saved','reposts'].includes(c.auto.kind)||!/^[a-f0-9]{20}$/.test(c.auto.player)||!Array.isArray(c.auto.managed)||c.auto.managed.some(x=>!validRef(x))||!Array.isArray(c.auto.excluded)||c.auto.excluded.some(x=>!validRef(x)))))throw Error('Invalid collection store')
+ // The automatic save shelf is permanently private, including previously
+ // submitted/approved records. Enforce on reads even during an activity outage.
+ let privacyChanged=false
+ for(const c of s.collections)if(c.auto?.kind==='saved'){
+  if(c.name==='Saved posts'){c.name='Save history';privacyChanged=true}
+  if(['pending','approved'].includes(c.status)){touch(c,Date.now());privacyChanged=true}
+ }
  const activity=!skipSync&&(userId||s.collections.some(c=>c.auto&&['approved','pending'].includes(c.status)))?await readActivity():null
  const synced=activity?syncAutomatic(s,activity,userId):false
- return {state:s,etag:blob?.blob.etag,synced}
+ return {state:s,etag:blob?.blob.etag,synced:synced||privacyChanged}
 }
 function findPost(posts:PublicPost[],ref:Entry,audience:Audience){
  return posts.find(p=>p.id===ref.id&&repostKey(p)===ref.key&&contentAllowed(p,audience))
@@ -93,26 +100,26 @@ export function collectionPosts(c:SavedCollection,posts:PublicPost[],audience:Au
  return [...map.values()]
 }
 export const meaningfulSavedCollection=(items:PublicPost[])=>items.length>=3&&new Set(items.map(p=>p.channel)).size>=2
-export const publishableSavedCollection=(c:SavedCollection,items:PublicPost[])=>items.length>=1&&items.length<=LIMIT&&items.length===c.entries.length
+export const publishableSavedCollection=(c:SavedCollection,items:PublicPost[])=>c.auto?.kind!=='saved'&&items.length>=1&&items.length<=LIMIT&&items.length===c.entries.length
 export function publicSavedCollections(collections:SavedCollection[],posts:PublicPost[]){
  // Automatic shelves can mirror engagement, but publication is always an
  // explicit, reviewed selection. Re-evaluate visibility on every read.
- return collections.filter(c=>c.status==='approved').map(c=>({id:c.id,name:c.name,description:c.description,updated:c.updated,items:collectionPosts(c,posts,'guest')})).filter(c=>meaningfulSavedCollection(c.items)).sort((a,b)=>b.updated-a.updated||a.id.localeCompare(b.id))
+ return collections.filter(c=>c.status==='approved'&&c.auto?.kind!=='saved').map(c=>({id:c.id,name:c.name,description:c.description,updated:c.updated,items:collectionPosts(c,posts,'guest')})).filter(c=>meaningfulSavedCollection(c.items)).sort((a,b)=>b.updated-a.updated||a.id.localeCompare(b.id))
 }
 export async function savedCollectionSitemapEntries(posts:PublicPost[]){
  try{const {state}=await readSavedCollections();return {available:true,entries:publicSavedCollections(state.collections,posts).map(c=>({path:savedCollectionPath(c.id),lastModified:c.updated}))}}
  catch{return {available:false,entries:[] as {path:string;lastModified:number}[]}}
 }
-const card=(p:PublicPost)=>({id:p.id,key:repostKey(p),title:p.title,channel:p.channelLabel||p.channel,href:postPath(p),image:thumb(p)})
+const card=(p:PublicPost)=>({id:p.id,key:repostKey(p),title:p.title,channel:p.channelLabel||p.channel,href:postPath(p),image:thumb(p),game:p.game,category:p.category,kind:p.article?'article':p.short?'short':'video'})
 export async function readPrivateLibrary(userId:string,posts:PublicPost[],audience:Audience){
  const activity=await readActivity(),player=saver(userId),byKey=new Map(posts.filter(p=>contentAllowed(p,audience)).map(p=>[repostKey(p),p]))
- const list=(kind:AutoKind)=>activityRefs(activity,player,kind).flatMap(ref=>{const p=byKey.get(ref.key);return p&&p.id===ref.id?[card(p)]:[]})
+ const list=(kind:AutoKind)=>activityRefs(activity,player,kind).flatMap(ref=>{const p=byKey.get(ref.key);const savedAt=kind==='saved'?activity.reactions?.[ref.key]?.savedAt?.[player]:undefined;return p&&p.id===ref.id?[{...card(p),...(typeof savedAt==='number'&&Number.isFinite(savedAt)&&savedAt>0&&savedAt<=Date.now()?{savedAt}:{})}]:[]})
  return {saves:list('saved'),reposts:list('reposts')}
 }
 export async function readPrivateSaves(userId:string,posts:PublicPost[],audience:Audience){return (await readPrivateLibrary(userId,posts,audience)).saves}
 function own(c:SavedCollection,posts:PublicPost[],audience:Audience){
  const safe=collectionPosts(c,posts,'guest'),eligible=collectionPosts(c,posts,audience),byKey=new Map(eligible.map(p=>[repostKey(p),p]))
- return {id:c.id,name:c.name,description:c.description,status:c.status,updated:c.updated,kind:c.auto?.kind||'custom',limit:collectionLimit(c),canPublish:audience==='adult'&&c.status!=='hidden'&&publishableSavedCollection(c,safe),href:c.status==='approved'?savedCollectionPath(c.id):undefined,items:c.entries.map(ref=>{const post=byKey.get(ref.key);return post&&post.id===ref.id?card(post):{...ref,title:'Unavailable post',channel:'Removed, changed or age-restricted'}})}
+ return {id:c.id,name:c.name,description:c.description,status:c.status,updated:c.updated,kind:c.auto?.kind||'custom',alwaysPrivate:c.auto?.kind==='saved',limit:collectionLimit(c),canPublish:audience==='adult'&&c.status!=='hidden'&&publishableSavedCollection(c,safe),href:c.status==='approved'&&c.auto?.kind!=='saved'?savedCollectionPath(c.id):undefined,items:c.entries.map(ref=>{const post=byKey.get(ref.key);return post&&post.id===ref.id?card(post):{...ref,title:'Unavailable post',channel:'Removed, changed or age-restricted'}})}
 }
 function addTo(c:SavedCollection,ref:Entry){
  if(c.auto&&c.auto.excluded.some(r=>sameRef(r,ref))){
@@ -155,6 +162,7 @@ export async function savedCollectionAction(s:State,owner:string,audience:Audien
  }
  if(c.status==='hidden')return fail(403,'This collection has been restricted by moderation.')
  if(x.action==='publish'){
+  if(c.auto?.kind==='saved')return fail(403,'Save history is always private.')
   if(audience!=='adult')return fail(403,'Public collections are available to adult accounts only.')
   if(x.accept!==true)return fail(400,'Confirm that you want to make these selected posts public.')
   const safe=collectionPosts(c,posts,'guest')

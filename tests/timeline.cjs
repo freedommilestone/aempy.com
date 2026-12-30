@@ -50,8 +50,9 @@ async function test(){
  visitor='liker1';await send('liked',video,true);const at=Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0]
  await send('liked',video,false);await send('liked',video,true)
  assert.equal(Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0],at)
- for(const user of ['saver1','saver2','saver3']){visitor=user;const data=await send('videos',video,true);assert.equal(data.totals[video].noticeSaves,undefined);assert.equal(data.totals[video].noticeLikes,undefined)}
+ for(const user of ['saver1','saver2','saver3']){visitor=user;const data=await send('videos',video,true);assert.equal(data.totals[video].noticeSaves,undefined);assert.equal(data.totals[video].noticeLikes,undefined);assert.equal(data.totals[video].savedAt,undefined)}
  assert.ok(synced.includes('a')&&synced.includes('saver1')&&synced.includes('saver3'));assert.ok(!synced.includes('liker1'))
+ const savedAt=JSON.parse(stored).reactions[video].savedAt;assert.equal(Object.keys(savedAt).length,3);assert.ok(Object.values(savedAt).every(t=>t>0));visitor='saver3';const last=Object.values(savedAt).at(-1);await send('videos',video,true);assert.ok(Object.values(JSON.parse(stored).reactions[video].savedAt).includes(last))
  const milestone=JSON.parse(stored).reactions[video].noticeSaves[0]
  assert.equal(milestone.count,3);assert.equal(Object.keys(milestone).length,2);assert.ok(milestone.availableAt>Date.now())
  console.log('Timeline tests passed: verified, eligible public reposts, duplicate protection, follow independence, optional profile linkage and removal.')

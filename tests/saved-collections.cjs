@@ -8,7 +8,7 @@ const ownerId='private-member-id',otherId='other-private-id'
 const privateSaver=createHash('sha256').update('aempy-player:user:'+ownerId).digest('hex').slice(0,20)
 const otherSaver=createHash('sha256').update('aempy-player:user:'+otherId).digest('hex').slice(0,20)
 db.set('community/videos.json',JSON.stringify(posts))
-db.set('community/reposts.json',JSON.stringify({shares:[],following:{},reactions:{[key(posts[0])]:{videos:[privateSaver]},[key(posts[1])]:{videos:[otherSaver]},[key(posts[3])]:{videos:[privateSaver]}}}))
+db.set('community/reposts.json',JSON.stringify({shares:[],following:{},reactions:{[key(posts[0])]:{videos:[privateSaver],savedAt:{[privateSaver]:1798501000010}},[key(posts[1])]:{videos:[otherSaver]},[key(posts[3])]:{videos:[privateSaver]}}}))
 const blob={get:async k=>db.has(k)?{stream:db.get(k),blob:{etag:'v1'}}:null,put:async(k,v)=>db.set(k,v)}
 function load(file){
  file=path.resolve(file);if(modules.has(file))return modules.get(file)
@@ -17,14 +17,23 @@ function load(file){
   if(name==='@vercel/blob')return blob
   if(name==='server-only')return {}
   if(name.endsWith('/public-profile'))return {decorateProfiles:async x=>x,profileIdFromPost:()=>undefined}
-  if(name.endsWith('/member'))return {verifiedMember:async req=>req.headers.get('authorization')==='Bearer member'?{id:ownerId}:req.headers.get('authorization')==='Bearer other'?{id:otherId}:null}
+  if(name.endsWith('/member')){
+   const identify=req=>req.headers.get('authorization')==='Bearer member'?{id:ownerId}:req.headers.get('authorization')==='Bearer other'?{id:otherId}:req.headers.get('authorization')==='Bearer no-age'?{id:'unverified-age-id'}:null
+   return {verifiedMember:async req=>identify(req),memberContext:async req=>{
+    const user=identify(req)
+    if(!user)return null
+    const result={data:user.id==='unverified-age-id'?null:{birth_date:'1990-01-01'}}
+    const client={from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>result})})})}
+    return {user,client}
+   }}
+  }
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer member'||req.headers.get('authorization')==='Bearer other'?'adult':'guest'}
   if(name.startsWith('.')){const a=path.resolve(path.dirname(file),name);return a.endsWith('.json')?require(a):load(a+'.ts')}
   return require(name)
  },out);return out
 }
 const collections=load('lib/saved-collections.ts'),catalog=load('lib/gallery-posts.ts'),mod=load('lib/post-moderation.ts'),pages=load('lib/saved-collections-page.ts'),directory=load('lib/repost-page.ts'),api=load('app/collections/saved-api/route.ts')
-const sitemap=load('app/sitemap.xml/route.ts')
+const sitemap=load('app/sitemap.xml/route.ts'),history=load('app/save-history/api/route.ts'),historyPage=load('lib/save-history-page.ts')
 const statePath='community/saved-collections-v1.json'
 const makeReq=(body,token='member',origin='https://www.aempy.com')=>new Request('https://www.aempy.com/collections/saved-api',{method:'POST',headers:{'Content-Type':'application/json',origin,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
 const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,token,origin));assert.equal(res.headers.get('cache-control'),'private, no-store');return {status:res.status,...await res.json()}}
@@ -34,8 +43,17 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  assert.ok(publicPosts.find(p=>p.id===ids[0]).ageSuitable)
  assert.equal((await call({action:'mine'},null)).status,401)
  assert.equal((await call({action:'mine'},'member','https://evil.test')).status,403)
+ const historyReq=token=>history.GET(new Request('https://www.aempy.com/save-history/api',{headers:token?{Authorization:'Bearer '+token}:{}}))
+ assert.equal((await historyReq(null)).status,401);assert.equal((await historyReq('no-age')).status,403)
+ const myHistory=await historyReq('member');assert.equal(myHistory.status,200);assert.equal(myHistory.headers.get('cache-control'),'private, no-store')
+ const historyData=await myHistory.json();assert.deepEqual(historyData.posts.map(p=>p.id),[ids[0],ids[3]])
+ assert.equal(historyData.posts[0].savedAt,1798501000010);assert.ok(!('savedAt' in historyData.posts[1]))
+ assert.deepEqual((await(await historyReq('other')).json()).posts.map(p=>p.id),[ids[1]])
+ assert.ok(!JSON.stringify(historyData).includes(ownerId)&&!JSON.stringify(historyData).includes(privateSaver))
+ const shell=await historyPage.saveHistoryPage(),shellHtml=await shell.text()
+ assert.match(shell.headers.get('x-robots-tag'),/noindex/);assert.ok(shellHtml.includes('Save history')&&!shellHtml.includes(ids[0])&&!shellHtml.includes('Creator dashboard'))
  let mine=await call({action:'mine',postId:ids[2],key:key(posts[2])})
- assert.equal(mine.status,200);assert.ok(mine.saves.some(p=>p.id===ids[0]));assert.ok(mine.saves.some(p=>p.id===ids[3]));assert.ok(!mine.saves.some(p=>p.id===ids[1]));assert.equal(mine.candidate.id,ids[2])
+ assert.equal(mine.status,200);assert.ok(mine.saves.some(p=>p.id===ids[0]&&p.savedAt===1798501000010));assert.ok(mine.saves.some(p=>p.id===ids[3]));assert.ok(!mine.saves.some(p=>p.id===ids[1]));assert.equal(mine.candidate.id,ids[2])
  for(const privateValue of [privateSaver,otherSaver,ownerId,otherId,'RAW_OWNER_PRIVATE'])assert.ok(!JSON.stringify(mine).includes(privateValue))
  const name='Best <MMORPG> guides',description='Original, detailed guides from multiple creators.'
  const create=await call({action:'create',name,description,status:'approved',owner:otherId})
@@ -96,7 +114,12 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  let autoMine=await call({action:'mine'})
  const saved=autoMine.collections.find(c=>c.kind==='saved'),reposted=autoMine.collections.find(c=>c.kind==='reposts')
  assert.ok(saved&&reposted);assert.equal(autoMine.collections.filter(c=>c.kind==='saved').length,1)
- assert.equal(saved.status,'private');assert.equal(reposted.status,'private')
+ assert.equal(saved.status,'private');assert.equal(saved.name,'Save history');assert.ok(saved.alwaysPrivate&&!saved.canPublish);assert.equal(reposted.status,'private')
+ assert.equal((await call({action:'publish',id:saved.id,accept:true})).status,403)
+ const previouslyApproved=JSON.parse(db.get(statePath));previouslyApproved.collections.find(c=>c.id===saved.id).status='approved';db.set(statePath,JSON.stringify(previouslyApproved))
+ assert.equal((await pages.savedCollectionPage(saved.id)).status,404)
+ assert.ok(!(await collections.savedCollectionSitemapEntries(publicPosts)).entries.some(e=>e.path===collections.savedCollectionPath(saved.id)))
+ assert.equal((await call({action:'mine'})).collections.find(c=>c.id===saved.id).status,'private')
  assert.ok(saved.items.some(p=>p.id===ids[0]));assert.deepEqual(reposted.items.map(p=>p.id),[ids[2]])
  assert.equal((await pages.savedCollectionPage(saved.id)).status,404)
  assert.equal((await call({action:'delete',id:saved.id})).status,400)
@@ -110,6 +133,7 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  assert.ok(!autoMine.collections.find(c=>c.id===saved.id).items.some(p=>p.id===ids[0]))
  assert.ok(autoMine.collections.find(c=>c.id===named.id).items.some(p=>p.id===ids[0]))
  assert.ok(JSON.parse(db.get('community/reposts.json')).reactions[key(posts[0])].videos.includes(privateSaver))
+ assert.ok((await(await historyReq('member')).json()).posts.some(p=>p.id===ids[0]))
  for(let i=0;i<2;i++)assert.equal((await call({action:'copy',id:reposted.id,targetId:named.id,postId:ids[2],key:key(posts[2])})).status,200)
  autoMine=await call({action:'mine'})
  assert.equal(autoMine.collections.find(c=>c.id===named.id).items.filter(p=>p.id===ids[2]).length,1)

@@ -13,7 +13,7 @@ import {repostKey} from '../../lib/repost-discovery'
 import {recordActor,recordPlayerFollow,saveMilestones,type ActorNotices,type SaveNotice} from '../../lib/notification-events'
 
 type Repost={player:string,id:string,key:string,time:number,profileId?:string}
-type State={reactions?:Record<string,{liked:string[],videos:string[],noticeLikes?:ActorNotices,noticeSaves?:SaveNotice[]}>,shares:Repost[],following:Record<string,string[]>,followNotices?:Record<string,ActorNotices>}
+type State={reactions?:Record<string,{liked:string[],videos:string[],noticeLikes?:ActorNotices,noticeSaves?:SaveNotice[],savedAt?:Record<string,number>}>,shares:Repost[],following:Record<string,string[]>,followNotices?:Record<string,ActorNotices>}
 const path='community/reposts.json'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
 export async function POST(req:Request){
@@ -58,8 +58,8 @@ export async function POST(req:Request){
    if(value){
     const fresh=!people.has(me);people.add(me)
     if(fresh&&field==='liked')row.noticeLikes=recordActor(row.noticeLikes,me)
-    if(fresh&&field==='videos')row.noticeSaves=saveMilestones(row.noticeSaves,people.size)
-   }else people.delete(me)
+    if(fresh&&field==='videos'){row.noticeSaves=saveMilestones(row.noticeSaves,people.size);(row.savedAt??={})[me]=Date.now()}
+   }else{people.delete(me);if(field==='videos'&&row.savedAt)delete row.savedAt[me]}
    row[field]=[...people]
   }
   if(action==='follow'){

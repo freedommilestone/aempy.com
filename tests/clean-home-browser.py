@@ -118,7 +118,7 @@ with sync_playwright() as p:
  page.locator('.homeBottomNav a[href="/account"]').click()
  expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_be_visible()
- expect(page.locator('#mobileAccountDrawer a[href="/account?library=saved"]')).to_be_visible()
+ expect(page.locator('#mobileAccountDrawer a[href="/save-history"]')).to_be_visible()
  assert page.locator('#mobileAccountDrawer').evaluate('e=>Math.abs(e.getBoundingClientRect().right-innerWidth)<1')
  page.screenshot(path='/tmp/aempy-mobile-account-drawer.png')
  page.keyboard.press('Escape')

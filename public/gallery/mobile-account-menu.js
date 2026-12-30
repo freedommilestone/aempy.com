@@ -66,7 +66,7 @@
   const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
   drawer.innerHTML='<div class="mobileAccountPanel"><div class="mobileAccountHead"><h2 id="mobileAccountTitle">Account</h2><button type="button" class="mobileAccountClose" aria-label="Close account menu">×</button></div><nav aria-label="Account menu">'+[
    ['/account','My account','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2'],
-   ['/account?library=saved','Saved posts','M5 3h14v18l-7-5-7 5z'],
+   ['/save-history','Save history','M5 3h14v18l-7-5-7 5z'],
    ['/communities','Communities','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3'],
    ['/collections/manage','My collections','M3 6h18v15H3zM3 6V3h7l2 3M7 11h10M7 15h7'],
    ['/credits','Aempy Credits','M4 5h15a2 2 0 0 1 2 2v12H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM21 10h-6v5h6'],

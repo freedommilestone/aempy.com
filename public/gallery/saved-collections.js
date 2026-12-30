@@ -18,17 +18,17 @@
   if(!all.some(c=>c.id===current))current=all[0]?.id||null
   select.value=current||''
   const c=all.find(x=>x.id===current);editor.hidden=!c;if(!c){$('newCollectionPanel').open=true;return}
-  const locked=c.status==='hidden',automatic=['saved','reposts'].includes(c.kind)
+  const locked=c.status==='hidden',alwaysPrivate=c.alwaysPrivate===true||c.kind==='saved',automatic=['saved','reposts'].includes(c.kind)
   $('savedAutomatic').hidden=!automatic
-  $('savedAutomatic').textContent=automatic?'Automatic collection · New '+(c.kind==='saved'?'saves':'reposts')+' appear here. Move posts elsewhere to organize without undoing the original action.':''
+  $('savedAutomatic').textContent=automatic?(alwaysPrivate?'Always-private collection · New ':'Automatic collection · New ')+(c.kind==='saved'?'saves':'reposts')+' appear here. Move posts elsewhere to organize without undoing the original action.':''
   $('savedDelete').hidden=automatic
   const labels={private:'Private · Only you',pending:'Pending safety review · Not yet public',approved:'Approved · Public collection',hidden:'Restricted · Not public'}
-  $('savedVisibility').textContent=labels[c.status]||'Private'
+  $('savedVisibility').textContent=alwaysPrivate?'Always private · Only you':labels[c.status]||'Private'
   edit.elements.namedItem('name').value=c.name;edit.elements.namedItem('description').value=c.description
   for(const f of edit.querySelectorAll('input,textarea,button'))f.disabled=locked
-  $('savedPrivate').hidden=!['approved','pending'].includes(c.status)
-  $('savedPublic').hidden=!c.href;if(c.href)$('savedPublic').href=c.href
-  publish.hidden=c.status!=='private';publish.elements.namedItem('accept').checked=false
+  $('savedPrivate').hidden=alwaysPrivate||!['approved','pending'].includes(c.status)
+  $('savedPublic').hidden=alwaysPrivate||!c.href;if(c.href)$('savedPublic').href=c.href
+  publish.hidden=alwaysPrivate||c.status!=='private';publish.elements.namedItem('accept').checked=false
   $('savedEligibility').textContent=c.canPublish?'All selected posts are eligible for review.':'Include 1–50 guest-safe posts and remove any unavailable posts. Longer automatic collections can be copied into a smaller public shelf.'
   publish.querySelector('button').disabled=!c.canPublish
   const existing=new Set(c.items.map(p=>p.key))
