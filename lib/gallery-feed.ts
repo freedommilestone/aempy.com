@@ -7,11 +7,12 @@ import {withGalleryFooter} from './gallery-footer'
 import {seoHtml,canonical,htmlResponse,htmlEscape as e,jsonScript,siteTitle,siteDescription} from './gallery-seo'
 import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescription,postTitle,postSchema,cards,watchFallback,thumb} from './gallery-posts'
 import {gameHub} from './game-hub'
+import {sampleHomeHtml} from './sample-previews'
 import {rankGamePosts,readDiscoverEngagement} from './discover-content'
 import {approvedSearchComments,publicCommentHtml} from './public-comments'
 import {readPublicReposts,repostedPosts,topicForPost,profileCollection,profileCollectionPath,topicById} from './repost-discovery'
 function collectionBadge(d:{count:number;href:string;name:string}){return '<a class="repostDiscoveryLink" href="'+e(d.href)+'">'+d.count+' '+(d.count===1?'public repost':'public reposts')+' · Explore '+e(d.name)+' →</a>'}
-type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string;audience?:Audience;feed?:string;legacyPlayer?:boolean}
+type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string;audience?:Audience;feed?:string;samplePreview?:boolean;legacyPlayer?:boolean}
 export async function galleryFeed(page:Page){
  const read=(file:string)=>readFile(path.join(process.cwd(),'public/gallery',file),'utf8')
  const [spotlight,template,catalog]=await Promise.all([read('index.html'),read(page.kind==='game'?'game-hub.html':'videos.html'),readPublicCatalog()])
@@ -80,7 +81,7 @@ export async function galleryFeed(page:Page){
  const selectedPost=community.find(p=>p.id===page.id)
  if(selectedPost)seedById.set(selectedPost.id,selectedPost)
  const seed=[...seedById.values()].slice(0,61).map(p=>({...p,description:p.id===page.id?p.description:p.description?.slice(0,240)}))
- if(page.kind==='home'&&page.legacyPlayer)noindex=true
+ if(page.kind==='home'&&(page.legacyPlayer||page.samplePreview))noindex=true
  if(page.kind==='home'&&page.feed==='mine'){initial=[];noindex=true}
  if(page.kind==='home'&&page.feed==='trending')initial=[...initial].sort((a,b)=>b.created-a.created)
  const header=spotlight.slice(spotlight.indexOf('<header>'),spotlight.indexOf('</header>')+9)
@@ -92,10 +93,11 @@ export async function galleryFeed(page:Page){
   .replace('<!--game-header-->',()=>gameSections?.header||'')
   .replace('<!--game-about-->',()=>gameSections?.about||'')
   .replace('<!--game-similar-->',()=>gameSections?.similar||'')
-  .replace('<div id="videos"></div>',()=>collectionLink+'<div id="videos">'+(page.kind==='home'&&page.feed==='mine'?'<div class="empty"><p>Your posts appear here after sign-in.</p><a href="/account?returnTo=%2F%3Ffeed%3Dmine">Your account →</a></div>':gameSections&&!initial.length?gameSections.empty:cards(initial))+'</div>')
+  .replace('<div id="videos"></div>',()=>collectionLink+'<div id="videos">'+(page.kind==='home'&&page.feed==='mine'?'<div class="empty"><p>Your posts appear here after sign-in.</p><a href="/account?returnTo=%2F%3Ffeed%3Dmine">Your account →</a></div>':gameSections&&!initial.length?gameSections.empty:page.kind==='home'&&!page.legacyPlayer&&page.feed!=='trending'&&page.feed!=='following'&&(page.samplePreview||!initial.length)?sampleHomeHtml():cards(initial))+'</div>')
   .replace('<div id="games"></div>',()=>'<div id="games">'+popularGamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
   .replace('id="heading">For you','id="heading">'+e(page.kind==='channel'?(status===200?page.id:'Channel unavailable'):page.kind==='game'?currentGame?.name+' videos':page.kind==='home'?'Gaming videos and creators':'For you'))
-  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available,postOrder:initial.map(p=>p.id)}:null)+';</script>')
+  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_SAMPLE_MODE='+jsonScript(!!page.samplePreview)+';window.AEMPY_SAMPLE_FEED='+jsonScript(page.kind==='home'?sampleHomeHtml():'')+';window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available,postOrder:initial.map(p=>p.id)}:null)+';</script>')
+ if(page.kind==='home')html=html.replace('<link rel="stylesheet" href="/gallery/videos.css">','<link rel="stylesheet" href="/gallery/videos.css"><link rel="stylesheet" href="/gallery/sample-preview.css">').replace('<script src="/gallery/videos.js"></script>','<script src="/gallery/videos.js"></script><script src="/gallery/sample-preview.js"></script>')
  if(page.kind==='game')html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage"><header>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
  html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/trending-rank.js"></script><script src="/gallery/videos.js">')

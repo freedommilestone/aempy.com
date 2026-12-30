@@ -37,7 +37,7 @@ with sync_playwright() as p:
    expect(page.locator('a[href="/watch/E3Huy2cdih0"]')).to_have_count(0)
   elif route=='/discover':
    expect(page.locator('#rows a[href="/game/1245620"]')).to_be_attached()
-   expect(page.locator('#discoverCards a[href="/game/world-of-warcraft"]')).to_be_visible()
+   expect(page.locator('#discoverCards .discoverGameLink[href="/game/world-of-warcraft"]')).to_be_visible()
    expect(page.locator('#discoverCards .discoverTile')).to_have_count(344)
    data=json.loads(page.locator('script[type="application/ld+json"]').text_content())
    assert data['mainEntity']['numberOfItems']==344

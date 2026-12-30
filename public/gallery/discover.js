@@ -72,12 +72,23 @@
  let ratingController
  function ratingCard(g){return '<div class="gameRating" data-rating-id="'+esc(g.id)+'" data-rating-name="'+esc(g.name)+'" data-rating-compact="true" hidden></div>'}
  function card(g){
+  const frames=g.frames||[]
+  const slides=frames.map(f=>'<a class="discoverGameSlide'+(f.portrait?' portrait':f.label==='Game artwork'?' artwork':'')+'" href="/game/'+esc(g.id)+'"><img src="'+esc(f.url)+'" alt="'+esc(g.name+' '+f.label.toLowerCase())+'" loading="lazy" decoding="async"><small>'+esc(f.label)+'</small></a>')
+  if(!slides.length)slides.push('<a class="discoverGameSlide noArt" href="/game/'+esc(g.id)+'"><strong>'+esc(g.name)+'</strong><small>Artwork not available</small></a>')
+  const sample='<button type="button" class="discoverGameSlide discoverSampleSlide" data-sample-title="'+esc(g.name+' · sample video')+'" data-sample-kind="video" data-sample-images="'+esc(JSON.stringify(frames.map(f=>f.url)))+'" aria-label="'+esc('Play sample video for '+g.name)+'">'+(frames[0]?'<img src="'+esc(frames[0].url)+'" alt="" loading="lazy" decoding="async">':'<strong>'+esc(g.name)+'</strong>')+'<span class="samplePlay" aria-hidden="true"></span><small>Sample video · '+(frames.length?'Image preview':'Layout example')+'</small></button>'
+  const rail='<div class="discoverGameRailWrap"><div class="discoverGameRail" tabindex="0" role="region" aria-label="'+esc(g.name+' image and video carousel')+'">'+slides.slice(0,1).join('')+sample+slides.slice(1).join('')+'</div><div class="discoverGameRailNav"><button type="button" data-rail-dir="-1" aria-label="Previous preview">‹</button><button type="button" data-rail-dir="1" aria-label="Next preview">›</button></div></div>'
+
   const facts=(g.decision?.facts||[]).filter(f=>['steam','review','posts'].includes(f.kind)),initials=g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase()
   const img='<span class="discoverArt'+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+esc(initials)+'</span>'+(g.art?'<img src="'+esc(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
   const info=facts.map(f=>'<span class="discoverInlineFact discoverFact-'+esc(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+esc(f.tone):'')+'"><strong'+(f.title?' title="'+esc(f.title)+'"':'')+'>'+esc(f.value)+'</strong> <small>'+esc(f.kind==='steam'?'Steam players (sample)':f.label)+'</small></span>').join('')
   const previews=(g.previews||[]).map(p=>'<a class="discoverPostPreview" href="'+esc(p.href)+'"><span class="discoverPostMedia '+esc(p.kind)+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat">'+(p.kind==='article'?'Article':p.kind==='short'?'Short':'<span class="discoverVideoPlay" aria-hidden="true"></span>')+'</span></span><strong>'+esc(p.title)+'</strong><small>'+esc(p.creator)+(p.community?'':' · Featured')+'</small></a>').join('')
-  return '<div class="discoverTile discoverContentRow'+(previews?' has-content':'')+'"><div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div><span class="discoverGameArrow" aria-hidden="true">›</span></div></a>'+ratingCard(g)+'</div>'+(previews?'<div class="discoverContentShelf" aria-label="'+esc(g.name)+' posts">'+previews+'</div>':'')+'</div>'
+  return '<div class="discoverTile discoverContentRow'+(previews?' has-content':'')+'">'+rail+'<div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverIdentity">'+img+'<div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div><span class="discoverGameArrow" aria-hidden="true">›</span></div></a>'+ratingCard(g)+'</div>'+(previews?'<div class="discoverContentShelf" aria-label="'+esc(g.name)+' posts">'+previews+'</div>':'')+'</div>'
  }
+ document.getElementById('discoverCards').addEventListener('click',e=>{
+  const button=e.target.closest('[data-rail-dir]');if(!button)return
+  const rail=button.closest('.discoverGameRailWrap').querySelector('.discoverGameRail'),card=rail.firstElementChild
+  rail.scrollBy({left:Number(button.dataset.railDir)*(card.getBoundingClientRect().width+10),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ })
  function hideBrokenImages(root){
   for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
  }

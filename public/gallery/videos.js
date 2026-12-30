@@ -970,7 +970,9 @@ function render(){
  if(cleanHome&&homeFreshKeys.size&&(source==='all'||source==='following')){
   filtered.sort((a,b)=>Number(homeFreshKeys.has(videoKey(b)))-Number(homeFreshKeys.has(videoKey(a)))||(homeFreshKeys.has(videoKey(a))&&homeFreshKeys.has(videoKey(b))?b.created-a.created:0))
  }
- const paid=source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
+ const demoFeed=cleanHome&&source==='all'&&!q&&(window.AEMPY_SAMPLE_MODE||!items.length)
+ if(demoFeed)filtered.splice(0)
+ const paid=!demoFeed&&source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
  const ownEmpty=cleanHome&&source==='mine'?(!member?'<div class="homeMineEmpty"><h2>Your posts</h2><p>Sign in to see and manage the content you have published.</p><a class="homeMineAction" href="/account?returnTo=%2F%3Ffeed%3Dmine">Sign in</a></div>':postLoadState==='loading'?'<div class="homeMineEmpty"><h2>Loading your posts…</h2><p>Finding content associated with your account.</p></div>':postLoadState==='unavailable'?'<div class="homeMineEmpty"><h2>Posts unavailable</h2><p>We could not load your posts. Try again shortly.</p><a class="homeMineAction" href="/?feed=mine">Refresh</a></div>':q&&items.some(v=>v.mine)?'<div class="homeMineEmpty"><h2>No matching posts</h2><button class="homeMineAction" data-section="mine">Show all your posts</button></div>':window.AEMPY_AUDIENCE==='adult'?'<div class="homeMineEmpty"><h2>No posts yet</h2><p>Share a video, Short or article to start building your channel.</p><a class="homeMineAction" href="/create">Create your first post →</a></div>':'<div class="homeMineEmpty"><h2>No eligible posts</h2><p>Publishing is available to eligible adult accounts.</p><a class="homeMineAction" href="/account">Your account →</a></div>'):null
  if(cleanHome){
@@ -981,7 +983,7 @@ function render(){
   homeOrder=filtered;homePaid=paid;homeShown=Math.min(homePageLimit,filtered.length)
  }
  const visible=cleanHome?filtered.slice(0,homeShown):filtered
- $('videos').innerHTML=visible.map(v=>item(v,paid?.key===videoKey(v))).join('')||ownEmpty||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
+ $('videos').innerHTML=visible.map(v=>item(v,paid?.key===videoKey(v))).join('')||(demoFeed?window.AEMPY_SAMPLE_FEED:'')||ownEmpty||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
  if(cleanHome){homeEnd();updateHomeIndicator()}
  if(channel)channelSearch.update(filtered)
  measurePromotion(paid)
@@ -1375,7 +1377,7 @@ async function init(){
   if(!r.ok)throw Error()
   const incoming=await r.json()
   if(Array.isArray(incoming)){posts=incoming;postLoadState='ready';if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
- }catch{postLoadState='unavailable';if(game){gameLoadFailed=true;render()}else $('status').textContent='Community posts are unavailable. Showing Aempy picks.'}
+ }catch{postLoadState='unavailable';if(game){gameLoadFailed=true;render()}else $('status').textContent='Live posts are temporarily unavailable.'}
  await Promise.all([sync,boostReady,loadInterestPreferences()])
  // Counts may arrive after initial posts; rerank once at data completion,
  // never jump the feed on each autoplay or individual reaction.

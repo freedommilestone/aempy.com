@@ -7,5 +7,5 @@ export async function GET(request:Request){
  if(url.searchParams.get('write')==='article')return redirect('/create?type=article')
  if(url.searchParams.get('share')==='video')return redirect('/create?type=video')
  if(url.searchParams.get('create')==='1')return redirect('/create')
- return galleryFeed({kind:'home',audience:readAudience(request),feed:url.searchParams.get('feed')||undefined,legacyPlayer:/^[a-f0-9]{20}$/.test(url.searchParams.get('player')||'')})
+ return galleryFeed({kind:'home',audience:readAudience(request),feed:url.searchParams.get('feed')||undefined,samplePreview:url.searchParams.get('sample')==='1',legacyPlayer:/^[a-f0-9]{20}$/.test(url.searchParams.get('player')||'')})
 }

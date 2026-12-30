@@ -654,3 +654,30 @@ body.cleanPost{background:#0c1014}
 @media(max-width:760px){.discoverDirectory .discoverSubmitCard{padding:13px 12px;gap:9px;min-height:76px}.discoverDirectory .discoverSubmitCard strong{font-size:15px}.discoverDirectory .discoverSubmitCard small,.discoverDirectory .discoverSubmitAction{font-size:11px}}
 .discoverDirectory :is(.discoverAiFeature,.discoverSubmitSection){position:relative;left:auto;top:auto;z-index:auto;padding:0;background:transparent;text-shadow:none}
 .discoverDirectory #aiFeatureRail:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+/* Game gallery is image-first, with horizontal previews rather than tiny covers. */
+.discoverDirectory .discoverGameRailWrap{position:relative;min-width:0;margin-bottom:10px}
+.discoverDirectory .discoverGameRail{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#40544a transparent;min-width:0;padding-bottom:3px}
+.discoverDirectory .discoverGameSlide{flex:0 0 min(87%,580px);aspect-ratio:16/9;max-height:300px;scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;text-decoration:none;border:1px solid #354742;border-radius:11px;background:linear-gradient(135deg,#274337,#11232e);color:#e6eee9;padding:0;cursor:pointer}
+.discoverDirectory .discoverGameSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.discoverDirectory .discoverGameSlide.portrait img{object-fit:contain}
+.discoverDirectory .discoverGameSlide small{position:absolute;bottom:8px;left:8px;background:#0c141bdc;padding:5px 8px;border-radius:5px;font:650 11px/1.3 M,Arial,sans-serif;color:#eaf2ec}
+.discoverDirectory .discoverGameSlide strong{font:850 clamp(21px,4vw,33px)/1.15 M;color:#e7f0e9;text-align:center;padding:12px;overflow-wrap:anywhere}
+.discoverDirectory .discoverSampleSlide:after{position:absolute;inset:0;background:#06101948;content:'';z-index:-1}
+.discoverDirectory .discoverGameRailNav{display:flex;gap:5px;justify-content:flex-end;margin-top:4px}
+.discoverDirectory .discoverGameRailNav button{background:#172329;border:1px solid #344b44;color:#d9e9e0;border-radius:6px;min-height:32px;min-width:38px;font:500 22px/1 Arial}
+.discoverDirectory .discoverGameRailNav button:focus-visible,.discoverDirectory .discoverGameSlide:focus-visible,.discoverDirectory .discoverGameRail:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.discoverDirectory .discoverContentRow .discoverIdentity>.discoverArt{display:none!important}
+.discoverDirectory .discoverCards .discoverContentRow .discoverIdentity{grid-template-columns:minmax(0,1fr)!important}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText{padding:0!important}
+.discoverDirectory .discoverCards .discoverContentRow .discoverGameText>strong{font-size:19px}
+.discoverDirectory .discoverCards.is-grid .discoverGameSlide{flex-basis:93%;max-height:245px}
+@media(max-width:760px){
+ .discoverDirectory .discoverGameSlide{flex-basis:91%;max-height:none;border-radius:9px}
+ .discoverDirectory .discoverCards .discoverContentRow .discoverGameText>strong{font-size:17px}
+ .discoverDirectory .discoverGameRailNav{display:none}
+}
+@media(max-width:760px) and (pointer:fine){.discoverDirectory .discoverGameRailNav{display:flex}}
+
+.discoverDirectory .discoverGameSlide.artwork img{object-fit:contain}
+.discoverDirectory .discoverSampleSlide:not(:has(img)) strong{align-self:start;margin-top:10px;font-size:17px}

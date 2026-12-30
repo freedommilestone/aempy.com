@@ -6,6 +6,7 @@ import {readPublicCatalog} from "./gallery-posts"
 import {contentAllowed,type Audience} from './age'
 import {discoverContent,readDiscoverEngagement,type DiscoverPreview} from './discover-content'
 import {ratingMarkup} from './rating-markup'
+import {gamePreviewFrames,previewButton} from './sample-previews'
 import {withGalleryFooter} from "./gallery-footer"
 import {readFile} from "node:fs/promises"
 import path from "node:path"
@@ -20,11 +21,16 @@ const categoryInfo={
  crypto:{title:'Crypto games',subtitle:'Browse blockchain and Web3 games, gameplay and creators.',listTitle:'Crypto games',listInfo:'Informational game listings, not investment recommendations. Aempy payments stay in USD.'}
 }
 const art=(g:DirectoryEntry,cls='discoverArt')=>'<span class="'+cls+(g.portrait?' portrait':'')+'"><span class="artFallback" aria-hidden="true">'+e(g.name.split(/\s+/).slice(0,3).map(s=>s[0]).join('').toUpperCase())+'</span>'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
-type ContentEntry=DirectoryEntry&{previews:DiscoverPreview[];userPostCount:number}
+type ContentEntry=DirectoryEntry&{previews:DiscoverPreview[];userPostCount:number;frames:ReturnType<typeof gamePreviewFrames>}
 function card(g:ContentEntry){
+ const slides=g.frames.map(f=>'<a class="discoverGameSlide'+(f.portrait?' portrait':f.label==='Game artwork'?' artwork':'')+'" href="/game/'+e(g.id)+'"><img src="'+e(f.url)+'" alt="'+e(g.name+' '+f.label.toLowerCase())+'" loading="lazy" decoding="async"><small>'+e(f.label)+'</small></a>')
+ if(!slides.length)slides.push('<a class="discoverGameSlide noArt" href="/game/'+e(g.id)+'"><strong>'+e(g.name)+'</strong><small>Artwork not available</small></a>')
+ const sample='<button type="button" class="discoverGameSlide discoverSampleSlide" '+previewButton(g.name+' · sample video',g.frames)+' aria-label="'+e('Play sample video for '+g.name)+'">'+(g.frames[0]?'<img src="'+e(g.frames[0].url)+'" alt="" loading="lazy" decoding="async">':'<strong>'+e(g.name)+'</strong>')+'<span class="samplePlay" aria-hidden="true"></span><small>Sample video · '+(g.frames.length?'Image preview':'Layout example')+'</small></button>'
+ const rail='<div class="discoverGameRailWrap"><div class="discoverGameRail" tabindex="0" role="region" aria-label="'+e(g.name+' image and video carousel')+'">'+slides.slice(0,1).join('')+sample+slides.slice(1).join('')+'</div><div class="discoverGameRailNav"><button type="button" data-rail-dir="-1" aria-label="Previous preview">‹</button><button type="button" data-rail-dir="1" aria-label="Next preview">›</button></div></div>'
+
  const info=g.decision.facts.filter(f=>['steam','review','posts'].includes(f.kind)).map(f=>'<span class="discoverInlineFact discoverFact-'+e(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+e(f.tone):'')+'"><strong'+(f.title?' title="'+e(f.title)+'"':'')+'>'+e(f.value)+'</strong> <small>'+e(f.kind==='steam'?'Steam players (sample)':f.label)+'</small></span>').join('')
  const previews=g.previews.map(p=>'<a class="discoverPostPreview" href="'+e(p.href)+'"><span class="discoverPostMedia '+e(p.kind)+'">'+(p.image?'<img src="'+e(p.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat">'+(p.kind==='article'?'Article':p.kind==='short'?'Short':'<span class="discoverVideoPlay" aria-hidden="true"></span>')+'</span></span><strong>'+e(p.title)+'</strong><small>'+e(p.creator)+(p.community?'':' · Featured')+'</small></a>').join('')
- return '<div class="discoverTile discoverContentRow'+(previews?' has-content':'')+'"><div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div><span class="discoverGameArrow" aria-hidden="true">›</span></div></a>'+ratingMarkup(String(g.id),g.name,true)+'</div>'+(previews?'<div class="discoverContentShelf" aria-label="'+e(g.name)+' posts">'+previews+'</div>':'')+'</div>'
+ return '<div class="discoverTile discoverContentRow'+(previews?' has-content':'')+'">'+rail+'<div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+e(g.id)+'"><div class="discoverIdentity">'+art(g)+'<div class="discoverGameText"><strong>'+e(g.name)+'</strong><span class="discoverMeta">'+e(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div><span class="discoverGameArrow" aria-hidden="true">›</span></div></a>'+ratingMarkup(String(g.id),g.name,true)+'</div>'+(previews?'<div class="discoverContentShelf" aria-label="'+e(g.name)+' posts">'+previews+'</div>':'')+'</div>'
 }
 const sampleAds=[
  {name:'Stardew Valley',pitch:'Build a farm, meet neighbors and unwind at your own pace.',theme:'forest'},
@@ -48,7 +54,7 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  const content=new Map(discoverContent(listing,eligible,audience,engagement.activity,engagement.views).map(c=>[c.id,c]))
  // Server and client share the same content-first default order. Preserve all
  // directory records, even those with no eligible posts or recorded metrics.
- const entries:ContentEntry[]=discoverMetrics(listing,eligible,publicCatalog.available).map(g=>({...g,...content.get(String(g.id))!,id:g.id})).sort((a,b)=>Number(b.userPostCount>0)-Number(a.userPostCount>0)||Number(b.previews.length>0)-Number(a.previews.length>0)||b.userPostCount-a.userPostCount)
+ const entries:ContentEntry[]=discoverMetrics(listing,eligible,publicCatalog.available).map(g=>({...g,...content.get(String(g.id))!,id:g.id,frames:gamePreviewFrames(g,audience)})).sort((a,b)=>Number(b.userPostCount>0)-Number(a.userPostCount>0)||Number(b.previews.length>0)-Number(a.previews.length>0)||b.userPostCount-a.userPostCount)
  const samples=sponsoredSamples(entries)
  const pagePath=category==='all'?'/discover':'/games/'+category
  const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverSearchPanel').hidden=false;document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')

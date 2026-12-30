@@ -1,0 +1,34 @@
+.samplePlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#10161ddc;border:1px solid #ffffff66;color:#fff;font:24px/1 Arial;box-shadow:0 4px 12px #0005;padding-left:3px}
+.samplePreviewDialog{box-sizing:border-box;width:min(94vw,700px);max-height:88svh;overflow:auto;padding:18px;background:#111a22;color:#eff4f5;border:1px solid #40514c;border-radius:15px;font:550 14px/1.5 M,Arial,sans-serif}
+.samplePreviewDialog::backdrop{background:#06080cd9}
+.samplePreviewTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.samplePreviewTop h2{font:800 21px/1.3 M,Arial,sans-serif;margin:5px 0;overflow-wrap:anywhere}.samplePreviewTop small{font-size:11px;color:#bac7bf}
+.samplePreviewDialog button{cursor:pointer;border:1px solid #475951;background:#1e3028;color:#e6f0e4;border-radius:7px;padding:8px 12px;min-height:42px;font:650 13px M,Arial,sans-serif}
+.samplePreviewDialog button:disabled{opacity:.5}.samplePreviewDialog button:focus-visible{outline:2px solid #d5ff64}
+.sampleFrame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:linear-gradient(120deg,#243d34,#16232d);display:grid;place-items:center}
+.sampleFramePortrait{aspect-ratio:9/16;max-height:56svh;margin:auto;max-width:100%}
+.sampleFrame img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.sampleFrame span{z-index:1;position:absolute;bottom:8px;left:8px;color:#fff;background:#0c121acc;padding:5px 8px;border-radius:4px;font-size:11px}
+.sampleMotion{animation:samplePan 2.5s linear both}@keyframes samplePan{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.sampleMotion{animation:none}}
+.samplePreviewControls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#abbfbe}
+.samplePreviewNote,.sampleArticleBody{color:#becbd1;margin:12px 0 4px;line-height:1.65}
+.sampleFeedNotice{padding:9px 12px;background:#1a2928;color:#d0e2da;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font:550 12px/1.4 M,Arial,sans-serif;margin:8px 0;border-radius:8px}.sampleFeedNotice strong{color:#d5ff64}
+.cleanHome .sampleHomeClip{overflow:hidden;position:relative;padding:0!important;min-width:0}
+.sampleHomeMedia{display:block;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(140deg,#20342c,#15202a);border:0;color:white;padding:0;cursor:pointer}
+.sampleHomeMedia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sampleHomeMedia.samplePortrait{width:min(100%,47svh);aspect-ratio:9/16;margin:0 auto;border-radius:10px}
+.sampleFormat,.sampleArticleLabel{position:absolute;left:9px;top:9px;background:#10161dec;border:1px solid #ffffff35;color:#f1f5f2;border-radius:5px;padding:5px 8px;font:700 11px M,Arial,sans-serif}
+.sampleArticleLabel{top:auto;bottom:10px;font-size:13px}
+.sampleHomeMeta{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 10px}.sampleHomeMeta strong{font:800 17px/1.3 M,Arial,sans-serif;color:#eef2f5;display:block}.sampleHomeMeta small{display:block;margin-top:5px;color:#a5b7c1;font:550 12px/1.4 M,Arial,sans-serif}
+.sampleAvatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#263e33;color:#d5ff64;font:850 19px M,Arial,sans-serif;flex:none}
+.sampleArticleExcerpt{padding:0 12px 13px;margin:0;color:#c0cdd4;font:550 13px/1.5 M,Arial,sans-serif}
+
+.sampleHomeMedia video,.sampleFrame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#10171c}
+.sampleHomeMedia video{pointer-events:none}
+.sampleHomeMedia video+img{visibility:hidden}
+.sampleFrame video{object-fit:contain}
+.samplePreviewControls[hidden]{display:none!important}
+
+.samplePlay:before{content:'';width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:16px solid #fff;margin-left:3px}
+
+.sampleFrameTitle{font:850 clamp(19px,4vw,32px)/1.3 M,Arial,sans-serif;text-align:center;padding:22px;max-width:100%;overflow-wrap:anywhere;color:#dce9df}.sampleFrameTitle[hidden]{display:none!important}

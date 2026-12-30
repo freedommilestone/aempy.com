@@ -43,7 +43,7 @@ with sync_playwright() as p:
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('.discoverTile')).to_have_count(2)
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
- page.locator('a[href="/game/world-of-warcraft"]').click()
+ page.locator('.discoverGameLink[href="/game/world-of-warcraft"]').click()
  expect(page.locator('.gameBanner h1')).to_have_text('World of Warcraft')
  expect(page.locator('meta[name=robots]')).to_have_count(0)
  expect(page.locator('.directoryFacts')).to_contain_text('Official game sources')
