@@ -1,3 +1,4 @@
+import {ownsPost,postMemberOwner,sourceName} from '../../lib/post-identity'
 import {adultMember,readAudience} from '../../lib/age-session'
 import {contentAllowed,type Audience} from '../../lib/age'
 import {decorateProfiles,profileIdFromPost} from '../../lib/public-profile'
@@ -15,7 +16,7 @@ import {AI_TOPIC,aiKinds,parseAIInput,publicAI,seriesKey,seriesSlug,type AIPost}
 export const dynamic='force-dynamic';
 const path='community/videos.json';
 const types=['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers'];
-type Clip={article?:boolean;short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;reports:string[];ai?:AIPost;mediaTitleId?:string;rightsConfirmed?:boolean};
+type Clip={article?:boolean;short?:boolean;description?:string;tags?:string[];id:string;title:string;channel:string;game:string;category:string;created:number;owner:string;accountOwner?:string;sourceChannel?:string;reports:string[];ai?:AIPost;mediaTitleId?:string;rightsConfirmed?:boolean};
 async function read(){
  const result=await get(path,{access:'private',useCache:false});
  const posts:Clip[]=result?.stream?await new Response(result.stream).json():[];
@@ -24,9 +25,9 @@ async function read(){
 function hash(value:string){return createHash('sha256').update(value).digest('hex')}
 async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string,full?:string,includeCurated=false,audience:Audience='guest',decisions?:Awaited<ReturnType<typeof readVisibility>>){
  const moderation=decisions??await readVisibility();
- const owns=(p:Clip)=>p.owner===((p.article||p.ai)?member:owner);
+ const owns=(p:Clip)=>ownsPost(p,owner,member);
  const result=await decorateProfiles(posts.filter(p=>contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,p.reports.length,moderation)).map(p=>({
-  id:p.id,ageSuitable:ageSuitable(p,moderation),article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),category:p.category,game:p.game,created:p.created,
+  id:p.id,ageSuitable:ageSuitable(p,moderation),article:p.article,short:p.short===true,description:p.article&&full!==p.id?p.description?.slice(0,240):p.description||'',minutes:p.article?Math.ceil((p.description||'').split(/\s+/).length/220):undefined,tags:p.tags||[],title:p.title,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),category:p.category,game:p.game,created:p.created,...(sourceName(p.sourceChannel)?{sourceChannel:sourceName(p.sourceChannel)}:{}),
   mine:owns(p),canDelete:owns(p)||admin,reported:false,...(mediaById(p.mediaTitleId)?{mediaTitleId:p.mediaTitleId}:{}),...(publicAI(p.ai)?{ai:publicAI(p.ai)}:{})
  })));
  return Response.json(includeCurated?[...result,...curated.filter(p=>contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,0,moderation)).map(p=>({...p,ageSuitable:ageSuitable(p,moderation)}))]:result,{headers:{'Cache-Control':'private, no-store'}});
@@ -54,7 +55,7 @@ export async function GET(req:Request){
    const seen=new Set<string>()
    const entries=posts.filter(p=>/^[\w-]{11}$/.test(p.id)&&Number.isFinite(p.created)&&typeof p.channel==='string'&&contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,p.reports.length,moderation)).flatMap(p=>{
     if(seen.has(p.id))return [];seen.add(p.id)
-    return [{id:p.id,key:p.id+'-'+p.created,channel:p.channel,...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),...(own?{mine:!!p.owner&&p.owner===((p.article||p.ai)?account:browser)}:{})}]
+    return [{id:p.id,key:p.id+'-'+p.created,channel:p.channel,...(sourceName(p.sourceChannel)?{sourceChannel:sourceName(p.sourceChannel)}:{}),...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),...(own?{mine:!!p.owner&&ownsPost(p,browser,account)}:{})}]
    })
    for(const p of curated)if(!seen.has(p.id)&&contentAllowed({...p,ageSuitable:ageSuitable(p,moderation)},audience)&&!hiddenPost(p.id,0,moderation))entries.push({id:p.id,key:p.id,channel:p.channel,...(own?{mine:false}:{})})
    return Response.json({entries},{headers:{'Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})
@@ -84,8 +85,9 @@ export async function POST(req:Request){
  const author=await articleAuthor(req)
  if(writing&&!author)return error('Sign in to write an article.',401)
  if(input?.action==='article')input.id=randomUUID().replaceAll('-','').slice(0,11)
- if(!input||typeof input.id!=='string'||!/^[a-zA-Z0-9_-]{11}$/.test(input.id)||!['article','editArticle','post','remove','report','edit','editPick'].includes(input.action))return error('Invalid video.');
+ if(!input||typeof input.id!=='string'||!/^[a-zA-Z0-9_-]{11}$/.test(input.id)||!['article','editArticle','post','remove','report','edit','editPick','linkProfile'].includes(input.action))return error('Invalid video.');
  const {id,action,category}=input;
+ if(action==='post'&&!author&&!await hasStudioSession())return error('Sign in to publish to your profile.',401);
  if(action==='report')return error('Use the Report post form so the moderation team receives a reason.',400);
  const description=input.description??'', rawTags=input.tags??''
  if(typeof description!=='string'||description.length>(writing?20000:5000)||typeof rawTags!=='string'||rawTags.length>600)return error('Use up to 5,000 characters and 600 characters of tags.')
@@ -122,7 +124,7 @@ export async function POST(req:Request){
   try{
    const {posts,etag}=await read();
    const item=posts.find(p=>p.id===id);
-   const mine=(item?.article||item?.ai)?item.owner===author?.owner:item?.owner===owner
+   const mine=!!item&&ownsPost(item,owner,author?.owner)
    if(writing&&author){
     if(action==='article'){
      if(item||picks.has(id))return error('Please try publishing again.',409)
@@ -134,8 +136,8 @@ export async function POST(req:Request){
     }
    }else if(action==='post'&&info){
     if(item)return error('This video is already in the community feed.',409);
-    const publisher=aiInput&&author?author.owner:owner
-    if(posts.filter(p=>p.owner===publisher&&Date.now()-p.created<3600000).length>=5)return error('You can share five videos per hour. Please try again later.',429);
+    const publisher=author?author.owner:owner
+    if(posts.filter(p=>(postMemberOwner(p)||p.owner)===publisher&&Date.now()-p.created<3600000).length>=5)return error('You can share five videos per hour. Please try again later.',429);
     if(posts.length>=2000)return error('The feed is full. Please try again later.',503);
     if(aiInput&&author){
      const seriesId=aiInput.seriesTitle?seriesSlug(aiInput.seriesTitle)+'-'+hash('aempy-ai-series:'+author.owner+':'+seriesKey(aiInput.seriesTitle)).slice(0,16):undefined
@@ -143,8 +145,15 @@ export async function POST(req:Request){
      const ai:AIPost={...aiInput,sourceChannel:info.channel.replace(/[\x00-\x1f]/g,' ').trim(),...(seriesId?{seriesId}:{})}
      if(!publicAI(ai))return error('Could not verify source attribution. Try another video.');
      posts.unshift({id,short:input.short===true,title:info.title,channel:author.channel,...details,game,category:aiKinds[ai.type],owner:author.owner,ai,rightsConfirmed:true,created:Date.now(),reports:[]})
-    }else posts.unshift({id,short:input.short===true,...info,...details,game,category,...(media?{mediaTitleId:media.id,rightsConfirmed:true}:{}),owner,created:Date.now(),reports:[]});
+    }else posts.unshift({id,short:input.short===true,...info,...details,game,category,...(media?{mediaTitleId:media.id,rightsConfirmed:true}:{}),...(author?{channel:author.channel,sourceChannel:sourceName(info.channel)}:{}),owner:publisher,created:Date.now(),reports:[]});
    }else if(!item)return error('Post no longer available.',404);
+   else if(action==='linkProfile'){
+    // Explicitly link only an unclaimed post owned by this exact browser.
+    // Preserve the original owner hash, payment destination, ID and creation time.
+    if(!author||!mine||input.confirm!==true||postMemberOwner(item)||item.article||item.ai)return error('Only the original browser publisher can link this post.',403);
+    if(hiddenPost(item.id,item.reports.length,moderation))return error('Post unavailable.',403)
+    Object.assign(item,{accountOwner:author.owner,sourceChannel:sourceName(item.sourceChannel||item.channel),channel:author.channel})
+   }
    else if(action==='edit'){
     if(item.article||!mine)return error('Only the original poster can edit this video.',403)
     if(typeof input.short==='boolean')item.short=input.short

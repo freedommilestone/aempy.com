@@ -62,11 +62,11 @@ export function preferenceSignals(value:Preferences,games:DiscoverGame[]){
  return {exact,related,categories,ai,media,series:descriptors.some(t=>'series' in t&&t.series)}
 }
 export function creatorSuggestions(posts:PublicPost[]){
- const creators=new Map<string,{channel:string;label:string;avatar?:string;posts:number;latest:number;sample:string;game:string;aiTypes:string[]}>()
+ const creators=new Map<string,{channel:string;label:string;avatar?:string;profileId?:string;posts:number;latest:number;sample:string;game:string;aiTypes:string[]}>()
  for(const p of posts){
   const old=creators.get(p.channel)
   if(old){old.posts++;if(p.ai&&!old.aiTypes.includes(p.ai.type))old.aiTypes.push(p.ai.type);if(p.created>old.latest){old.latest=p.created;old.sample=p.id;old.game=p.game}}
-  else creators.set(p.channel,{channel:p.channel,label:p.channelLabel||p.channel,avatar:p.channelAvatar,posts:1,latest:p.created,sample:p.id,game:p.game,aiTypes:p.ai?[p.ai.type]:[]})
+  else creators.set(p.channel,{channel:p.channel,label:p.username?'@'+p.username:p.channelLabel||p.channel,profileId:p.profileId,avatar:p.channelAvatar,posts:1,latest:p.created,sample:p.id,game:p.game,aiTypes:p.ai?[p.ai.type]:[]})
  }
  return [...creators.values()].sort((a,b)=>b.posts-a.posts||b.latest-a.latest||a.label.localeCompare(b.label)).slice(0,40).map(({latest,...p})=>p)
 }

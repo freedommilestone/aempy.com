@@ -5,7 +5,7 @@ import {syncUserCollections} from '../../lib/saved-collections'
 import {randomUUID,createHash} from 'node:crypto'
 import {verifiedMember} from '../../lib/member'
 import {subject} from '../../lib/paid-comments'
-import {profileIdFromUser} from '../../lib/public-profile'
+import {profileIdFromUser,profileNames} from '../../lib/public-profile'
 import {readAudience} from '../../lib/age-session'
 import {contentAllowed} from '../../lib/age'
 import {readPublicCatalog} from '../../lib/gallery-posts'
@@ -100,9 +100,11 @@ export async function POST(req:Request){
   }]))
   let profileFollowing:string[]|undefined
   if(action==='read'&&accountId&&readAudience(req)==='adult'){
-   try{const rows=(await (await import('../../lib/profile-social')).readProfileFollows()).rows;profileFollowing=rows.filter(r=>r.from===profileIdFromUser(accountId!)).map(r=>r.to)}catch{}
+   try{profileFollowing=await (await import('../../lib/profile-social')).effectiveProfileFollowing(accountId,profileIdFromUser(accountId))}catch{}
   }
-  return reply({me,following:[...following],...(profileFollowing?{profileFollowing}:{}),shares:state.shares.map(({player,id,key,time})=>({player,id,key,time})),totals})
+  let names=new Map<string,string>()
+  try{if(state.shares.some(s=>s.profileId))names=await profileNames(state.shares.flatMap(s=>s.profileId?[s.profileId]:[]))}catch{}
+  return reply({me,following:[...following],...(profileFollowing?{profileFollowing}:{}),shares:state.shares.map(({player,id,key,time,profileId})=>({player,id,key,time,...(profileId?{profileId,...(names.get(profileId)?{username:names.get(profileId)}:{})}:{})})),totals})
  }
  return reply(null,503)
 }

@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import {type Audience,contentAllowed} from './age'
-import {readPublicCatalog,postPath,channelPath,thumb} from './gallery-posts'
+import {readPublicCatalog,postPath,creatorPath,thumb} from './gallery-posts'
 import {readDirectory} from './game-directory'
 import {getPublicProfile} from './public-profile'
 import {readPublicReposts,repostedPosts,topicCollections,topicById,meaningfulCollection,playerCollection,profileCollection,validPlayer,validRepostProfile,playerCollectionPath,profileCollectionPath,type RepostPost,type RepostCollection} from './repost-discovery'
@@ -12,7 +12,7 @@ import {readSavedCollections,publicSavedCollections,savedCollectionPath} from '.
 const plural=(n:number,word:string)=>n+' '+word+(n===1?'':'s')
 const titleCard=(r:RepostPost,playerId?:string)=>{
  const p=r.post
- return '<article class="repostCollectionCard" data-collection-post="'+e(p.id)+'"><a class="repostCover" href="'+e(postPath(p))+'">'+(p.article?'<span>ARTICLE</span>':'<img alt="" loading="lazy" src="'+e(thumb(p))+'">')+'</a><div class="repostCardText"><a class="repostCardTitle" href="'+e(postPath(p))+'">'+e(p.title)+'</a><a class="repostOriginalCreator" href="'+e(channelPath(p.channel))+'">'+e(p.channelLabel||p.channel)+'</a><small>'+e(p.game)+' · '+e(p.category)+'</small>'+(playerId?'<button class="repostUndo" type="button" data-undo-repost="'+e(p.id)+'" hidden>Undo repost</button>':'<span class="repostCount">'+e(plural(r.shares.length,'public repost'))+'</span>')+'</div><a class="repostOpen" href="'+e(postPath(p))+'" aria-label="Open original post '+e(p.title)+'">›</a></article>'
+ return '<article class="repostCollectionCard" data-collection-post="'+e(p.id)+'"><a class="repostCover" href="'+e(postPath(p))+'">'+(p.article?'<span>ARTICLE</span>':'<img alt="" loading="lazy" src="'+e(thumb(p))+'">')+'</a><div class="repostCardText"><a class="repostCardTitle" href="'+e(postPath(p))+'">'+e(p.title)+'</a><a class="repostOriginalCreator" href="'+e(creatorPath(p))+'">'+e(p.channelLabel||p.channel)+'</a><small>'+e(p.game)+' · '+e(p.category)+'</small>'+(playerId?'<button class="repostUndo" type="button" data-undo-repost="'+e(p.id)+'" hidden>Undo repost</button>':'<span class="repostCount">'+e(plural(r.shares.length,'public repost'))+'</span>')+'</div><a class="repostOpen" href="'+e(postPath(p))+'" aria-label="Open original post '+e(p.title)+'">›</a></article>'
 }
 function topicCard(c:RepostCollection){
  const p=c.items[0].post
@@ -71,6 +71,6 @@ export async function profilePage(id:string,audience:Audience){
  const items=profile?profileCollection(d.items,id):[],guest=profile?profileCollection(d.guest,id):[]
  if(!profile||!items.length)return shell(heading('Collection unavailable','No eligible public collection is available.')+empty(available,'Browse collections.'),{path:profileCollectionPath(id),title:'Collection unavailable | Aempy',description:'Collection unavailable.',noindex:true},available?404:503,audience)
  const name=profile.displayName,title=name+' | Public repost collection | Aempy',description='Discover creator posts that '+name+' chose to include on their public Aempy profile.'
- const content=heading(name,'Public repost collection · @'+profile.username)+'<div class="repostTopicActions"><a class="repostSecondary" href="/profile/'+e(id)+'">About this account →</a>'+(d.posts.some(p=>p.profileId===id)?'<a class="repostSecondary" href="'+e(channelPath(profile.channelKey!))+'">View channel →</a>':'')+'</div><div class="repostListHeading"><h2>Public reposts</h2><span>'+e(plural(items.length,'post'))+'</span></div>'+cardList(items)+explanation
+ const content=heading(name,'Public repost collection · @'+profile.username)+'<div class="repostTopicActions"><a class="repostSecondary" href="/profile/'+e(id)+'">View profile →</a>'+'</div><div class="repostListHeading"><h2>Public reposts</h2><span>'+e(plural(items.length,'post'))+'</span></div>'+cardList(items)+explanation
  return shell(content,{path:profileCollectionPath(id),title,description,noindex:!available||!meaningfulCollection(guest),schema:schema(title,description,profileCollectionPath(id),items)},200,audience)
 }

@@ -42,18 +42,18 @@ export async function galleryFeed(page:Page){
  }else if(page.kind==='channel'){
   const name=page.id!
   mainClass='channelPage'
-  url=channelPath(name);initial=posts.filter(p=>p.channel===name)
-  const label=initial.find(p=>p.profileId&&p.channelLabel)?.channelLabel||name
-  title=label+' videos and posts | Aempy'
+  url=channelPath(name);initial=posts.filter(p=>p.channel===name||!name.startsWith('Player ')&&p.sourceChannel===name)
+  const label=initial.find(p=>p.channel===name&&p.profileId&&p.channelLabel)?.channelLabel||name
+  title=label+' source videos and posts | Aempy'
   description='Discover videos, articles and gaming content from '+label+' on Aempy.'
   schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,url:canonical(url),description}
-  const profileId=initial.find(p=>p.profileId)?.profileId
+  const profileId=initial.find(p=>p.channel===name&&p.profileId)?.profileId
   if(profileId){
    const reposts=await readPublicReposts(),count=profileCollection(repostedPosts(posts,reposts.shares,audience),profileId).length
    collectionLink='<a class="repostDiscoveryLink" href="/profile/'+e(profileId)+'">Profile &amp; interests →</a>'
    if(count)collectionLink+='<a class="repostDiscoveryLink" href="'+e(profileCollectionPath(profileId))+'">Public repost collection · '+count+' '+(count===1?'post':'posts')+' →</a>'
   }
-  if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Channel unavailable | Aempy'}
+  if(!initial.length){status=available?404:503;noindex=true;schema=undefined;title='Source unavailable | Aempy'}
  }else if(page.kind==='game'){
   const directory=await readDirectory()
   const redirected=directory.redirects[page.id||'']

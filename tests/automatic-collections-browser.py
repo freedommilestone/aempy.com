@@ -70,7 +70,7 @@ with sync_playwright() as playwright:
  expect(page.locator('#savedItems')).to_contain_text(q['title'])
  expect(page.locator('#savedAutomatic')).to_contain_text('New reposts')
  page.locator('#savedSettings summary').click()
- page.locator('#savedPublish input').check()
+ page.locator('#savedPublish input[name=accept]').check()
  page.get_by_role('button',name='Make public · Submit for review').click()
  expect(page.locator('#savedVisibility')).to_contain_text('Pending safety review')
  page.get_by_role('button',name='Make private').click()

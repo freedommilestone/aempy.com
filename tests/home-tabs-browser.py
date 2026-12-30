@@ -63,7 +63,7 @@ with sync_playwright() as p:
  expect(page.locator('#videos .title')).to_have_text(['My cozy clip','My guide'])
  expect(page.locator('.homeMineManage a')).to_have_count(2)
  expect(page.locator('.homeMineManage').first).to_contain_text('Shared from this browser')
- expect(page.locator('.homeMineManage').nth(1)).to_contain_text('Account-owned')
+ expect(page.locator('.homeMineManage').nth(1)).to_contain_text('On your profile')
  page.screenshot(path='/tmp/aempy-your-posts-mobile.png',full_page=False)
  page.get_by_role('button',name='Search',exact=True).click();page.locator('#videoSearch').fill('no match')
  expect(page.locator('.homeMineEmpty')).to_contain_text('No matching posts')

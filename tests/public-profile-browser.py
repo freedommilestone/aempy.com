@@ -17,10 +17,11 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
  page.goto(BASE+'/profile/mock',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='New Name')).to_be_visible()
- expect(page.get_by_role('heading',name='About this account')).to_be_visible()
- expect(page.get_by_text('2 changes',exact=False)).to_be_visible()
- page.locator('.identityHistoryRow').filter(has_text='Channel name').locator('summary').click()
- expect(page.locator('.identityHistoryRow').filter(has_text='Channel name').locator('time')).to_have_count(2)
+ expect(page.locator('#profilePosts h2')).to_have_text('Posts')
+ page.locator('#profileAbout summary').first.click()
+ expect(page.get_by_text('1 change',exact=False)).to_be_visible()
+ page.locator('.identityHistoryRow').filter(has_text='Username').locator('summary').click()
+ expect(page.locator('.identityHistoryRow').filter(has_text='Username').locator('time')).to_have_count(1)
  for width in [320,390,768,1280]:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width

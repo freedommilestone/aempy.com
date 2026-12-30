@@ -32,7 +32,8 @@
   for(const f of edit.querySelectorAll('input,textarea,button'))f.disabled=locked
   $('savedPrivate').hidden=alwaysPrivate||!['approved','pending'].includes(c.status)
   $('savedPublic').hidden=alwaysPrivate||!c.href;if(c.href)$('savedPublic').href=c.href
-  publish.hidden=alwaysPrivate||c.status!=='private';publish.elements.namedItem('accept').checked=false
+  publish.hidden=alwaysPrivate||c.status!=='private';publish.elements.namedItem('accept').checked=false;publish.elements.namedItem('showOnProfile').checked=false
+  $('savedProfileLink').hidden=alwaysPrivate||c.status!=='approved';$('savedProfileLink').textContent=c.onProfile?'Remove from my profile':'Show on my profile'
   $('savedEligibility').textContent=c.canPublish?'All selected posts are eligible for review.':'Include 1–50 guest-safe posts and remove any unavailable posts. Longer automatic collections can be copied into a smaller public shelf.'
   publish.querySelector('button').disabled=!c.canPublish
   const existing=new Set(c.items.map(p=>p.key))
@@ -86,7 +87,8 @@
  select.onchange=()=>{current=select.value||null;render()}
  $('savedCreate').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;await mutate({action:'create',name:f.elements.namedItem('name').value,description:f.elements.namedItem('description').value},'Private collection created. Choose posts to add.');$('newCollectionPanel').open=false}
  edit.onsubmit=e=>{e.preventDefault();mutate({action:'edit',name:edit.elements.namedItem('name').value,description:edit.elements.namedItem('description').value},'Collection details saved.')}
- publish.onsubmit=e=>{e.preventDefault();mutate({action:'publish',accept:publish.elements.namedItem('accept').checked},'Submitted. Public access begins only after safety approval.')}
+ publish.onsubmit=e=>{e.preventDefault();mutate({action:'publish',accept:publish.elements.namedItem('accept').checked,showOnProfile:publish.elements.namedItem('showOnProfile').checked},'Submitted. Public access begins only after safety approval.')}
+ $('savedProfileLink').onclick=()=>{const c=all.find(x=>x.id===current);if(c)mutate({action:'profileLink',value:!c.onProfile},c.onProfile?'Removed from your profile.':'Public collection added to your profile.')}
  $('savedPrivate').onclick=()=>mutate({action:'private'},'Collection is private; public links no longer reveal its contents.')
  $('savedDelete').onclick=()=>{if(confirm('Delete this collection? Your private saved posts will not be changed.'))mutate({action:'delete'},'Collection deleted.')}
  $('savedAddCandidate').onclick=()=>candidate&&mutate({action:'add',postId:candidate.id,key:candidate.key},'Post added to collection.')

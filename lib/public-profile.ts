@@ -1,9 +1,10 @@
+import {postMemberOwner,type PostIdentity} from './post-identity'
 import {createHash} from 'node:crypto'
 import {createClient} from '@supabase/supabase-js'
 import {parseIdentity,validChannelName,validPublicId,type ProfileDetails} from './profile'
 export const profileIdFromHash=(hash:string)=>createHash('sha256').update('aempy-public-profile:'+hash).digest('hex')
 export const profileIdFromUser=(uid:string)=>profileIdFromHash(createHash('sha256').update('aempy-player:user:'+uid).digest('hex'))
-export const profileIdFromPost=(p:{article?:boolean;ai?:unknown;owner?:string;channel:string})=>(p.article||p.ai)&&/^member:[a-f0-9]{64}$/.test(p.owner||'')&&p.channel==='Player '+p.owner!.slice(7,14)?profileIdFromHash(p.owner!.slice(7)):undefined
+export const profileIdFromPost=(p:PostIdentity & {article?:boolean;ai?:unknown})=>{const owner=postMemberOwner(p);return owner&&p.channel==='Player '+owner.slice(7,14)?profileIdFromHash(owner.slice(7)):undefined}
 export function publicProfileClient(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
  return url&&key?createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>fetch(input,{...init,signal:AbortSignal.timeout(3000),cache:'no-store'})}}):null
@@ -37,7 +38,7 @@ export async function decorateProfiles<T extends {channel:string;profileId?:stri
    if(error)throw error
    for(const row of data||[]){const p=profileDetails(row,!!row.has_avatar);if(p)profiles.set(p.publicId!,p)}
   }
-  return posts.map(p=>{const profile=p.profileId?profiles.get(p.profileId):null;return profile&&profile.channelKey===p.channel?{...p,channelLabel:profile.channelName,channelAvatar:profile.avatarUrl}:p})
+  return posts.map(p=>{const profile=p.profileId?profiles.get(p.profileId):null;return profile&&profile.channelKey===p.channel?{...p,channelLabel:profile.displayName,username:profile.username,channelAvatar:profile.avatarUrl}:p})
  }catch{return posts}
 }
 
@@ -49,6 +50,35 @@ export async function existingPublicProfileIds(ids:string[]){
   const {data,error}=await client.from('aempy_public_profiles').select('public_id').in('public_id',unique.slice(i,i+50))
   if(error)throw error
   for(const row of data||[])if(validPublicId(row.public_id))found.add(row.public_id)
+ }
+ return found
+}
+
+export async function getProfilesByChannelKeys(keys:string[]){
+ const client=publicProfileClient(),unique=[...new Set(keys.filter(k=>/^Player [a-f0-9]{7}$/.test(k)))]
+ if(!client||!unique.length)return new Map<string,ProfileDetails>()
+ const found=new Map<string,ProfileDetails>(),ambiguous=new Set<string>()
+ for(let i=0;i<unique.length;i+=50){
+  const {data,error}=await client.from('aempy_public_profiles').select(profileColumns).in('channel_key',unique.slice(i,i+50))
+  if(error)throw error
+  for(const row of data||[]){
+   const p=profileDetails(row,!!row.has_avatar)
+   if(!p?.channelKey)continue
+   if(found.has(p.channelKey)){ambiguous.add(p.channelKey);continue}
+   found.set(p.channelKey,p)
+  }
+ }
+ for(const key of ambiguous)found.delete(key)
+ return found
+}
+export async function profileNames(ids:string[]){
+ const client=publicProfileClient(),unique=[...new Set(ids.filter(validPublicId))].slice(0,100)
+ const found=new Map<string,string>()
+ if(!client||!unique.length)return found
+ for(let i=0;i<unique.length;i+=50){
+  const {data,error}=await client.from('aempy_public_profiles').select('public_id,username').in('public_id',unique.slice(i,i+50))
+  if(error)throw error
+  for(const row of data||[])if(validPublicId(row.public_id)&&typeof row.username==='string'&&/^[a-z0-9_]{3,20}$/.test(row.username))found.set(row.public_id,row.username)
  }
  return found
 }

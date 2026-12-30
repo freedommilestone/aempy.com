@@ -9,7 +9,7 @@ import {seriesGroups} from '../../lib/entertainment'
 import {readDirectory,detailedGame} from '../../lib/game-directory'
 import {popularGamePages} from '../../lib/discover-catalog'
 import {canonical,htmlEscape as e,publicPages,summary} from '../../lib/gallery-seo'
-import {readPublicCatalog,postPath,channelPath,gameMatch,thumb,player,postDescription} from '../../lib/gallery-posts'
+import {readPublicCatalog,postPath,creatorPath,gameMatch,thumb,player,postDescription} from '../../lib/gallery-posts'
 export const dynamic='force-dynamic'
 export async function GET(){
  const [{posts,available},directory,reposts,communities]=await Promise.all([readPublicCatalog(),readDirectory(),readPublicReposts(),readCommunities().catch(()=>null)])
@@ -24,7 +24,7 @@ export async function GET(){
  for(const title of mediaTitles)urls.set(mediaPath(title),'')
  for(const series of seriesGroups(posts.filter(p=>contentAllowed(p,'guest'))))urls.set('/series/'+series.id,'')
  for(const p of posts.filter(p=>contentAllowed(p,'guest'))){
-  urls.set(channelPath(p.channel),'')
+  urls.set(creatorPath(p),'')
   const video=p.article?'':'<video:video><video:thumbnail_loc>'+e(thumb(p))+'</video:thumbnail_loc><video:title>'+e(summary(p.title,100))+'</video:title><video:description>'+e(postDescription(p))+'</video:description><video:player_loc>'+e(player(p))+'</video:player_loc></video:video>'
   urls.set(postPath(p),video)
  }

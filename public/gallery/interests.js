@@ -68,9 +68,12 @@
     function renderSocial(s){
      if(n!==serial||!socialBox)return
      socialBox.replaceChildren()
-     for(const [count,label] of [[s.followers,'Followers'],[s.following,'Following']]){const card=el('div',null,'profileSocialCount');card.append(el('strong',String(count)),el('small',label));socialBox.append(card)}
+     for(const [count,label] of [[s.followers,'Followers'],[s.following,'Following']]){const card=el('div',null,'profileSocialCount');card.append(el('strong',(label==='Followers'&&s.followersLowerBound?'≥':'')+String(count)),el('small',label));socialBox.append(card)}
      if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','primary');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};socialBox.append(b)}
-     if(s.self&&!s.discoverable)$('profileSocialStatus').textContent='Share a badge to let adult members follow your profile.'
+     if(s.self){
+      $('profileSocialStatus').textContent=s.discoverable?'':'Allow eligible adults to follow your profile, even before you publish.'
+      if(!s.discoverable||s.enabled){const b=el('button',s.enabled?'Turn off follower opt-in':'Allow followers','primary');b.type='button';b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{action:'enable',value:!s.enabled},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};socialBox.append(b)}
+     }
     }
     api('/profiles/social?profile='+encodeURIComponent(id),null,t).then(renderSocial).catch(()=>{})
     const d=await api('/interests/api?profile='+encodeURIComponent(id),null,t);if(n!==serial)return

@@ -13,7 +13,7 @@ with sync_playwright() as p:
  context=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844})
  page=context.new_page()
  page.route('https://**/*',lambda route:route.abort())
- for route,title in [('/', 'Aempy | Gaming videos'),('/watch/'+POST,'Official announce trailer'),('/channel/@Xbox','Xbox videos and posts'),('/game/1245620','Elden Ring | Game directory'),('/articles/ai-tools-for-indie-game-developers','5 AI tools'),('/discover','Game directory'),('/advertise','Advertise on Aempy'),('/how-it-works','How Aempy works'),('/about','About Aempy'),('/privacy','Privacy notice'),('/terms','Terms of use')]:
+ for route,title in [('/', 'Aempy | Gaming videos'),('/watch/'+POST,'Official announce trailer'),('/channel/@Xbox','Xbox source videos and posts'),('/game/1245620','Elden Ring | Game directory'),('/articles/ai-tools-for-indie-game-developers','5 AI tools'),('/discover','Game directory'),('/advertise','Advertise on Aempy'),('/how-it-works','How Aempy works'),('/about','About Aempy'),('/privacy','Privacy notice'),('/terms','Terms of use')]:
   response=page.goto(BASE+route,wait_until='domcontentloaded')
   assert response.status==200,route
   assert title in page.title(),(route,page.title())

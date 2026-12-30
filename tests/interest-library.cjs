@@ -10,7 +10,8 @@ function load(file){
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {memberContext:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},client:{from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{birth_date:id===teen?'2010-01-01':'1990-01-01'}})})})})}}:null},verifiedProfile:async req=>{const id=req.headers.get('authorization')?.slice(7);return id?{user:{id},profile:{displayName:'Test Member',username:'test_member'}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':'adult'}
-  if(name.endsWith('/public-profile'))return {getPublicProfile:async id=>({displayName:id===hash(adult)?'Test Adult':'Test Member',username:'test_member'}),profileIdFromUser:hash}
+  if(name.endsWith('/public-profile')){const make=id=>({publicId:id,channelKey:'Player '+id.slice(0,7),displayName:id===hash(adult)?'Test Adult':'Test Member',username:'test_member'});return {getPublicProfile:async id=>make(id),profileIdFromUser:hash,getProfilesByChannelKeys:async keys=>new Map([adult,other,teen].map(hash).map(make).filter(p=>keys.includes(p.channelKey)).map(p=>[p.channelKey,p]))}}
+  if(name.endsWith('/gallery-posts'))return {readPublicCatalog:async()=>({posts:[],available:true})}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'elden-ring',name:'Elden Ring',genre:'RPG'}]})}
   if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
   if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')
@@ -51,6 +52,18 @@ async function counts(uid,target){const r=await social.GET(new Request(origin+'/
  assert.equal((await counts(other,hash(adult))).data.people,undefined)
  assert.equal((await counts(adult)).data.followers,1)
  assert.equal((await follow(other,hash(adult),false)).data.followers,0)
+ // Import the existing member relationship into the same profile view.
+ const legacy=load('lib/legacy-follows.ts'),ck='Player '+hash(adult).slice(0,7),legacyKey=legacy.memberLegacyKey(other,ck)
+ db.set('community/subscriptions.json',{stream:JSON.stringify([[ck,{members:[legacyKey],visible:false}]]),blob:{etag:String(++etag)}})
+ assert.equal((await counts(other,hash(adult))).data.followed,true)
+ assert.equal((await counts(other)).data.following,1)
+ assert.equal((await counts(adult)).data.followers,1)
+ assert.equal((await follow(other,hash(adult),false)).data.followers,0)
+ const enable=async(uid)=>social.POST(new Request(origin+'/profiles/social',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+uid},body:JSON.stringify({action:'enable',value:true})}))
+ assert.equal((await enable(teen)).status,403)
+ assert.equal((await enable(other)).status,200)
+ assert.equal((await follow(adult,hash(other),true)).status,200)
+ assert.equal((await follow(adult,hash(other),false)).status,200)
  assert.equal((await req(other,null,'?people='+encodeURIComponent(game))).data.people[0].id,hash(adult))
  assert.equal((await req(other,null,'?people='+encodeURIComponent(show))).data.people.length,0)
  assert.equal((await req(other)).data.entries.length,0)

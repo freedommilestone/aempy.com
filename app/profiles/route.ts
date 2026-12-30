@@ -1,5 +1,5 @@
 import {memberContext} from '../../lib/member'
-import {parseIdentity,validDisplayName,validChannelName,validAvatar} from '../../lib/profile'
+import {parseIdentity,validDisplayName,validAvatar} from '../../lib/profile'
 import {avatarBytes} from '../../lib/avatar'
 import {getPublicProfile,profileIdFromUser} from '../../lib/public-profile'
 export const dynamic='force-dynamic'
@@ -41,11 +41,10 @@ export async function POST(req:Request){
   }
   if(body?.action==='edit'){
    const value=parseIdentity(body)
-   const channelName=validChannelName(body.channelName)
-   if(!value||!channelName)return fail('Enter a valid username, display name and channel name.')
+   if(!value)return fail('Enter a valid username and display name.')
    const avatar=body.avatar===null?null:validAvatar(body.avatar)
    if(body.avatar!==undefined&&body.avatar!==null&&(!avatar||!avatarBytes(avatar)))return fail('Choose a valid small JPEG profile picture.')
-   const {data,error}=await member.client.from('aempy_profiles').update({username:value.username,display_name:value.displayName,channel_name:channelName,...(body.avatar!==undefined?{avatar_jpeg:avatar}:{})}).eq('user_id',member.user.id).select(columns).maybeSingle()
+   const {data,error}=await member.client.from('aempy_profiles').update({username:value.username,display_name:value.displayName,...(body.avatar!==undefined?{avatar_jpeg:avatar}:{})}).eq('user_id',member.user.id).select(columns).maybeSingle()
    if(error?.code==='23505')return fail('That username is taken or reserved by another account.',409)
    if(error?.code==='54000')return fail('Too many profile changes. Try again later.',429)
    if(error)throw error

@@ -39,7 +39,7 @@ with sync_playwright() as p:
  expect(meta.locator('.homeAvatarLink')).to_have_attribute('href','/channel/@Xbox')
  expect(meta.locator('.homePostTitle')).to_be_visible()
  expect(meta.locator('.homeChannelLink')).to_have_text('Xbox')
- expect(meta.locator('.subscriberBadge')).to_have_text('4 subscribers')
+ expect(meta.locator('.subscriberBadge')).to_have_text('4 followers')
  expect(meta.locator('.homeGame')).to_have_count(0)
  expect(meta.locator('.curatedTag')).to_have_count(0)
  expect(meta).not_to_contain_text('Forza Horizon 5')

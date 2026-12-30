@@ -67,7 +67,7 @@
   if(window.AEMPY_AUDIENCE==='teen'){$('aiGate').querySelector('h3').textContent='Publishing is not available for this account';$('aiGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
   const nextSignIn='/account?returnTo='+encodeURIComponent(returnPath(type))
   $('aiSignIn').href=nextSignIn;$('aiSignUp').href=nextSignIn+'&signup=1'
-  $('videoOwnership').textContent=ai?'Your Aempy account owns this listing. The original YouTube channel is credited; payout eligibility and rights still apply.':'Shared YouTube posts retain their source channel; management is tied to this browser.'
+  $('videoOwnership').textContent=ai?'Your Aempy profile owns this listing. The original YouTube channel is credited; payout eligibility and rights still apply.':'Your post appears on your Aempy profile. The original YouTube source is credited.'
   choices.find(b=>b.dataset.createType==='article').hidden=ai
   topicChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.createTopic===topic)))
   $('articleGate').hidden=eligible()

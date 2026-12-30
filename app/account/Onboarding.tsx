@@ -20,9 +20,9 @@ export default function Onboarding({getToken,onComplete,editing=false}:{getToken
  }
  useEffect(()=>{
   const controller=new AbortController();setError('');setOptions(null)
-  Promise.all([request('/preferences?options=1',undefined,controller.signal),request('/subscriptions',{action:'read'},controller.signal)]).then(([data,subs])=>{
+  Promise.all([request('/preferences?options=1',undefined,controller.signal),request('/subscriptions',{action:'read'},controller.signal),request('/profiles/social',undefined,controller.signal).catch(()=>null)]).then(([data,subs,social])=>{
    if(controller.signal.aborted)return
-   setOptions(data);setTopics(data.preferences.topics);setGames(data.preferences.games.filter((id:string)=>data.games.some((g:Game)=>g.id===id)));setFollowing((subs.channels||[]).filter((c:{following:boolean})=>c.following).map((c:{channel:string})=>c.channel))
+   setOptions(data);setTopics(data.preferences.topics);setGames(data.preferences.games.filter((id:string)=>data.games.some((g:Game)=>g.id===id)));setFollowing([...new Set<string>([...(subs.channels||[]).filter((c:{following:boolean})=>c.following).map((c:{channel:string})=>c.channel),...(social?.people||[]).flatMap((p:{channelKey?:string})=>p.channelKey?[p.channelKey]:[])])])
   }).catch(e=>{if(!controller.signal.aborted)setError(e.message||'Suggestions unavailable.')})
   return ()=>controller.abort()
  },[attempt])
@@ -49,7 +49,7 @@ export default function Onboarding({getToken,onComplete,editing=false}:{getToken
   <header className="onboardTop"><a href="/" className="onboardBrand" aria-label="Aempy home">aempy<span>.</span></a><button type="button" className="onboardSkip" disabled={busy} onClick={()=>editing?onComplete(options?.preferences||{topics:[],games:[],completed:true}):complete(true)}>{editing?'Cancel':'Skip for now'}</button></header>
   <div className="onboardWrap">
    <div className="onboardProgress" role="progressbar" aria-label="Onboarding progress" aria-valuemin={1} aria-valuemax={2} aria-valuenow={stage}><span className="onboardStep on"/><span className={'onboardStep '+(stage===2?'on':'')}/></div>
-   <div className="onboardIntro"><p className="onboardEyebrow">STEP {stage} OF 2 · {editing?'YOUR PREFERENCES':'MAKE AEMPY YOURS'}</p><h1>{stage===1?'What do you enjoy?':'Find creators to follow'}</h1><p>{stage===1?'Pick the kinds of games and entertainment you want to see. Your Home feed will still include all eligible content.':'Follow real channels that match the content available to your account. You can always follow or unfollow more later.'}</p></div>
+   <div className="onboardIntro"><p className="onboardEyebrow">STEP {stage} OF 2 · {editing?'YOUR PREFERENCES':'MAKE AEMPY YOURS'}</p><h1>{stage===1?'What do you enjoy?':'Find creators to follow'}</h1><p>{stage===1?'Pick the kinds of games and entertainment you want to see. Your Home feed will still include all eligible content.':'Follow creators and sources that match the content available to your account. You can always follow or unfollow more later.'}</p></div>
    {error&&<div className="onboardAlert" role="alert">{error} {!options&&<button type="button" onClick={()=>retry(n=>n+1)}>Try again</button>}<button type="button" onClick={()=>onComplete({...(options?.preferences||{topics:[],games:[]}),completed:true})}>Continue without saving</button></div>}
    {!options&&!error&&<p className="onboardLoading" role="status">Finding suggestions…</p>}
    {options&&stage===1&&<>

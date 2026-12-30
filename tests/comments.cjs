@@ -37,6 +37,7 @@ mock['../../../lib/gallery-posts']={readPublicCatalog:async()=>({moderationAvail
 let badgeVisible=true
 const badgeOwner='a'.repeat(64),badge='badge:'+badgeOwner+':game:elden-ring:legacy'
 mock['./interest-library']={parseBadgeThread:id=>id===badge?{id:badgeOwner,key:'game:elden-ring',version:'legacy',thread:id,href:'/profile/'+badgeOwner+'/badge/game%3Aelden-ring/legacy'}:null,sharedBadge:async id=>badgeVisible&&id===badge?{}:null}
+mock['./post-identity']=load('lib/post-identity.ts')
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts'),click=load('app/comments/click/route.ts')

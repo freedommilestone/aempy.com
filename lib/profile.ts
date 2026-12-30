@@ -16,7 +16,7 @@ export function parseIdentity(value:unknown):PublicIdentity|null {
  if(!value||typeof value!=='object')return null
  const data=value as Record<string,unknown>
  const username=normalizedUsername(data.username)
- const displayName=validDisplayName(data.displayName)
+ const displayName=data.displayName===''||data.displayName===null||data.displayName===undefined?username:validDisplayName(data.displayName)
  return username&&displayName?{username,displayName}:null
 }
 

@@ -1,4 +1,5 @@
 import 'server-only'
+import {validPublicId} from './profile'
 import {get,put} from '@vercel/blob'
 import {createHash,randomUUID} from 'node:crypto'
 import {contentAllowed,type Audience} from './age'
@@ -14,7 +15,7 @@ type Entry={id:string;key:string}
 type Status='private'|'pending'|'approved'|'hidden'
 type AutoKind='saved'|'reposts'
 type AutoCollection={kind:AutoKind;player:string;managed:Entry[];excluded:Entry[]}
-export type SavedCollection={id:string;owner:string;name:string;description:string;created:number;updated:number;status:Status;entries:Entry[];auto?:AutoCollection}
+export type SavedCollection={id:string;owner:string;name:string;description:string;created:number;updated:number;status:Status;entries:Entry[];auto?:AutoCollection;profileId?:string}
 type State={collections:SavedCollection[]}
 type Result={status:number;data:unknown;changed?:boolean}
 const fail=(status:number,error:string):Result=>({status,data:{error}})
@@ -32,7 +33,7 @@ const distinct=(rows:Entry[])=>[...new Map(rows.map(r=>[r.key,r])).values()]
 const sameRefs=(a:Entry[],b:Entry[])=>a.length===b.length&&a.every((x,i)=>sameRef(x,b[i]))
 const collectionLimit=(c:SavedCollection)=>c.auto?AUTO_LIMIT:LIMIT
 const autoId=(owner:string,kind:AutoKind)=>createHash('sha256').update('aempy-default-collection:'+owner+':'+kind).digest('hex').slice(0,32)
-const touch=(c:SavedCollection,now:number)=>{if(c.status!=='hidden')c.status='private';c.updated=Math.max(now,c.updated+1)}
+const touch=(c:SavedCollection,now:number)=>{delete c.profileId;if(c.status!=='hidden')c.status='private';c.updated=Math.max(now,c.updated+1)}
 type ActivityState={shares?:{player?:string;id?:string;key?:string}[];reactions?:Record<string,{videos?:string[];savedAt?:Record<string,number>}>}
 async function readActivity():Promise<ActivityState>{
  const blob=await get(REACTIONS_PATH,{access:'private',useCache:false})
@@ -106,6 +107,11 @@ export function publicSavedCollections(collections:SavedCollection[],posts:Publi
  // explicit, reviewed selection. Re-evaluate visibility on every read.
  return collections.filter(c=>c.status==='approved'&&c.auto?.kind!=='saved').map(c=>({id:c.id,name:c.name,description:c.description,updated:c.updated,items:collectionPosts(c,posts,'guest')})).filter(c=>meaningfulSavedCollection(c.items)).sort((a,b)=>b.updated-a.updated||a.id.localeCompare(b.id))
 }
+export async function profileSavedCollections(id:string,posts:PublicPost[]){
+ if(!validPublicId(id))return []
+ const {state}=await readSavedCollections()
+ return state.collections.filter(c=>c.profileId===id&&c.status==='approved'&&c.auto?.kind!=='saved').map(c=>({name:c.name,href:savedCollectionPath(c.id),count:collectionPosts(c,posts,'guest').length})).filter(c=>c.count>0)
+}
 export async function savedCollectionSitemapEntries(posts:PublicPost[]){
  try{const {state}=await readSavedCollections();return {available:true,entries:publicSavedCollections(state.collections,posts).map(c=>({path:savedCollectionPath(c.id),lastModified:c.updated}))}}
  catch{return {available:false,entries:[] as {path:string;lastModified:number}[]}}
@@ -119,7 +125,7 @@ export async function readPrivateLibrary(userId:string,posts:PublicPost[],audien
 export async function readPrivateSaves(userId:string,posts:PublicPost[],audience:Audience){return (await readPrivateLibrary(userId,posts,audience)).saves}
 function own(c:SavedCollection,posts:PublicPost[],audience:Audience){
  const safe=collectionPosts(c,posts,'guest'),eligible=collectionPosts(c,posts,audience),byKey=new Map(eligible.map(p=>[repostKey(p),p]))
- return {id:c.id,name:c.name,description:c.description,status:c.status,updated:c.updated,kind:c.auto?.kind||'custom',alwaysPrivate:c.auto?.kind==='saved',limit:collectionLimit(c),canPublish:audience==='adult'&&c.status!=='hidden'&&publishableSavedCollection(c,safe),href:c.status==='approved'&&c.auto?.kind!=='saved'?savedCollectionPath(c.id):undefined,items:c.entries.map(ref=>{const post=byKey.get(ref.key);return post&&post.id===ref.id?card(post):{...ref,title:'Unavailable post',channel:'Removed, changed or age-restricted'}})}
+ return {id:c.id,name:c.name,description:c.description,status:c.status,updated:c.updated,kind:c.auto?.kind||'custom',alwaysPrivate:c.auto?.kind==='saved',onProfile:validPublicId(c.profileId)&&c.status==='approved'&&c.auto?.kind!=='saved',limit:collectionLimit(c),canPublish:audience==='adult'&&c.status!=='hidden'&&publishableSavedCollection(c,safe),href:c.status==='approved'&&c.auto?.kind!=='saved'?savedCollectionPath(c.id):undefined,items:c.entries.map(ref=>{const post=byKey.get(ref.key);return post&&post.id===ref.id?card(post):{...ref,title:'Unavailable post',channel:'Removed, changed or age-restricted'}})}
 }
 function addTo(c:SavedCollection,ref:Entry){
  if(c.auto&&c.auto.excluded.some(r=>sameRef(r,ref))){
@@ -136,7 +142,7 @@ function removeFrom(c:SavedCollection,ref:Entry){
   c.auto.managed=c.auto.managed.filter(r=>!sameRef(r,ref))
  }
 }
-export async function savedCollectionAction(s:State,owner:string,audience:Audience,x:Record<string,unknown>,posts:PublicPost[],now=Date.now()):Promise<Result>{
+export async function savedCollectionAction(s:State,owner:string,audience:Audience,x:Record<string,unknown>,posts:PublicPost[],now=Date.now(),profileId?:string):Promise<Result>{
  if(audience==='guest'&&!['mine','private','delete','remove'].includes(String(x.action)))return fail(403,'Complete your age confirmation first.')
  const rows=s.collections.filter(c=>c.owner===owner)
  const mine=()=>s.collections.filter(c=>c.owner===owner).sort((a,b)=>Number(!a.auto)-Number(!b.auto)||a.created-b.created).map(c=>own(c,posts,audience))
@@ -158,9 +164,14 @@ export async function savedCollectionAction(s:State,owner:string,audience:Audien
  if(x.action==='private'){
   if(c.status==='hidden')return fail(403,'This collection is already restricted and not public.')
   if(c.status==='private')return done({collection:own(c,posts,audience)})
-  c.status='private';c.updated=Math.max(now,c.updated+1);return done({collection:own(c,posts,audience)},true)
+  delete c.profileId;c.status='private';c.updated=Math.max(now,c.updated+1);return done({collection:own(c,posts,audience)},true)
  }
  if(c.status==='hidden')return fail(403,'This collection has been restricted by moderation.')
+ if(x.action==='profileLink'){
+  if(audience!=='adult'||c.status!=='approved'||c.auto?.kind==='saved'||typeof x.value!=='boolean')return fail(403,'Only approved public collections can appear on an adult profile.')
+  if(x.value){if(!validPublicId(profileId)||!collectionPosts(c,posts,'guest').length)return fail(400,'Profile or public content unavailable.');c.profileId=profileId}else delete c.profileId
+  return done({collection:own(c,posts,audience)},true)
+ }
  if(x.action==='publish'){
   if(c.auto?.kind==='saved')return fail(403,'Save history is always private.')
   if(audience!=='adult')return fail(403,'Public collections are available to adult accounts only.')
@@ -168,6 +179,7 @@ export async function savedCollectionAction(s:State,owner:string,audience:Audien
   const safe=collectionPosts(c,posts,'guest')
   if(!publishableSavedCollection(c,safe))return fail(400,'Include 1–50 guest-safe posts in the collection. Remove unavailable or adults-only posts first.')
   if(c.status==='approved'||c.status==='pending')return done({collection:own(c,posts,audience)})
+  if(x.showOnProfile===true){if(!validPublicId(profileId))return fail(400,'Complete your public profile first.');c.profileId=profileId}else delete c.profileId
   c.status='pending';c.updated=Math.max(now,c.updated+1);return done({collection:own(c,posts,audience)},true)
  }
  if(x.action==='edit'){
@@ -202,7 +214,7 @@ export async function savedCollectionAction(s:State,owner:string,audience:Audien
  }else return fail(400,'Unknown action.')
  // A changed title/description or exact post selection needs fresh consent
  // and review. Nothing becomes public merely by saving or editing.
- c.status='private';c.updated=Math.max(now,c.updated+1)
+ delete c.profileId;c.status='private';c.updated=Math.max(now,c.updated+1)
  return done({collection:own(c,posts,audience)},true)
 }
 export async function updateSavedCollections(fn:(s:State)=>Promise<Result>|Result,options:{userId?:string;skipSync?:boolean}={}){

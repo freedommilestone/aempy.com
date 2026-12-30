@@ -105,6 +105,18 @@ const call=async(body,token,origin)=>{const res=await api.POST(makeReq(body,toke
  assert.equal((await collections.savedCollectionAction(testState,testOwner,'guest',{action:'create',name,description},publicPosts)).status,403)
  const teen=await collections.savedCollectionAction(testState,testOwner,'teen',{action:'create',name,description},publicPosts)
  assert.equal(teen.status,200);assert.equal((await collections.savedCollectionAction(testState,testOwner,'teen',{action:'publish',id:teen.data.collection.id,accept:true},publicPosts)).status,403)
+ // A reviewed collection appears on a profile only after explicit adult
+ // owner consent. Save history and pending/revoked shelves never appear.
+ const pid='a'.repeat(64),tc=testState.collections[0]
+ tc.entries=[{id:posts[0].id,key:key(posts[0])}];tc.status='approved'
+ assert.equal((await collections.savedCollectionAction(testState,testOwner,'teen',{action:'profileLink',id:tc.id,value:true},publicPosts,Date.now(),pid)).status,403)
+ assert.equal((await collections.savedCollectionAction(testState,testOwner,'adult',{action:'profileLink',id:tc.id,value:true},publicPosts,Date.now(),pid)).data.collection.onProfile,true)
+ const priorState=db.get(statePath);db.set(statePath,JSON.stringify(testState))
+ assert.equal((await collections.profileSavedCollections(pid,publicPosts)).length,1)
+ assert.equal((await collections.profileSavedCollections('b'.repeat(64),publicPosts)).length,0)
+ assert.equal((await collections.savedCollectionAction(testState,testOwner,'adult',{action:'profileLink',id:tc.id,value:false},publicPosts)).data.collection.onProfile,false)
+ db.set(statePath,JSON.stringify(testState));assert.equal((await collections.profileSavedCollections(pid,publicPosts)).length,0)
+ db.set(statePath,priorState)
  // Automatic shelves are derived from authentic activity, including existing
  // saves, and are synchronized by the same background/reload path.
  const activity=JSON.parse(db.get('community/reposts.json'))

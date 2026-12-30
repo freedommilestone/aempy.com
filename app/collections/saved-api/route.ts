@@ -1,3 +1,4 @@
+import {getPublicProfile,profileIdFromUser} from '../../../lib/public-profile'
 import {verifiedMember} from '../../../lib/member'
 import {contentAllowed} from '../../../lib/age'
 import {repostKey} from '../../../lib/repost-discovery'
@@ -18,7 +19,9 @@ export async function POST(req:Request){
   // Privacy actions must work even if the content catalog is unavailable.
   if(!catalog.available&&!['mine','private','delete','remove'].includes(x.action))return reply({error:'Post catalog unavailable. Try again.'},503)
   const posts:PublicPost[]=catalog.available&&audience!=='guest'?catalog.posts:[]
-  const r=await updateSavedCollections(s=>savedCollectionAction(s,collectionOwner(user.id),audience,x,posts),{userId:user.id,skipSync:['private','delete','remove'].includes(x.action)})
+  let profileId:string|undefined
+  if(audience==='adult'&&(x.action==='profileLink'&&x.value===true||x.action==='publish'&&x.showOnProfile===true)){const id=profileIdFromUser(user.id);if(await getPublicProfile(id))profileId=id}
+  const r=await updateSavedCollections(s=>savedCollectionAction(s,collectionOwner(user.id),audience,x,posts,Date.now(),profileId),{userId:user.id,skipSync:['private','delete','remove'].includes(x.action)})
   if(x.action==='mine'&&r.status===200){
    const library=catalog.available&&audience!=='guest'?await readPrivateLibrary(user.id,posts,audience).catch(()=>null):null
    const candidate=posts.find(p=>x.postId===p.id&&x.key===repostKey(p))

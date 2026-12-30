@@ -74,9 +74,9 @@ with sync_playwright() as p:
             elif data['action']=='edit':
                 assert data['username']=='new_explorer'
                 assert data['displayName']=='Explorer Updated'
-                assert data['channelName']=='Explorer Studio'
+                assert 'channelName' not in data
                 assert data['avatar'].startswith('/9j/')
-                identity['profile']={'username':data['username'],'displayName':data['displayName'],'channelName':data['channelName'],'publicId':'a'*64,'channelKey':'Player 1234567','avatarUrl':'/profile-avatar/'+'a'*64+'?v=1','trackingSince':'2026-12-29T00:00:00Z','history':{k:['2026-12-29T00:00:00Z'] for k in ['username','displayName','channelName','avatar']}}
+                identity['profile']={'username':data['username'],'displayName':data['displayName'],'channelName':'Legacy Studio','publicId':'a'*64,'channelKey':'Player 1234567','avatarUrl':'/profile-avatar/'+'a'*64+'?v=1','trackingSince':'2026-12-29T00:00:00Z','history':{k:['2026-12-29T00:00:00Z'] for k in ['username','displayName','channelName','avatar']}}
             else:raise AssertionError(data)
         route.fulfill(json=identity)
     page.route(BASE+'/profiles',profile_mock)
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Account settings').click()
     page.get_by_label('Display name',exact=True).fill('Explorer Updated')
     page.get_by_label('Username',exact=True).fill('new_explorer')
-    page.get_by_label('Channel name',exact=True).fill('Explorer Studio')
+    expect(page.get_by_label('Channel name',exact=True)).to_have_count(0)
     import base64
     from PIL import Image
     import io
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Save profile',exact=True).click()
     expect(page.get_by_role('heading',name='Explorer Updated')).to_be_visible()
     expect(page.get_by_text('Profile saved.',exact=False)).to_be_visible()
-    expect(page.get_by_role('link',name='View public change history')).to_have_attribute('href','/profile/'+'a'*64)
+    expect(page.locator('.hubProfileHistory').get_by_role('link',name='View public profile →')).to_have_attribute('href','/profile/'+'a'*64)
     expect(page.locator('.hubProfileHistory')).to_contain_text('1 change')
     for width in [320,390,768,1280]:
         page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(200)

@@ -59,7 +59,7 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
  for(const [name,row] of channels){
   if(!ownedChannels.has(name)||row.manager&&row.manager!==uid)continue
   const self=digest('member:'+uid+':'+name)
-  actorEvents(row.noticeFollows,actor=>actor!==self&&row.members.includes(actor),at=>grouped('follows','channel-follow',name,at,own.find(p=>p.channel===name)?.channelLabel||name,'followed your channel',channelPath(name)))
+  actorEvents(row.noticeFollows,actor=>actor!==self&&row.members.includes(actor),at=>grouped('follows','channel-follow',name,at,own.find(p=>p.channel===name)?.channelLabel||name,'followed your profile or source',channelPath(name)))
  }
  if(audience==='adult'){
   for(const follow of profileFollows)if(follow.to===profile&&follow.from!==profile)add(grouped('follows','profile-follow',profile,follow.at,'Your Aempy profile','followed your profile','/profile/'+profile))
@@ -110,7 +110,7 @@ function format(e:Event){
  if(e.type==='save')message='Your post reached '+e.count+' total saves. Saver identities are private.'
  else if(e.type==='like')message=countText(e.count,'person','people')+' liked your post.'
  else if(e.type==='repost')message=countText(e.count,'person','people')+' reposted your post.'
- else if(e.type==='player-follow'||e.type==='channel-follow')message=countText(e.count,'new follower','new followers')+' followed '+(e.type==='player-follow'?'your player profile.':'your channel.')
+ else if(e.type==='player-follow'||e.type==='channel-follow')message=countText(e.count,'new follower','new followers')+' followed '+(e.type==='player-follow'?'your player profile.':'your profile or source.')
  else if(e.type==='profile-follow')message=countText(e.count,'person','people')+' followed your profile.'
  else if(e.type==='badge-comment')message=countText(e.count,'confirmed paid badge comment','confirmed paid badge comments')+' received.'
  else if(e.type==='comment')message=countText(e.count,'confirmed paid comment','confirmed paid comments')+' received.'

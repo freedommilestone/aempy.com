@@ -6,6 +6,11 @@ const mock={'../../lib/age-session':{memberAudience:async()=> 'adult'},'../../li
  '../../lib/studio-auth':{hasStudioSession:async()=>studio},
  '@supabase/supabase-js':{createClient:()=>({auth:{getUser:async()=>({data:{user:{id:user}}})}})}
 }
+const identity={}
+new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/post-identity.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(identity)
+mock['../../lib/post-identity']=identity
+mock['../../lib/public-profile']={profileIdFromUser:id=>id,getPublicProfile:async()=>null,getProfilesByChannelKeys:async()=>new Map()}
+mock['../../lib/profile-social']={changeProfileFollow:async()=>({status:200})}
 const helper={}
 new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/channel-profile.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(helper)
 mock['../../lib/channel-profile']=helper

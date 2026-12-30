@@ -43,7 +43,7 @@ async function test(){
  available=true
  const linked=await send('repost',video,true,true);assert.equal(linked.shares.length,1)
  assert.ok(JSON.parse(stored).shares[0].profileId)
- assert.ok(!linked.shares[0].profileId)
+ assert.equal(linked.shares[0].profileId,JSON.parse(stored).shares[0].profileId)
  assert.equal((await send('repost',video,false)).shares.length,0)
  audience='teen';suitable=true;const teen=await send('repost',video,true,true);assert.equal(teen.shares.length,1);assert.ok(!JSON.parse(stored).shares[0].profileId);assert.equal((await send('repost',video,false)).shares.length,0)
  audience='adult'

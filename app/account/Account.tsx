@@ -312,7 +312,7 @@ export default function Account() {
       } else if (mode === 'signup') {
         if(ageScreen!=='passed'||(ageAt(birthDate)??-1)<13)throw Error('Complete the date of birth check.')
         const identity=parseIdentity({username,displayName})
-        if(!identity)throw Error('Choose a valid username (3–20 letters, numbers or underscores) and display name (1–40 characters).')
+        if(!identity)throw Error('Choose a valid username (3–20 letters, numbers or underscores) and optional display name (1–40 characters).')
         const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + location.search,data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate} } })
         if (error) throw Error(/database error saving new user/i.test(error.message)?'Could not register with that username. It may be taken; choose another and try again.':error.message)
         setBirthDate('')
@@ -373,7 +373,7 @@ export default function Account() {
   }
 
   const identityFields=<>
-    <label>Display name<input name="displayName" autoComplete="nickname" required maxLength={40} placeholder="e.g. Game Explorer" value={displayName} onChange={e=>setDisplayName(e.target.value)}/></label>
+    <label>Display name (optional)<input name="displayName" autoComplete="nickname" maxLength={40} placeholder="e.g. Game Explorer" value={displayName} onChange={e=>setDisplayName(e.target.value)}/></label>
     <label>Username<div className="handleField"><span>@</span><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" placeholder="game_explorer" value={username} onChange={e=>setUsername(e.target.value)}/></div></label>
     <p className="identityHint">Choose a unique username using 3–20 letters, numbers or underscores. Your display name and @username are public on comments; your email is private.</p>
   </>

@@ -1,3 +1,4 @@
+import {ownsPost} from './post-identity'
 import {recordCommentNotice} from './comment-notices'
 import {articleAuthor,verifiedMember} from './member'
 import {normalizedUsername,validDisplayName,validPublicId} from './profile'
@@ -37,11 +38,11 @@ export async function subject(id:string,req?:Request,allowHidden=false):Promise<
  if(article||picks.has(id))return {key:id,owner:studio,studio,back,payee:'studio-'+id}
  const blob=await get('community/videos.json',{access:'private',useCache:false})
  if(!blob?.stream)return null
- const posts:{article?:boolean,ai?:unknown,id:string,created:number,owner:string,reports:string[]}[]=await new Response(blob.stream).json()
+ const posts:{article?:boolean,ai?:unknown,id:string,created:number,owner:string,accountOwner?:string,channel:string,reports:string[]}[]=await new Response(blob.stream).json()
  const post=posts.find(p=>p.id===id)
  if(!post||!allowHidden&&hiddenPost(id,post.reports.length,moderation))return null
  const cookie=(await cookies()).get('aempy_clips')?.value
- const owner=(post.article||post.ai)?!!req&&(await articleAuthor(req))?.owner===post.owner:!!cookie&&digest(cookie)===post.owner
+ const owner=ownsPost(post,cookie?digest(cookie):'',req?(await articleAuthor(req))?.owner:undefined)
  return {key:id+'-'+post.created,owner,studio,back:post.article?'/articles/'+id:back,payee:digest('comments:'+post.owner)}
 }
 export async function read(key:string){

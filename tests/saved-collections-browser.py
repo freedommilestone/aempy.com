@@ -17,7 +17,7 @@ def api(body):
     c=state[0];assert body['id']==c['id']
     if action=='add':c['items'].append(next(p for p in posts if p['key']==body['key']))
     elif action=='remove':c['items']=[p for p in c['items'] if p['key']!=body['key']]
-    elif action=='publish':assert body['accept'];c['status']='pending'
+    elif action=='publish':assert body['accept'] and body['showOnProfile'];c['status']='pending'
     elif action=='private':c['status']='private'
     elif action=='edit':c['name']=body['name'];c['description']=body['description'];c['status']='private'
     elif action=='delete':state.clear();return {'deleted':True}
@@ -62,7 +62,8 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-saved-collections-mobile.png',full_page=True)
     page.locator('#savedSettings summary').click()
-    page.locator('#savedPublish input').check()
+    page.locator('#savedPublish input[name=accept]').check()
+    page.locator('#savedPublish input[name=showOnProfile]').check()
     page.get_by_role('button',name='Make public · Submit for review').click()
     expect(page.locator('#savedVisibility')).to_contain_text('Pending safety review')
     page.get_by_role('button',name='Make private').click()
