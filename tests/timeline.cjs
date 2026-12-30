@@ -1,7 +1,10 @@
 const ts=require('typescript'),assert=require('node:assert/strict')
+const synced=[]
 let stored,visitor='a',audience='adult',available=true,suitable=false
 const mock={
  '@vercel/blob':{get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,data)=>{stored=data}},
+ 'next/server':{after:fn=>{void fn()}},
+ '../../lib/saved-collections':{syncUserCollections:async uid=>{synced.push(uid)}},
  'next/headers':{cookies:async()=>({get:()=>({value:visitor}),set(){}})},
  '../../lib/member':{verifiedMember:async req=>req.headers.get('authorization')?{id:visitor}:null},
  '../../lib/public-profile':{profileIdFromUser:uid=>require('crypto').createHash('sha256').update(uid).digest('hex')},
@@ -48,6 +51,7 @@ async function test(){
  await send('liked',video,false);await send('liked',video,true)
  assert.equal(Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0],at)
  for(const user of ['saver1','saver2','saver3']){visitor=user;const data=await send('videos',video,true);assert.equal(data.totals[video].noticeSaves,undefined);assert.equal(data.totals[video].noticeLikes,undefined)}
+ assert.ok(synced.includes('a')&&synced.includes('saver1')&&synced.includes('saver3'));assert.ok(!synced.includes('liker1'))
  const milestone=JSON.parse(stored).reactions[video].noticeSaves[0]
  assert.equal(milestone.count,3);assert.equal(Object.keys(milestone).length,2);assert.ok(milestone.availableAt>Date.now())
  console.log('Timeline tests passed: verified, eligible public reposts, duplicate protection, follow independence, optional profile linkage and removal.')

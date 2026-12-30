@@ -3,7 +3,7 @@ import {contentAllowed} from '../../../lib/age'
 import {repostKey} from '../../../lib/repost-discovery'
 import {memberAudience} from '../../../lib/age-session'
 import {readPublicCatalog,type PublicPost} from '../../../lib/gallery-posts'
-import {collectionOwner,readPrivateSaves,savedCollectionAction,updateSavedCollections} from '../../../lib/saved-collections'
+import {collectionOwner,readPrivateLibrary,savedCollectionAction,updateSavedCollections} from '../../../lib/saved-collections'
 export const dynamic='force-dynamic'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}})
 export async function POST(req:Request){
@@ -18,12 +18,12 @@ export async function POST(req:Request){
   // Privacy actions must work even if the content catalog is unavailable.
   if(!catalog.available&&!['mine','private','delete','remove'].includes(x.action))return reply({error:'Post catalog unavailable. Try again.'},503)
   const posts:PublicPost[]=catalog.available&&audience!=='guest'?catalog.posts:[]
-  const r=await updateSavedCollections(s=>savedCollectionAction(s,collectionOwner(user.id),audience,x,posts))
+  const r=await updateSavedCollections(s=>savedCollectionAction(s,collectionOwner(user.id),audience,x,posts),{userId:user.id,skipSync:['private','delete','remove'].includes(x.action)})
   if(x.action==='mine'&&r.status===200){
-   const saves=catalog.available&&audience!=='guest'?await readPrivateSaves(user.id,posts,audience).catch(()=>null):null
+   const library=catalog.available&&audience!=='guest'?await readPrivateLibrary(user.id,posts,audience).catch(()=>null):null
    const candidate=posts.find(p=>x.postId===p.id&&x.key===repostKey(p))
    const safeCandidate=candidate?contentAllowed(candidate,audience):false
-   return reply({...r.data as object,saves,candidate:safeCandidate&&candidate?{id:candidate.id,key:x.key,title:candidate.title,channel:candidate.channelLabel||candidate.channel}:null})
+   return reply({...r.data as object,saves:library?.saves??null,reposts:library?.reposts??null,candidate:safeCandidate&&candidate?{id:candidate.id,key:x.key,title:candidate.title,channel:candidate.channelLabel||candidate.channel}:null})
   }
   return reply(r.data,r.status)
  }catch{return reply({error:'Collections temporarily unavailable. Try again.'},503)}

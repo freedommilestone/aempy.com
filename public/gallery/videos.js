@@ -222,7 +222,7 @@ function repostButton(v){
  if(!social.me&&window.memberToken())return ''
  if(v.mine)return sharesFor(v).length?`<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`:''
  const on=!!mine(v)
- return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost to your public collection'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
+ return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost publicly and organize in your collections'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
 }
 async function timeline(action='read',id,value,signal){
  const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
@@ -1279,7 +1279,7 @@ document.addEventListener('click',async e=>{
  if(d.repost||d.player){
   const isRepost=!!d.repost
   const on=btn.getAttribute('aria-pressed')==='true'
-  if(isRepost&&!on&&!confirm(window.AEMPY_AUDIENCE==='adult'?'Repost publicly? This will appear in your public collection and may be linked to your Aempy profile and channel. Search engines may discover the collection; the original creator keeps credit.':'Repost publicly as '+handle(social.me)+'? It will appear in your public collection and may be discovered by search engines. The original creator keeps credit.'))return
+  if(isRepost&&!on&&!confirm(window.AEMPY_AUDIENCE==='adult'?'Repost publicly? This appears in the feed and may link to your public profile. It also goes into your Reposted posts collection, which you can organize and set public or private separately. The original creator keeps credit.':'Repost publicly as '+handle(social.me)+'? It appears in the feed and is added to your Reposted posts collection. You can manage collection privacy separately; the original creator keeps credit.'))return
   btn.disabled=true
   try{
    await timeline(isRepost?'repost':'follow',d.repost||d.player,!on)

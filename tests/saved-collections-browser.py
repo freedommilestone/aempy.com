@@ -61,8 +61,9 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-saved-collections-mobile.png',full_page=True)
+    page.locator('#savedSettings summary').click()
     page.locator('#savedPublish input').check()
-    page.get_by_role('button',name='Submit for public review').click()
+    page.get_by_role('button',name='Make public · Submit for review').click()
     expect(page.locator('#savedVisibility')).to_contain_text('Pending safety review')
     page.get_by_role('button',name='Make private').click()
     expect(page.locator('#savedVisibility')).to_have_text('Private · Only you')

@@ -1,9 +1,9 @@
 # Creator discovery and sponsored discussion
 
 ## Public saved collections
-- Ordinary Save remains a private interaction; it does not publish the saver or a backlink, and existing saves are not migrated or shared.
-- From a post's More menu, choose **Add to collection**. The Account sidebar has a **Saved posts** shortcut to the private library, which also links to **My saved collections** at `/collections/manage`. Named collections are private by default; members can select from their own saved library or add an eligible post directly.
-- An eligible adult can explicitly submit a collection for Studio review. At least three distinct guest-eligible original posts from two different creators plus a descriptive title and description are necessary. The Studio moderation route is `/studio/saved-collections`. Only selected public metadata and eligible original post links appear, never the curator's account ID or ordinary saver identities.
+- Ordinary Save remains a private interaction; it does not publish the saver or a backlink, and existing saves are included only in the private automatic saved shelf.
+- From a post's More menu, choose **Add to collection**. The Account sidebar has a **Saved posts** shortcut to the private library, which also links to **My collections** at `/collections/manage`. Named collections are private by default; members can select from their own saved library or add an eligible post directly.
+- An eligible adult can explicitly submit a collection for Studio review. A nonempty selection of up to 50 guest-eligible original posts plus a descriptive title and description can be reviewed. At least three posts from two creators are required for public directory and sitemap visibility. The Studio moderation route is `/studio/saved-collections`. Only selected public metadata and eligible original post links appear, never the curator's account ID or ordinary saver identities.
 - Editing or withdrawing makes a collection private again. Hide or delete removes it from public discovery. A changed/deleted/age-restricted original is excluded; a thin collection is noindex and omitted from the sitemap. Explicitly public approved collections appear on `/collections` and in the sitemap only when meaningful and the relevant stores are available. Search service caches may lag revocation.
 
 ## Search-visible comment text
@@ -19,3 +19,8 @@
 - Real checkout still depends on the existing creator price, verified payout setup and Stripe configuration; no test purchases, real charges, payout changes, or checkout activation were part of this build.
 
 SEO follows the crawlable original link approach and proper sponsored/UGC qualification in [Google's link guidelines](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) and [outbound link guidelines](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links). Discovery and search ranking are not guaranteed.
+
+## Automatic and editable collections
+- Saving or reposting automatically files the exact original post reference into **Saved posts** or **Reposted posts**. A background reconciliation after a successful engagement and a repair-on-open read keep them in sync across devices. Existing activity is included; nothing is published automatically.
+- The account drawer's My collections opens the private manager. Members can create up to 20 custom shelves, move or copy references between their own collections, rename them and remove references without undoing likes/saves/reposts. The defaults track exclusions until the source action is removed and repeated. Duplicate copies are idempotent; the original post's views and comments are not split.
+- Adults can submit 1–50 eligible guest-safe posts for public review. Smaller reviewed shelves can be shared directly but remain noindex; only 3+ eligible posts across 2+ creators qualify for the public directory and sitemap. Changes to an approved automatic shelf immediately withdraw its public status until fresh review. Reposting itself remains a public engagement; collection privacy controls the independently organized shelf.

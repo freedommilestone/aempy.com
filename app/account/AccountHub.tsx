@@ -231,7 +231,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       {(Object.keys(sectionLabels) as Tab[]).map(key=><button key={key} type="button" onClick={()=>chooseTab(key)} aria-pressed={tab===key}><Glyph name={key}/><span>{sectionLabels[key]}</span><span className="hubNavArrow"><Glyph name="arrow"/></span></button>)}
      </nav>
      <div className="hubSidebarExtras">
-      <small>MORE FROM AEMPY</small>
+      <small>MORE FROM AEMPY</small><a href="/collections/manage"><Glyph name="collections"/> My collections <Glyph name="arrow"/></a>
       <a href="/notifications"><Glyph name="following"/> Notifications <Glyph name="arrow"/></a>
       <a href="/communities/create"><Glyph name="creator"/> Create community <Glyph name="arrow"/></a><a href="/why-aempy"><Glyph name="creator"/> Why Aempy <Glyph name="arrow"/></a>
       <a href="/credits"><Glyph name="wallet"/> Try credits · Demo →</a>
@@ -248,7 +248,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       </nav>
       <section id="hubSavedPosts" className="hubPanel hubCollection">
        <div className="hubTitle"><div><h2>{libraryLabels[library]}</h2><p>{library==='saved'?'Your watchlist of posts to return to.':library==='liked'?'Posts you have liked.':library==='opened'?'Posts you opened directly on this device.':library==='watched'?'Videos that started playing on this device, including feed previews.':'Channels and players you follow.'}</p></div><span className="hubCount">{allCount}</span></div>
-       {library==='saved'&&<a className="hubSecondary hubFollowingLink" href="/collections/manage"><Glyph name="saved"/> Manage saved collections</a>}
+       {library==='saved'&&<a className="hubSecondary hubFollowingLink" href="/collections/manage"><Glyph name="saved"/> Manage my collections</a>}
        {library==='following'&&<a className="hubSecondary hubFollowingLink" href="/?feed=following"><Glyph name="following"/> Open following feed</a>}
        {(library==='opened'||library==='watched')&&<div className="hubNote"><span>{library==='opened'?'History is stored on this device.':'Playback starts are not watch time or completion.'}</span><button type="button" className="hubTextButton" onClick={clearHistory}>Clear history</button></div>}
        {library==='following'?<div className="hubFollowing">{followed.length||data.timeline?.following.length?<>{followed.slice(0,limit).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><span className="hubMiniAvatar">{c.channel.charAt(0).toUpperCase()}</span><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>View channel <Glyph name="arrow"/></span></a>)}{(data.timeline?.following||[]).slice(0,limit).map(id=><a className="hubFollow" key={id} href={'/collections/player/'+encodeURIComponent(id)}><span className="hubMiniAvatar">P</span><strong>Player {id.slice(0,7)}</strong><span>View timeline <Glyph name="arrow"/></span></a>)}</>:<Empty title={data.channels?'No followed channels yet':'Following data unavailable'} description="Find creators and players you enjoy. Follow them to build your personal feed."/>}{followed.length>limit||(data.timeline?.following.length||0)>limit?<button className="hubSecondary" onClick={()=>setLimit(n=>n+8)}>Show more</button>:null}</div>:
@@ -318,7 +318,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
      <a href="/account" aria-current="page" onClick={e=>{e.preventDefault();closeAccountDrawer()}}><Glyph name="account"/><span>My account</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/account?library=saved" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();closeAccountDrawer();chooseTab('viewer');chooseLibrary('saved');requestAnimationFrame(()=>document.getElementById('hubSavedPosts')?.scrollIntoView({block:'start',behavior:'auto'}))}}><Glyph name="saved"/><span>Saved posts</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/communities"><Glyph name="communities"/><span>Communities</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
-     <a href="/collections"><Glyph name="collections"/><span>Collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
+     <a href="/collections/manage"><Glyph name="collections"/><span>My collections</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/credits"><Glyph name="wallet"/><span>Aempy Credits</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/help"><Glyph name="help"/><span>Help &amp; safety</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
     </nav>

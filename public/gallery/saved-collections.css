@@ -13,3 +13,18 @@
 .savedItems>div>div{min-width:0}.savedItems a{font:700 14px/1.3 M;color:#dce6ec;text-decoration:none}.savedItems small{display:block;color:#a9b9c4;font-size:12px}
 .savedItems button{flex:none}.savedPanel [hidden],#savedWorkspace[hidden],#savedGate[hidden]{display:none!important}
 @media(max-width:540px){.savedPanel{padding:11px}.savedItems>div{gap:6px}.savedItems button{padding:6px 8px}}
+
+#newCollectionPanel summary{font:800 16px/1.4 M,system-ui,sans-serif;color:var(--lime);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.savedItems>.savedItem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.savedItemOrganize{grid-column:1/-1;border-top:1px solid #2a3943;padding-top:4px}
+.savedItemOrganize summary{display:flex;align-items:center;min-height:40px;cursor:pointer;font:650 13px M;color:var(--lime)}
+.savedItemOrganize>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:end;padding-bottom:3px}
+.savedItemOrganize label{font:600 12px/1.4 M;display:grid;gap:4px;min-width:0}
+.savedItemOrganize select{width:100%;min-width:0}
+.savedItemOrganize button{min-height:44px}
+@media(max-width:360px){.savedItemOrganize>div{grid-template-columns:1fr 1fr}.savedItemOrganize label{grid-column:1/-1}}
+
+.savedNotice details summary{color:#c2d0d9;font:650 12px M;cursor:pointer;min-height:34px;display:flex;align-items:center}
+.savedSettings{border:1px solid #34434d;border-radius:8px;padding:0 10px;margin:10px 0 14px}
+.savedSettings summary{min-height:44px;display:flex;align-items:center;color:var(--lime);font:650 13px M;cursor:pointer}
+.savedSettings[open]{padding-bottom:8px}

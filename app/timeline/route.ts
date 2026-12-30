@@ -1,5 +1,7 @@
 import {get,put} from '@vercel/blob'
 import {cookies} from 'next/headers'
+import {after} from 'next/server'
+import {syncUserCollections} from '../../lib/saved-collections'
 import {randomUUID,createHash} from 'node:crypto'
 import {verifiedMember} from '../../lib/member'
 import {subject} from '../../lib/paid-comments'
@@ -84,6 +86,13 @@ export async function POST(req:Request){
     const etag=blob?.blob.etag
     await put(path,JSON.stringify(state),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
    }catch{await new Promise(resolve=>setTimeout(resolve,100*(attempt+1)));continue}
+  }
+  // Save/repost actions remain the authoritative engagement. Persist their
+  // corresponding automatic collections after the response, without slowing
+  // the feed. The manager also reconciles the authoritative activity on load.
+  if(accountId&&(action==='videos'||action==='repost')){
+   const uid=accountId
+   try{after(async()=>{try{await syncUserCollections(uid)}catch{/* Manager reload retries against the timeline. */}})}catch{/* A committed engagement still succeeds if background scheduling is unavailable. */}
   }
   const totals=Object.fromEntries(Object.entries(reactions).map(([key,row])=>[key,{
    liked:row.liked.length,videos:row.videos.length,
