@@ -15,7 +15,7 @@ state={'me':ME,'following':[],'shares':[
  {'id':OWN['id'],'key':OWN['id']+'-'+str(OWN['created']),'player':ME,'time':1798412522000}
  ],'totals':{}}
 requests=[]
-creator={'channel':'Creator channel','count':2,'following':False,'visible':True}
+creator={'channel':'Creator channel','count':2,'following':True,'visible':True}
 def timeline(route):
  body=route.request.post_data_json
  requests.append(body)
@@ -51,9 +51,8 @@ with sync_playwright() as p:
  expect(clip.locator('.reposterFollow')).to_have_count(0)
  expect(clip.locator('.homeMetaGrid .follow')).not_to_be_visible()
  clip.locator('.homeActionMenu summary').click()
- expect(clip.locator('.homeMetaGrid .follow')).to_have_text('+ Follow')
- clip.locator('.homeMetaGrid .follow').click()
- expect(clip.locator('.homeMetaGrid .follow')).to_have_text('Following')
+ expect(clip.locator('.homeMetaGrid .follow,[data-repost],.addCollectionLink')).to_have_count(0)
+ clip.locator('.homeActionMenu summary').click()
  # Following explains the repost and links to the reposter; their follow action is on their timeline.
  page.locator('#sections [data-section="following"]').click()
  expect(clip.locator('.repostAttribution')).to_contain_text('Reposted by Player abcdef0')

@@ -250,11 +250,12 @@ function remember(key,value){
  try{localStorage.setItem(storageKey(key),JSON.stringify([...values]))}catch{}
 }
 function rank(items){
+ const now=Date.now(),likeAffinity=cleanHome&&member&&window.aempyLikeAffinity?window.aempyLikeAffinity(videos(),social.totals):()=>0
  const gameScores=new Map(),typeScores=new Map()
  const add=(map,key,n)=>map.set(key,(map.get(key)||0)+n)
  const norm=v=>v.game.toLowerCase().trim()
  for(const v of videos()){
-  const weight=(v.mine?5:0)+(mine(v)?5:0)+(sets.liked.has(v.id)?3:0)+(sets.videos.has(v.id)?3:0)+(sets.watched.has(v.id)?1:0)
+  const weight=(v.mine?5:0)+(mine(v)?5:0)+(!cleanHome&&sets.liked.has(v.id)?3:0)+(sets.videos.has(v.id)?3:0)+(sets.watched.has(v.id)?1:0)
   add(gameScores,norm(v),weight)
   add(typeScores,v.category,weight)
  }
@@ -262,8 +263,10 @@ function rank(items){
   const shares=sharesFor(v)
   const recent=shares[0]?.time||0
   const totals=social.totals?.[videoKey(v)]
-  const engagement=Math.min(8,2*Math.log2(1+(totals?.liked||0)+3*shares.length+0.5*(totals?.videos||0)))
-  return engagement+(interestSignals&&window.aempyInterestScore?window.aempyInterestScore(v,interestSignals):0)+ (isFollowed(v)||sets.following.has(v.sourceChannel)?12:0)+(viaFriend(v)?14:0)
+  const likes=cleanHome&&window.aempyLikeQuality?window.aempyLikeQuality(totals,loaded?counts.get(v.id):undefined,v.article):null
+  const age=Math.max(0,(now-v.created)/86400000)
+  const engagement=likes?Math.min(14,(likes.lifetime+2*Math.log2(1+3*shares.length+0.5*(totals?.videos||0)))/(1+age/14)+likes.recent)+2/(1+age/7):Math.min(8,2*Math.log2(1+(totals?.liked||0)+3*shares.length+0.5*(totals?.videos||0)))
+  return engagement+likeAffinity(v)+(interestSignals&&window.aempyInterestScore?window.aempyInterestScore(v,interestSignals):0)+ (isFollowed(v)||sets.following.has(v.sourceChannel)?12:0)+(viaFriend(v)?14:0)
    +(sets.interests.has(v.game)?12:0)+(sets.interests.has(v.category)?7:0)
    +Math.min(8,gameScores.get(norm(v))||0)+Math.min(4,(typeScores.get(v.category)||0)/2)
    +(sets.watched.has(v.id)?-5:0)+(v.mine?2:0)
@@ -567,7 +570,7 @@ function actions(v,compact=false){
  const collection=`<a class="addCollectionLink" rel="nofollow" href="/collections/manage?post=${encodeURIComponent(v.id)}&amp;key=${encodeURIComponent(videoKey(v))}">Add to collection</a>`
  const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
  if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${collection}${boost}${report}</div></details></div>`
- if(compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${channel?'':follow(v)}${reactionButton(v,'liked')}${repostButton(v)}${reactionButton(v,'videos')}${collection}${share}${boost}${report}</div></details>`
+ if(compact==='home'||compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${compact==='home'||channel?'':follow(v)}${reactionButton(v,'liked')}${compact==='home'?'':repostButton(v)}${reactionButton(v,'videos')}${compact==='home'?'':collection}${share}${boost}${report}</div></details>`
  if(compact)return `${buttons}${share}${menu(repostButton(v)+collection+boost+report)}`
  return `${buttons}${repostButton(v)}${collection}${boost}${share}${report}`
 }
@@ -779,7 +782,7 @@ function homePostMeta(v){
  <a class="title homePostTitle" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
  <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel,v.profileId)}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
  <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div></div>
- ${actions(v,'support')}
+ ${actions(v,'home')}
  </div>${source==='mine'&&v.mine?'<div class="homeMineManage"><span>'+ (v.profileId||v.article||v.ai?'On your profile':'Shared from this browser')+'</span><a href="'+postPath(v)+'">Manage post →</a></div>':''}</div>`
 }
 function gameItem(v){
@@ -944,7 +947,10 @@ function render(){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
   filtered.sort((a,b)=>when(b)-when(a))
  }else if(channel)filtered.sort((a,b)=>b.created-a.created)
- else if(!game&&!channel&&source==='all')rank(filtered)
+ else if(!game&&!channel&&source==='all'){
+  rank(filtered)
+  if(cleanHome&&!q&&window.aempyExploreFeed){const explored=window.aempyExploreFeed(filtered,{totals:social.totals,counts,viewsAvailable:loaded});filtered.splice(0,filtered.length,...explored)}
+ }
  else if(cleanHome&&source==='mine')filtered.sort((a,b)=>b.created-a.created)
  let trend=null
  if(cleanHome&&source==='trending'){
@@ -954,7 +960,7 @@ function render(){
  if(cleanHome){
   const note=$('homeFeedNote')
   note.hidden=source!=='trending'&&source!=='mine'
-  note.title=source==='trending'?'Uses distinct browser playbacks (including autoplay), likes, saves, recent reposts and post recency.':''
+  note.title=source==='trending'?'Uses distinct browser playbacks (including autoplay), verified recent likes, lifetime engagement, saves, recent reposts and post recency.':''
   note.textContent=source==='trending'?(!trendReady?'Loading engagement…':!trend.available?'Engagement data unavailable. Showing newest posts.':!trend.hasActivity?(trend.complete?'No recorded engagement yet. Showing newest posts.':'No activity in available metrics. Showing newest posts.'):'Ranked by engagement and recency'+(trend.complete?'.':' · Some metrics unavailable.')+' Paid boosts are excluded.'):source==='mine'?'Your account-owned posts and videos shared from this browser.':''
  }
  if(cleanHome&&homeFreshKeys.size&&(source==='all'||source==='following')){
@@ -1356,7 +1362,7 @@ async function init(){
  await Promise.all([sync,boostReady,loadInterestPreferences()])
  // Counts may arrive after initial posts; rerank once at data completion,
  // never jump the feed on each autoplay or individual reaction.
- ready.then(()=>{trendReady=true;if((game||cleanHome&&source==='trending')&&!document.querySelector('.threadBody'))render()})
+ ready.then(()=>{trendReady=true;if((game||cleanHome&&['all','trending'].includes(source))&&!document.querySelector('.threadBody,.postMore[open]'))render()})
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{

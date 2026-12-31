@@ -94,10 +94,15 @@ export async function POST(req:Request){
    const uid=accountId
    try{after(async()=>{try{await syncUserCollections(uid)}catch{/* Manager reload retries against the timeline. */}})}catch{/* A committed engagement still succeeds if background scheduling is unavailable. */}
   }
-  const totals=Object.fromEntries(Object.entries(reactions).map(([key,row])=>[key,{
-   liked:row.liked.length,videos:row.videos.length,
-   myLike:row.liked.includes(me),mySave:row.videos.includes(me)
-  }]))
+  // Return only aggregate recent activity, intersected with current likes.
+  // The bounded private notice map retains first activity on re-likes; no
+  // actor identities or timestamps are exposed and no legacy dates invented.
+  const now=Date.now()
+  const totals=Object.fromEntries(Object.entries(reactions).map(([key,row])=>{
+   const liked=new Set(row.liked),saved=new Set(row.videos)
+   const recentLikes=Object.entries(row.noticeLikes||{}).filter(([actor,at])=>liked.has(actor)&&Number.isFinite(at)&&at<=now&&at>=now-7*86400000).length
+   return [key,{liked:liked.size,videos:saved.size,recentLikes,myLike:liked.has(me),mySave:saved.has(me)}]
+  }))
   let profileFollowing:string[]|undefined
   if(action==='read'&&accountId&&readAudience(req)==='adult'){
    try{profileFollowing=await (await import('../../lib/profile-social')).effectiveProfileFollowing(accountId,profileIdFromUser(accountId))}catch{}

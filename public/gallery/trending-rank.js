@@ -1,5 +1,5 @@
 // Aempy organic discovery: current deduplicated engagement weighted by the
-// Aempy publication date, plus time-stamped recent reposts. No ad/boost money,
+// Aempy publication date, verified recent likes and recent reposts. No ad/boost money,
 // user preferences, or fabricated event counts enter this ranking.
 ;(()=>{
  const day=86400000
@@ -13,15 +13,16 @@
    const views=viewsAvailable&&!p.article?number(counts?.get(p.id)):0
    const row=reactionsAvailable?totals?.[key]:null
    const likes=number(row?.liked),saves=number(row?.videos)
-   // Reposts have timestamps. Keep recent repost activity separate from
-   // lifetime likes/saves/views, which currently have no event timestamps.
+   const quality=window.aempyLikeQuality?.(row,views,p.article)||{lifetime:2*log(likes),recent:0}
+   // Recent verified activity is separate from lifetime counts; only
+   // observed timestamps enter velocity.
    const recent=(reactionsAvailable?shares?.get(key)||[]:[]).reduce((sum,r)=>{
     if(!Number.isFinite(r.time)||r.time>now||now-r.time>7*day)return sum
     return sum+1/(1+(now-r.time)/day)
    },0)
    if(views||likes||saves||recent)hasActivity=true
    const age=Math.max(0,(now-when(p))/day)
-   const score=(log(views)+2*log(likes)+2.5*log(saves))/(1+age/7)+3*log(recent)
+   const score=(log(views)+quality.lifetime+2.5*log(saves))/(1+age/7)+quality.recent+3*log(recent)
    return {p,score}
   })
   scored.sort((a,b)=>b.score-a.score||when(b.p)-when(a.p)||String(a.p.id).localeCompare(String(b.p.id)))

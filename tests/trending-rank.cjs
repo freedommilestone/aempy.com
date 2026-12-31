@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('public/gallery/trending-rank.js','utf8'),context)
+const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('public/gallery/like-rank.js','utf8'),context);vm.runInContext(fs.readFileSync('public/gallery/trending-rank.js','utf8'),context)
 const rank=context.window.aempyRankTrending
 const now=Date.UTC(2026,11,29),day=86400000
 const recent={id:'Recent00001',created:now-day},old={id:'OldPost0001',created:now-60*day},fresh={id:'Fresh000001',created:now},viral={id:'Viral000001',created:now-2*day}
@@ -21,4 +21,23 @@ assert.equal(result.available,false);assert.deepEqual(Array.from(result.items,p=
 const resurrected=rank([old,recent],{now,viewsAvailable:false,reactionsAvailable:true,totals:{},shares:new Map([[key(old),[{time:now-day/10},{time:now-day/20}]]])})
 assert.equal(resurrected.items[0].id,old.id)
 assert.equal(rank([{id:'Article0001',article:true,created:now}],{now,viewsAvailable:true,counts:new Map([['Article0001',1000]])}).hasActivity,false)
+const oldMomentum=rank([old,recent],{now,viewsAvailable:true,reactionsAvailable:true,counts,totals:{[key(old)]:{liked:50,recentLikes:25},[key(recent)]:{liked:4,recentLikes:0}}})
+assert.equal(oldMomentum.items[0].id,old.id,'Recent real likes can revive older content')
+const q=context.window.aempyLikeQuality
+assert.equal(q({liked:1},1,false).lifetime,q({liked:1},0,false).lifetime,'tiny samples cannot create huge rates')
+assert.equal(q({liked:15},40,true).lifetime,q({liked:15},0,true).lifetime,'article has no playback denominator')
+assert(q({liked:15},40,false).lifetime>q({liked:15},400,false).lifetime,'enough real views rewards stronger response at equal likes')
+assert.equal(q({liked:2,recentLikes:999},20,false).recent,q({liked:2,recentLikes:2},20,false).recent)
+const affinity=context.window.aempyLikeAffinity
+const liked={id:'Liked000001',created:now,game:'Elden Ring',channel:'First creator',category:'Guides'}
+const related={id:'Other000001',created:now,game:'ELDEN RING™',channel:'First creator',category:'Guides'}
+const unrelated={id:'Unrelated01',created:now,game:'Other game',channel:'Other creator',category:'Gameplay'}
+const a=affinity([liked,related,unrelated],{[key(liked)]:{liked:1,myLike:true}})
+assert(a(related)>a(unrelated));assert(a(related)>a(liked))
+assert.equal(affinity([liked,related],{[key(liked)]:{liked:50,myLike:false}})(related),0)
+assert.equal(affinity([liked,related],{[liked.id+'-'+(now-1)]:{liked:50,myLike:true}})(related),0)
+const list=Array.from({length:8},(_,i)=>({id:'Candidate'+i,created:now-day,art:i<7?'fixture':undefined}))
+const explored=context.window.aempyExploreFeed(list,{now,totals:{}})
+assert.equal(explored[4].id,list[7].id);assert.equal(new Set(explored.map(p=>p.id)).size,8)
+assert.deepEqual(Array.from(context.window.aempyExploreFeed(list,{now}),p=>p.id),list.map(p=>p.id))
 console.log('Trending passed: real engagement, date decay, recent reposts, no paid boost input, truthful cold start and unavailable data, no simulated article views.')

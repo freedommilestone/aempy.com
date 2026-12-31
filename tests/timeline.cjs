@@ -47,9 +47,16 @@ async function test(){
  assert.equal((await send('repost',video,false)).shares.length,0)
  audience='teen';suitable=true;const teen=await send('repost',video,true,true);assert.equal(teen.shares.length,1);assert.ok(!JSON.parse(stored).shares[0].profileId);assert.equal((await send('repost',video,false)).shares.length,0)
  audience='adult'
- visitor='liker1';await send('liked',video,true);const at=Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0]
- await send('liked',video,false);await send('liked',video,true)
+ visitor='liker1';const first=await send('liked',video,true);assert.equal(first.totals[video].recentLikes,1);const at=Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0]
+ assert.equal((await send('liked',video,true)).totals[video].recentLikes,1)
+ assert.equal((await send('liked',video,false)).totals[video].recentLikes,0)
+ assert.equal((await send('liked',video,true)).totals[video].recentLikes,1)
  assert.equal(Object.values(JSON.parse(stored).reactions[video].noticeLikes)[0],at)
+ const aged=JSON.parse(stored);aged.reactions[video].noticeLikes[first.me]=Date.now()-8*86400000;stored=JSON.stringify(aged)
+ const old=await send('read');assert.equal(old.totals[video].liked,1);assert.equal(old.totals[video].recentLikes,0)
+ await send('liked',video,false);assert.equal((await send('liked',video,true)).totals[video].recentLikes,0)
+ visitor='liker2';const newLike=await send('liked',video,true);assert.equal(newLike.totals[video].liked,2);assert.equal(newLike.totals[video].recentLikes,1)
+ assert.equal(newLike.totals[video].noticeLikes,undefined)
  for(const user of ['saver1','saver2','saver3']){visitor=user;const data=await send('videos',video,true);assert.equal(data.totals[video].noticeSaves,undefined);assert.equal(data.totals[video].noticeLikes,undefined);assert.equal(data.totals[video].savedAt,undefined)}
  assert.ok(synced.includes('a')&&synced.includes('saver1')&&synced.includes('saver3'));assert.ok(!synced.includes('liker1'))
  const savedAt=JSON.parse(stored).reactions[video].savedAt;assert.equal(Object.keys(savedAt).length,3);assert.ok(Object.values(savedAt).every(t=>t>0));visitor='saver3';const last=Object.values(savedAt).at(-1);await send('videos',video,true);assert.ok(Object.values(JSON.parse(stored).reactions[video].savedAt).includes(last))

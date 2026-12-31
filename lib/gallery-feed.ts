@@ -125,7 +125,7 @@ export async function galleryFeed(page:Page){
   if(page.gameSort==='recent')html=html.replace('Most popular posts</h2>','Recent posts</h2>').replace('data-game-order="top" aria-current="page"','data-game-order="top"').replace('data-game-order="new"','data-game-order="new" aria-current="page"')
  }
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
- html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/trending-rank.js"></script><script src="/gallery/videos.js">')
+ html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/like-rank.js"></script><script src="/gallery/trending-rank.js"></script><script src="/gallery/videos.js">')
  html=seoHtml(await withGalleryFooter(html),{path:url,title,description,image,schema,noindex,type:page.kind==='article'?'article':page.kind==='watch'?'video.other':'website'})
  const response=htmlResponse(html,status,noindex)
  response.headers.set('Cache-Control','private, no-store');response.headers.set('Vary','Cookie, Authorization')
