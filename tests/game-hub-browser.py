@@ -1,6 +1,7 @@
 """Game hub UI, visible feed sorting, automatic game association and source-backed SEO.
 Run on a local production-mode build only; no real posts or engagements."""
-import os,json
+import os,json,time
+from age_browser_helper import set_audience
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 GAME='/game/grand-theft-auto-vi'
@@ -52,15 +53,21 @@ with sync_playwright() as p:
  expect(page.locator('.gameAboutLink')).to_have_count(0)
  expect(page.locator('#gameAbout')).to_be_visible()
  expect(page.locator('.directoryFacts')).to_contain_text('Nov 19, 2026')
+ expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
+ expect(page.locator('#gameAbout .gameSummary')).to_be_hidden()
+ page.locator('#gameAbout>summary').click()
+ expect(page.locator('#gameAbout .gameSummary')).to_be_visible()
  expect(page.locator('.gameSources')).not_to_have_attribute('open','')
  page.locator('.gameSources summary').click()
  expect(page.locator('.gameSources')).to_contain_text('Official game sources')
  expect(page.locator('.gameSources a')).to_have_count(0)
- expect(page.locator('.gameSimilarLink[href="/game/3240220"]')).to_have_count(1)
+ expect(page.locator('#gameSimilar,.gameSimilarLink')).to_have_count(0)
+ page.locator('#gameAbout>summary').click()
+ expect(page.locator('#gameAbout .gameSummary')).to_be_hidden()
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
-  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout'),s=r('#gameSimilar');return p.top>=h.bottom-1&&a.top>=p.bottom-1&&(innerWidth>850?s.left>=a.right-1:s.top>=a.bottom-1)}'''),f'section overlap at {width}'
+  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout');return p.top>=h.bottom-1&&a.top>=p.bottom-1}'''),f'section overlap at {width}'
  page.set_viewport_size({'width':390,'height':844})
  page.goto(BASE+GAME,wait_until='domcontentloaded')
  page.screenshot(path='/tmp/aempy-game-hub-gta-mobile.png',full_page=True)
@@ -155,10 +162,46 @@ with sync_playwright() as p:
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':900})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow with content at {width}'
-  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout'),s=r('#gameSimilar');return p.top>=h.bottom-1&&a.top>=h.bottom-1&&s.top>=a.bottom-1&&(innerWidth>850?a.left>=p.right-1:a.top>=p.bottom-1)}'''),f'content overlap at {width}'
+  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout');return p.top>=h.bottom-1&&a.top>=p.bottom-1}'''),f'content overlap at {width}'
+  if width<=768: assert page.locator('.gameClip .media:not(.portrait)').first.evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1'),f'not full-width at {width}'
+  assert page.locator('#videos').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length===1')
  page.set_viewport_size({'width':1366,'height':900})
  page.evaluate('scrollTo(0,0)')
  page.screenshot(path='/tmp/aempy-game-hub-posts-desktop.png',full_page=False)
+ # Verified adult preview uses real server-advertised prices and top comment only.
+ page.set_viewport_size({'width':390,'height':844})
+ set_audience(page,BASE,'adult','mock-game-token')
+ session={'user':{'id':'mock-game-adult'},'access_token':'mock-game-token','expires_at':int(time.time())+3600}
+ page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")")
+ page.route(BASE+'/age*',lambda r:r.fulfill(json={'status':'adult'}))
+ page.route(BASE+'/preferences*',lambda r:r.fulfill(json={'preferences':{'completed':True},'signals':{}}))
+ page.route(BASE+'/comments',lambda r:r.fulfill(json={'count':2,'price':200,'enabled':True,'top':{'name':'Example fan','amount':500,'message':'Thanks for this guide!','hasMedia':False}}))
+ page.goto(BASE+GAME,wait_until='domcontentloaded')
+ card=page.locator('.gameClip').first
+ card.locator('.threadToggle').scroll_into_view_if_needed()
+ expect(card.locator('.featuredAmount')).to_have_text('$5.00')
+ expect(card.locator('.threadToggle')).to_have_attribute('data-payable','true')
+ expect(card.locator('.threadToggle')).to_contain_text('Support creator')
+ assert card.locator('.threadToggle').evaluate('e=>getComputedStyle(e).backgroundColor')!='rgba(0, 0, 0, 0)'
+ page.evaluate('scrollTo(0,0)')
+ page.screenshot(path='/tmp/aempy-game-hub-posts-mobile.png',full_page=False)
+ expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
+ expect(page.locator('#gameSimilar')).to_have_count(0)
+ # User's exact Counter-Strike 2 page, with a game-matched post fixture.
+ mode['posts']=[dict(post('MockCS20001','Counter-Strike 2 creator gameplay'),game='Counter-Strike 2')]
+ page.route(BASE+'/comments',lambda r:r.fulfill(json={'count':0,'price':200,'enabled':False,'top':None}))
+ page.goto(BASE+'/game/730',wait_until='domcontentloaded')
+ card=page.locator('.gameClip').first
+ expect(card.locator('.title')).to_have_text('Counter-Strike 2 creator gameplay')
+ assert card.locator('.media').evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
+ card.locator('.threadToggle').scroll_into_view_if_needed()
+ expect(card.locator('.threadToggle')).to_have_attribute('data-payable','false')
+ expect(card.locator('.threadToggle')).to_have_text('View comments›')
+ expect(card.locator('.threadPreview')).to_be_hidden()
+ expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
+ expect(page.locator('#gameSimilar')).to_have_count(0)
+ page.evaluate('scrollTo(0,0)')
+ page.screenshot(path='/tmp/aempy-cs2-content-first.png')
  # The legacy game-hub save remains intact, but Discover no longer exposes a watchlist.
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('[data-discover-save]')).to_have_count(0)
@@ -181,7 +224,8 @@ with sync_playwright() as p:
  schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='VideoGame' and schema['mainEntity']['datePublished']=='2026-11-19'
  assert 'https://www.aempy.com'+GAME+'</loc>' in nojs.request.get(BASE+'/sitemap.xml').text()
- expect(nojs.locator('.gameAboutLink')).to_have_count(0);expect(nojs.locator('#gameAbout')).to_be_visible()
+ expect(nojs.locator('.gameAboutLink')).to_have_count(0);expect(nojs.locator('#gameAbout')).to_be_visible();expect(nojs.locator('#gameAbout')).not_to_have_attribute('open','');expect(nojs.locator('#gameAbout .gameSummary')).to_be_hidden()
+ nojs.locator('#gameAbout>summary').click();expect(nojs.locator('#gameAbout .gameSummary')).to_be_visible();expect(nojs.locator('#gameSimilar')).to_have_count(0)
  expect(nojs.locator('.directoryBack')).to_have_count(0)
  expect(nojs.locator('#gameCommunityRating')).to_be_hidden()
  expect(nojs.locator('#gamePostCount')).to_have_count(0)

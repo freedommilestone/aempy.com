@@ -72,7 +72,7 @@ export async function galleryFeed(page:Page){
   const entity={'@type':isTabletopGame(game)?'Game':'VideoGame',name:game.name,description:gameSummary(game),genre:game.genres,url:canonical(url),...(facts.officialUrl&&!isGameBoyGame(game)?{sameAs:facts.officialUrl}:{}),...(game.dev?{[game.mobileListing||isTabletopGame(game)?'publisher':'author']:{'@type':'Organization',name:game.dev}}:{}),...(game.platforms?.length&&!isTabletopGame(game)?{gamePlatform:game.platforms}:{}),...(game.releaseDate?{datePublished:game.releaseDate}:{}),...(image?{image}: {})}
   schema={'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical(url),description,mainEntity:entity}
   if(!initial.length&&!popularGamePages.some(g=>g.id===game.id)&&!detailedGame(game))noindex=true
-  gameSections=gameHub(game,directory.games,initial,available)
+  gameSections=gameHub(game,initial,available)
   if(initial.length){
    const reposts=await readPublicReposts(),count=repostedPosts(initial,reposts.shares,audience).length,topic=topicById('game',String(game.id),directory.games)
    if(count&&topic)collectionLink='<a class="repostDiscoveryLink" href="'+e(topic.href)+'">Explore '+e(topic.name)+' reposts · '+count+' '+(count===1?'post':'posts')+' →</a>'
