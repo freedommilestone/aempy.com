@@ -1090,47 +1090,31 @@ async function videoDetails(v){
  function display(){
   box.replaceChildren()
   box.hidden=!description&&!tags.length&&!editable
+  if(box.hidden)return
+  const details=document.createElement('details')
+  details.className='watchDescriptionDisclosure'
+  const summary=document.createElement('summary'),label=document.createElement('strong')
+  label.textContent=description?'Description':tags.length?'Post details':'Video details'
+  summary.append(label)
+  const redundant=v.title+' · '+v.game+' by '+v.channel
+  if(description&&description.trim()!==redundant&&description.trim()!==v.title){
+   const snippet=document.createElement('span');snippet.className='videoDescriptionSnippet';snippet.textContent=description.replace(/\s+/g,' ').trim();summary.append(snippet)
+  }
+  const arrow=document.createElement('span');arrow.className='videoDescriptionArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';summary.append(arrow)
+  details.append(summary)
+  const body=document.createElement('div');body.className='watchDescriptionBody'
   if(description){
-   const text=document.createElement('div')
-   text.className='videoText'
-   text.id='descriptionText'
-   text.textContent=description
-   box.append(text)
-   const toggle=document.createElement('button')
-   toggle.type='button'
-   toggle.textContent='Show more'
-   toggle.setAttribute('aria-expanded','false')
-   toggle.setAttribute('aria-controls',text.id)
-   toggle.onclick=()=>{
-    const expanded=text.classList.toggle('expanded')
-    toggle.textContent=expanded?'Show less':'Show more'
-    toggle.setAttribute('aria-expanded',String(expanded))
-   }
-   box.append(toggle)
-   const measure=()=>{
-    if(!text.isConnected){observer.disconnect();return}
-    if(!text.classList.contains('expanded'))toggle.hidden=!tags.length&&text.scrollHeight<=text.clientHeight+1
-   }
-   const observer=new ResizeObserver(measure)
-   observer.observe(text)
-   measure()
+   const text=document.createElement('div');text.className='videoText expanded';text.id='descriptionText';text.textContent=description;body.append(text)
   }
   if(tags.length){
-   const list=document.createElement('div')
-   list.className='videoTags'
-   for(const tag of tags){
-    const chip=document.createElement('span')
-    chip.textContent='#'+tag
-    list.append(chip)
-   }
-   box.append(list)
+   const list=document.createElement('div');list.className='videoTags'
+   for(const tag of tags){const chip=document.createElement('span');chip.textContent='#'+tag;list.append(chip)}
+   body.append(list)
   }
   if(editable){
-   const edit=document.createElement('button')
-   edit.textContent=description||tags.length?'Edit video details':'Add video details'
-   edit.onclick=editor
-   box.append(edit)
+   const edit=document.createElement('button');edit.type='button';edit.className='watchEditDetails';edit.textContent=description||tags.length?'Edit video details':'Add video details';edit.onclick=editor;body.append(edit)
   }
+  details.append(body);box.append(details)
  }
  function editor(){
   box.innerHTML=`<form id="editDetails">${v.art?'':'<label>Title<input name="title" maxlength="150" required></label>'+formatField(v.short)}${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
@@ -1229,11 +1213,11 @@ function watch(v){
  <div id="message" role="status"></div>
  <div id="watchRepostDiscovery">${watchRepostBadge(v)}</div>
  ${aiDisclosure(v)}
- <div id="videoDetails" hidden></div>
  ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
  </div>
  </div>
  <div class="postComments" id="postComments" role="region" aria-label="Comments"><div class="discussion" data-thread="${v.id}" data-preview="watch"></div></div>
+ ${v.article?'':'<div id="videoDetails" hidden></div>'}
  </div>
  <aside class="related" id="postRelated"><div class="relatedHead"><h2>Up next</h2><a href="/">Browse all →</a></div><div class="lookup" hidden><input type="search" placeholder="Search other posts" aria-label="Search other posts" id="videoSearch"></div><div id="nextVideos"></div><button class="showRelated" type="button" hidden>Show more posts</button></aside>`
  const ssr=main.querySelector('.seoWatch[data-ssr-id]')
@@ -1247,6 +1231,7 @@ function watch(v){
   for(const child of [...ssr.children])if(child!==body)child.remove()
   ssr.classList.remove('seoWatch');delete ssr.dataset.ssrId
   ssr.append(template.content.querySelector('.postComments'))
+  ssr.append(template.content.querySelector('#videoDetails'))
   for(const child of [...main.children])if(child!==ssr)child.remove()
   main.append(template.content.querySelector('.related'))
  }else main.innerHTML=detailMarkup

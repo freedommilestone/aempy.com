@@ -380,7 +380,7 @@
  function mount(box){
   if(box.firstChild)return
   const feed=isFeedPreview(box),watch=isWatchPreview(box),featured=hasFeatured(box)
-  box.innerHTML=watch?'<button type="button" class="threadToggle" aria-expanded="false"><span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
+  box.innerHTML=watch?'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
   const button=box.querySelector('.threadToggle')
   button.onclick=()=>{
    if(box.dataset.busy)return

@@ -103,3 +103,15 @@
 .threadBody .commentSponsorLink{display:block;text-decoration:none;max-width:100%;overflow-wrap:anywhere;min-height:38px;align-content:center;border:1px solid #586b42;border-radius:8px;background:#253320;padding:8px 12px;margin:10px 0;color:#d5ff64;font:650 13px/1.45 M,Arial,sans-serif}
 .threadBody .commentSponsorLink:hover{text-decoration:underline}
 .threadBody .sponsorClicks,.threadBody .commentSearchStatus{margin-top:8px}
+
+/* Give the conversation a recognizable primary action without changing the
+   confirmed-payment, age gate or read/checkout conditions. */
+.cleanWatch .postComments .threadToggle{min-height:44px;padding:7px 0;color:#f0f5f2;gap:7px}
+.cleanWatch .postComments .threadToggle>svg{width:18px;height:18px;flex:none;color:#b9d6bb;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cleanWatch .postComments .threadToggle .threadLabel{font:780 15px/1.3 M}
+.cleanWatch .postComments .threadCta{font:700 12px/1.3 M;color:#c6d7ce}
+.cleanWatch .postComments .threadToggle[data-payable=true]:not([aria-expanded=true]) .threadCta{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border-radius:7px;background:var(--lime);color:#12200e}
+.cleanWatch .postComments .threadToggle[data-payable=true]:not([aria-expanded=true]) .threadArrow{color:var(--lime)}
+.cleanWatch .postComments .threadPreview{padding:8px 10px;margin:0;background:#213027;border-radius:7px}
+.cleanWatch .postComments .threadPreview:has(.watchCommentHint){padding:0;background:none}
+.cleanWatch .postComments .threadPreview .watchCommentHint{font:500 12px/1.4 M;color:#b0c1c5;margin:0}

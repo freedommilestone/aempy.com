@@ -11,6 +11,8 @@ POSTS=[
 DATA={'videos':POSTS,'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'owner':False,'studio':False,'enabled':False,'price':0,'entries':[{'name':'Reader','username':'reader','message':'Great post','created':1798412522000,'ref':'test','amount':500}]}}
 def handler(value):return lambda route:route.fulfill(json=value)
 def comments(route):
+ if route.request.post_data_json.get('id')=='FYH9n37B7Yw':
+  return route.fulfill(json={'count':0,'price':0,'enabled':False,'top':None,'entries':[]})
  if route.request.post_data_json.get('action')=='preview':
   return route.fulfill(json={'count':1,'price':100,'enabled':True,'top':{'name':'Reader','username':'reader','message':'Great post','amount':500}})
  return route.fulfill(json={**DATA['comments'],'price':100,'enabled':True,'share':70})
@@ -44,6 +46,14 @@ with sync_playwright() as p:
  page.locator('.threadToggle').click()
  expect(page.locator('.threadBody')).to_have_count(0)
  expect(page.locator('.videoText')).to_have_text('Helpful video notes.')
+ expect(page.locator('#videoDetails .watchDescriptionDisclosure')).not_to_have_attribute('open','')
+ expect(page.locator('.videoText')).to_be_hidden()
+ assert page.locator('#postComments').bounding_box()['y']+page.locator('#postComments').bounding_box()['height']<=page.locator('#videoDetails').bounding_box()['y']+1
+ page.locator('.watchDescriptionDisclosure summary').click()
+ expect(page.locator('.videoText')).to_be_visible()
+ expect(page.locator('#videoDetails .videoTags')).to_be_visible()
+ page.locator('.watchDescriptionDisclosure summary').click()
+ expect(page.locator('.videoText')).to_be_hidden()
  expect(page.locator('.watchMetaGrid button[data-toggle=liked]')).to_be_visible()
  expect(page.locator('.watchCreatorRow button[data-toggle=following]')).to_be_visible()
  expect(page.locator('#postComments .threadPreview')).to_be_visible()
@@ -113,6 +123,16 @@ with sync_playwright() as p:
  page.locator('.postBottomNav a',has_text='Post').click()
  expect(page.get_by_role('heading',name='Post',exact=True)).to_be_visible()
  expect(page).to_have_url(BASE+'/create?type=video')
+ # Jake's exact example: the redundant trailer description is subordinate to the conversation.
+ page.goto(BASE+'/watch/FYH9n37B7Yw',wait_until='domcontentloaded')
+ expect(page.locator('.watchMetaGrid h1')).to_contain_text('Official announce trailer')
+ expect(page.locator('#postComments .watchCommentHint')).to_have_text('No comments yet')
+ expect(page.locator('#postComments .threadToggle')).to_have_attribute('data-payable','false')
+ expect(page.locator('#videoDetails .watchDescriptionDisclosure')).not_to_have_attribute('open','')
+ assert page.locator('#videoDetails').bounding_box()['height']<=48
+ assert page.locator('#postComments').bounding_box()['y']<page.locator('#videoDetails').bounding_box()['y']
+ assert page.locator('#postComments').bounding_box()['y']<page.locator('#postRelated').bounding_box()['y']
+ page.screenshot(path='/tmp/aempy-forza-comments-first.png',full_page=False)
  page.goto(BASE+'/articles/ai-tools-for-indie-game-developers',wait_until='domcontentloaded')
  expect(page.locator('.editorialPost h1')).to_be_visible()
  expect(page.locator('.postBottomNav')).to_be_visible()
@@ -123,5 +143,12 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Search',exact=True).click()
  expect(page.locator('#videoSearch')).to_be_visible()
  assert not errors,errors
+ nojs=browser.new_page(java_script_enabled=False)
+ nojs.route('https://**/*',lambda route:route.abort())
+ nojs.goto(BASE+'/watch/FYH9n37B7Yw',wait_until='domcontentloaded')
+ expect(nojs.locator('h1')).to_contain_text('Official announce trailer')
+ expect(nojs.locator('#videoDetails details')).not_to_have_attribute('open','')
+ expect(nojs.locator('.seoDescription')).to_have_count(1)
+ expect(nojs.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/watch/FYH9n37B7Yw')
  browser.close()
 print('Clean post browser tests passed: video, Short, article, editorial, comments, related search, navigation, viewport widths.')

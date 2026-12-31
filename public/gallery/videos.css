@@ -906,3 +906,30 @@ html.homeFeedPage{overscroll-behavior-y:contain}
  .cleanHome header #homeRefresh,.cleanHome header .menu,.cleanHome header nav,.cleanHome header nav.open{display:none!important}
  .cleanHome header .search{margin-left:auto;width:44px;height:44px}
 }
+
+/* Discussion is the primary interaction on the watch page. Video details are
+   available as one secondary disclosure, never a second oversized card. */
+.cleanWatch .watchPrimary{gap:10px}
+.cleanWatch .watchTextArea:not(:has(#message:not(:empty),#watchRepostDiscovery:not(:empty),.aiPostDisclosure,.articleText,button,a,p)){display:none}
+.cleanWatch .watchBody .watchActionRow{margin-bottom:1px}
+.cleanWatch #videoDetails{margin:0;min-width:0;padding:0;background:transparent;border:0;border-radius:0;font:500 13px/1.5 M,Arial,sans-serif}
+.cleanWatch #videoDetails[hidden]{display:none!important}
+.cleanWatch .watchDescriptionDisclosure{border:0;background:none}
+.cleanWatch .watchDescriptionDisclosure>summary{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none;cursor:pointer;color:#aebfc8;padding:6px 0}
+.cleanWatch .watchDescriptionDisclosure>summary::-webkit-details-marker{display:none}
+.cleanWatch .watchDescriptionDisclosure>summary strong{font:700 12px/1.3 M;color:#c5d1d7;white-space:nowrap}
+.cleanWatch .videoDescriptionSnippet{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:500 12px/1.4 M;color:#94a6b2}
+.cleanWatch .videoDescriptionArrow{font:600 19px/1 M;margin-left:auto;color:#a4b8c1}
+.cleanWatch .watchDescriptionDisclosure[open] .videoDescriptionArrow{transform:rotate(90deg)}
+.cleanWatch .watchDescriptionDisclosure[open] .videoDescriptionSnippet{display:none}
+.cleanWatch .watchDescriptionBody{padding:3px 0 10px;color:#c8d4db}
+.cleanWatch .watchDescriptionBody .videoText,.cleanWatch .watchDescriptionBody .seoDescription{white-space:pre-wrap;overflow-wrap:anywhere;display:block;font:500 13px/1.6 M,Arial,sans-serif}
+.cleanWatch #videoDetails .watchDescriptionBody .videoTags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.cleanWatch #videoDetails .watchEditDetails{min-height:44px;padding:6px 0;color:var(--lime)}
+.cleanWatch #videoDetails #editDetails{margin:0 0 8px;padding:12px;border:1px solid #34434b;border-radius:9px;background:#141e24}
+.cleanWatch .postComments{background:#151f20;border:1px solid #34463e;border-radius:11px;padding:0 12px 9px}
+@media(max-width:760px){
+ .cleanWatch .watchPrimary{gap:7px}
+ .cleanWatch #videoDetails{margin-inline:14px}
+ .cleanWatch .postComments{margin-inline:14px}
+}
