@@ -16,7 +16,7 @@ def library(r):
  if r.request.method=='POST':
   x=r.request.post_data_json;rows=shelves[t]
   if fail_next['value']:
-   fail_next['value']=False;return r.fulfill(status=503,json={'error':'Library temporarily unavailable. Try again.' if x['action']=='add' else 'Activity temporarily unavailable.'})
+   fail_next['value']=False;return r.fulfill(status=503,json={'error':'Library temporarily unavailable. Try again.' if x['action'] in ('add','delete') else 'Activity temporarily unavailable.'})
   if x['action']=='add':
    if not any(a['key']==x['key'] for a in rows):
     added=x['key'];shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':'Played' if x['key'].startswith('game:') else 'Watched','visible':False}]+rows
@@ -97,24 +97,43 @@ with sync_playwright() as p:
  expect(action).not_to_have_class(re.compile('activityAdded'))
  action.click()
  expect(action).to_have_class(re.compile('activityAdded'))
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge added!')
+ expect(page.locator('.gameActivityNotice')).to_have_text('Badge unlocked!')
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
  assert action.evaluate("el=>getComputedStyle(el).animationName")=='titleBadgeGlow'
  assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+2
  assert shelves['one'][0]['status']=='Watched' and not shelves['one'][0]['visible']
- action.click() # a second tap during the animation cannot navigate or write again
+ expect(action).to_have_attribute('aria-pressed','true')
+ expect(page.locator('.activityStarParticle')).to_have_count(7)
+ page.wait_for_timeout(230)
+ page.screenshot(path='/tmp/aempy-title-star-animation.png')
+ # Failed removal keeps selection and never celebrates.
+ fail_next['value']=True
+ action.click()
+ expect(page.locator('.gameActivityNotice')).to_contain_text('Badge storage unavailable')
+ expect(action).to_have_attribute('aria-pressed','true')
+ expect(page.locator('.activityStarBurst')).to_have_count(0)
+ action.click()
+ expect(action).to_have_attribute('aria-pressed','false')
+ expect(page.locator('.gameActivityNotice')).to_have_text('Badge removed.')
+ assert not any(a['key']==show['key'] for a in shelves['one'])
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
- assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+2
- page.screenshot(path='/tmp/aempy-title-badge-animation.png')
+ assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+4
+ page.reload(wait_until='domcontentloaded')
+ expect(action).to_have_attribute('aria-pressed','false')
+ action.click()
+ expect(action).to_have_attribute('aria-pressed','true')
+ expect(page.locator('.gameActivityNotice')).to_have_text('Badge unlocked!')
  page.reload(wait_until='domcontentloaded')
  expect(action).to_contain_text('Added · Watched')
  expect(page.locator('.gameActivityNotice')).to_be_empty()
- # Existing badge tap stays on the title even after reload. Optional
- # onboarding preferences may be absent for existing accounts after migration.
+ # A saved badge remains selected after returning, but can be removed with one tap.
  action.click()
- expect(page.locator('.gameActivityNotice')).to_contain_text('Already added to My Activity')
+ expect(page.locator('.gameActivityNotice')).to_have_text('Badge removed.')
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
- assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+2
+ expect(action).to_have_attribute('aria-pressed','false')
+ action.click()
+ expect(action).to_have_attribute('aria-pressed','true')
+ assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+7
  page.goto(BASE+'/account?view=profile&section=interests&add=show%3Aone-piece',wait_until='domcontentloaded')
  expect(page.locator('.myBadgeGrid')).to_contain_text('One Piece')
  expect(page.get_by_role('heading',name='What do you enjoy?')).to_have_count(0)
@@ -134,17 +153,23 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-my-profile-interests.png')
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  expect(page.locator('.gameLogActivity')).to_contain_text('Added · Completed')
- page.locator('.gameLogActivity').click();expect(page).to_have_url(BASE+'/game/1245620');expect(page.locator('.gameActivityNotice')).to_contain_text('Already added to My Activity')
+ expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','true')
  emblem=page.locator('.gameLogActivity .activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','game:1245620');assert emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")!=show_hue
  expect(emblem.locator('img')).to_have_count(1)
  session(page,'two')
  expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
  page.emulate_media(reduced_motion='reduce')
  page.locator('.gameLogActivity').click()
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge added!')
+ expect(page.locator('.gameActivityNotice')).to_have_text('Badge unlocked!')
  assert page.locator('.gameLogActivity').evaluate("el=>getComputedStyle(el).animationName")=='none'
+ expect(page.locator('.activityStarBurst')).to_have_count(0)
  assert shelves['two'][0]['status']=='Played' and not shelves['two'][0]['visible']
  assert shelves['one'][1]['status']=='Completed' and shelves['one'][1]['visible']
+ page.locator('.gameLogActivity').focus();page.keyboard.press('Space')
+ expect(page.locator('.gameActivityNotice')).to_have_text('Badge removed.')
+ assert not shelves['two']
+ expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','false')
+ assert shelves['one'][1]['status']=='Completed'
  session(page,None)
  expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
  page.locator('.gameLogActivity').click()

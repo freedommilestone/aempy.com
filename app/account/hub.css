@@ -414,3 +414,7 @@
 .myBadgeCoverFallback strong{font-size:13px;font-weight:850;color:#e7efda;letter-spacing:.035em}
 .myBadgeCoverFallback small{font-size:8px!important;line-height:1.2;color:#b0ca9c!important;margin:0!important}
 .accountHub .myBadgeUnlockSeal svg path{stroke:#172514!important;stroke-width:2.7;fill:none}
+/* Match the title-page achievement animation with gold star particles. */
+.myBadgeUnlockSpark{width:11px;height:11px;background:linear-gradient(145deg,#fffbd0,#ffc750 65%,#c7811b);clip-path:polygon(50% 0,65% 33%,100% 39%,73% 63%,81% 100%,50% 80%,19% 100%,27% 63%,0 39%,35% 33%);border-radius:0}
+.accountHub .myBadgeUnlock{border-color:#c99d52;box-shadow:0 12px 36px #0009,0 0 22px #ffce4a24}
+.accountHub .myBadgeUnlockCopy strong{color:#ffe09a}
