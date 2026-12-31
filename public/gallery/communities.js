@@ -8,39 +8,84 @@
  const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)
  const price=c=>c.mode==='free'?'Free to join':money(c.priceCents)+'/month · checkout not open'
  const token=()=>{try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null')?.access_token}catch{return null}}
- const status=(msg)=>{$('communityStatus').textContent=msg}
+ let statusTimer;const status=(msg)=>{clearTimeout(statusTimer);$('communityStatus').textContent=msg;if(/^(Joined the community|Badge is now private|Invitation sent|You have joined|You have left|Published to members|Changes saved|Report sent)/.test(msg))statusTimer=setTimeout(()=>{$('communityStatus').textContent=''},4000)}
  const api=async body=>{
   const t=token();if(!t)throw Error('Sign in to use communities.')
   const r=await fetch('/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),cache:'no-store'})
   const data=await r.json().catch(()=>null)
+  if(token()!==t)throw Error('Account changed. Refresh to continue.')
   if(!r.ok||!data)throw Error(data?.error||'Could not connect to communities.')
   return data
  }
  window.setupPostNavigation?.()
+ addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
  document.querySelector('a[href="/communities"]')?.setAttribute('aria-current','page')
- const card=c=>'<article class="communityCard"><a class="communityCardLink" href="/communities/'+esc(c.slug)+'"><div class="communityCardArt"><span aria-hidden="true">◎</span><span class="communityBadge">'+esc(c.category)+'</span></div><div class="communityCardText"><h2>'+esc(c.name)+'</h2><p>'+esc(c.description)+'</p><div class="communityMeta"><span>'+esc(c.role||'Community')+'</span><span>'+esc(price(c))+'</span>'+(c.archived?'<span>Archived</span>':c.review==='hidden'?'<span>Restricted</span>':'')+'</div></div></a></article>'
+ const card=c=>'<article class="communityCard"><a class="communityCardLink" href="/communities/'+esc(c.slug)+'"><div class="communityCardArt"><span aria-hidden="true">◎</span><span class="communityBadge">'+esc(c.category)+'</span></div><div class="communityCardText"><h2>'+esc(c.name)+'</h2><p>'+esc(c.description)+'</p><div class="communityMeta"><span>'+esc(c.role||'Party')+'</span><span>'+esc(price(c))+'</span>'+(c.visibility==='invite'?'<span>Invite-only</span>':'')+(c.invited?'<span>Invited</span>':'')+(c.archived?'<span>Archived</span>':c.review==='hidden'?'<span>Restricted</span>':'')+'</div></div></a></article>'
+ const titleHref=key=>'/communities/title/'+encodeURIComponent(key)
+ const validTitle=t=>t&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(t.key)&&typeof t.name==='string'
+ const art=t=>{try{const u=new URL(t.art,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com','images.squarespace-cdn.com','www.ghibli.jp','lumiere-a.akamaihd.net','dw9to29mmj727.cloudfront.net','www.toei-animation.com'].includes(u.hostname)))return '<img src="'+esc(t.art)+'" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true">'}catch{}return ''}
+ const titleCard=t=>'<article class="titleCommunityCard"><a href="'+titleHref(t.key)+'"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span><span class="titleCommunityText"><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+'</small></span><span aria-hidden="true">›</span></a></article>'
+ const empty=(message,href='/account',label='Open account')=>'<div class="communityEmpty"><p>'+esc(message)+'</p><a class="communitySecondary" href="'+href+'">'+esc(label)+'</a></div>'
  if(page==='directory'){
+  let kind='all',limit=12,tab='discover',generation=0,reveal
   const filter=()=>{
    const search=$('communitySearch').value.trim().toLowerCase(),category=$('communityCategory').value,mode=$('communityMode').value
-   let n=0
+   let titles=0,n=0
+   for(const el of document.querySelectorAll('[data-title-card]')){const on=(kind==='all'||el.dataset.kind===kind)&&(!search||el.textContent.toLowerCase().includes(search));el.hidden=!on||titles>=limit;if(on)titles++}
+   $('titleCommunityCount').textContent=titles+' titles';$('titleCommunityMore').hidden=titles<=limit
    for(const el of document.querySelectorAll('[data-community-card]')){const on=(!search||el.textContent.toLowerCase().includes(search))&&(!category||el.dataset.category===category)&&(!mode||el.dataset.mode===mode);el.hidden=!on;if(on)n++}
    $('communityCount').textContent=n+' listed';$('communityEmpty').hidden=n>0
   }
-  $('communitySearch').addEventListener('input',filter);$('communityCategory').onchange=filter;$('communityMode').onchange=filter
-  let reveal
-  const switchTab=async mine=>{
-   if(mine)reveal?.close(false)
-   $('communityBrowse').hidden=mine;$('communityMine').hidden=!mine
-   $('browseCommunities').setAttribute('aria-pressed',String(!mine));$('myCommunities').setAttribute('aria-pressed',String(mine))
-   if(mine){
-    $('communityMineCards').textContent='Loading…'
-    try{const {communities}=await api({action:'mine'});$('communityMineCards').innerHTML=communities.length?communities.map(card).join(''):'<div class="communityEmpty"><h2>No communities yet</h2><a class="communitySecondary" href="/communities/create">Create your first community</a></div>'}
-    catch(e){$('communityMineCards').innerHTML='<div class="communityEmpty"><p>'+esc(e.message)+'</p><a class="communityPrimary" href="/account">Open account</a></div>'}
-   }
+  $('communitySearch').addEventListener('input',()=>{limit=12;filter()});$('communityCategory').onchange=filter;$('communityMode').onchange=filter
+  document.querySelectorAll('[data-title-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.titleKind;limit=12;document.querySelectorAll('[data-title-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));filter()})
+  $('titleCommunityMore').onclick=()=>{limit+=12;filter()}
+  const switchTab=async next=>{
+   const at=++generation;tab=next
+   if(next!=='discover')reveal?.close(false)
+   $('communityBrowse').hidden=next!=='discover';$('communityMine').hidden=next!=='mine';$('partyMine').hidden=next!=='parties'
+   $('browseCommunities').setAttribute('aria-pressed',String(next==='discover'));$('myCommunities').setAttribute('aria-pressed',String(next==='mine'));$('myParties').setAttribute('aria-pressed',String(next==='parties'))
+   if(next==='discover'){filter();return}
+   const box=next==='mine'?$('communityMineCards'):$('partyMineCards');box.textContent='Loading…';$('partyInvitations').replaceChildren()
+   try{
+    const data=await api({action:'mine'});if(at!==generation||tab!==next)return
+    if(next==='mine'){const titles=(data.titleCommunities||[]).filter(validTitle);box.innerHTML=titles.length?titles.map(titleCard).join(''):empty('Add a public Played or Watched badge to join your first community.','/discover','Discover titles →')}
+    else{const parties=data.communities||[],invites=data.invitations||[];box.innerHTML=parties.length?parties.map(card).join(''):empty('No parties yet. Join or create a party inside a community.','/communities?view=mine','My communities →');$('partyInvitations').innerHTML=invites.length?'<h3>Invitations</h3>'+invites.map(c=>card({...c,invited:true})).join(''):''}
+   }catch(e){if(at===generation)box.innerHTML=empty(e.message)}
   }
-  $('browseCommunities').onclick=()=>switchTab(false);$('myCommunities').onclick=()=>switchTab(true)
-  reveal=window.mountBrowseSearch?.($('communitySearchPanel'),{label:'Search communities',input:$('communitySearch'),beforeOpen:()=>switchTab(false)})
-  if(new URLSearchParams(location.search).get('view')==='mine')switchTab(true)
+  $('browseCommunities').onclick=()=>switchTab('discover');$('myCommunities').onclick=()=>switchTab('mine');$('myParties').onclick=()=>switchTab('parties')
+  reveal=window.mountBrowseSearch?.($('communitySearchPanel'),{label:'Search communities',input:$('communitySearch'),beforeOpen:()=>switchTab('discover')})
+  const view=new URLSearchParams(location.search).get('view');if(view==='mine'||view==='parties')switchTab(view);else filter()
+  return
+ }
+ if(page==='title'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(slug)){
+  let data=null,titleBusy=false
+  const path=titleHref(slug),actionLabel=slug.startsWith('game:')?'Played':'Watched'
+  function renderTitle(d){
+   data=d;const partyList=d.parties||[],joined=d.joined===true
+   $('titleMemberCount').textContent=d.memberCount+' '+(d.memberCount===1?'member':'members')+' with shared badges';$('titleMemberCount').hidden=false
+   $('titleMembershipText').textContent=joined?'You’re in this community through your public badge. Leaving hides the badge but keeps your parties.':d.hasPrivateBadge?'Your badge is private. Make it public only if you want to join this community.':'Add a public '+actionLabel+' badge to join this community.'
+   $('titleMembershipActions').innerHTML='<button type="button" class="'+(joined?'communitySecondary':'communityPrimary')+'" id="titleJoinToggle">'+(joined?'Make badge private & leave':d.hasPrivateBadge?'Make badge public & join':'Add public '+actionLabel+' badge & join')+'</button>'
+   $('titleJoinToggle').onclick=()=>titleAction(joined?'leaveTitle':'joinTitle')
+   $('createTitleParty').hidden=!joined
+   $('titleParties').innerHTML=partyList.map(card).join('');$('titlePartyEmpty').hidden=partyList.length>0
+   const manageable=partyList.filter(c=>['owner','moderator'].includes(c.role)&&(c.review==='approved'||c.visibility==='invite')&&!c.archived)
+   $('titlePeople').hidden=false
+   $('titlePeopleCards').innerHTML=(d.people||[]).map((p,i)=>'<article class="titlePersonCard"><a href="/profile/'+esc(p.id)+'"><span class="titlePersonAvatar">'+(typeof p.avatar==='string'&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" alt="" loading="lazy">':esc(p.name.slice(0,1).toUpperCase()))+'</span><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · '+esc(p.status)+'</small></span></a>'+(p.invites&&manageable.length?'<details class="partyInvite"><summary>Invite to party</summary><select aria-label="Select party" data-invite-select="'+i+'">'+manageable.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('')+'</select><button class="communitySecondary" data-title-invite="'+i+'">Send invite</button></details>':'')+'</article>').join('')||'<p>No other members have shared a badge for this title yet.</p>'
+  }
+  async function titleAction(action){
+   if(titleBusy)return;titleBusy=true
+   const b=$('titleJoinToggle');if(b)b.disabled=true
+   try{const d=await api({action,titleKey:slug,...(action!=='title'?{confirm:true}:{})});renderTitle(d);status(action==='joinTitle'?'Joined the community.':action==='leaveTitle'?'Badge is now private.':'')}
+   catch(e){status(e.message);if(action==='title')$('titleMembershipActions').innerHTML='<a class="communityPrimary" href="/account?returnTo='+encodeURIComponent(path)+'">Open account</a>'}
+   finally{titleBusy=false;if(b)b.disabled=false}
+  }
+  $('titlePeopleCards').addEventListener('click',async ev=>{
+   const b=ev.target.closest('[data-title-invite]');if(!b||b.disabled||!data)return
+   const i=Number(b.dataset.titleInvite),p=data.people[i],select=$('titlePeopleCards').querySelector('[data-invite-select="'+i+'"]');if(!p||!select)return
+   b.disabled=true;try{await api({action:'invite',slug:select.value,target:p.id});status('Invitation sent. They can decide whether to join.')}catch(e){status(e.message)}finally{b.disabled=false}
+  })
+  $('createTitleParty').hidden=true
+  if(token())titleAction('title')
   return
  }
  let info=null,busy=false
@@ -48,16 +93,31 @@
  function showPrice(mode){$('communityPrice').hidden=mode!=='paid';modeForm.elements.price.required=mode==='paid'}
  if(modeForm){
   if(page==='create'){
+   const selector=$('partyTitle'),submit=modeForm.querySelector('[type=submit]'),hint=$('partyTitleHint')
+   submit.disabled=true
+   const requested=new URLSearchParams(location.search).get('title')
+   const category=modeForm.elements.category;category.closest('label').hidden=true
+   let joinedTitles=[]
+   const syncCategory=()=>{const t=joinedTitles.find(row=>row.key===selector.value);category.value=t?.kind==='game'?'Gaming':/anime/i.test(t?.label||'')?'Anime':/movie/i.test(t?.label||'')?'Movies':'Other';submit.disabled=!t}
+   selector.addEventListener('change',syncCategory)
+   if(token())api({action:'mine'}).then(d=>{
+    joinedTitles=(d.titleCommunities||[]).filter(validTitle)
+    selector.replaceChildren(new Option('Choose a community',''),...joinedTitles.map(t=>new Option(t.name,t.key)))
+    if(requested&&joinedTitles.some(t=>t.key===requested))selector.value=requested
+    if(!joinedTitles.length){hint.innerHTML='Join a title community with a public badge first. <a href="/discover">Discover titles →</a>'}
+    else if(requested&&!joinedTitles.some(t=>t.key===requested)){hint.innerHTML='Join the selected community first. <a href="'+titleHref(requested)+'">View community →</a>'}
+    syncCategory()
+   }).catch(e=>{hint.textContent=e.message})
    const name=modeForm.elements.name,sl=modeForm.elements.slug
    let edited=false;sl.oninput=()=>{edited=true}
    name.oninput=()=>{if(!edited)sl.value=name.value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40).replace(/-$/,'')}
    modeForm.onchange=()=>showPrice(modeForm.elements.mode.value);showPrice('free')
-   if(!token())$('communityAuthNote').innerHTML='You need an adult account to create a community. <a href="/account">Sign in or sign up →</a>'
+   if(!token())$('communityAuthNote').innerHTML='You need an adult account to create a party. <a href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'">Sign in →</a>'
   }
   modeForm.onsubmit=async ev=>{
    ev.preventDefault()
    const f=modeForm.elements,mode=page==='create'?f.mode.value:info?.mode
-   const body={action:page==='create'?'create':'settings',slug:page==='create'?f.slug.value:slug,name:f.name.value,category:f.category.value,description:f.description.value,rules:f.rules.value,mode,priceCents:mode==='paid'?Math.round(Number(f.price.value)*100):0,accept:f.accept.checked}
+   const body={action:page==='create'?'createParty':'settings',slug:page==='create'?f.slug.value:slug,...(page==='create'?{titleKey:f.titleKey.value,visibility:f.visibility.value}:{}),name:f.name.value,category:f.category.value,description:f.description.value,rules:f.rules.value,mode,priceCents:mode==='paid'?Math.round(Number(f.price.value)*100):0,accept:f.accept.checked}
    await act(body,data=>{if(page==='create')location.assign('/communities/'+data.community.slug);else{render(data.community);status('Settings saved. Listing will be reviewed again.')}})
   }
  }
@@ -76,17 +136,18 @@
  function render(c){
   info=c
   const active=!c.archived&&c.review!=='hidden',member=active&&!!c.role,manager=member&&['owner','moderator'].includes(c.role),owner=c.role==='owner'
-  $('communityPublicInfo').innerHTML='<div class="communityDetailHero"><div class="communityDetailIcon" aria-hidden="true">◎</div><div><span class="communityEyebrow">'+esc(c.category)+'</span><h1>'+esc(c.name)+'<span>.</span></h1><p class="communityMeta">'+esc(c.memberCount)+' '+(c.memberCount===1?'member':'members')+' · '+esc(price(c))+'</p><p>Created by <a href="/profile/'+esc(c.owner.id)+'">'+esc(c.owner.name)+' (@'+esc(c.owner.username)+')</a></p><p>'+esc(c.description)+'</p></div></div><div class="communityPanel"><h2>Community rules</h2><p class="communityText">'+esc(c.rules)+'</p></div>'
-  $('communityJoinMessage').textContent=!active?(c.archived?'This community is archived.':'This community is restricted by Aempy moderation.'):c.banned?'Membership is unavailable.':member?(owner?'You own this community.':c.role==='moderator'?'You are a moderator.':'You are a member.'):(c.mode==='paid'?'Paid memberships are not available yet. No charge can be made.':'Join this community for free to see member discussions.')
-  actions.innerHTML=!active||c.banned||owner?'':member?'<button class="communitySecondary" data-action="leave">Leave community</button>':c.mode==='free'?'<button class="communityPrimary" data-action="join">Join for free</button>':'<button class="communitySecondary" disabled>Paid memberships coming later</button>'
-  $('communityMemberArea').hidden=!member;$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
+  $('communityPublicInfo').innerHTML='<div class="communityDetailHero"><div class="communityDetailIcon" aria-hidden="true">◎</div><div><span class="communityEyebrow">'+esc(c.category)+' · Party</span><h1>'+esc(c.name)+'<span>.</span></h1><p class="communityMeta">'+esc(c.memberCount)+' '+(c.memberCount===1?'member':'members')+' · '+esc(price(c))+'</p><p>Created by <a href="/profile/'+esc(c.owner.id)+'">'+esc(c.owner.name)+' (@'+esc(c.owner.username)+')</a></p><p>'+esc(c.description)+'</p>'+(c.titleKey?'<a class="communityBack" href="'+titleHref(c.titleKey)+'">View title community →</a>':'')+'</div></div><div class="communityPanel"><h2>Party rules</h2><p class="communityText">'+esc(c.rules)+'</p></div>'
+  $('communityJoinMessage').textContent=!active?(c.archived?'This community is archived.':'This community is restricted by Aempy moderation.'):c.banned?'Membership is unavailable.':member?(owner?'You own this party.':c.role==='moderator'?'You are a moderator.':'You are a member.'):(c.mode==='paid'?'Paid memberships are not available yet. No charge can be made.':c.visibility==='invite'?'You have been invited. Members can see your public profile.':'Join this party for free. Members can see each other’s public profiles.')
+  actions.innerHTML=!active||c.banned||owner?'':member?'<button class="communitySecondary" data-action="leave">Leave party</button>':c.mode==='free'?'<button class="communityPrimary" data-action="join">Join for free</button>':'<button class="communitySecondary" disabled>Paid memberships coming later</button>'
+  $('communityMemberArea').hidden=!member;if($('partyRoster')){$('partyRoster').hidden=!member||manager||!c.titleKey;$('partyRosterMembers').innerHTML=member&&!manager&&c.titleKey?c.members.map(m=>'<div class="communityMemberRow"><a href="/profile/'+esc(m.id)+'"><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></a></div>').join(''):''};$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
   $('communityPosts').innerHTML=member?(c.posts.filter(p=>!p.replyTo).map(p=>'<article class="communityPostCard">'+author(p)+'<h3>'+esc(p.title)+'</h3><p class="communityText">'+esc(p.body)+'</p>'+postActions(p,true)+reportForm(p.id)+c.posts.filter(q=>q.replyTo===p.id).slice().reverse().map(q=>'<div class="communityReply">'+author(q)+'<p class="communityText">'+esc(q.body)+'</p>'+postActions(q)+reportForm(q.id)+'</div>').join('')+'<form data-reply-form="'+esc(p.id)+'" class="communityForm" hidden><label>Your reply<textarea name="body" required minlength="5" maxlength="2500" rows="2"></textarea></label><button class="communitySecondary">Post reply</button></form></article>').join('')||'<div class="communityEmpty"><h2>No discussions yet</h2><p>Start the conversation with your first post.</p></div>'):''
-  $('communityReview').textContent=c.review==='pending'?'Listing pending review':c.review==='approved'?'Public listing approved':'Restricted'
+  $('communityReview').textContent=c.visibility==='invite'?'Invite-only · not publicly listed':c.review==='pending'?'Listing pending review':c.review==='approved'?'Public listing approved':'Restricted'
+  if($('partyInviteLink'))$('partyInviteLink').innerHTML=manager&&c.titleKey?'<a class="communitySecondary" href="'+titleHref(c.titleKey)+'">Invite members from the community →</a>':''
   if(owner){
    const f=modeForm.elements;f.name.value=c.name;f.category.value=c.category;f.description.value=c.description;f.rules.value=c.rules;f.price.value=c.priceCents/100;f.accept.checked=false
    $('currentMode').textContent=c.mode==='free'?'Free membership · mode fixed at creation':'Planned paid membership · mode fixed at creation';showPrice(c.mode)
    modeForm.hidden=!active
-   $('communityArchive').hidden=c.review==='hidden';$('communityArchive').textContent=c.archived?'Restore community':'Archive community'
+   $('communityArchive').hidden=c.review==='hidden';$('communityArchive').textContent=c.archived?'Restore party':'Archive party'
   }
   $('communityMembers').innerHTML=manager?c.members.map(m=>'<div class="communityMemberRow"><div><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></div>'+(owner&&m.role!=='owner'?'<div class="communityActions"><button class="communitySecondary" data-role="'+esc(m.id)+'" data-next-role="'+(m.role==='member'?'moderator':'member')+'">'+(m.role==='member'?'Make moderator':'Remove moderator')+'</button><button class="communitySecondary" data-kick="'+esc(m.id)+'">Remove member</button></div>':'')+'</div>').join(''):''
   $('communityReports').innerHTML=manager?(c.reports.map(r=>'<div class="communityMemberRow"><span>'+esc(r.reason)+' · '+(r.postId?'Discussion report':'Community report')+'</span>'+(r.postId&&c.posts.some(p=>p.id===r.postId&&p.canRemove)?'<button class="communitySecondary" data-remove="'+esc(r.postId)+'">Remove reported post</button>':'')+'</div>').join('')||'<p>No open reports.</p>'):''
@@ -96,7 +157,7 @@
  $('communityArchive').onclick=()=>{if(info&&(info.archived||confirm('Archive this space? Members will lose access until you restore it.')))act({action:'archive',slug,value:!info.archived})}
  document.querySelector('.communityMain').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!info)return
-  if(b.dataset.action){if(b.dataset.action!=='leave'||confirm('Leave this community?'))act({action:b.dataset.action,slug});return}
+  if(b.dataset.action){if(b.dataset.action!=='leave'||confirm('Leave this party?'))act({action:b.dataset.action,slug});return}
   if(b.dataset.remove){if(confirm('Remove this discussion or reply?'))act({action:'removePost',slug,postId:b.dataset.remove});return}
   if(b.dataset.role){act({action:'memberRole',slug,memberId:b.dataset.role,role:b.dataset.nextRole});return}
   if(b.dataset.kick){if(confirm('Remove and block this member from rejoining?'))act({action:'removeMember',slug,memberId:b.dataset.kick});return}
@@ -109,6 +170,5 @@
   if(f.dataset.reportForm)act({action:'report',slug,postId:f.dataset.reportForm,reason:f.elements.reason.value},()=>{f.hidden=true})
  })
  if(token())act({action:'read',slug})
- // No member data is cached or included in server HTML; refresh after bfcache navigation.
- addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
+
 })()

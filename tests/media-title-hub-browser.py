@@ -23,7 +23,7 @@ with sync_playwright() as p:
  expect(page.locator('.gameFeedTabs a')).to_have_count(2);expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
  expect(page.locator('main a[href^="/create"],main a[href^="https://"],.directoryBack,.entertainmentBack')).to_have_count(0)
  expect(page.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=show%3Aone-piece')
- expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=show%3Aone-piece')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/communities/title/show%3Aone-piece')
  expect(page.locator('.gameFindPlayers')).to_contain_text('Find fans')
  expect(page.locator('.gameSocialIcon svg')).to_have_count(1)
  expect(page.locator('.gameLogActivity .activityEmblem')).to_have_count(1)

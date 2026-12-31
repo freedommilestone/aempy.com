@@ -1,5 +1,5 @@
 import {savedCollectionSitemapEntries} from '../../lib/saved-collections'
-import {readCommunities,visibleCommunity} from '../../lib/communities'
+import {readCommunities,listedCommunity} from '../../lib/communities'
 import {contentAllowed} from '../../lib/age'
 import {editorialId,hiddenPost,readVisibility} from '../../lib/post-moderation'
 import {readPublicReposts,repostedPosts,topicCollections,meaningfulCollection,personalCollections,playerCollectionPath,profileCollectionPath} from '../../lib/repost-discovery'
@@ -18,7 +18,11 @@ export async function GET(){
  let decisions:Awaited<ReturnType<typeof readVisibility>>
  try{decisions=await readVisibility()}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
  for(const path of Object.keys(publicPages))if(path!=='/collections'&&(path!=='/articles/'+editorialId||!hiddenPost(editorialId,0,decisions)))urls.set(path,'')
- if(communities)for(const c of communities.state.communities)if(visibleCommunity(c)&&c.review==='approved')urls.set('/communities/'+c.slug,'')
+ if(communities)for(const c of communities.state.communities)if(listedCommunity(c)&&c.review==='approved'){
+  urls.set('/communities/'+c.slug,'')
+  const key=c.titleKey
+  if(key&&(directory.games.some(g=>key==='game:'+g.id)||mediaTitles.some(t=>key==='show:'+t.id)))urls.set('/communities/title/'+encodeURIComponent(key),'')
+ }
  if(!communities&&process.env.VERCEL_ENV==='production')return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})
  for(const g of directory.games)if(detailedGame(g)||popularGamePages.some(p=>p.id===g.id)||posts.some(p=>gameMatch(p,g)))urls.set('/game/'+g.id,'')
  for(const title of mediaTitles)urls.set(mediaPath(title),'')

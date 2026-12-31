@@ -9,10 +9,10 @@ type Person={id:string;name:string;username:string}
 type Member=Person&{role:Role;joined:number}
 type Post={id:string;author:Person;title:string;body:string;created:number;hidden?:boolean;replyTo?:string}
 type Report={id:string;postId?:string;by:string;reason:string;created:number;resolved?:boolean}
-export type Community={slug:string;name:string;description:string;rules:string;category:Category;mode:'free'|'paid';priceCents:number;owner:Person;created:number;updated:number;review:'pending'|'approved'|'hidden';archived:boolean;members:Member[];banned:string[];posts:Post[];reports:Report[];invites?:{target:string;by:string;at:number}[]}
+export type Community={titleKey?:string;visibility?:'public'|'invite';slug:string;name:string;description:string;rules:string;category:Category;mode:'free'|'paid';priceCents:number;owner:Person;created:number;updated:number;review:'pending'|'approved'|'hidden';archived:boolean;members:Member[];banned:string[];posts:Post[];reports:Report[];invites?:{target:string;by:string;at:number}[]}
 type State={communities:Community[]}
 const PATH='community/creator-communities-v1.json'
-const reserved=new Set(['api','create','new','admin','studio','support','aempy','collections','communities','settings','login','account','official','help','search','mine'])
+const reserved=new Set(['api','create','new','admin','studio','support','aempy','collections','communities','settings','login','account','official','help','search','mine','title'])
 export const validSlug=(s:unknown):s is string=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{2,39}$/.test(s)&&!s.endsWith('-')&&!s.includes('--')&&!reserved.has(s)
 const clean=(x:unknown,min:number,max:number)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\p{Cf}]/u.test(x)?x.trim():null
 const line=(x:unknown,min:number,max:number)=>typeof x==='string'&&!/[\r\n\t]/.test(x)?clean(x,min,max):null
@@ -31,15 +31,22 @@ export async function readCommunities(){
  return {state,etag:blob?.blob.etag}
 }
 export function visibleCommunity(c:Community){return !c.archived&&c.review!=='hidden'}
+export const listedCommunity=(c:Community)=>visibleCommunity(c)&&c.visibility!=='invite'
+export function partyInvitation(c:Community,id:string,now=Date.now()){
+ return !(c.banned||[]).includes(id)&&(c.invites||[]).some(i=>i.target===id&&i.at>now-30*86400000&&i.at<=now&&c.members.some(m=>m.id===i.by&&['owner','moderator'].includes(m.role)))
+}
+export function partyAccessible(c:Community,id:string,now=Date.now()){
+ return c.visibility!=='invite'||c.members.some(m=>m.id===id)||partyInvitation(c,id,now)
+}
 export function publicCommunity(c:Community){
- return {slug:c.slug,name:c.name,description:c.description,rules:c.rules,category:c.category,mode:c.mode,priceCents:c.priceCents,owner:{id:c.owner.id,name:c.owner.name,username:c.owner.username},memberCount:c.members.length,created:c.created,review:c.review,archived:c.archived,checkoutAvailable:false}
+ return {slug:c.slug,...(c.titleKey?{titleKey:c.titleKey}:{}),visibility:c.visibility||'public',name:c.name,description:c.description,rules:c.rules,category:c.category,mode:c.mode,priceCents:c.priceCents,owner:{id:c.owner.id,name:c.owner.name,username:c.owner.username},memberCount:c.members.length,created:c.created,review:c.review,archived:c.archived,checkoutAvailable:false}
 }
 export function communityDetail(c:Community,person:Person){
  const role=c.members.find(m=>m.id===person.id)?.role
  const active=visibleCommunity(c)
  const manage=active&&(role==='owner'||role==='moderator')
  const access=active&&!!role
- return {...publicCommunity(c),role:role||null,banned:c.banned.includes(person.id),posts:access?c.posts.filter(p=>!p.hidden&&(!p.replyTo||c.posts.some(q=>q.id===p.replyTo&&!q.hidden))).map(p=>({id:p.id,author:p.author,title:p.title,body:p.body,created:p.created,replyTo:p.replyTo,canRemove:manage||p.author.id===person.id})):[],members:manage?c.members.map(m=>({id:m.id,name:m.name,username:m.username,role:m.role})):[],reports:manage?c.reports.filter(r=>!r.resolved).map(r=>({id:r.id,postId:r.postId,reason:r.reason,created:r.created})):[]}
+ return {...publicCommunity(c),invited:partyInvitation(c,person.id),role:role||null,banned:c.banned.includes(person.id),posts:access?c.posts.filter(p=>!p.hidden&&(!p.replyTo||c.posts.some(q=>q.id===p.replyTo&&!q.hidden))).map(p=>({id:p.id,author:p.author,title:p.title,body:p.body,created:p.created,replyTo:p.replyTo,canRemove:manage||p.author.id===person.id})):[],members:manage||access&&!!c.titleKey?c.members.map(m=>({id:m.id,name:m.name,username:m.username,role:m.role})):[],reports:manage?c.reports.filter(r=>!r.resolved).map(r=>({id:r.id,postId:r.postId,reason:r.reason,created:r.created})):[]}
 }
 type Outcome={status:number;data:unknown;changed?:boolean}
 const fail=(status:number,error:string):Outcome=>({status,data:{error}})
@@ -47,22 +54,25 @@ const done=(data:unknown,changed=false):Outcome=>({status:200,data,changed})
 const detail=(c:Community,p:Person,changed=false)=>done({community:communityDetail(c,p)},changed)
 // All mutations act on a private, conditional-write store. No user-supplied role,
 // payment state, member ID or author identity may grant access.
-export function communityAction(state:State,p:Person,x:Record<string,unknown>,now=Date.now()):Outcome{
+export function communityAction(state:State,p:Person,x:Record<string,unknown>,now=Date.now(),titleKeys:ReadonlySet<string>=new Set(),targetKeys:ReadonlySet<string>=new Set()):Outcome{
  const list=state.communities
- if(x.action==='mine')return done({communities:list.filter(c=>c.members.some(m=>m.id===p.id)&&(visibleCommunity(c)||c.owner.id===p.id)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)!.role}))})
- if(x.action==='create'){
+ if(x.action==='mine')return done({communities:list.filter(c=>c.members.some(m=>m.id===p.id)&&(visibleCommunity(c)||c.owner.id===p.id)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)!.role})),invitations:list.filter(c=>visibleCommunity(c)&&!c.members.some(m=>m.id===p.id)&&partyInvitation(c,p.id,now)).map(publicCommunity)})
+ if(x.action==='titleParties')return done({parties:list.filter(c=>c.titleKey===x.titleKey&&visibleCommunity(c)&&partyAccessible(c,p.id,now)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)?.role||null,invited:partyInvitation(c,p.id,now)}))})
+ if(x.action==='create'||x.action==='createParty'){
+  const isParty=x.action==='createParty',visibility=x.visibility==='invite'?'invite':x.visibility==='public'?'public':null
+  if(isParty&&(typeof x.titleKey!=='string'||!titleKeys.has(x.titleKey)||!visibility))return fail(403,'Join the title community with a public badge before creating a party.')
   const values=settings(x)
   if(!values||!validSlug(x.slug)||x.accept!==true)return fail(400,'Complete the community details and accept the rules.')
   if(list.some(c=>c.slug===x.slug))return fail(409,'That community URL is already taken.')
   if(list.length>=500||list.filter(c=>c.owner.id===p.id).length>=5)return fail(429,'Community creation limit reached.')
-  const c:Community={...values,slug:x.slug,owner:p,created:now,updated:now,review:'pending',archived:false,members:[{...p,role:'owner',joined:now}],posts:[],banned:[],reports:[]}
+  const c:Community={...values,...(isParty?{titleKey:String(x.titleKey),visibility:visibility!}:{}),slug:x.slug,owner:p,created:now,updated:now,review:'pending',archived:false,members:[{...p,role:'owner',joined:now}],posts:[],banned:[],reports:[]}
   list.push(c);return detail(c,p,true)
  }
  if(!validSlug(x.slug))return fail(404,'Community not found.')
  const c=list.find(c=>c.slug===x.slug)
  if(!c)return fail(404,'Community not found.')
  const member=c.members.find(m=>m.id===p.id),owner=member?.role==='owner',manager=owner||member?.role==='moderator'
- if(!visibleCommunity(c)&&!owner)return fail(404,'Community not found.')
+ if(!partyAccessible(c,p.id,now)||!visibleCommunity(c)&&!owner)return fail(404,'Community not found.')
  if(x.action==='read')return detail(c,p)
  if(c.review==='hidden')return fail(403,'Aempy moderation has restricted this community.')
  if(x.action==='archive'){
@@ -78,7 +88,8 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
   Object.assign(c,values,{review:'pending',updated:now});return detail(c,p,true)
  }
  if(x.action==='invite'){
-  if(!manager||c.review!=='approved')return fail(403,'Only owners or moderators of approved communities can send invitations.')
+  if(!manager||c.review!=='approved'&&c.visibility!=='invite')return fail(403,'Only owners or moderators of approved communities can send invitations.')
+  if(c.titleKey&&!targetKeys.has(c.titleKey))return fail(403,'This member has not joined the title community or does not accept invitations.')
   if(typeof x.target!=='string'||!/^[a-f0-9]{64}$/.test(x.target)||x.target===p.id||c.banned.includes(x.target)||c.members.some(m=>m.id===x.target))return fail(400,'This member cannot be invited.')
   const recent=(c.invites||[]).filter(i=>i.at>now-30*86400000)
   if(recent.some(i=>i.target===x.target))return done({invited:true})
@@ -89,9 +100,11 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
  if(x.action==='join'){
   if(member)return detail(c,p)
   if(c.banned.includes(p.id))return fail(403,'Membership is unavailable.')
+  if(c.titleKey&&!titleKeys.has(c.titleKey))return fail(403,'Join the title community with a public badge before joining a party.')
+  if(c.visibility==='invite'&&!partyInvitation(c,p.id,now))return fail(404,'Party not found.')
   if(c.mode==='paid')return fail(409,'Paid memberships are not available yet. No charge has been made.')
   if(c.members.length>=500||list.filter(row=>row.members.some(m=>m.id===p.id)).length>=100)return fail(429,'Membership limit reached.')
-  c.members.push({...p,role:'member',joined:now});return detail(c,p,true)
+  c.members.push({...p,role:'member',joined:now});if(c.invites)c.invites=c.invites.filter(i=>i.target!==p.id);return detail(c,p,true)
  }
  if(x.action==='report'){
   const reason=communityReasons.find(r=>r===x.reason)

@@ -37,7 +37,7 @@ with sync_playwright() as p:
  expect(page.locator('.directoryBack')).to_have_count(0)
  expect(page.locator('.gameSocialActions .gameSocialLink')).to_have_count(2)
  expect(page.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=game%3Agrand-theft-auto-vi')
- expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=game%3Agrand-theft-auto-vi')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/communities/title/game%3Agrand-theft-auto-vi')
  expect(page.locator('.gameSocialIcon svg')).to_have_count(1)
  expect(page.locator('.gameLogActivity .activityEmblem')).to_have_count(1)
  expect(page.locator('.gameSocialFaces')).to_be_hidden()

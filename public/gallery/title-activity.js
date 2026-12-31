@@ -27,9 +27,9 @@
   clearCelebration()
   link.classList.toggle('activityAdded',!!saved)
   link.setAttribute('aria-pressed',String(!!saved))
-  link.setAttribute('aria-label',saved?actionLabel+', added to My Activity. Tap to remove.':actionLabel+(publicAdd?', show on public profile':', add to private My Activity'))
-  link.title=saved?'Tap to remove from My Activity':publicAdd?'Show this badge on your public profile':'Add to My Activity'
-  caption.textContent=saved?'Added · '+(entry.visible?'Public':'Private'):(publicAdd?'Show on public profile':summaryLoaded?'Add private badge':'Add to your badges')
+  link.setAttribute('aria-label',saved?actionLabel+', added to My Activity. Tap to remove.':actionLabel+(publicAdd?', add public badge and join community':', add to private My Activity'))
+  link.title=saved?'Tap to remove from My Activity':publicAdd?'Add a public badge and join the title community':'Add to My Activity'
+  caption.textContent=saved?'Added · '+(entry.visible?'Public':'Private'):(publicAdd?'Join community · Public':summaryLoaded?'Add private badge':'Add to your badges')
   arrow.textContent=saved?'✓':'›'
   if(celebrate){
    link.classList.add('activityCelebration');starBurst()

@@ -50,7 +50,7 @@ with sync_playwright() as p:
  actions=page.locator('.gameSocialActions')
  expect(actions.locator('.activityEmblem[data-emblem-key="'+GAME+'"]')).to_have_count(1)
  expect(actions.locator('.gameSocialIcon svg')).to_have_count(1)
- expect(actions.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=game%3A1245620')
+ expect(actions.locator('.gameFindPlayers')).to_have_attribute('href','/communities/title/game%3A1245620')
  expect(actions.locator('.gameLogActivity')).to_contain_text('Played')
  expect(actions.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=game%3A1245620')
  expect(actions.locator('.gameSocialFaces .discoverPlayerAvatar')).to_have_count(2)
@@ -68,7 +68,7 @@ with sync_playwright() as p:
  expect(viewer.locator('.discoverPlayerAvatar')).to_have_count(1)
  expect(page.locator('.gameLogActivity')).to_contain_text('Watched')
  expect(page.locator('.gameFindPlayers')).to_contain_text('Find fans')
- expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=show%3Aspirited-away')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/communities/title/show%3Aspirited-away')
  expect(viewer.locator('.discoverPlayersLink')).to_have_count(0)
  page.goto(BASE+'/entertainment?q=Spirited%20Away',wait_until='domcontentloaded')
  assert page.url.startswith(BASE+'/discover/watch?') # legacy redirect must stay on the authenticated origin

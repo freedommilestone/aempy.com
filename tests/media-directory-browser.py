@@ -66,7 +66,7 @@ with sync_playwright() as p:
  expect(page.locator('main a[href^="https://"],main a[href^="/create"],.entertainmentBack')).to_have_count(0)
  expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
  expect(page.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=show%3Adune-part-two')
- expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=show%3Adune-part-two')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/communities/title/show%3Adune-part-two')
  expect(page.locator('.mediaAbout')).to_contain_text('2024')
  assert page.locator('iframe').count()==0
  schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())

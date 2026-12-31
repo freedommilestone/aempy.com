@@ -131,7 +131,7 @@ export default function ProfileInterests({getToken,add,initialExpanded=false}:{g
     </div></details>
    </article>)}</div>:<div className="hubEmpty"><strong>No titles here yet</strong><p>Add a game you played or a show you watched.</p></div>}
    {kind==='all'&&entries.length>4&&<button type="button" className="myBadgeShowAll hubTextButton" onClick={()=>setExpanded(v=>!v)}>{expanded?'Show fewer badges':'Show all '+entries.length+' badges'} {expanded?'↑':'↓'}</button>}
-   {data.canShare&&<details className="myBadgePrivacy"><summary>Badge privacy &amp; community invitations</summary><p>You control whether each badge is public or private. Shared game badges can appear on Discover and your profile for signed-in adult members.</p><label><input type="checkbox" checked={data.invites} disabled={busy||!data.entries.some(t=>t.visible)} onChange={e=>change({action:'invites',value:e.target.checked})}/> Allow community invitations</label><small>Only community owners or moderators. Off by default.</small></details>}
+   {data.canShare&&<details className="myBadgePrivacy"><summary>Badge privacy &amp; community invitations</summary><p>You control whether each badge is public or private. Public badges also join the corresponding title community. Private badges never create public membership.</p><label><input type="checkbox" checked={data.invites} disabled={busy||!data.entries.some(t=>t.visible)} onChange={e=>change({action:'invites',value:e.target.checked})}/> Allow community invitations</label><small>Only community owners or moderators. Off by default.</small></details>}
   </>}
  </section>
 }

@@ -138,3 +138,34 @@ export async function sharedBadge(thread:string){
  const row=shelf(data,parsed.id).entries.find(r=>r.key===parsed.key&&r.visible&&(versionValid(r.version)?r.version:'legacy')===parsed.version),title=catalog.get(parsed.key)
  return row&&title&&profile?{...parsed,title,status:row.status,owner:{id:parsed.id,name:profile.displayName,username:profile.username,avatar:profile.avatarUrl}}:null
 }
+
+
+// Official title communities are derived directly from explicitly shared
+// badges. No extra roster is written: hiding or removing a badge immediately
+// removes the title-community membership without exposing private activity.
+export const titleCommunityPath=(key:string)=>'/communities/title/'+encodeURIComponent(key)
+export async function sharedTitleKeys(id:string){
+ if(!profileKey(id))return new Set<string>()
+ const {data}=await read()
+ return new Set(shelf(data,id).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
+}
+export async function titleCommunities(id:string){
+ const keys=await sharedTitleKeys(id),catalog=await interestCatalog()
+ return [...keys].flatMap(key=>catalog.has(key)?[catalog.get(key)!]:[])
+}
+export async function titleCommunityPeople(key:string,viewer:string){
+ const [{data},catalog]=await Promise.all([read(),interestCatalog()])
+ const title=catalog.get(key);if(!title)return null
+ const mine=shelf(data,viewer).entries.find(r=>r.key===key),kind=title.kind
+ const rows=Object.entries(data).flatMap(([id,s])=>{
+  const row=profileKey(id)&&Array.isArray(s?.entries)?s.entries.find(r=>r.key===key&&r.visible===true&&statuses[kind].includes(r.status)):undefined
+  return row?[{id,status:row.status,invites:s.invites===true}]:[]
+ })
+ // Only show existing profiles. The count is based on shared badges, not
+ // private watch history, and the bounded sample is for signed-in adults.
+ const people=[]
+ const sample=rows.filter(r=>r.id!==viewer).slice(0,30)
+ const cards=new Map((await getPublicProfileCards(sample.map(r=>r.id))).map(p=>[p.id,p]))
+ for(const row of sample){const card=cards.get(row.id);if(card)people.push({...card,status:row.status,invites:row.invites})}
+ return {title,joined:mine?.visible===true&&statuses[kind].includes(mine.status),hasPrivateBadge:!!mine&&!mine.visible,memberCount:rows.length,people}
+}

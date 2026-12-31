@@ -154,13 +154,14 @@
     renderBadges(d)
     if(d.invites&&!d.self){
      const data=await api('/communities/api',{action:'mine'},t).catch(()=>null);if(n!==serial||!data)return
-     const options=data.communities.filter(c=>['owner','moderator'].includes(c.role)&&c.review==='approved'&&!c.archived)
-     if(options.length){const wrap=$('interestInvite'),select=el('select'),button=el('button','Send invitation','primary'),msg=el('small');select.setAttribute('aria-label','Choose a community');for(const c of options){const o=el('option',c.name+(c.mode==='paid'?' · paid community':''));o.value=c.slug;select.append(o)}button.onclick=async()=>{button.disabled=true;try{await api('/communities/api',{action:'invite',slug:select.value,target:id},t);if(n===serial)msg.textContent='Invitation sent. They can decide whether to join.'}catch(e){if(n===serial)msg.textContent=e.message}finally{button.disabled=false}};wrap.append(select,button,msg);wrap.hidden=false}
+     const options=data.communities.filter(c=>['owner','moderator'].includes(c.role)&&(c.review==='approved'||c.visibility==='invite')&&!c.archived)
+     if(options.length){const wrap=$('interestInvite'),select=el('select'),button=el('button','Send invitation','primary'),msg=el('small');select.setAttribute('aria-label','Choose a party');for(const c of options){const o=el('option',c.name+(c.mode==='paid'?' · paid party':''));o.value=c.slug;select.append(o)}button.onclick=async()=>{button.disabled=true;try{await api('/communities/api',{action:'invite',slug:select.value,target:id},t);if(n===serial)msg.textContent='Invitation sent. They can decide whether to join.'}catch(e){if(n===serial)msg.textContent=e.message}finally{button.disabled=false}};wrap.append(select,button,msg);wrap.hidden=false}
     }
     return
    }
    if(people){
     const d=await api('/interests/api?people='+encodeURIComponent(people),null,t);if(n!==serial)return
+    if($('interestCommunityLink'))$('interestCommunityLink').href='/communities/title/'+encodeURIComponent(d.title.key);
     $('interestPeopleTitle').textContent=(d.title.kind==='game'?'Players of ':'Viewers of ')+d.title.name
     const list=$('interestPeopleList');list.replaceChildren(...d.people.map(p=>{const row=el('article',null,'interestEntry'),info=el('div',null,'interestInfo');info.append(anchor(p.name,'/profile/'+p.id),el('small','@'+p.username+' · '+p.status));const face=el('span',p.name.slice(0,1).toUpperCase(),'interestArt interestPersonAvatar');if(typeof p.avatar==='string'&&p.avatar.startsWith('/profile-avatar/'+p.id+'?v=')&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)){const img=el('img');img.src=p.avatar;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();face.append(img)}row.append(face,info,anchor('View profile →','/profile/'+p.id));return row}));if(!d.people.length)list.append(el('p','No other members have showcased this title yet.'));$('interestPeople').hidden=false;status('');return
    }

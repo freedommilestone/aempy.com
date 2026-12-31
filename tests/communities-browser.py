@@ -11,11 +11,11 @@ actions=[]
 def mock(route):
     d=route.request.post_data_json
     a=d['action'];actions.append(a)
-    if a=='create':
-        assert d['mode']=='paid' and d['priceCents']==499 and d['accept'] and d['slug']=='paid-devs'
+    if a=='createParty':
+        assert d['titleKey']=='game:test-game' and d['visibility']=='invite' and d['mode']=='paid' and d['priceCents']==499 and d['accept'] and d['slug']=='paid-devs'
         state.update({'mode':'paid','priceCents':499,'name':'Paid Devs','role':'owner','slug':'indie-devs','review':'pending'})
     elif a=='mine':
-        route.fulfill(json={'communities':[state] if state['role'] else []});return
+        route.fulfill(json={'communities':[state] if state['role'] else [],'titleCommunities':[{'key':'game:test-game','name':'Test Game','kind':'game','label':'RPG'}],'invitations':[]});return
     elif a=='join':
         assert state['mode']=='free'
         state.update(role='member',memberCount=2)
@@ -44,7 +44,7 @@ with sync_playwright() as p:
  expect(page.locator('#communitySearchPanel')).to_be_hidden()
  page.locator('header .search').click()
  page.locator('#communitySearch').fill('unmatched')
- expect(page.get_by_role('heading',name='Start something together')).to_be_visible()
+ expect(page.get_by_role('heading',name='No parties yet')).to_be_visible()
  page.locator('#communitySearch').fill('Indie')
  expect(page.get_by_role('heading',name='Indie Devs')).to_be_visible()
  for width in [320,390,768,1366]:
@@ -75,10 +75,12 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),('detail',width)
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-community-detail-mobile.png',full_page=True)
  page.on('dialog',lambda d:d.accept())
- page.get_by_role('button',name='Leave community').click()
+ page.get_by_role('button',name='Leave party').click()
  expect(page.locator('#communityMemberArea')).to_be_hidden()
  page.goto(BASE+'/communities/create',wait_until='domcontentloaded')
- expect(page.get_by_role('heading',name='Build your community.')).to_be_visible()
+ expect(page.get_by_role('heading',name='Create a party.')).to_be_visible()
+ page.locator('#partyTitle').select_option('game:test-game')
+ page.locator('select[name=visibility]').select_option('invite')
  page.locator('input[name=name]').fill('Paid Devs')
  expect(page.locator('input[name=slug]')).to_have_value('paid-devs')
  page.locator('textarea[name=description]').fill('A community for independent developers to learn new skills.')
@@ -87,11 +89,11 @@ with sync_playwright() as p:
  page.locator('input[name=price]').fill('4.99')
  page.locator('input[name=accept]').check()
  page.screenshot(path='/tmp/aempy-community-create-mobile.png',full_page=True)
- page.get_by_role('button',name='Create community',exact=True).click()
+ page.get_by_role('button',name='Create party',exact=True).click()
  expect(page).to_have_url(BASE+'/communities/indie-devs')
  expect(page.locator('.communityDetailHero h1')).to_have_text('Paid Devs.')
  expect(page.locator('#communityOwnerSettings')).to_be_visible()
- assert 'create' in actions and 'join' in actions and actions.count('post')==2 and 'report' in actions and 'leave' in actions
+ assert 'createParty' in actions and 'join' in actions and actions.count('post')==2 and 'report' in actions and 'leave' in actions
  assert not errors,errors
  b.close()
  print('Community browser passed: responsive directory, search, guest gate, join, discussion/reply/report, leave, paid configuration and owner settings.')

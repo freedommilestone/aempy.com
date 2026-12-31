@@ -89,7 +89,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/entertainment/title/one-piece',wait_until='domcontentloaded')
  action=page.locator('.gameLogActivity')
  expect(action).to_contain_text('Watched')
- expect(action).to_contain_text('Show on public profile')
+ expect(action).to_contain_text('Join community · Public')
  emblem=action.locator('.activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','show:one-piece');show_hue=emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")
  before=len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])
  fail_next['value']=True
@@ -177,7 +177,7 @@ with sync_playwright() as p:
  emblem=page.locator('.gameLogActivity .activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','game:1245620');assert emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")!=show_hue
  expect(emblem.locator('img')).to_have_count(1)
  session(page,'two')
- expect(page.locator('.gameLogActivity')).to_contain_text('Show on public profile')
+ expect(page.locator('.gameLogActivity')).to_contain_text('Join community · Public')
  page.emulate_media(reduced_motion='reduce')
  page.locator('.gameLogActivity').click()
  expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','true')

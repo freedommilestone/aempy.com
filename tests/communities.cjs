@@ -13,7 +13,10 @@ function load(file){
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
-  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId}
+  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>ids.map(id=>({id,name:'Member',username:'member'}))}
+  if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'test-game',name:'Test Game',genre:'RPG'},{id:'other-game',name:'Other Game',genre:'Action'}]})}
+  if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'test-show',name:'Test Show'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
+  if(name.endsWith('.json'))return require(path.resolve(path.dirname(file),name))
   if(name.endsWith('/studio-auth'))return {hasStudioSession:async()=>studio}
   if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')
   return require(name)
@@ -84,5 +87,47 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal((await pages.communityPage(c.slug,'adult')).status,404)
  assert.equal((await model.moderateCommunity(c.slug,'restore','',0)).status,200)
  assert.equal((await pages.communityPage(c.slug,'guest')).status,404)
+ // Title membership derives from the badge store: existing private badges
+ // are never included or exposed until the verified adult explicitly shares.
+ const library=load('lib/interest-library.ts'),titleKey='game:test-game',show='show:test-show'
+ const owner=publicId(identity.owner.id),member=publicId(identity.member.id),other=publicId(identity.other.id)
+ await library.editLibrary(owner,'adult',{action:'add',key:titleKey,visible:true})
+ await library.editLibrary(member,'adult',{action:'add',key:titleKey,visible:false})
+ assert.equal((await call('owner',{action:'mine'})).data.titleCommunities[0].key,titleKey)
+ assert.equal((await call('member',{action:'mine'})).data.titleCommunities.length,0)
+ assert.equal((await call('teen',{action:'title',titleKey})).status,403)
+ let d=await call('owner',{action:'title',titleKey});assert.equal(d.data.joined,true);assert.equal(d.data.memberCount,1);assert.equal(d.data.people.length,0)
+ assert.equal((await call('member',{action:'joinTitle',titleKey})).status,400)
+ const party={...base,action:'createParty',slug:'test-party',name:'Private Test Party',titleKey,visibility:'invite'}
+ assert.equal((await call('member',party)).status,403)
+ assert.equal((await call('owner',{...party,titleKey:'game:other-game'})).status,403)
+ assert.equal((await call('owner',party)).status,200)
+ assert.equal((await call('other',{action:'read',slug:party.slug})).status,404)
+ assert.equal((await call('other',{action:'join',slug:party.slug})).status,404)
+ assert.equal((await call('other',{action:'title',titleKey})).data.parties.length,0)
+ assert.ok(!(await (await pages.communitiesPage('adult')).text()).includes(party.name))
+ assert.ok(!(await (await pages.titleCommunityPage(titleKey,'adult')).text()).includes(party.name))
+ assert.equal((await pages.communityPage(party.slug,'adult')).status,404)
+ d=await call('member',{action:'joinTitle',titleKey,confirm:true});assert.equal(d.data.joined,true);assert.equal(d.data.memberCount,2)
+ assert.equal((await call('member',{action:'read',slug:party.slug})).status,404)
+ await library.editLibrary(member,'adult',{action:'invites',value:true})
+ assert.equal((await call('owner',{action:'invite',slug:party.slug,target:member})).status,200)
+ assert.equal((await call('member',{action:'mine'})).data.invitations[0].slug,party.slug)
+ assert.equal((await call('other',{action:'mine'})).data.invitations.length,0)
+ assert.equal((await call('member',{action:'read',slug:party.slug})).data.community.invited,true)
+ const joinedParty=await call('member',{action:'join',slug:party.slug});assert.equal(joinedParty.data.community.role,'member');assert.equal(joinedParty.data.community.members.length,2)
+ assert.equal((await call('member',{action:'post',slug:party.slug,title:'Game tonight',body:'Meet at the usual time.'})).status,200)
+ assert.equal((await call('other',{action:'read',slug:party.slug})).status,404)
+ d=await call('member',{action:'leaveTitle',titleKey,confirm:true});assert.equal(d.data.joined,false);assert.equal(d.data.hasPrivateBadge,true);assert.equal(d.data.memberCount,1)
+ assert.equal((await call('member',{action:'read',slug:party.slug})).data.community.role,'member','Explicitly joined private party is independent of badge visibility')
+ assert.equal((await call('member',{action:'leave',slug:party.slug})).status,200);assert.equal((await call('member',{action:'read',slug:party.slug})).status,404)
+ const pub={...party,slug:'test-public-party',name:'Public Test Party',visibility:'public'}
+ assert.equal((await call('owner',pub)).status,200);assert.equal((await call('member',{action:'join',slug:pub.slug})).status,403)
+ await library.editLibrary(member,'adult',{action:'visibility',key:titleKey,visible:true})
+ assert.equal((await call('member',{action:'join',slug:pub.slug})).status,200)
+ d=await call('owner',{action:'joinTitle',titleKey:show,confirm:true});assert.equal(d.data.joined,true);assert.equal(d.data.title.kind,'show')
+ await library.editLibrary(owner,'adult',{action:'delete',key:show})
+ assert.ok(!(await call('owner',{action:'mine'})).data.titleCommunities.some(t=>t.key===show))
+ fs.writeFileSync('/tmp/aempy-title-community.html',await(await pages.titleCommunityPage(titleKey,'guest')).text())
  console.log('Communities passed: verified adult gates, create, free join, private discussions and replies, roles, reports, admin review/version gating, archive/restore, removal, paid checkout fail-closed, SSR privacy.')
 })().catch(e=>{console.error(e);process.exit(1)})

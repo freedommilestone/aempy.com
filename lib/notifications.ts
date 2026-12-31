@@ -75,8 +75,8 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
   for(const c of communities){
    if(!visibleCommunity(c))continue
    const member=c.members.find(m=>m.id===profile)
-   if(!member&&c.review==='approved'&&!c.banned?.includes(profile)){
-    const invite=(c.invites||[]).find(i=>i.target===profile&&c.members.some(m=>m.id===i.by&&(m.role==='owner'||m.role==='moderator'))&&validTime(i.at,now))
+   if(!member&&(c.review==='approved'||c.visibility==='invite')&&!c.banned?.includes(profile)){
+    const invite=(c.invites||[]).find(i=>i.target===profile&&c.members.some(m=>m.id===i.by&&(m.role==='owner'||m.role==='moderator'))&&i.at>now-30*86400000&&validTime(i.at,now))
     if(invite)add(grouped('communities','community-invite',c.slug,invite.at,c.name,'invited you to join','/communities/'+c.slug))
    }
    if(!member)continue
