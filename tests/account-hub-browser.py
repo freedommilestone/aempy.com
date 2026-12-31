@@ -35,7 +35,7 @@ with sync_playwright() as p:
     page.route(BASE+'/notifications/api',handler_for({'unread':3,'preferences':{}}))
     page.route(BASE+'/credits/balance',handler_for({'availableCredits':0,'mode':'demo_only','checkoutAvailable':False}))
     page.route(BASE+'/profiles/social',handler_for({'following':1,'followers':3,'people':[{'id':'a'*64,'name':'Shared Fan','username':'shared_fan'}]}))
-    page.route(BASE+'/interests/api?summary=1',handler_for({'entries':[{'key':'game:elden-ring','name':'Elden Ring','kind':'game','label':'RPG','href':'/game/elden-ring','status':'Completed','visible':True,'badgeHref':'/profile/'+'a'*64+'/badge/game%3Aelden-ring/legacy'},{'key':'show:one-piece','name':'One Piece','kind':'show','label':'Anime','href':'/entertainment/title/one-piece','status':'Watching','visible':False}]}))
+    page.route(BASE+'/interests/api',handler_for({'catalog':[],'canShare':True,'invites':False,'entries':[{'key':'game:elden-ring','name':'Elden Ring','kind':'game','label':'RPG','href':'/game/elden-ring','status':'Completed','visible':True,'badgeHref':'/profile/'+'a'*64+'/badge/game%3Aelden-ring/legacy'},{'key':'show:one-piece','name':'One Piece','kind':'show','label':'Anime','href':'/entertainment/title/one-piece','status':'Watching','visible':False}]}))
     page.route(BASE+'/preferences*',handler_for({'preferences':{'topics':[],'games':[],'completed':True},'signals':{}}))
     set_audience(page,BASE,'adult','mock-access-token')
     for endpoint,value in DATA.items(): page.route(BASE+"/"+endpoint,handler_for(value))

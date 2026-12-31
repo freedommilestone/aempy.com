@@ -10,7 +10,8 @@ import './hub.css'
 import './settings.css'
 import '../../public/gallery/activity-badge.css'
 import EarningsPanel from './EarningsPanel'
-import ProfileInterests,{ProfileBadgePreview} from './ProfileInterests'
+import ProfileInterests from './ProfileInterests'
+import './my-profile.css'
 import ConnectionsPanel,{memberConnection,type Connection} from './ConnectionsPanel'
 import NotificationBell, {useNotificationUnread} from './NotificationBell'
 import '../../public/gallery/mobile-navigation.css'
@@ -251,9 +252,6 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   if(location.pathname+location.search!==href)window.history.pushState(null,'',href)
   closeAccountDrawer();window.scrollTo({top:0,behavior:'auto'})
  }
- function chooseProfileSection(section:'posts'|'interests'){
-  onViewChange({tab:'profile',library:'liked',profileSection:section});const href='/account?view=profile'+(section==='interests'?'&section=interests':'');if(location.pathname+location.search!==href)window.history.pushState(null,'',href)
- }
  function chooseLibrary(next:LibraryTab){onViewChange({tab:'viewer',library:next});setLimit(8);window.history.replaceState(null,'','/account?library='+next)}
  function viewLink(e:React.MouseEvent<HTMLAnchorElement>,next:Tab,filter?:LibraryTab){if(followingPage||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();chooseTab(next,filter)}
  const posts=catalog(data.posts||[],[])
@@ -314,7 +312,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  }
  const libraryCounts:Record<LibraryTab,string>={liked:data.timeline&&data.posts?fmt(likes.length):'—',opened:data.posts?fmt(opened.length):'—',watched:data.posts?fmt(watched.length):'—'}
  const completed=complete.filter(step=>step.done).length
- return <div className={"accountHub"+(settingsOnly?" settingsHub":"")} id="hubTop">
+ return <div className={"accountHub"+(settingsOnly?" settingsHub":tab==='profile'&&!followingPage?" myProfilePage":"")} id="hubTop">
   <header className="hubHeader">
    <div className="hubHeaderInner">
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
@@ -360,15 +358,12 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
 
       <section className="hubPanel hubProgressPanel"><div className="hubTitle"><div><h2>Set up your creator profile</h2><p>A complete profile helps supporters discover you.</p></div><span className="hubCount">{completed}/{complete.length}</span></div><div className="hubProgress" role="progressbar" aria-label="Creator checklist progress" aria-valuemin={0} aria-valuemax={complete.length} aria-valuenow={completed}><span style={{width:completed/complete.length*100+'%'}}/></div>{complete.map(step=><div className="hubStep" key={step.title}><span className={step.done?'done':''}>{step.done?'✓':'○'}</span><span>{step.title}</span>{!step.done&&step.href&&<a href={step.href}>Open →</a>}</div>)}</section>
      </div>}
-     {!followingPage&&tab==='profile'&&<div className="hubContent">
+     {!followingPage&&tab==='profile'&&<div className="hubContent myProfileContent">
       <section className="hubWelcome myProfileWelcome"><h2>My Profile</h2></section>
-      <nav className="myProfileTabs" aria-label="Profile sections"><a href="/account?view=profile" aria-current={view.profileSection!=='interests'?'page':undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();chooseProfileSection('posts')}}}>Posts</a><a href="/account?view=profile&section=interests" aria-current={view.profileSection==='interests'?'page':undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();chooseProfileSection('interests')}}}>Activity</a></nav>
-      {view.profileSection==='interests'?<ProfileInterests key={user.id+':'+(view.add||'')} getToken={getToken} add={view.add}/>:<>
-      <ProfileBadgePreview key={user.id} getToken={getToken} onOpen={()=>chooseProfileSection('interests')}/>
+      <ProfileInterests key={user.id+':'+(view.add||'')} getToken={getToken} add={view.add} initialExpanded={view.profileSection==='interests'}/>
       {managed.some(c=>c.channel!==player)&&<details className="hubPanel"><summary>Previously managed sources</summary><div className="hubFollowing">{managed.filter(c=>c.channel!==player).map(c=><a className="hubFollow" key={c.channel} href={channelHref(c.channel)}><strong>{channelLabels.get(c.channel)||c.channel}</strong><span>Source tools →</span></a>)}</div></details>}
-      <section className="hubPanel" id="hubChannelContent"><div className="hubTitle"><div><h2>Posts</h2></div><a className="hubPrimary" href="/create"><Glyph name="create"/> Post</a></div>{creator.length?<><div className="hubCards">{creator.slice(0,creatorLimit).map(p=><PostCard key={p.id} post={p} detail={data.timeline?fmt(data.timeline.totals?.[postKey(p)]?.liked??0)+' likes · '+fmt(repostsFor(p))+' reposts':undefined}/>)}</div>{creator.length>creatorLimit&&<button type="button" className="hubSecondary" onClick={()=>setCreatorLimit(n=>n+12)}>Show more posts</button>}</>:<Empty title={data.posts?'No posts yet':'Your posts unavailable'} description="Publish a video or article. Your profile posts will appear here." href="/create?type=article" cta="Write an article"/>}</section>
+      <section className="hubPanel myProfilePosts" id="hubChannelContent"><div className="hubTitle"><div><h2>Posts</h2></div><a className="hubPrimary" href="/create"><Glyph name="create"/> Post</a></div>{creator.length?<><div className="hubCards">{creator.slice(0,creatorLimit).map(p=><PostCard key={p.id} post={p} detail={data.timeline?fmt(data.timeline.totals?.[postKey(p)]?.liked??0)+' likes · '+fmt(repostsFor(p))+' reposts':undefined}/>)}</div>{creator.length>creatorLimit&&<button type="button" className="hubSecondary" onClick={()=>setCreatorLimit(n=>n+12)}>Show more posts</button>}</>:<Empty title={data.posts?'No posts yet':'Your posts unavailable'} description="Publish a video or article. Your profile posts will appear here." href="/create?type=article" cta="Write an article"/>}</section>
       {browserPosts.length>0&&<section className="hubPanel"><h2>Shared from this browser</h2><p>These older videos are owned by this browser. You can link them to your profile without changing their original source credit or payout destination.</p><div className="hubCards">{browserPosts.slice(0,browserLimit).map(p=><div key={p.id}><PostCard post={p} detail={data.timeline?fmt(repostsFor(p))+' reposts':undefined}/>{audience==='adult'&&profileHref&&<button type="button" className="hubSecondary" onClick={()=>linkBrowserPost(p)}>Link to my profile</button>}</div>)}</div>{browserPosts.length>browserLimit&&<button type="button" className="hubSecondary" onClick={()=>setBrowserLimit(n=>n+12)}>Show more browser posts</button>}</section>}
-      </>}
      </div>}
      {settingsOnly&&<div className="settingsContent">
       <header className="settingsPageTitle"><h1>Account settings</h1></header>

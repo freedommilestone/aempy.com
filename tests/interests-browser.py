@@ -140,7 +140,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/account?view=profile&section=interests&add=show%3Aone-piece',wait_until='domcontentloaded')
  expect(page.locator('.myBadgeGrid')).to_contain_text('One Piece')
  # Newly clicked title is public, but user can hide it without changing status.
- show_card=page.locator('.myBadgeCard').filter(has_text='One Piece');show_card.get_by_role('button',name='Hide from profile').click()
+ show_card=page.locator('.myBadgeCard').filter(has_text='One Piece');show_card.get_by_text('Manage badge').click();show_card.get_by_role('button',name='Hide from profile').click()
  expect(show_card.get_by_role('button',name='Show on profile')).to_be_visible()
  assert not shelves['one'][0]['visible']
  expect(page.get_by_role('heading',name='What do you enjoy?')).to_have_count(0)
@@ -148,15 +148,26 @@ with sync_playwright() as p:
  expect(page.locator('#myInterestSearch')).to_be_visible()
  page.get_by_label('Filter activity').select_option('show');expect(page.locator('.myBadgeGrid')).not_to_contain_text('Elden Ring')
  page.get_by_label('Filter activity').select_option('all')
- page.get_by_role('button',name='＋ Log activity').click();expect(page.locator('#myInterestSearch')).to_be_hidden()
- page.get_by_role('navigation',name='Profile sections').get_by_role('link',name='Posts').click()
+ page.get_by_role('button',name='＋ Add badge').click();expect(page.locator('#myInterestSearch')).to_be_hidden()
+ page.goto(BASE+'/account?view=profile',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='Posts',exact=True)).to_be_visible()
- expect(page.locator('.myProfileBadgeStrip')).to_contain_text('One Piece')
- expect(page.locator('.myProfileBadgeStrip')).to_contain_text('Private')
- expect(page.locator('.earningsHero,.earningsHome')).to_have_count(0)
- page.get_by_role('navigation',name='Profile sections').get_by_role('link',name='Activity').click()
+ expect(page.locator('.myBadgeGrid')).to_contain_text('One Piece')
+ expect(page.locator('.myBadgeCard').filter(has_text='One Piece')).to_contain_text('Private')
  expect(page.locator('.myBadgeGrid')).to_contain_text('Elden Ring')
+ expect(page.locator('.myProfileTabs,.myProfileBadgeStrip,.earningsHero,.earningsHome')).to_have_count(0)
  expect(page.locator('#myInterestSearch')).to_be_hidden()
+ original_rows=shelves['one'][:]
+ shelves['one'] += [{**game,'key':'game:sample-'+str(i),'name':'Fixture game '+str(i),'status':'Played','visible':False} for i in range(4)]
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('.myBadgeCard')).to_have_count(4)
+ expect(page.get_by_role('heading',name='Posts',exact=True)).to_be_visible()
+ page.get_by_role('button',name='Show all 6 badges',exact=False).click()
+ expect(page.locator('.myBadgeCard')).to_have_count(6)
+ page.get_by_role('button',name='Show fewer badges',exact=False).click()
+ expect(page.locator('.myBadgeCard')).to_have_count(4)
+ shelves['one']=original_rows
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('.myBadgeCard')).to_have_count(2)
  for w in [320,390,768,1366]:
   page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-my-profile-interests.png')
