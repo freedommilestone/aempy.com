@@ -1,4 +1,4 @@
-"""Game hub UI, scoped navigation, catalog watchlist and source-backed SEO.
+"""Game hub UI, visible feed sorting, automatic game association and source-backed SEO.
 Run on a local production-mode build only; no real posts or engagements."""
 import os,json
 from playwright.sync_api import sync_playwright,expect
@@ -7,7 +7,7 @@ GAME='/game/grand-theft-auto-vi'
 now=1798560000000
 def post(id,title,category='Gameplay',**extra):
  return dict(id=id,title=title,channel='Example Creator',game='GTA VI',category=category,created=now,description='A game post',**extra)
-fixture=[post('MockVideo01','GTA VI opening gameplay'),post('MockShort01','GTA VI quick highlight',short=True),post('MockGuide01','GTA VI beginner guide','Guides'),post('MockArt0001','GTA VI article','Articles',article=True,minutes=2),dict(post('MockOther01','Unrelated game'),game='Elden Ring')]
+fixture=[post('MockVideo01','GTA VI opening gameplay'),dict(post('MockShort01','GTA VI quick highlight',short=True),created=now+1000),post('MockGuide01','GTA VI beginner guide','Guides'),post('MockArt0001','GTA VI article','Articles',article=True,minutes=2),dict(post('MockOther01','Unrelated game'),game='Elden Ring')]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
@@ -23,34 +23,34 @@ with sync_playwright() as p:
  expect(page.locator('.gameByline')).to_contain_text('Rockstar Games')
  expect(page.locator('.gamePills')).to_contain_text('PlayStation 5')
  expect(page.locator('.gamePills')).to_contain_text('Xbox Series X|S')
- expect(page.locator('.gameHeroActions .directoryCreate')).to_have_attribute('href','/create?type=video&game=Grand%20Theft%20Auto%20VI')
+ expect(page.locator('main a[href^="/create"], main #gameSave, main .gameOfficial')).to_have_count(0)
+ expect(page.locator('.postBottomNav a[href="/create"]')).to_be_visible()
+ expect(page.locator('.gameFeedTabs a')).to_have_count(2)
+ expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
  expect(page.locator('#gameCommunityRating .gameRatingLabel')).to_have_text('90% positive · 10 votes')
  expect(page.locator('#gameCommunityRating .gameRatingSignIn')).to_be_visible()
- expect(page.locator('.gameHeroActions .gameOfficial')).to_have_attribute('href','https://www.rockstargames.com/VI')
- expect(page.locator('.gameEmpty h3')).to_have_text('Be the first to post')
+ expect(page.locator('main a[href^="https://"]')).to_have_count(0)
+ expect(page.locator('.gameEmpty h3')).to_have_text('No posts yet')
  expect(page.locator('#gamePostCount')).to_have_text('0 posts on Aempy')
  expect(page.locator('.postBottomNav a[href="/discover"]')).to_have_attribute('aria-current','page')
  expect(page.locator('.gameLegacyHooks')).to_be_hidden()
- expect(page.locator('.gameHeroActions #gameSave')).to_be_visible()
- page.locator('#gameSave').click()
- expect(page.locator('#gameSave')).to_have_attribute('aria-pressed','true')
- assert 'grand-theft-auto-vi' in page.evaluate("JSON.parse(localStorage.getItem('aempy-watch'))")
+ # Existing saved games remain untouched even though the UI no longer exposes a watchlist.
+ page.evaluate("localStorage.setItem('aempy-watch','[\"grand-theft-auto-vi\"]')")
  page.reload(wait_until='domcontentloaded')
- expect(page.locator('#gameSave')).to_have_attribute('aria-pressed','true')
- page.locator('.gameSectionNav a[href="#gameAbout"]').click()
+ expect(page.locator('#gameSave')).to_have_count(0)
+ assert 'grand-theft-auto-vi' in page.evaluate("JSON.parse(localStorage.getItem('aempy-watch'))")
+ page.locator('.gameAboutLink').click()
  expect(page).to_have_url(BASE+GAME+'#gameAbout')
- expect(page.locator('.gameSectionNav a[href="#gameAbout"]')).to_have_attribute('aria-current','location')
  expect(page.locator('.directoryFacts')).to_contain_text('Nov 19, 2026')
  expect(page.locator('.gameSources')).not_to_have_attribute('open','')
  page.locator('.gameSources summary').click()
- expect(page.locator('.gameSources a').first).to_be_visible()
- page.locator('.gameSectionNav a[href="#gameSimilar"]').click()
- expect(page.locator('#gameSimilar')).to_be_visible()
+ expect(page.locator('.gameSources')).to_contain_text('Official game sources')
+ expect(page.locator('.gameSources a')).to_have_count(0)
  expect(page.locator('.gameSimilarLink[href="/game/3240220"]')).to_have_count(1)
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
-  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),n=r('.gameSectionNav'),p=r('#gamePosts'),a=r('#gameAbout'),s=r('#gameSimilar');return p.top>=h.bottom-1&&a.top>=h.bottom-1&&s.top>=a.bottom-1&&(innerWidth>850?a.left>=p.right-1:a.top>=p.bottom-1)}'''),f'section overlap at {width}'
+  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout'),s=r('#gameSimilar');return p.top>=h.bottom-1&&a.top>=h.bottom-1&&s.top>=a.bottom-1&&(innerWidth>850?a.left>=p.right-1:a.top>=p.bottom-1)}'''),f'section overlap at {width}'
  page.set_viewport_size({'width':390,'height':844})
  page.goto(BASE+GAME,wait_until='domcontentloaded')
  page.screenshot(path='/tmp/aempy-game-hub-gta-mobile.png',full_page=True)
@@ -62,11 +62,30 @@ with sync_playwright() as p:
  expect(page.get_by_text('Unrelated game',exact=True)).to_have_count(0)
  expect(page.locator('.gameClip').first.locator('.threadToggle')).to_be_visible()
  expect(page.locator('#gameControls')).to_be_hidden()
+ page.get_by_role('link',name='Recent',exact=True).click()
+ expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Recent')
+ expect(page.locator('.gameClip .title').first).to_have_text('GTA VI quick highlight')
+ expect(page).to_have_url(BASE+GAME+'?sort=recent')
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Recent')
+ expect(page.locator('.gameClip .title').first).to_have_text('GTA VI quick highlight')
+ page.get_by_role('link',name='Most popular',exact=True).click()
+ expect(page.locator('.gameClip .title').first).to_have_text('GTA VI opening gameplay')
+ expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
+ page.go_back()
+ expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Recent')
+ page.get_by_role('link',name='Most popular',exact=True).click()
+ # A new user post tagged with a game alias appears on returning to the page.
+ mode['posts']=fixture+[dict(post('MockNew0001','New GTA VI creator post'),created=now+2000)]
+ page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+ expect(page.locator('.gameClip')).to_have_count(5)
+ page.get_by_role('link',name='Recent',exact=True).click()
+ expect(page.locator('.gameClip .title').first).to_have_text('New GTA VI creator post')
+ mode['posts']=fixture
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('.gameClip')).to_have_count(4)
+ page.get_by_role('link',name='Most popular',exact=True).click()
  page.locator('header .search').click()
- page.locator('#gamePostOrder').select_option('new')
- expect(page.locator('#heading')).to_have_text('Latest posts')
- page.locator('#gamePostOrder').select_option('top')
- expect(page.locator('#heading')).to_have_text('Top posts')
  page.get_by_role('button',name='Videos',exact=True).click()
  expect(page.locator('.gameClip')).to_have_count(2)
  page.get_by_role('button',name='Shorts',exact=True).click()
@@ -106,9 +125,8 @@ with sync_playwright() as p:
  assert page.evaluate("JSON.parse(localStorage.getItem('aempy-watch')||'[]').length")>=1
  mode['posts']=[]
  page.goto(BASE+'/game/413150',wait_until='domcontentloaded')
- expect(page.get_by_role('link',name='App Store ↗')).to_be_visible()
- expect(page.get_by_role('link',name='Google Play ↗')).to_be_visible()
- expect(page.get_by_role('link',name='Nintendo ↗')).to_be_visible()
+ expect(page.locator('main a[href^="https://"]')).to_have_count(0)
+ expect(page.locator('.directoryFacts')).to_contain_text('Mobile download')
  page.goto(BASE+'/game/axie-infinity-origins',wait_until='domcontentloaded')
  expect(page.locator('.directoryFacts')).to_contain_text('Blockchain / Web3')
  expect(page.locator('.directoryFacts')).to_contain_text('Aempy does not sell tokens')
@@ -122,11 +140,15 @@ with sync_playwright() as p:
  schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='VideoGame' and schema['mainEntity']['datePublished']=='2026-11-19'
  assert 'https://www.aempy.com'+GAME+'</loc>' in nojs.request.get(BASE+'/sitemap.xml').text()
- expect(nojs.locator('.gameSectionNav a[href="#gameAbout"]')).to_be_visible()
- expect(nojs.locator('.gameHeroActions .directoryCreate')).to_be_visible()
+ expect(nojs.locator('.gameAboutLink')).to_be_visible()
+ expect(nojs.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
+ nojs.get_by_role('link',name='Recent',exact=True).click()
+ expect(nojs.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Recent')
+ expect(nojs.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com'+GAME)
+ expect(nojs.locator('main a[href^="/create"], main #gameSave, main .gameOfficial')).to_have_count(0)
  nojs.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  expect(nojs.locator('#videos a[href="/watch/E3Huy2cdih0"]')).to_have_count(0)
  nojs.goto(BASE+'/game/413150',wait_until='domcontentloaded')
  expect(nojs.locator('#videos a[href="/watch/ot7uXNQskhs"]').first).to_be_visible()
  browser.close()
- print('Game hub tests passed: GTA VI verified facts and example, sparse and populated layouts, filters/search, save/watchlist, source links, paid comment and report actions, mobile/desktop navigation, schema and no-JS links.')
+ print('Game hub tests passed: GTA VI verified facts and example, sparse and populated layouts, visible sort tabs, automatic posts, filters/search, retained saved data and source provenance, paid comment and report actions, mobile/desktop navigation, schema and no-JS links.')

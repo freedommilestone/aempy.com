@@ -36,6 +36,12 @@ export function rankedGamePosts(posts:PublicPost[],activity:Activity={},views:Vi
  return posts.map(p=>({p,score:score(p)})).sort((a,b)=>Number(!b.p.art)-Number(!a.p.art)||b.score-a.score||Number(!!a.p.article)-Number(!!b.p.article)||b.p.created-a.p.created||a.p.id.localeCompare(b.p.id))
 }
 export function rankGamePosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){return rankedGamePosts(posts,activity,views).map(({p})=>p)}
+// Game feeds prioritize actual creator content; within each group genuine
+// engagement ranks posts, with recency as the deterministic tie-breaker.
+export function rankGameHubPosts(posts:PublicPost[],activity:Activity={},views:Viewers={}){
+ return rankedGamePosts(posts,activity,views).sort((a,b)=>Number(!b.p.art)-Number(!a.p.art)||b.score-a.score||b.p.created-a.p.created||a.p.id.localeCompare(b.p.id)).map(r=>r.p)
+}
+export const recentGamePosts=(posts:PublicPost[])=>[...posts].sort((a,b)=>b.created-a.created||a.id.localeCompare(b.id))
 export function discoverContent(games:DiscoverGame[],posts:PublicPost[],audience:Audience,activity:Activity={},views:Viewers={}){
  const eligible=posts.filter(p=>!p.ai&&!p.mediaTitleId&&contentAllowed(p,audience))
  const scored=rankedGamePosts(eligible,activity,views),ranked=scored.map(r=>r.p),scores=new Map(scored.map(r=>[r.p.id,r.score])),order=new Map(ranked.map((p,i)=>[p.id,i]))

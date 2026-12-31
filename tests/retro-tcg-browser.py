@@ -27,10 +27,10 @@ with sync_playwright() as p:
  page.locator('.discoverGameLink').click()
  expect(page.locator('h1')).to_have_text('Pokémon Emerald Version')
  expect(page.locator('.directoryFacts')).to_contain_text('Game Boy Advance')
- expect(page.get_by_role('link',name='Official reference ↗')).to_have_attribute('href','https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Emerald-Version-267112.html')
+ expect(page.locator('main a[href^="https://"]')).to_have_count(0)
  schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='VideoGame' and 'sameAs' not in schema['mainEntity']
- expect(page.locator('.directoryCreate').first).to_have_attribute('href','/create?type=video&game=Pok%C3%A9mon%20Emerald%20Version')
+ expect(page.locator('main a[href^="/create"]')).to_have_count(0)
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')
  expect(page.locator('#discoverCount')).to_have_text('24 games')
  page.locator('header .search').click()
@@ -45,7 +45,7 @@ with sync_playwright() as p:
  expect(page.locator('h1')).to_have_text('One Piece Card Game')
  expect(page.locator('.directoryFacts')).to_contain_text('Tabletop')
  expect(page.locator('.directoryFacts')).to_contain_text('Bandai')
- expect(page.locator('#videos')).to_contain_text('card opening')
+ expect(page.locator('#videos')).to_contain_text('automatically appear here')
  schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='Game' and 'gamePlatform' not in schema['mainEntity']
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')

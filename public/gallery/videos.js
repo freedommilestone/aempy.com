@@ -125,43 +125,33 @@ const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,
 const gameInfo=window.AEMPY_GAME
 const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
 const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
-const matchesGame=v=>!v.ai&&!v.mediaTitleId&&gameInfo.aliases.includes(normalizedGame(v.game))
-let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false,gamePostOrder='top'
+const matchesGame=v=>!v.ai&&!v.mediaTitleId&&typeof v.game==='string'&&gameInfo.aliases.includes(normalizedGame(v.game))
+let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false,gamePostOrder=new URLSearchParams(location.search).get('sort')==='recent'?'new':'top'
 const gameSeedRank=new Map((gameInfo?.postOrder||[]).map((id,index)=>[id,index]))
 if(game){
- const [id,name]=game
- const input=$('videoSearch'),create='/create?type=video&game='+encodeURIComponent(name)
+ const [,name]=game
+ const input=$('videoSearch')
  input.placeholder='Search posts'
  input.setAttribute('aria-label','Search '+name+' posts')
  window.setupPostNavigation()
  window.mountBrowseSearch?.($('gameControls'),{label:'Search '+name+' posts',input})
- for(const link of document.querySelectorAll('.postCreate,.postMobileCreate'))link.href=create
  document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
- const save=$('gameSave')
- const watchlist=()=>{try{return new Set(JSON.parse(localStorage.getItem('aempy-watch')||'[]').map(String))}catch{return new Set()}}
- function updateSaved(){
-  const on=watchlist().has(String(id))
-  save.setAttribute('aria-pressed',String(on));save.textContent=on?'★ Saved':'☆ Save game'
- }
- save.hidden=false;updateSaved()
- save.onclick=()=>{
-  const ids=watchlist(),key=String(id)
-  if(ids.has(key))ids.delete(key);else ids.add(key)
-  try{localStorage.setItem('aempy-watch',JSON.stringify([...ids].map(v=>/^\d+$/.test(v)?Number(v):v)))}catch{return}
-  updateSaved();window.dispatchEvent(new Event('aempy-watch-updated'))
- }
- addEventListener('storage',e=>{if(e.key==='aempy-watch')updateSaved()})
- addEventListener('aempy-watch-updated',updateSaved)
  $('gameShowMore').onclick=()=>{gameLimit+=18;render()}
- $('gamePostOrder').onchange=()=>{gamePostOrder=$('gamePostOrder').value==='new'?'new':'top';gameLimit=18;render()}
- const nav=document.querySelector('.gameSectionNav')
- function activeSection(){
-  const selected=['#gameAbout','#gameSimilar'].includes(location.hash)?location.hash:'#gamePosts'
-  nav.querySelectorAll('a').forEach(a=>{if(a.hash===selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+ const tabs=document.querySelector('.gameFeedTabs')
+ function setOrder(order,updateUrl){
+  gamePostOrder=order==='new'?'new':'top'
+  gameLimit=18
+  tabs.querySelectorAll('[data-game-order]').forEach(a=>a.dataset.gameOrder===gamePostOrder?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  if(updateUrl){const url=new URL(location.href);url.searchParams.set('sort',gamePostOrder==='new'?'recent':'popular');url.hash='';if(url.href!==location.href)history.pushState({},'',url)}
+  render()
  }
- nav.addEventListener('click',event=>{const a=event.target.closest('a');if(a){nav.querySelectorAll('a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')}})
- addEventListener('hashchange',activeSection);activeSection()
+ tabs.addEventListener('click',event=>{
+  const a=event.target.closest('[data-game-order]')
+  if(!a||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return
+  event.preventDefault();setOrder(a.dataset.gameOrder,true)
+ })
+ addEventListener('popstate',()=>{const order=new URLSearchParams(location.search).get('sort')==='recent'?'new':'top';if(order!==gamePostOrder)setOrder(order,false)})
  for(const img of document.querySelectorAll('.gameCover img,.gameSimilarArt img')){
   const fallback=()=>img.hidden=true
   img.addEventListener('error',fallback,{once:true})
@@ -915,11 +905,11 @@ function renderGameHub(){
   const totals=social.totals?.[videoKey(v)],shares=new Set(sharesFor(v).filter(r=>r.id===v.id).map(r=>r.player)).size
   return [v.id,3*safe(totals?.liked)+4*safe(totals?.videos)+5*shares+2*Math.log1p(safe(counts.get(v.id)))]
  }))
- if(gamePostOrder==='new')filtered.sort((a,b)=>b.created-a.created)
+ if(gamePostOrder==='new')filtered.sort((a,b)=>b.created-a.created||a.id.localeCompare(b.id))
  else filtered.sort((a,b)=>Number(!b.art)-Number(!a.art)||
   (loaded||social.totals?scores.get(b.id)-scores.get(a.id):(gameSeedRank.get(a.id)??Number.MAX_SAFE_INTEGER)-(gameSeedRank.get(b.id)??Number.MAX_SAFE_INTEGER))||
-  Number(!!a.article)-Number(!!b.article)||b.created-a.created||a.id.localeCompare(b.id))
- $('heading').textContent=gamePostOrder==='new'?'Latest posts':'Top posts'
+  b.created-a.created||a.id.localeCompare(b.id))
+ $('heading').textContent=gamePostOrder==='new'?'Recent posts':'Most popular posts'
  if(gameFresh){$('gamePostCount').textContent=items.length+' '+(items.length===1?'post':'posts')+' on Aempy'}
  else if(gameLoadFailed)$('gamePostCount').textContent=items.length?'Showing available posts':'Posts temporarily unavailable'
  $('gameResultCount').textContent=(query||selected!=='All')?filtered.length+' '+(filtered.length===1?'post':'posts'):''
@@ -927,8 +917,7 @@ function renderGameHub(){
  if(filtered.length)$('videos').innerHTML=filtered.slice(0,gameLimit).map(gameItem).join('')
  else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search or choose All posts.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
  else{
-  const link='/create?type=video&game='+encodeURIComponent(gameInfo.name)
-  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'Be the first to post')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':(gameInfo.genres?.includes('Trading Card Game')?'Share a deck guide, card opening, match or review for ':'Share gameplay, a guide, review or highlight from ')+esc(gameInfo.name)+'.')+'</p><div class="gameEmptyActions">'+(gameLoadFailed?'':'<a class="directoryCreate" href="'+link+'">＋ Post</a>')+'<a href="#gameAbout">Game information →</a></div></div>'
+  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'No posts yet')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':'Posts about '+esc(gameInfo.name)+' automatically appear here as creators publish them.')+'</p></div>'
  }
  $('gameShowMore').hidden=filtered.length<=gameLimit
  for(const img of $('videos').querySelectorAll('.thumb img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -1401,6 +1390,23 @@ async function init(){
   setInterval(()=>checkHomeUpdates(),HOME_CHECK_MS)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkHomeUpdates()})
   window.addEventListener('pageshow',e=>{if(e.persisted)checkHomeUpdates()})
+ }
+ if(game){
+  let lastGameRefresh=Date.now(),refreshingGame=false
+  const interacting=()=>document.querySelector('.threadBody, .media iframe, dialog[open]')
+  async function refreshGame(force=false){
+   if(document.hidden||refreshingGame||!force&&Date.now()-lastGameRefresh<60000||interacting())return
+   lastGameRefresh=Date.now();refreshingGame=true
+   try{
+    const r=await fetch('/videos',{headers:memberHeaders(),cache:'no-store'});if(!r.ok)throw Error()
+    const incoming=await r.json();if(!Array.isArray(incoming))throw Error()
+    if(interacting())return
+    posts=incoming;gameFresh=true;gameLoadFailed=false;render()
+   }catch{gameLoadFailed=true;gameFresh=false;if(!interacting())render()}
+   finally{refreshingGame=false}
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGame()})
+  addEventListener('pageshow',e=>{if(e.persisted)refreshGame(true)})
  }
  if(channel){const items=videos().filter(v=>v.channel===channel||v.sourceChannel===channel);profile(items);if(!items.length)render()}
  window.openReturnedThread()

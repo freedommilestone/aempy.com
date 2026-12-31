@@ -14,8 +14,8 @@
 <!--game-header-->
 <div class="gameHubColumns">
 <section class="stream gamePosts" id="gamePosts" aria-labelledby="heading">
- <div class="gamePostsHeading"><div><h2 id="heading">Top posts</h2></div><span id="gameResultCount" role="status"></span></div>
- <div class="gameControls browseSearchPanel" id="gameControls" hidden><div class="gameSearch lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="videoSearch" type="search" placeholder="Search posts for this game" aria-label="Search posts for this game"></div><div id="categories" aria-label="Post types"></div><label class="gameOrderControl">Sort posts <select id="gamePostOrder"><option value="top">Top posts</option><option value="new">Newest</option></select></label></div>
+ <div class="gamePostsHeading"><h2 id="heading" class="gameVoteSrOnly">Most popular posts</h2><nav class="gameFeedTabs" aria-label="Game post order"><a href="?sort=popular" data-game-order="top" aria-current="page">Most popular</a><a href="?sort=recent" data-game-order="new">Recent</a></nav><span id="gameResultCount" role="status"></span></div>
+ <div class="gameControls browseSearchPanel" id="gameControls" hidden><div class="gameSearch lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="videoSearch" type="search" placeholder="Search posts for this game" aria-label="Search posts for this game"></div><div id="categories" aria-label="Post types"></div></div>
  <div id="status" role="status"></div>
  <div id="videos"></div>
  <button type="button" id="gameShowMore" class="gameShowMore" hidden>Show more posts</button>

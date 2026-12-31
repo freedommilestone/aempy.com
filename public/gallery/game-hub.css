@@ -219,3 +219,18 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage .gameEmptyActions a:not(.directoryCreate){border:0;background:none;color:#b8cbd4}
 .gameHubPage .gameRatingBar[aria-hidden=true]{display:none}
 .gameHubPage .gameSectionNav a:hover:not([aria-current=location]){border-bottom-color:transparent}
+
+/* Creator feed navigation: exactly two prominent ordering choices. Game
+   details remain available via a quiet text link; no game-specific CTAs. */
+.gameHubPage .gameHubHero{grid-template-columns:auto minmax(0,1fr)}
+.gameHubPage .gameAboutLink{display:inline-block;color:#adbec8;font:650 12px/1.35 M;text-decoration:none;padding:5px 0;margin-top:4px}
+.gameHubPage .gameAboutLink:hover,.gameHubPage .gameAboutLink:focus-visible{color:var(--lime)}
+.gameHubPage .gamePostsHeading{border-bottom:1px solid #303c45;margin:0 0 14px;align-items:center;gap:8px}
+.gameHubPage .gameFeedTabs{display:flex;align-items:center;gap:24px;min-width:0;padding:0;flex:1}
+.gameHubPage .gameFeedTabs a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px 4px 9px;color:#9eafbd;border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none;font:750 15px/1.25 M}
+.gameHubPage .gameFeedTabs a[aria-current=page]{color:#eef4f5;border-bottom-color:var(--lime)}
+.gameHubPage .gameFeedTabs a:hover,.gameHubPage .gameFeedTabs a:focus-visible{color:var(--lime)}
+.gameHubPage .gamePostsHeading #gameResultCount{font-size:11px;padding-right:3px}
+.gameHubPage .gameSideCard{scroll-margin-top:75px}
+.gameHubPage .gameEmpty{min-height:144px}
+@media(max-width:760px){.gameHubPage .gameFeedTabs{gap:0;justify-content:space-around}.gameHubPage .gameFeedTabs a{flex:1;font-size:14px}.gameHubPage .gamePostsHeading{margin:0 0 12px}.gameHubPage .gameAboutLink{font-size:11px}.gameHubPage .gameSideCard{scroll-margin-top:75px}}

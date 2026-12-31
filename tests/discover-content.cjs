@@ -28,8 +28,12 @@ function load(f){
  },out);return out
 }
 ;(async()=>{
- const {discoverGames}=load('lib/discover-catalog.ts'),{discoverContent,readDiscoverEngagement}=load('lib/discover-content.ts')
+ const {discoverGames}=load('lib/discover-catalog.ts'),{discoverContent,readDiscoverEngagement,rankGameHubPosts,recentGamePosts}=load('lib/discover-content.ts')
  const engagement=await readDiscoverEngagement()
+ const gamePosts=posts.filter(p=>p.game==='Elden Ring'&&p.ageSuitable&&!p.mediaTitleId)
+ assert.deepEqual(rankGameHubPosts(gamePosts,engagement.activity,engagement.views).map(p=>p.id),['TopVideo001','NewVideo001','GameClip001','Curated0001'])
+ assert.deepEqual(recentGamePosts(gamePosts).map(p=>p.id),['Curated0001','NewVideo001','GameClip001','TopVideo001'])
+ assert.deepEqual(rankGameHubPosts(gamePosts,{},{}).map(p=>p.id),['NewVideo001','GameClip001','TopVideo001','Curated0001'])
  const rows=discoverContent(discoverGames,posts,'guest',engagement.activity,engagement.views)
  const elden=rows.find(r=>r.previews.some(p=>p.id==='TopVideo001'))
  assert.equal(elden.userPostCount,3);assert.deepEqual(elden.previews.map(p=>p.id),['TopVideo001','NewVideo001','GameClip001'])
