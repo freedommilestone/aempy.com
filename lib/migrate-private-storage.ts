@@ -1,7 +1,7 @@
 import 'server-only'
 import * as source from '@vercel/blob'
 import {createHash,randomUUID} from 'node:crypto'
-import {storageClient,createSupabasePrivateStorage,privatePath,contentHash,DOCUMENTS,MIGRATION,MEDIA_BUCKET,MAX_DOCUMENT,MAX_MEDIA,type Listed} from './supabase-private-storage'
+import {storageClient,createSupabasePrivateStorage,privatePath,contentHash,documentTables,documentTable,MIGRATION,MEDIA_BUCKET,MAX_DOCUMENT,MAX_MEDIA,type Listed} from './supabase-private-storage'
 
 const pageSize=100
 // Bounded work for the Studio function. Refuse oversized inventories rather
@@ -55,13 +55,15 @@ async function ensurePrivateBucket(client:ReturnType<typeof storageClient>){
 }
 async function targetPaths(client:ReturnType<typeof storageClient>){
  const keys:string[]=[]
- for(let offset=0;;offset+=pageSize){
-  const {data,error}=await client.from(DOCUMENTS).select('path').order('path').range(offset,offset+pageSize-1)
+ for(const table of documentTables)for(let offset=0;;offset+=pageSize){
+  const {data,error}=await client.from(table).select('path').order('path').range(offset,offset+pageSize-1)
   if(error||!data)throw new MigrationError('Destination document inventory unavailable.')
+  if(data.some(r=>documentTable(r.path)!==table))throw new MigrationError('A destination record is in the wrong storage domain.')
   keys.push(...data.map(r=>r.path))
   if(keys.length>maxObjects)throw new MigrationError('Destination has unexpected additional documents.')
   if(data.length<pageSize)break
  }
+ if(new Set(keys).size!==keys.length)throw new MigrationError('Duplicate destination document paths.')
  const bucket=client.storage.from(MEDIA_BUCKET),root=await bucket.list('',{limit:100})
  if(root.error||!root.data||root.data.some(row=>row.name!=='comment-media'||row.id!==null))throw new MigrationError('Unexpected files in destination media bucket.')
  for(let offset=0;;offset+=pageSize){
@@ -96,7 +98,7 @@ export async function migratePrivateStorage(confirmDigest:string):Promise<Summar
    const body=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)
    if(contentHash(body)!==checksum)throw new MigrationError('Source document encoding is not lossless.')
    JSON.parse(body)
-   const {error}=await client.from(DOCUMENTS).insert({path:item.pathname,body,etag:randomUUID(),content_type:'application/json',content_sha256:checksum,updated_at:item.uploadedAt.toISOString()})
+   const {error}=await client.from(documentTable(item.pathname)).insert({path:item.pathname,body,etag:randomUUID(),content_type:'application/json',content_sha256:checksum,updated_at:item.uploadedAt.toISOString()})
    if(error)throw new MigrationError('Document copy collided or failed. No existing records overwritten.')
   }else await target.put(item.pathname,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:'application/octet-stream'})
   const copied=await target.get(item.pathname,{access:'private',useCache:false})

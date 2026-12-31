@@ -9,9 +9,9 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce');errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('https://**/*',lambda r:r.abort())
  page.route('https://i.ytimg.com/**',lambda r:r.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#3e5060"/><path d="M0 140 L100 60 L180 130 L260 40 L320 140Z" fill="#789680"/></svg>',content_type='image/svg+xml'))
- page.route(BASE+'/entertainment',lambda r:r.fulfill(body=fixture,content_type='text/html'))
+ page.route(BASE+'/discover/watch',lambda r:r.fulfill(body=fixture,content_type='text/html'))
  page.route(BASE+'/entertainment/ratings*',lambda r:r.fulfill(json={'ratings':{'title-spirited-away':{'up':3,'down':1}}}))
- page.goto(BASE+'/entertainment',wait_until='domcontentloaded')
+ page.goto(BASE+'/discover/watch',wait_until='domcontentloaded')
  expect(page.locator('h1')).to_have_text('Entertainment.')
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch')).to_have_attribute('aria-current','page')
  tile=page.locator('[data-media-card][data-id="spirited-away"]')
@@ -24,6 +24,7 @@ with sync_playwright() as p:
  for w in (320,390,768,1366):
   page.set_viewport_size({'width':w,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
+  assert tile.evaluate("el=>{const a=el.querySelector('.mediaBrowseCover').getBoundingClientRect(),b=el.querySelector('.mediaBrowseDetails').getBoundingClientRect(),s=getComputedStyle(el);return Math.abs(a.width/a.height-1.6)<.02&&a.right<b.left&&s.borderTopWidth==='0px'&&s.borderLeftWidth==='0px'&&s.borderRadius==='0px'}"),w
   assert page.locator('#mediaCards').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==1
  page.set_viewport_size({'width':390,'height':844})
  tile.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-watch-preview-mobile.png')

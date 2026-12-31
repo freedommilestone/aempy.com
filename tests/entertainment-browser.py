@@ -18,6 +18,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to play',exact=True)).to_have_attribute('aria-current','page')
  page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch').click()
+ page.locator('header .search').click()
  page.locator('#entertainmentCategoryPicker summary').click()
  page.get_by_role('link',name='AI originals',exact=True).click()
  expect(page).to_have_url(BASE+'/entertainment/ai')

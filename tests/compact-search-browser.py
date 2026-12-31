@@ -8,7 +8,7 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  page.route('https://**/*',lambda r:r.abort());errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route(BASE+'/collections',lambda r:r.fulfill(content_type='text/html',body=Path('/tmp/aempy-public-saved-collections.html').read_text()))
- for name,panel,input in [('/collections','publicCollectionSearchPanel','savedCollectionSearch'),('/entertainment','mediaSearchPanel','mediaSearch'),('/entertainment/ai','aiSearchPanel','entertainmentSearch')]:
+ for name,panel,input in [('/collections','publicCollectionSearchPanel','savedCollectionSearch'),('/discover/watch','mediaSearchPanel','mediaSearch'),('/entertainment/ai','aiSearchPanel','entertainmentSearch')]:
   page.goto(BASE+name,wait_until='domcontentloaded')
   expect(page.locator('#'+panel)).to_be_hidden()
   page.locator('header .search').click()
@@ -18,7 +18,7 @@ with sync_playwright() as p:
   page.locator('#'+input).fill('invalid-match-zz399')
   for width in [320,390,768,1366]:
    page.set_viewport_size({'width':width,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,width)
-  page.get_by_role('button',name='Close search').click()
+  page.get_by_role('button',name='Done searching' if panel=='mediaSearchPanel' else 'Close search').click()
   expect(page.locator('#'+panel)).to_be_hidden()
   expect(page.locator('header .search')).to_have_attribute('aria-expanded','false')
   page.locator('header .search').click()

@@ -1,7 +1,9 @@
 import {createClient,type SupabaseClient} from '@supabase/supabase-js'
 import {createHash,randomUUID} from 'node:crypto'
 
-export const DOCUMENTS='aempy_storage_documents',MIGRATION='aempy_storage_migration',MEDIA_BUCKET='aempy-private-media'
+import {DOCUMENTS,documentTable,candidateTables} from './storage-domains'
+export {DOCUMENTS,documentTables,documentTable} from './storage-domains'
+export const MIGRATION='aempy_storage_migration',MEDIA_BUCKET='aempy-private-media'
 export const MAX_DOCUMENT=20*1024*1024,MAX_MEDIA=4_000_000
 const hash=(data:string|Buffer)=>createHash('sha256').update(data).digest('hex')
 export const contentHash=hash
@@ -45,7 +47,7 @@ export function createSupabasePrivateStorage(client:SupabaseClient){
    const bytes=Buffer.from(await data.arrayBuffer())
    return response(path,bytes,hash(bytes),new Date().toISOString(),'application/octet-stream')
   }
-  const {data,error}=await client.from(DOCUMENTS).select('path,body,etag,content_type,content_sha256,updated_at,size_bytes').eq('path',path).maybeSingle<Doc>()
+  const {data,error}=await client.from(documentTable(path)).select('path,body,etag,content_type,content_sha256,updated_at,size_bytes').eq('path',path).maybeSingle<Doc>()
   if(error)throw unavailable()
   if(!data)return null
   if(typeof data.body!=='string'||hash(data.body)!==data.content_sha256||Buffer.byteLength(data.body)!==data.size_bytes)throw Error('Stored document integrity check failed.')
@@ -65,7 +67,8 @@ export function createSupabasePrivateStorage(client:SupabaseClient){
   const row={path,body,etag:randomUUID(),content_type:'application/json',content_sha256:hash(body),updated_at:new Date().toISOString()}
   // Compare-and-swap in a single atomic UPDATE keeps webhook receipts,
   // votes, follows and money ledgers safe under concurrent mutations.
-  const query=opts.ifMatch?client.from(DOCUMENTS).update(row).eq('path',path).eq('etag',opts.ifMatch):opts.allowOverwrite?client.from(DOCUMENTS).upsert(row,{onConflict:'path'}):client.from(DOCUMENTS).insert(row)
+  const table=documentTable(path)
+  const query=opts.ifMatch?client.from(table).update(row).eq('path',path).eq('etag',opts.ifMatch):opts.allowOverwrite?client.from(table).upsert(row,{onConflict:'path'}):client.from(table).insert(row)
   const {data,error}=await query.select('etag').maybeSingle()
   if(error){if(error.code==='23505')throw new StorageConflict();throw unavailable()}
   if(!data)throw new StorageConflict()
@@ -81,9 +84,16 @@ export function createSupabasePrivateStorage(client:SupabaseClient){
   if(!/^[\w/-]{1,160}$/.test(prefix)||!prefix.endsWith('/')||prefix.includes('..')||!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('Invalid storage listing.')
   let after:string|undefined
   if(cursor){if(cursor.length>1024||!/^supabase:[A-Za-z0-9_-]+$/.test(cursor))throw Error('Invalid storage cursor.');after=Buffer.from(cursor.slice(9),'base64url').toString('utf8');if(!after.startsWith(prefix)||privatePath(after)!=='document')throw Error('Invalid storage cursor.')}
-  let q=client.from(DOCUMENTS).select('path,etag,size_bytes,updated_at').like('path',prefix.replace(/_/g,'\\_')+'%').order('path',{ascending:true}).limit(limit+1)
-  if(after)q=q.gt('path',after)
-  const {data,error}=await q;if(error||!Array.isArray(data))throw unavailable()
+  const batches=await Promise.all(candidateTables(prefix).map(async table=>{
+   let q=client.from(table).select('path,etag,size_bytes,updated_at').like('path',prefix.replace(/_/g,'\\_')+'%').order('path',{ascending:true}).limit(limit+1)
+   if(after)q=q.gt('path',after)
+   const {data,error}=await q
+   if(error||!Array.isArray(data))throw unavailable()
+   if(data.some(row=>documentTable(row.path)!==table))throw Error('Storage domain mismatch.')
+   return data
+  }))
+  const data=batches.flat().sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0)
+  if(new Set(data.map(row=>row.path)).size!==data.length)throw Error('Duplicate storage paths.')
   const blobs=data.slice(0,limit).map(row=>({pathname:row.path,etag:row.etag,size:row.size_bytes,uploadedAt:new Date(row.updated_at)}))
   const hasMore=data.length>limit
   return {blobs,hasMore,cursor:hasMore?'supabase:'+Buffer.from(blobs.at(-1)!.pathname).toString('base64url'):undefined}

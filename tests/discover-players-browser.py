@@ -48,6 +48,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/game/'+ID,wait_until='domcontentloaded')
  expect(page.locator('[data-game-players="'+GAME+'"]')).to_be_visible(timeout=15000)
  page.goto(BASE+'/entertainment?q=Spirited%20Away',wait_until='domcontentloaded')
+ assert page.url.startswith(BASE+'/discover/watch?') # legacy redirect must stay on the authenticated origin
  viewer=page.locator('[data-show-viewers="show:spirited-away"]')
  page.locator('.mediaTitleTile:visible').scroll_into_view_if_needed()
  expect(viewer).to_be_visible(timeout=15000)

@@ -11,35 +11,42 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda r:r.abort())
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch',exact=True).click()
- expect(page).to_have_url(BASE+'/entertainment')
+ expect(page).to_have_url(BASE+'/discover/watch')
  expect(page.locator('h1')).to_have_text('Entertainment.')
  expect(page.locator('#mediaFilters')).to_be_hidden()
  expect(page.locator('#entertainmentCategoryPicker')).not_to_have_attribute('open','')
- expect(page.locator('.mediaTitleTile .discoverStar svg').first).to_be_visible()
+ expect(page.locator('#mediaCards .discoverStar')).to_have_count(0)
+ expect(page.locator('#mediaSearchPanel')).to_be_hidden()
  assert page.locator('.mediaTitleTile').first.bounding_box()['y']<400
  expect(page.locator('#mediaCount')).to_have_text('87 titles')
  expect(page.locator('.mediaTitleTile:visible')).to_have_count(24)
  expect(page.locator('#mediaCards .mediaTitleLink').first).to_contain_text('One Piece')
  expect(page.locator('#mediaCards .mediaTitleLink').nth(1)).to_contain_text('Toy Story')
  expect(page.locator('#mediaCards .mediaTitleLink').nth(2)).to_contain_text('Spirited Away')
+ page.locator('header .search').click()
  page.locator('#entertainmentCategoryPicker summary').click()
  page.get_by_role('link',name='Anime',exact=True).click()
  expect(page).to_have_url(BASE+'/entertainment/anime')
  expect(page.locator('#mediaCount')).to_have_text('39 titles')
  page.locator('header .search').click()
- page.get_by_role('searchbox',name='Search entertainment titles').fill('JJK')
+ page.get_by_role('combobox',name='Search entertainment titles').fill('JJK')
+ expect(page.locator('#mediaSuggestions')).to_be_visible()
+ expect(page.get_by_role('option',name='Jujutsu Kaisen',exact=False)).to_be_visible()
  expect(page.locator('#mediaCount')).to_have_text('1 title')
  expect(page.locator('.mediaTitleTile:visible .mediaTitleLink')).to_have_attribute('href','/entertainment/title/jujutsu-kaisen')
- page.get_by_role('button',name='Save Jujutsu Kaisen').click()
+ page.evaluate("localStorage.setItem('aempy-media-watchlist',JSON.stringify(['jujutsu-kaisen']))")
  page.locator('#mediaSearch').fill('')
+ page.locator('#toggleMediaFilters').click()
  page.locator('#mediaSaved').click()
  expect(page.locator('#mediaCount')).to_have_text('1 title')
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#mediaCount')).to_have_text('1 title')
+ page.locator('header .search').click()
  page.locator('#entertainmentCategoryPicker summary').click()
  page.get_by_role('link',name='Movies',exact=True).click()
  expect(page.locator('#mediaCount')).to_have_text('63 titles')
  page.locator('header .search').click()
+ page.locator('#toggleMediaFilters').click()
  page.locator('#mediaGenre').select_option('Science fiction')
  assert int(page.locator('#mediaCount').text_content().split()[0])<63
  page.locator('#mediaSort').select_option('newest')
@@ -111,17 +118,17 @@ with sync_playwright() as p:
  expect(page.locator('#successLink')).to_have_attribute('href','/articles/Review00001')
  assert len(requests)==2
  page.unroute(BASE+'/videos',publish)
- for path in ['/entertainment','/entertainment/anime','/entertainment/movies','/entertainment/title/one-piece','/entertainment/ai','/create?topic=entertainment&title=dune-part-two']:
+ for path in ['/discover/watch','/entertainment/anime','/entertainment/movies','/entertainment/title/one-piece','/entertainment/ai','/create?topic=entertainment&title=dune-part-two']:
   page.goto(BASE+path,wait_until='domcontentloaded')
   for width in (320,390,768,1366):
    page.set_viewport_size({'width':width,'height':844})
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,width)
-  if path=='/entertainment' or path=='/entertainment/title/one-piece':
+  if path=='/discover/watch' or path=='/entertainment/title/one-piece':
    page.set_viewport_size({'width':390,'height':844})
-   page.screenshot(path='/tmp/aempy-ent-'+('directory' if path=='/entertainment' else 'title')+'.png')
+   page.screenshot(path='/tmp/aempy-ent-'+('directory' if path=='/discover/watch' else 'title')+'.png')
  assert not errors,errors
  nojs=b.new_page(java_script_enabled=False);nojs.route('https://**/*',lambda r:r.abort())
- for path,count in [('/entertainment',87),('/entertainment/anime',39),('/entertainment/movies',63)]:
+ for path,count in [('/discover/watch',87),('/entertainment/anime',39),('/entertainment/movies',63)]:
   nojs.goto(BASE+path,wait_until='domcontentloaded')
   expect(nojs.locator('[data-media-card]')).to_have_count(count)
   assert json.loads(nojs.locator('script[type="application/ld+json"]').text_content())['mainEntity']['numberOfItems']==count
@@ -130,10 +137,12 @@ with sync_playwright() as p:
  assert cat['count']==87 and len(set(t['id'] for t in cat['titles']))==87
  assert all(t['sourceUrl'].startswith('https://') and t['description'] for t in cat['titles'])
  sitemap=nojs.request.get(BASE+'/sitemap.xml').text()
- for path in ['/entertainment','/entertainment/anime','/entertainment/movies','/entertainment/ai','/entertainment/title/one-piece','/entertainment/title/dune-part-two']:
+ for path in ['/discover/watch','/entertainment/anime','/entertainment/movies','/entertainment/ai','/entertainment/title/one-piece','/entertainment/title/dune-part-two']:
   assert SITE+path+'</loc>' in sitemap
  assert '/entertainment/directory.json' in nojs.request.get(BASE+'/llms.txt').text()
  assert nojs.request.get(BASE+'/entertainment/title/unlisted').status==404
+ redirect=nojs.request.get(BASE+'/entertainment?q=Dune',max_redirects=0)
+ assert redirect.status==308 and redirect.headers['location']=='/discover/watch?q=Dune'
  assert nojs.request.get(BASE+'/entertainment?kind=anime',max_redirects=0).status==308
  b.close()
  print('Entertainment directory browser passed: 87 titles, 39 anime and 63 movies, title search/genre/watchlist, title hub and source, rights-gated review/video posts, no-JS SEO, redirects, responsive layout.')
