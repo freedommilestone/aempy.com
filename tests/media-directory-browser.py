@@ -17,7 +17,7 @@ with sync_playwright() as p:
  expect(page.locator('#entertainmentCategoryPicker')).not_to_have_attribute('open','')
  expect(page.locator('#mediaCards .discoverStar')).to_have_count(0)
  expect(page.locator('#mediaSearchPanel')).to_be_hidden()
- assert page.locator('.mediaTitleTile').first.bounding_box()['y']<400
+ assert page.locator('.mediaTitleTile').first.bounding_box()['y']<550
  expect(page.locator('#mediaCount')).to_have_text('87 titles')
  expect(page.locator('.mediaTitleTile:visible')).to_have_count(24)
  expect(page.locator('#mediaCards .mediaTitleLink').first).to_contain_text('One Piece')

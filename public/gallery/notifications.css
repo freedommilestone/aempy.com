@@ -40,3 +40,60 @@
 /* Keep notifications in the mobile bottom navigation. */
 @media(max-width:760px),(max-aspect-ratio:6/5){.cleanHome:has(.homeBottomNav) header .noticeBell{display:none!important}}
 @media(max-width:760px){.cleanPost:has(.postBottomNav) header .noticeBell{display:none!important}}
+
+/* Notifications are a compact, chronological inbox. Filters and preferences
+   stay out of the feed until requested. */
+.noticePage .noticeMain{max-width:720px;padding-top:18px}
+.noticePage .noticeHeading{gap:8px;flex-wrap:nowrap;margin-bottom:10px}
+.noticePage .noticeHeading h1{font:800 clamp(24px,4vw,30px)/1.25 M,system-ui,sans-serif}
+.noticeHeadingActions{display:flex;gap:2px;align-items:center;flex:none}
+.noticeMain .noticeIconButton{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;color:#c5d3da;flex:none}
+.noticeMain .noticeIconButton svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.noticeMain .noticeIconButton[aria-expanded=true],.noticeMain .noticeIconButton:hover{background:#20302a;color:#d5ff64}
+.noticeMain #noticeOptions[data-filtered]::after{content:'';position:absolute;top:8px;right:8px;border:1px solid #101418;background:#d5ff64;width:8px;height:8px;border-radius:50%}
+.noticePage .noticeToolbar{gap:8px;border-bottom-color:#2b3840}
+.noticePage .noticeTabs{gap:20px}
+.noticePage .noticeTabs button{padding:10px 3px;border-bottom-width:2px;min-height:44px}
+.noticePage .noticeText{font:650 12px/1.3 M,system-ui,sans-serif;min-height:44px;color:#d5ff64}
+.noticePage .noticeFilters{display:grid;gap:9px;margin:0;padding:12px 0;border-bottom:1px solid #2b3840}
+.noticePage .noticeFilters>label{justify-content:space-between;gap:8px}
+.noticePage .noticeFilters select{min-height:44px;max-width:60%;font-size:14px}
+.noticePage .noticePreferences summary{min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.noticePage .noticePreferences summary::before{content:'›';font-size:20px;color:#9fb3bf}
+.noticePage .noticePreferences[open] summary::before{transform:rotate(90deg)}
+.noticePage .noticePreferences form{position:static;width:100%;background:none;border:0;border-top:1px solid #2c3a41;padding:12px 0;box-shadow:none;border-radius:0}
+.noticePage .noticePreferences form label{min-height:34px;font-size:13px}
+.noticePage .noticePreferences form button{justify-self:start;min-height:44px}
+.noticePage .noticeList{gap:0}
+.noticePage .noticeDay{font:750 13px/1.4 M,system-ui,sans-serif;margin:13px 0 3px;color:#b0bec6;letter-spacing:normal}
+.noticePage .noticeRow{border:0;border-bottom:1px solid #2b3740;border-radius:0;background:transparent;padding:0;gap:3px;align-items:center}
+.noticePage .noticeRow.isUnread{border-bottom-color:#30423d;background:#14211c}
+.noticePage .noticeTarget{padding:13px 9px;gap:10px;min-height:76px}
+.noticePage .noticeGlyph{flex:0 0 39px;height:39px;border:0;border-radius:50%;background:#233332;color:#c8e7c4}
+.noticePage .noticeGlyph svg{width:21px;height:21px}
+.noticePage .noticeRow[data-kind=comments] .noticeGlyph{background:#3b341e;color:#f5d981}
+.noticePage .noticeRow[data-kind=follows] .noticeGlyph{background:#20313e;color:#a6d9fa}
+.noticePage .noticeRow[data-kind=communities] .noticeGlyph{background:#342c40;color:#d8bcfa}
+.noticePage .noticeContent{gap:3px;flex:1}
+.noticePage .noticeContent strong{font:750 14px/1.35 M,system-ui,sans-serif}
+.noticePage .noticeContent span{font:500 13px/1.45 M,system-ui,sans-serif}
+.noticePage .noticeContent time{font-size:11px}
+.noticePage .noticeRow .noticeRead{width:44px;height:44px;min-width:44px;background:none;border:0;border-radius:50%}
+.noticePage .noticeRead:hover{background:#25342a}
+.noticePage .noticeRead span{width:8px;height:8px}
+.noticePage .noticeEmpty{border:0;background:none;min-height:180px;padding:18px 8px}
+.noticePage .noticeEmpty h2{font-size:19px}
+.noticePage .noticeEmpty p{font-size:13px;margin:0 0 5px}
+.noticePage .noticePrivacy{padding:12px 0;margin-top:8px!important}
+.noticePage .noticePrivacy summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px;color:#a6b9c3;list-style:none}
+.noticePage .noticePrivacy summary::before{content:'›';font-size:18px}
+.noticePage .noticePrivacy[open] summary::before{transform:rotate(90deg)}
+.noticePage .noticePrivacy p{color:#a6b9c3;font-size:12px}
+.noticePage #noticeStatus:not(:empty){background:none;border-radius:0;padding:9px 0;font-size:13px}
+@media(max-width:760px){
+ .noticePage .noticeMain{padding:10px 12px 90px}
+ .noticePage .noticeHeading{margin-bottom:3px}
+ .noticePage .noticeHeading h1{font-size:25px;letter-spacing:-.03em}
+ .noticePage .noticeTabs{gap:16px}
+ .noticePage .noticeTarget{padding:12px 6px;gap:9px}
+}

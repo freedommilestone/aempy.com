@@ -158,3 +158,34 @@
 .mediaCoverImage[hidden]{display:none!important}
 .mediaBrowse #mediaCards .mediaBrowseRow .mediaTitleInfo small{font-size:13px;color:#b6c4cd;overflow-wrap:anywhere}
 @media(max-width:760px){.mediaBrowse #mediaCards .mediaBrowseRow .mediaTitleInfo small{font-size:12px}}
+
+/* Cinematic entertainment features. Portrait posters remain undistorted,
+   with text and sponsorship disclosures on a separate dark overlay. */
+.mediaBrowse .mediaFeatureShelf{position:relative;left:auto;top:auto;padding:0 0 9px;margin:0 0 13px;min-width:0;border-bottom:1px solid #2c3940;background:transparent;text-shadow:none}
+.mediaBrowse .mediaFeatureShelf[id],.mediaBrowse [data-media-feature-shelf]{scroll-margin-top:80px}
+.mediaBrowse .mediaFeatureShelf .discoverSponsoredHead{margin-bottom:9px}
+.mediaBrowse .mediaFeatureShelf .discoverSponsoredHead h2{font:800 19px/1.25 M,Arial,sans-serif;color:#edf2f3}
+.mediaBrowse .mediaFeatureShelf .discoverSponsorLink{white-space:nowrap;flex:none}
+.mediaFeatureRail{display:flex;gap:12px;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:3px}
+.mediaFeatureCard{position:relative;isolation:isolate;box-sizing:border-box;flex:0 0 calc((100% - 12px)/2);min-width:0;height:206px;border:1px solid #354543;border-radius:12px;background:linear-gradient(125deg,#1b3a39,#10171e);overflow:hidden;scroll-snap-align:start;color:#fff;text-decoration:none!important}
+.mediaFeatureCard.cosmic{background:linear-gradient(120deg,#302740,#121922)}.mediaFeatureCard.forest{background:linear-gradient(120deg,#284437,#122020)}.mediaFeatureCard.ember{background:linear-gradient(120deg,#51382d,#201c20)}.mediaFeatureCard.violet{background:linear-gradient(120deg,#41314e,#171c2c)}
+.mediaFeaturePoster{position:absolute;inset:0 0 0 auto;width:53%;z-index:-1;overflow:hidden}
+.mediaFeaturePoster .mediaBrowseArt{width:100%;height:100%;padding:0;border:0;border-radius:0}
+.mediaFeaturePoster .mediaCoverImage{object-fit:cover;object-position:center}
+.mediaFeatureShade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1418 0%,#0b1418e8 39%,#0b141875 65%,#0b14181a),linear-gradient(0deg,#081016bf,transparent 65%);pointer-events:none}
+.mediaFeatureCard .featureDisclosure{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);display:inline-flex;padding:4px 8px;min-height:23px;border-radius:5px;background:#0a1017;color:#fff!important;border:1px solid #ffffff36;font:700 11px/1.25 M,Arial,sans-serif;overflow-wrap:anywhere}
+.mediaFeatureCard .featureCopy{position:absolute;left:14px;bottom:13px;right:24%;display:grid;gap:5px;align-content:end;color:#fff}
+.mediaFeatureCard .featureCopy strong{font:850 clamp(20px,3vw,29px)/1.1 M,Arial,sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mediaFeatureCard .featureCopy .featurePitch{font:550 12px/1.4 M,Arial,sans-serif;color:#e0e8e8}
+.mediaFeatureCard .featureCopy b{font:750 12px/1.3 M,Arial,sans-serif;color:#d5ff64}
+.mediaFeatureCard:hover{border-color:#a9d384}
+.mediaFeatureRail:focus-visible,.mediaFeatureCard:focus-visible{outline:2px solid #d5ff64;outline-offset:-2px}
+.mediaFeatureNav button{width:44px;height:44px;min-width:44px}
+.mediaBrowse [data-media-feature-shelf]:has(#sponsoredTitlesRail){margin-top:22px}
+@media(max-width:760px){
+ .mediaFeatureCard{height:184px;flex:0 0 min(91%,360px)}
+ .mediaFeatureCard .featureCopy{left:12px;bottom:11px;right:26%;gap:3px}
+ .mediaFeatureCard .featureCopy strong{font-size:22px}
+ .mediaFeatureCard .featureDisclosure{left:8px;top:8px}
+ .mediaBrowse .mediaFeatureShelf .discoverSponsoredHead h2{font-size:16px}
+}

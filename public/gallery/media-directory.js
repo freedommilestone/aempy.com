@@ -15,6 +15,15 @@
   if(img.complete&&!img.naturalWidth)fail()
  }
  updateStars()
+ const shelves=[...document.querySelectorAll('[data-media-feature-shelf]')]
+ for(const shelf of shelves){
+  const rail=shelf.querySelector('.mediaFeatureRail'),nav=shelf.querySelector('.mediaFeatureNav'),buttons=[...nav.querySelectorAll('button')]
+  const update=()=>{const max=Math.max(0,rail.scrollWidth-rail.clientWidth);nav.hidden=max<4||shelf.hidden;buttons[0].disabled=rail.scrollLeft<4;buttons[1].disabled=rail.scrollLeft>=max-4}
+  for(const button of buttons)button.onclick=()=>{const card=rail.firstElementChild;const gap=parseFloat(getComputedStyle(rail).columnGap)||0;if(card)rail.scrollBy({left:Number(button.dataset.mediaFeatureDir)*(card.getBoundingClientRect().width+gap),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  rail.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update)
+  if(typeof ResizeObserver==='function')new ResizeObserver(update).observe(rail)
+  requestAnimationFrame(update)
+ }
  if(!search)return
  const box=$('mediaCards'),genre=$('mediaGenre'),sort=$('mediaSort'),cards=[...box.querySelectorAll('[data-media-card]')],params=new URLSearchParams(location.search)
  let limit=24,watchlist=params.get('saved')==='1'
@@ -35,6 +44,7 @@
  function matches(c,q){const fields=c.dataset.search.split(' | ').map(norm);return !q||fields.some(f=>f.includes(q))||q.split(/\s+/).every(t=>fields.some(f=>f.includes(t)))}
  function render(update=true){
   const q=norm(search.value),list=saved()
+  for(const shelf of shelves)shelf.hidden=!!q||!!genre.value||sort.value!=='featured'||watchlist
   const results=cards.filter(c=>matches(c,q)&&(!genre.value||c.dataset.genre.split('|').includes(genre.value))&&(!watchlist||list.has(c.dataset.id)))
   if(sort.value==='name')results.sort((a,b)=>a.dataset.name.localeCompare(b.dataset.name))
   if(sort.value==='newest')results.sort((a,b)=>Number(b.dataset.year||0)-Number(a.dataset.year||0)||a.dataset.name.localeCompare(b.dataset.name))
