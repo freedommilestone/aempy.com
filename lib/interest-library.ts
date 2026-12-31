@@ -102,10 +102,12 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
  if(!['upsert','delete','invites'].includes(String(x.action)))return {status:400,error:'Invalid action.'}
  for(let i=0;i<5;i++){
   const {data,etag}=await read(),s=shelf(data,id)
+  let addedKey:string|undefined
   if(audience!=='adult'){s.entries=s.entries.map(e=>({...e,visible:false}));s.invites=false}
   if(x.action==='upsert'&&title){
    if(s.entries.length>=150&&!s.entries.some(r=>r.key===title.key))return {status:429,error:'Your library can contain up to 150 titles.'}
    const previous=s.entries.find(r=>r.key===title.key)
+   if(!previous)addedKey=title.key
    const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
    s.entries=[{key:title.key,status:String(x.status),visible:audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
   }else if(x.action==='delete')s.entries=s.entries.filter(r=>r.key!==x.key)
@@ -114,7 +116,7 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
   if(s.entries.length)data[id]=s;else delete data[id]
   const json=JSON.stringify(data)
   if(Buffer.byteLength(json)>3_000_000)return {status:503,error:'Library capacity reached. Try again later.'}
-  try{await put(PATH,json,{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:!!etag,ifMatch:etag});return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:audience==='adult',profile:id}}catch(e){if(i===4)throw e}
+  try{await put(PATH,json,{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:!!etag,ifMatch:etag});return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:audience==='adult',profile:id,addedKey:addedKey??null}}catch(e){if(i===4)throw e}
  }
  throw Error('Library unavailable')
 }

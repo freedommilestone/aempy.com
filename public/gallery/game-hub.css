@@ -234,3 +234,50 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage .gameSideCard{scroll-margin-top:75px}
 .gameHubPage .gameEmpty{min-height:144px}
 @media(max-width:760px){.gameHubPage .gameFeedTabs{gap:0;justify-content:space-around}.gameHubPage .gameFeedTabs a{flex:1;font-size:14px}.gameHubPage .gamePostsHeading{margin:0 0 12px}.gameHubPage .gameAboutLink{font-size:11px}.gameHubPage .gameSideCard{scroll-margin-top:75px}}
+
+/* Empty or inaccessible data must not consume the creator feed's space.
+   Valid zero-vote games still offer the first rating; failed reads do not. */
+.gameHubPage #gamePostCount[hidden],.gameHubPage #gameCommunityRating[hidden]{display:none!important}
+.gameHubPage .gameRatingUnrated{margin-left:auto}
+.gameHubPage .gameHubColumns.noGamePosts{grid-template-columns:minmax(0,1fr);gap:12px}
+.gameHubPage .gameHubColumns.noGamePosts .gameSide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.gameHubPage .gameHubColumns.noGamePosts #videos:empty{display:none}
+.gameHubPage .gameHubColumns.noGamePosts .gamePostsHeading{margin-bottom:0}
+@media(max-width:850px){.gameHubPage .gameHubColumns.noGamePosts .gameSide{grid-template-columns:minmax(0,1fr)}}
+
+/* Two small social actions, not extra navigation panels. Original icon
+   artwork is decorative; real opt-in member faces are independently linked. */
+.gameHubPage .gameSocialActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:650px;margin:12px 0 14px}
+.gameHubPage .gameSocialAction{min-width:0;background:#151e24;border:1px solid #2b3a42;border-radius:11px;overflow:visible}
+.gameHubPage .gameSocialLink{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;min-height:72px;color:#ecf3ef;text-decoration:none;border-radius:11px;min-width:0}
+.gameHubPage .gameSocialLink:hover,.gameHubPage .gameSocialLink:focus-visible{background:#1d2b30;outline:1px solid #7caa77;outline-offset:1px}
+.gameHubPage .gameSocialIcon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:11px;background:radial-gradient(ellipse at 60% 25%,#274336,#1c2c25 80%);border:1px solid #385443}
+.gameHubPage .gameFindPlayers .gameSocialIcon{background:radial-gradient(ellipse at 60% 25%,#2a4945,#1b3031 80%);border-color:#3c5b57}
+.gameHubPage .gameSocialIcon svg{width:42px;height:42px;display:block;stroke:none;stroke-width:initial}
+.gameHubPage .gameSocialText{min-width:0;display:grid;gap:3px;color:#eaf0f3}
+.gameHubPage .gameSocialText strong{font:750 14px/1.25 M,Arial,sans-serif;color:#eaf0f3;overflow-wrap:normal}
+.gameHubPage .gameSocialText small{font:500 11px/1.35 M,Arial,sans-serif;color:#a6b7c1;display:block;overflow-wrap:anywhere}
+.gameHubPage .gameSocialArrow{font:650 21px/1 M,Arial,sans-serif;color:#859caa}
+.gameHubPage .gameSocialLink:hover .gameSocialArrow{color:var(--lime)}
+.gameHubPage .gameSocialAction .gameSocialFaces{margin:0 12px 9px 70px;justify-content:flex-start;align-items:center;min-width:0}
+.gameHubPage .gameSocialFaces .discoverPlayerFaces{padding:0;min-width:0}
+.gameHubPage .gameSocialFaces .discoverPlayerAvatar{width:28px;height:28px;flex-basis:28px;border-color:#151e24}
+.gameHubPage .gameSocialFaces .discoverPlayerAvatar+.discoverPlayerAvatar{margin-left:-5px}
+.gameHubPage .gameSocialFaces[hidden]{display:none!important}
+@media(max-width:760px){
+ .gameHubPage .gameSocialActions{gap:8px;margin:10px 0 12px}
+ .gameHubPage .gameSocialLink{grid-template-columns:40px minmax(0,1fr);gap:7px;padding:9px;min-height:64px}
+ .gameHubPage .gameSocialIcon{width:40px;height:40px;border-radius:9px}
+ .gameHubPage .gameSocialIcon svg{width:35px;height:35px}
+ .gameHubPage .gameSocialText strong{font-size:12px}.gameHubPage .gameSocialText small{font-size:10px}
+ .gameHubPage .gameSocialArrow{display:none}
+ .gameHubPage .gameSocialAction .gameSocialFaces{margin:0 9px 8px 56px}
+}
+@media(max-width:350px){.gameHubPage .gameSocialLink{grid-template-columns:34px minmax(0,1fr);gap:6px;padding:8px 7px}.gameHubPage .gameSocialIcon{width:34px;height:34px}.gameHubPage .gameSocialIcon svg{width:30px;height:30px}.gameHubPage .gameSocialAction .gameSocialFaces{margin-left:46px}}
+
+/* Entertainment titles share the exact content-feed shell and interactions.
+   Their related-title artwork stays portrait, including neutral title cards. */
+.gameHubPage .mediaTitleHub .gameSimilarLink{grid-template-columns:46px minmax(0,1fr) auto}
+.gameHubPage .mediaTitleHub .gameSimilarArt{width:46px;aspect-ratio:3/4}
+.gameHubPage .mediaTitleHub .gameSimilarArt.portrait img{object-fit:cover}
+.gameHubPage .mediaTitleHub .gameCover.portrait{background:linear-gradient(140deg,#294238,#20313b)}

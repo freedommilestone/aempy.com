@@ -23,11 +23,11 @@ with sync_playwright() as p:
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844});row.scroll_into_view_if_needed()
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-  assert row.evaluate("""el=>{const c=el.querySelector('.discoverGameRailWrap').getBoundingClientRect(),d=el.querySelector('.discoverGameHeader').getBoundingClientRect(),t=el.querySelector('.discoverGameText>strong');return Math.abs(c.width/c.height-.75)<.035&&c.right<d.left&&parseFloat(getComputedStyle(t).fontSize)>=22&&c.width<el.getBoundingClientRect().width*.28}"""),width
+  assert row.evaluate("""el=>{const c=el.querySelector('.discoverGameRailWrap').getBoundingClientRect(),d=el.querySelector('.discoverGameHeader').getBoundingClientRect(),t=el.querySelector('.discoverGameText>strong');return Math.abs(c.width/c.height-.75)<.035&&c.right<d.left&&Math.abs(parseFloat(getComputedStyle(t).fontSize)-(innerWidth<=760?Math.min(20,Math.max(18,innerWidth*.05)):22))<.15&&c.width<el.getBoundingClientRect().width*.28}"""),width
  page.set_viewport_size({'width':390,'height':844})
  row.scroll_into_view_if_needed()
  row.locator('.discoverGameSlide img').first.evaluate('img=>img.decode()')
  row.screenshot(path='/tmp/aempy-league-portrait-row.png')
  assert not errors,errors
  browser.close()
-print('Portrait reference row passed: Riot Games/MOBA, real cover, large title, no invented stats, responsive layout.')
+print('Portrait reference row passed: Riot Games/MOBA, real cover, compact readable title, no invented stats, responsive layout.')

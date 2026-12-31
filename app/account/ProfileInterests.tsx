@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from 'react'
 
 type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string}
-type Badge=Title&{status:string;visible:boolean;badgeHref?:string}
+type Badge=Title&{status:string;visible:boolean;badgeHref?:string;version?:string}
 type Library={entries:Badge[];catalog:Title[];canShare:boolean;invites:boolean;profile:string}
 const statuses={game:['Playing','Played','Completed'],show:['Watching','Watched','Completed']}
 function Cover({title}:{title:Title}){
@@ -12,7 +12,8 @@ function Cover({title}:{title:Title}){
   const url=new URL(title.art,typeof location==='undefined'?'https://www.aempy.com':location.origin)
   if((title.art.startsWith('/')&&!title.art.startsWith('//'))||url.protocol==='https:'&&['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com'].includes(url.hostname))src=title.art
  }catch{}
- return <span className="myBadgeCover" aria-hidden="true">{title.kind==='game'?'GAME':'SHOW'}{src&&<img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>}</span>
+ const initials=title.name.trim().split(/\s+/).slice(0,3).map(part=>part[0]).join('').toUpperCase()
+ return <span className="myBadgeCover" aria-hidden="true"><span className="myBadgeCoverFallback"><strong>{initials}</strong><small>{title.kind==='game'?'GAME':'SHOW'}</small></span>{src&&<img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>}</span>
 }
 
 export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<string|null>;add?:string}){
@@ -21,6 +22,7 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
  const [data,setData]=useState<Library|null>(null)
  const [problem,setProblem]=useState('')
  const [notice,setNotice]=useState('')
+ const [celebration,setCelebration]=useState<Badge|null>(null)
  const [busy,setBusy]=useState(false)
  const [loading,setLoading]=useState(true)
  const [retry,setRetry]=useState(0)
@@ -42,7 +44,7 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
  }
  useEffect(()=>{
   const controller=new AbortController()
-  setLoading(true);setProblem('');setData(null)
+  setLoading(true);setProblem('');setData(null);setCelebration(null)
   api(controller).then((value:Library)=>{
    if(controller.signal.aborted)return
    if(!Array.isArray(value.catalog))throw Error('Activity catalog unavailable.')
@@ -51,14 +53,23 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
   }).catch(e=>{if(!controller.signal.aborted)setProblem(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
   return()=>{controller.abort();mutation.current?.abort();mutation.current=null}
  },[retry,add])
+ useEffect(()=>{
+  if(!celebration)return
+  const timer=setTimeout(()=>setCelebration(null),4500)
+  return()=>clearTimeout(timer)
+ },[celebration])
  async function change(body:Record<string,unknown>){
   if(mutation.current||!data)return
-  const controller=new AbortController();mutation.current=controller;setBusy(true);setProblem('');setNotice('')
+  const controller=new AbortController();mutation.current=controller;setBusy(true);setProblem('');setNotice('');setCelebration(null)
   try{
    const result=await api(controller,body)
    if(controller.signal.aborted)return
    setData(old=>old?{...old,entries:result.entries,canShare:result.canShare,invites:result.invites}:null)
-   setNotice(body.action==='delete'?'Activity removed.':body.action==='invites'?'Invitation preference saved.':'Activity updated.')
+   // The successful compare-and-swap result identifies the new creation.
+   // Do not celebrate edits, concurrent duplicate adds, or failed writes.
+   const added=body.action==='upsert'&&result.addedKey===body.key?result.entries.find((entry:Badge)=>entry.key===result.addedKey):null
+   if(added)setCelebration(added)
+   else setNotice(body.action==='delete'?'Activity removed.':body.action==='invites'?'Invitation preference saved.':'Activity updated.')
    if(body.action==='upsert'&&!data.entries.some(entry=>entry.key===body.key))setSearch('')
   }catch(e){if(!controller.signal.aborted)setProblem(e instanceof Error?e.message:'Could not update activity.')}
   finally{if(mutation.current===controller){mutation.current=null;setBusy(false)}}
@@ -76,6 +87,16 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
   <div className="hubTitle"><div><h2>My Activity</h2><p>Log the games you play and shows you watch. Share a badge to help people find you.</p></div><button ref={trigger} type="button" className="hubPrimary" aria-expanded={open} aria-controls="myInterestSearch" onClick={toggle} disabled={!data}>＋ Log activity</button></div>
   {problem&&<div className="hubStatus" role="alert">{problem} {!data&&!loading&&<button type="button" onClick={()=>setRetry(n=>n+1)}>Try again</button>}</div>}
   {notice&&<p role="status" className="myBadgeNotice">{notice}</p>}
+  <div className="myBadgeSrOnly" role="status" aria-live="polite" aria-atomic="true">{celebration?'Activity badge added: '+celebration.name+', '+celebration.status+', '+(celebration.visible?'public':'private')+'.':''}</div>
+  {celebration&&<div className="myBadgeUnlock" key={celebration.key+':'+(celebration.version||'new')} data-badge-unlocked={celebration.key}>
+   <div className="myBadgeUnlockArt" aria-hidden="true">
+    <span className="myBadgeUnlockSpark sparkOne"/><span className="myBadgeUnlockSpark sparkTwo"/><span className="myBadgeUnlockSpark sparkThree"/>
+    <Cover title={celebration}/>
+    <span className="myBadgeUnlockSeal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 12.5 10 16.5 18 8.5" stroke="#172514" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+   </div>
+   <div className="myBadgeUnlockCopy" aria-hidden="true"><strong>Activity badge added!</strong><span>{celebration.name}</span><small>{celebration.status} · {celebration.visible?'Public badge':'Private badge'}</small></div>
+   <button className="myBadgeUnlockClose" type="button" aria-label="Dismiss activity badge confirmation" onClick={()=>setCelebration(null)}>×</button>
+  </div>}
   {loading&&<p role="status">Loading your activity…</p>}
   {data&&<>
    <div id="myInterestSearch" hidden={!open} className="myInterestSearch" onKeyDown={e=>{if(e.key==='Escape'&&open){e.stopPropagation();toggle()}}}>
@@ -83,7 +104,7 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
     <label>Filter activity<select value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">All</option><option value="game">Games</option><option value="show">Shows &amp; movies</option></select></label>
     <div className="myBadgeResults">{results.map(t=><div key={t.key} className="myBadgeResult"><Cover title={t}/><div><strong>{t.name}</strong><small>{t.label}</small></div><div className="myBadgeAdd"><select aria-label={'Activity for '+t.name} value={selectedStatus[t.key]||''} onChange={e=>setSelectedStatus(old=>({...old,[t.key]:e.target.value}))}><option value="">Choose status</option>{statuses[t.kind].map(status=><option key={status}>{status}</option>)}</select><button type="button" className="hubSecondary" disabled={busy||!selectedStatus[t.key]} onClick={()=>change({action:'upsert',key:t.key,status:selectedStatus[t.key],visible:false})}>＋ Add</button></div></div>)}{query&&!results.length&&<p>No new matching titles.</p>}</div>
    </div>
-   {entries.length?<div className="myBadgeGrid">{entries.map(t=><article key={t.key} className="myBadgeCard"><div className="myBadgeInfo"><Cover title={t}/><div><a className="myBadgeName" href={t.visible&&t.badgeHref?t.badgeHref:t.href}>{t.name}</a><small>{t.status} · {t.visible?'Public':'Private'}</small>{t.visible&&t.badgeHref&&<a className="hubTextButton" href={t.badgeHref}>Discussion →</a>}</div></div>
+   {entries.length?<div className="myBadgeGrid">{entries.map(t=><article key={t.key} className={'myBadgeCard'+(celebration?.key===t.key?' myBadgeNew':'')}><div className="myBadgeInfo"><Cover title={t}/><div><a className="myBadgeName" href={t.visible&&t.badgeHref?t.badgeHref:t.href}>{t.name}</a><small>{t.status} · {t.visible?'Public':'Private'}</small>{t.visible&&t.badgeHref&&<a className="hubTextButton" href={t.badgeHref}>Discussion →</a>}</div></div>
     <details className="myBadgeControls"><summary>Manage badge</summary><label>Status<select aria-label={'Status for '+t.name} value={t.status} disabled={busy} onChange={e=>change({action:'upsert',key:t.key,status:e.target.value,visible:t.visible})}>{statuses[t.kind].map(s=><option key={s}>{s}</option>)}</select></label>
       <div className="myBadgeActions"><button type="button" className="hubSecondary" disabled={busy||!data.canShare} onClick={()=>change({action:'upsert',key:t.key,status:t.status,visible:!t.visible})}>{t.visible?'Public · Hide':'Private · Show'}</button><button type="button" className="hubSecondary" disabled={busy} aria-label={'Remove '+t.name} onClick={()=>change({action:'delete',key:t.key})}>Remove</button>{data.canShare&&<a className="hubTextButton" href={'/interests?people='+encodeURIComponent(t.key)}>Find people →</a>}</div>
     </details>

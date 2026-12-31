@@ -7,18 +7,21 @@ import {withGalleryFooter} from './gallery-footer'
 import {seoHtml,canonical,htmlResponse,htmlEscape as e,jsonScript,siteTitle,siteDescription} from './gallery-seo'
 import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescription,postTitle,postSchema,cards,watchFallback,thumb,type PublicPost} from './gallery-posts'
 import {gameHub} from './game-hub'
+import {titleHub,titleCover} from './title-hub'
+import {mediaById,mediaPath,mediaMatch,mediaType,type MediaTitle} from './media-directory'
 import {sampleHomeHtml} from './sample-previews'
 import {rankGameHubPosts,recentGamePosts,readDiscoverEngagement} from './discover-content'
 import {approvedSearchComments,publicCommentHtml} from './public-comments'
 import {readPublicReposts,repostedPosts,topicForPost,profileCollection,profileCollectionPath,topicById} from './repost-discovery'
 function collectionBadge(d:{count:number;href:string;name:string}){return '<a class="repostDiscoveryLink" href="'+e(d.href)+'">'+d.count+' '+(d.count===1?'public repost':'public reposts')+' · Explore '+e(d.name)+' →</a>'}
-type Page={kind:'home'|'watch'|'article'|'channel'|'game';id?:string;origin?:string;audience?:Audience;feed?:string;samplePreview?:boolean;legacyPlayer?:boolean;gameSort?:'popular'|'recent'}
+type Page={kind:'home'|'watch'|'article'|'channel'|'game'|'media';id?:string;origin?:string;audience?:Audience;feed?:string;samplePreview?:boolean;legacyPlayer?:boolean;gameSort?:'popular'|'recent'}
 export async function galleryFeed(page:Page){
  const read=(file:string)=>readFile(path.join(process.cwd(),'public/gallery',file),'utf8')
- const [spotlight,template,catalog]=await Promise.all([read('index.html'),read(page.kind==='game'?'game-hub.html':'videos.html'),readPublicCatalog()])
+ const isHub=page.kind==='game'||page.kind==='media'
+ const [spotlight,template,catalog]=await Promise.all([read('index.html'),read(isHub?'game-hub.html':'videos.html'),readPublicCatalog()])
  const audience=page.audience||'guest'
  const posts=catalog.posts.filter(p=>contentAllowed(p,audience)),community=catalog.community.filter(p=>contentAllowed(p,audience)),available=catalog.available
- let currentGame:DiscoverGame|undefined,gamePopular:PublicPost[]=[]
+ let currentGame:DiscoverGame|undefined,currentMedia:MediaTitle|undefined,gamePopular:PublicPost[]=[]
  let discovery: {count:number;href:string;name:string}|null=null,collectionLink=''
  let gameSections:ReturnType<typeof gameHub>|undefined,status=200, noindex=false, title=siteTitle,description=siteDescription,url='/',image:string|undefined,schema:unknown={'@context':'https://schema.org','@type':'WebSite',name:'Aempy',url:canonical('/')},initial=posts,extra='',mainClass=''
  if(page.kind==='watch'||page.kind==='article'){
@@ -75,11 +78,27 @@ export async function galleryFeed(page:Page){
    if(count&&topic)collectionLink='<a class="repostDiscoveryLink" href="'+e(topic.href)+'">Explore '+e(topic.name)+' reposts · '+count+' '+(count===1?'post':'posts')+' →</a>'
   }
 
+ }else if(page.kind==='media'){
+  const media=mediaById(page.id)
+  if(!media)return new Response('Title unavailable',{status:404,headers:{'X-Robots-Tag':'noindex, follow'}})
+  currentMedia=media;mainClass='gamePage gameHub mediaTitleHub';url=mediaPath(media)
+  const engagement=await readDiscoverEngagement()
+  gamePopular=rankGameHubPosts(posts.filter(p=>mediaMatch(p,media)),engagement.activity,engagement.views)
+  initial=page.gameSort==='recent'?recentGamePosts(gamePopular):gamePopular
+  title=media.name+' | '+mediaType(media)+' directory, creator posts | Aempy';description=media.description
+  image=titleCover(media)?.url
+  schema={'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical(url),description,mainEntity:{'@type':media.format==='movie'?'Movie':'TVSeries',name:media.name,description:media.description,genre:media.genres,...(media.year?{datePublished:String(media.year)}:{}),...(image?{image}:{}),url:canonical(url),sameAs:media.sourceUrl}}
+  gameSections=titleHub(media,initial,available)
+  if(initial.length){
+   const reposts=await readPublicReposts(),count=repostedPosts(initial,reposts.shares,audience).length,topic=topicById('title',media.id)
+   if(count&&topic)collectionLink='<a class="repostDiscoveryLink" href="'+e(topic.href)+'">Explore '+e(topic.name)+' reposts · '+count+' '+(count===1?'post':'posts')+' →</a>'
+  }
+
  }
- const seedById=new Map((page.kind==='game'?[]:community.slice(0,30)).map(p=>[p.id,p]))
- if(page.kind==='game')for(const p of [...gamePopular.slice(0,30),...recentGamePosts(gamePopular).slice(0,30)])if(!p.art)seedById.set(p.id,p)
+ const seedById=new Map((isHub?[]:community.slice(0,30)).map(p=>[p.id,p]))
+ if(isHub)for(const p of [...gamePopular.slice(0,30),...recentGamePosts(gamePopular).slice(0,30)])if(!p.art)seedById.set(p.id,p)
  for(const p of initial.slice(0,30))if(!p.art)seedById.set(p.id,p)
- const selectedPost=community.find(p=>p.id===page.id)
+ const selectedPost=page.kind==='watch'||page.kind==='article'?community.find(p=>p.id===page.id):undefined
  if(selectedPost)seedById.set(selectedPost.id,selectedPost)
  const seed=[...seedById.values()].slice(0,61).map(p=>({...p,description:p.id===page.id?p.description:p.description?.slice(0,240)}))
  if(page.kind==='home'&&(page.legacyPlayer||page.samplePreview))noindex=true
@@ -97,10 +116,12 @@ export async function galleryFeed(page:Page){
   .replace('<div id="videos"></div>',()=>collectionLink+'<div id="videos">'+(page.kind==='home'&&page.feed==='mine'?'<div class="empty"><p>Your posts appear here after sign-in.</p><a href="/account?returnTo=%2F%3Ffeed%3Dmine">Your account →</a></div>':gameSections&&!initial.length?gameSections.empty:page.kind==='home'&&!page.legacyPlayer&&page.feed!=='trending'&&page.feed!=='following'&&(page.samplePreview||!initial.length)?sampleHomeHtml():cards(initial))+'</div>')
   .replace('<div id="games"></div>',()=>'<div id="games">'+popularGamePages.map(game=>'<a href="/game/'+game.id+'">'+e(game.name)+'</a>').join('')+'</div>')
   .replace('id="heading">For you','id="heading">'+e(page.kind==='channel'?(status===200?page.id:'Channel unavailable'):page.kind==='game'?currentGame?.name+' videos':page.kind==='home'?'Gaming videos and creators':'For you'))
-  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_SAMPLE_MODE='+jsonScript(!!page.samplePreview)+';window.AEMPY_SAMPLE_FEED='+jsonScript(page.kind==='home'?sampleHomeHtml():'')+';window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art&&(!currentGame||gameMatch(p,currentGame))))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available,postOrder:gamePopular.map(p=>p.id)}:null)+';</script>')
+  .replace('<!--curated-picks-->',()=>'<script>window.AEMPY_SAMPLE_MODE='+jsonScript(!!page.samplePreview)+';window.AEMPY_SAMPLE_FEED='+jsonScript(page.kind==='home'?sampleHomeHtml():'')+';window.AEMPY_AUDIENCE='+jsonScript(audience)+';window.AEMPY_PICKS='+jsonScript(posts.filter(p=>p.art&&(!currentGame||gameMatch(p,currentGame))&&(!currentMedia||mediaMatch(p,currentMedia))))+';window.AEMPY_INITIAL_POSTS='+jsonScript(seed)+';window.AEMPY_REPOST_DISCOVERY='+jsonScript(discovery)+';window.AEMPY_GAME='+jsonScript(currentGame?{...currentGame,description:gameSummary(currentGame),catalogAvailable:available,postOrder:gamePopular.map(p=>p.id)}:currentMedia?{kind:'show',id:currentMedia.id,name:currentMedia.name,genre:currentMedia.genres[0]||'Entertainment',catalogAvailable:available,postOrder:gamePopular.map(p=>p.id)}:null)+';</script>')
  if(page.kind==='home')html=html.replace('<link rel="stylesheet" href="/gallery/videos.css">','<link rel="stylesheet" href="/gallery/videos.css"><link rel="stylesheet" href="/gallery/sample-preview.css">').replace('<script src="/gallery/videos.js"></script>','<script src="/gallery/videos.js"></script><script src="/gallery/sample-preview.js"></script>')
- if(page.kind==='game'){
-  html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage"><header>')
+ if(isHub){
+  html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage'+(page.kind==='media'?' mediaTitleDetail':'')+'"><header>')
+  if(page.kind==='media')html=html.replace('Game post order','Title post order').replaceAll('Search posts for this game','Search posts for this title').replace('endpoint:"/games/ratings",gamePage:true','endpoint:"/entertainment/ratings",scope:"titles",gamePage:true')
+  if(!initial.length)html=html.replace('class="gameHubColumns"','class="gameHubColumns noGamePosts"')
   if(page.gameSort==='recent')html=html.replace('Most popular posts</h2>','Recent posts</h2>').replace('data-game-order="top" aria-current="page"','data-game-order="top"').replace('data-game-order="new"','data-game-order="new" aria-current="page"')
  }
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')

@@ -123,9 +123,10 @@ const feedParam=new URLSearchParams(location.search).get('feed')
 if(location.pathname==='/'&&Object.hasOwn(labels,feedParam))source=feedParam
 const popular=[[730,'Counter-Strike 2','FPS'],[570,'Dota 2','Strategy'],[578080,'PUBG','Battle royale'],[413150,'Stardew Valley','Simulation'],[1245620,'Elden Ring','RPG']]
 const gameInfo=window.AEMPY_GAME
-const game=location.pathname.startsWith('/game/')&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
+const showHub=gameInfo?.kind==='show'&&location.pathname.startsWith('/entertainment/title/')
+const game=(location.pathname.startsWith('/game/')||showHub)&&gameInfo?[gameInfo.id,gameInfo.name,gameInfo.genre]:false
 const normalizedGame=value=>value.normalize('NFKD').replace(/[®™]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
-const matchesGame=v=>!v.ai&&!v.mediaTitleId&&typeof v.game==='string'&&gameInfo.aliases.includes(normalizedGame(v.game))
+const matchesGame=v=>!v.ai&&(showHub?v.mediaTitleId===gameInfo.id:!v.mediaTitleId&&typeof v.game==='string'&&gameInfo.aliases.includes(normalizedGame(v.game)))
 let gameLimit=18,gameFresh=false,gameLoadFailed=gameInfo?.catalogAvailable===false,gamePostOrder=new URLSearchParams(location.search).get('sort')==='recent'?'new':'top'
 const gameSeedRank=new Map((gameInfo?.postOrder||[]).map((id,index)=>[id,index]))
 if(game){
@@ -137,6 +138,7 @@ if(game){
  window.mountBrowseSearch?.($('gameControls'),{label:'Search '+name+' posts',input})
  document.querySelector('header nav a[href="/discover"]')?.setAttribute('aria-current','page')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')
+ if(showHub)for(const link of document.querySelectorAll('header nav a[href="/discover"],.postBottomNav a[href="/discover"]'))link.href='/discover/watch'
  $('gameShowMore').onclick=()=>{gameLimit+=18;render()}
  const tabs=document.querySelector('.gameFeedTabs')
  function setOrder(order,updateUrl){
@@ -896,9 +898,9 @@ const refreshPlayback=setupFeedPlayback()
 function renderGameHub(){
  const query=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(matchesGame)
- const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Guides','Guides'],['Articles','Articles']]
+ const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],[showHub?'Reviews':'Guides',showHub?'Reviews':'Guides'],['Articles','Articles']]
  $('categories').innerHTML=kinds.map(([key,label])=>'<button type="button" data-type="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')
- const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Articles'&&v.article
+ const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Reviews'&&v.category==='Reviews'||selected==='Articles'&&v.article
  const filtered=items.filter(v=>match(v)&&[v.title,v.channel,channelLabel(v),v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query))
  const safe=n=>Number.isFinite(n)&&n>0?n:0
  const scores=new Map(filtered.map(v=>{
@@ -910,15 +912,14 @@ function renderGameHub(){
   (loaded||social.totals?scores.get(b.id)-scores.get(a.id):(gameSeedRank.get(a.id)??Number.MAX_SAFE_INTEGER)-(gameSeedRank.get(b.id)??Number.MAX_SAFE_INTEGER))||
   b.created-a.created||a.id.localeCompare(b.id))
  $('heading').textContent=gamePostOrder==='new'?'Recent posts':'Most popular posts'
- if(gameFresh){$('gamePostCount').textContent=items.length+' '+(items.length===1?'post':'posts')+' on Aempy'}
- else if(gameLoadFailed)$('gamePostCount').textContent=items.length?'Showing available posts':'Posts temporarily unavailable'
- $('gameResultCount').textContent=(query||selected!=='All')?filtered.length+' '+(filtered.length===1?'post':'posts'):''
+ const count=$('gamePostCount')
+ if(gameFresh||gameLoadFailed){count.textContent=gameFresh&&items.length?items.length+' '+(items.length===1?'post':'posts')+' on Aempy':'';count.hidden=!count.textContent}
+ $('gameResultCount').textContent=(query||selected!=='All')&&filtered.length?filtered.length+' '+(filtered.length===1?'post':'posts'):''
+ document.querySelector('.gameHubColumns').classList.toggle('noGamePosts',!items.length)
  $('videos').className='gamePostGrid'
  if(filtered.length)$('videos').innerHTML=filtered.slice(0,gameLimit).map(gameItem).join('')
  else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search or choose All posts.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
- else{
-  $('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">▷</div><h3>'+(gameLoadFailed?'Posts temporarily unavailable':'No posts yet')+'</h3><p>'+(gameLoadFailed?'Try again shortly. Game information is still available.':'Posts about '+esc(gameInfo.name)+' automatically appear here as creators publish them.')+'</p></div>'
- }
+ else $('videos').replaceChildren()
  $('gameShowMore').hidden=filtered.length<=gameLimit
  for(const img of $('videos').querySelectorAll('.thumb img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
  window.mountThreads()
@@ -1167,7 +1168,7 @@ async function videoDetails(v){
 }
 
 function share(){
- location.assign('/create?type=video'+(game?'&game='+encodeURIComponent(game[1]):''))
+ location.assign('/create?type=video'+(showHub?'&topic=entertainment&title='+encodeURIComponent(gameInfo.id):game?'&game='+encodeURIComponent(game[1]):''))
 }
 async function change(body,button){
  const message=$('message')
@@ -1360,7 +1361,7 @@ if(!watchId)render()
 saveSubscription('read')
 async function init(){
  await window.aempyAgeReady
- const sync=timeline().catch(error=>{social.me='';if(member&&$('status'))$('status').textContent=error.message})
+ const sync=timeline().catch(error=>{social.me='';if(!game&&member&&$('status'))$('status').textContent=error.message})
  try{
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
   if(!r.ok)throw Error()

@@ -382,3 +382,35 @@
 .myBadgeResult .myBadgeAdd{display:flex;align-items:center;flex:0 1 225px;gap:6px}
 .myBadgeAdd select{flex:1;min-width:0}.myBadgeAdd button{white-space:nowrap;flex:none}
 @media(max-width:560px){.myBadgeResult{flex-wrap:wrap}.myBadgeResult .myBadgeAdd{flex:1 1 100%;padding-left:0}.myBadgeAdd button{min-width:76px}}
+
+/* A brief, non-blocking celebration only after a new badge is saved.
+   Motion is decorative and respects the system reduced-motion preference. */
+.accountHub .myBadgeUnlock{position:fixed;z-index:35;display:grid;grid-template-columns:58px minmax(0,1fr) 36px;align-items:center;gap:11px;right:20px;bottom:24px;width:min(390px,calc(100vw - 28px));padding:12px;background:linear-gradient(138deg,#223a29 0%,#17271f 65%,#14221f 100%);border:1px solid #789f50;border-radius:14px;box-shadow:0 12px 36px #0009,0 0 22px #b4f45514;pointer-events:none;animation:aempyBadgeEnter .36s cubic-bezier(.22,.9,.35,1) both}
+.accountHub .myBadgeUnlockArt{width:58px;height:68px;position:relative;display:grid;place-items:center;isolation:isolate}
+.accountHub .myBadgeUnlockArt .myBadgeCover{width:46px;height:60px;border:1px solid #99ba65;box-shadow:0 3px 16px #0008;animation:aempyBadgeLift .6s cubic-bezier(.18,.85,.32,1.25) both}
+.myBadgeUnlockSeal{position:absolute;right:0;bottom:1px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--hub-lime,#d5ff64);color:#172514;border:2px solid #203725;animation:aempyBadgeSeal .45s .18s cubic-bezier(.18,.85,.32,1.25) both}
+.myBadgeUnlockSeal svg{width:18px;height:18px}
+.myBadgeUnlockSpark{position:absolute;z-index:-1;width:7px;height:7px;background:#d5ff64;transform:rotate(45deg);border-radius:2px;opacity:0;animation:aempyBadgeSpark .85s .22s ease-out both}
+.myBadgeUnlockSpark.sparkOne{left:1px;top:11px;--dx:-13px;--dy:-9px}
+.myBadgeUnlockSpark.sparkTwo{right:2px;top:7px;--dx:12px;--dy:-10px}
+.myBadgeUnlockSpark.sparkThree{left:4px;bottom:5px;--dx:-13px;--dy:8px}
+.myBadgeUnlockCopy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.myBadgeUnlockCopy strong{color:var(--hub-lime,#d5ff64);font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.025em}
+.myBadgeUnlockCopy span{font-size:15px;font-weight:800;color:#eff6ec;line-height:1.3}
+.myBadgeUnlockCopy small{font-size:11px;font-weight:550;color:#c1d2c4}
+.accountHub .myBadgeUnlockClose{pointer-events:auto;width:36px;height:36px;min-width:0;display:grid;place-items:center;border:0;background:transparent;color:#c1d2c4;border-radius:7px;font-size:23px;line-height:1;padding:0;align-self:start}
+.accountHub .myBadgeUnlockClose:hover,.accountHub .myBadgeUnlockClose:focus-visible{color:var(--hub-lime,#d5ff64);background:#314434;outline:1px solid #8bac70}
+.myBadgeCard.myBadgeNew{animation:aempyBadgeGlow 1.05s ease-out both}
+@keyframes aempyBadgeEnter{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes aempyBadgeLift{from{transform:translateY(5px) rotate(-7deg) scale(.68);opacity:.3}to{transform:translateY(0) rotate(0) scale(1);opacity:1}}
+@keyframes aempyBadgeSeal{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes aempyBadgeSpark{0%{opacity:0;transform:translate(0,0) rotate(45deg) scale(.3)}30%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(100deg) scale(.75)}}
+@keyframes aempyBadgeGlow{0%{border-color:var(--hub-edge);box-shadow:none}35%{border-color:#b6ea67;box-shadow:0 0 15px #b6ea673b}100%{border-color:var(--hub-edge);box-shadow:none}}
+@media(max-width:760px){.accountHub .myBadgeUnlock{left:14px;right:14px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom));grid-template-columns:52px minmax(0,1fr) 36px;padding:10px}.accountHub .myBadgeUnlockArt{width:52px;height:64px}.accountHub .myBadgeUnlockCopy span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.accountHub .myBadgeUnlock,.accountHub .myBadgeUnlockArt .myBadgeCover,.myBadgeUnlockSeal,.myBadgeCard.myBadgeNew{animation:none!important}.myBadgeUnlockSpark{display:none!important}}
+.myBadgeSrOnly{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.myBadgeCoverFallback{display:grid;justify-items:center;align-content:center;gap:3px;width:100%;height:100%;background:linear-gradient(140deg,#355043,#24332a)}
+.myBadgeCoverFallback strong{font-size:13px;font-weight:850;color:#e7efda;letter-spacing:.035em}
+.myBadgeCoverFallback small{font-size:8px!important;line-height:1.2;color:#b0ca9c!important;margin:0!important}
+.accountHub .myBadgeUnlockSeal svg path{stroke:#172514!important;stroke-width:2.7;fill:none}

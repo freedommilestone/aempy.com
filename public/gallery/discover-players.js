@@ -16,7 +16,7 @@
   if(!activeToken||session()?.access_token!==activeToken||window.AEMPY_AUDIENCE!=='adult'||document.hidden||!Array.isArray(players))return
   const people=players.filter(validPlayer).slice(0,3)
   if(!people.length)return
-  const faces=document.createElement('div');faces.className='discoverPlayerFaces'
+  const faces=document.createElement('div');faces.className='discoverPlayerFaces';if(node.dataset.avatarOnly==='true'){faces.setAttribute('role','group');faces.setAttribute('aria-label','Members who shared activity for this '+(nodeKey(node).startsWith('show:')?'title':'game'))}
   for(const p of people){
    const a=document.createElement('a');a.className='discoverPlayerAvatar';a.href='/profile/'+p.id
    a.setAttribute('aria-label',p.name+' (@'+p.username+') · '+p.status);a.title=p.name+' · '+p.status
@@ -25,7 +25,7 @@
    faces.append(a)
   }
   const link=document.createElement('a');link.className='discoverPlayersLink';link.href='/interests?people='+encodeURIComponent(nodeKey(node));link.textContent=nodeKey(node).startsWith('show:')?'Viewers ›':'Players ›';link.setAttribute('aria-label','Find people who shared activity for this title')
-  node.append(faces,link);node.hidden=false
+  node.append(faces);if(node.dataset.avatarOnly!=='true')node.append(link);node.hidden=false
  }
  function refreshNodes(){
   if(!ready||document.hidden)return

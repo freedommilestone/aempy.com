@@ -45,7 +45,7 @@ with sync_playwright() as p:
  expect(page.locator('h1')).to_have_text('One Piece Card Game')
  expect(page.locator('.directoryFacts')).to_contain_text('Tabletop')
  expect(page.locator('.directoryFacts')).to_contain_text('Bandai')
- expect(page.locator('#videos')).to_contain_text('automatically appear here')
+ expect(page.locator('#videos')).to_be_empty()
  schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='Game' and 'gamePlatform' not in schema['mainEntity']
  page.goto(BASE+'/games/tcg',wait_until='domcontentloaded')

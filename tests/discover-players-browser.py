@@ -32,7 +32,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/discover?q=Elden%20Ring',wait_until='domcontentloaded')
  expect(page.locator('[data-game-players="'+GAME+'"]')).to_be_hidden()
  assert not requests
- set_audience(page,BASE,'adult','adult-one');session(page,'adult-one');page.reload(wait_until='domcontentloaded')
+ set_audience(page,BASE,'adult','adult-one');session(page,'adult-one',False);page.reload(wait_until='domcontentloaded')
  faces=page.locator('[data-game-players="'+GAME+'"]')
  faces.scroll_into_view_if_needed() if faces.is_visible() else page.locator('.discoverGameCard').first.scroll_into_view_if_needed()
  expect(faces).to_be_visible(timeout=15000)
@@ -47,6 +47,26 @@ with sync_playwright() as p:
  page.locator('.discoverGameCard').first.screenshot(path='/tmp/aempy-discover-player-faces.png')
  page.goto(BASE+'/game/'+ID,wait_until='domcontentloaded')
  expect(page.locator('[data-game-players="'+GAME+'"]')).to_be_visible(timeout=15000)
+ actions=page.locator('.gameSocialActions')
+ expect(actions.locator('.gameSocialIcon svg')).to_have_count(2)
+ expect(actions.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=game%3A1245620')
+ expect(actions.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=game%3A1245620')
+ expect(actions.locator('.gameSocialFaces .discoverPlayerAvatar')).to_have_count(2)
+ expect(actions.locator('.gameSocialFaces .discoverPlayerAvatar img')).to_have_count(1)
+ expect(actions.locator('.gameSocialFaces .discoverPlayerAvatar').first).to_have_attribute('href','/profile/'+'a'*64)
+ expect(actions.locator('.gameSocialFaces .discoverPlayersLink')).to_have_count(0)
+ for w in (320,390,768,1366):
+  page.set_viewport_size({'width':w,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
+  assert actions.evaluate("el=>{const a=[...el.querySelectorAll('.gameSocialAction')].map(n=>n.getBoundingClientRect());return a.length===2&&a[0].right<=a[1].left&&a.every(r=>r.width>100)}"),w
+ page.set_viewport_size({'width':390,'height':844});actions.screenshot(path='/tmp/aempy-game-social-actions-adult.png')
+ page.goto(BASE+'/entertainment/title/spirited-away',wait_until='domcontentloaded')
+ viewer=page.locator('.gameSocialFaces[data-show-viewers="show:spirited-away"]')
+ expect(viewer).to_be_visible(timeout=15000)
+ expect(viewer.locator('.discoverPlayerAvatar')).to_have_count(1)
+ expect(page.locator('.gameFindPlayers')).to_contain_text('Find fans')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=show%3Aspirited-away')
+ expect(viewer.locator('.discoverPlayersLink')).to_have_count(0)
  page.goto(BASE+'/entertainment?q=Spirited%20Away',wait_until='domcontentloaded')
  assert page.url.startswith(BASE+'/discover/watch?') # legacy redirect must stay on the authenticated origin
  viewer=page.locator('[data-show-viewers="show:spirited-away"]')

@@ -30,8 +30,17 @@ with sync_playwright() as p:
  expect(page.locator('#gameCommunityRating .gameRatingLabel')).to_have_text('90% positive · 10 votes')
  expect(page.locator('#gameCommunityRating .gameRatingSignIn')).to_be_visible()
  expect(page.locator('main a[href^="https://"]')).to_have_count(0)
- expect(page.locator('.gameEmpty h3')).to_have_text('No posts yet')
- expect(page.locator('#gamePostCount')).to_have_text('0 posts on Aempy')
+ expect(page.locator('.gameEmpty')).to_have_count(0)
+ expect(page.locator('#videos')).to_be_empty()
+ expect(page.locator('.directoryBack')).to_have_count(0)
+ expect(page.locator('.gameSocialActions .gameSocialLink')).to_have_count(2)
+ expect(page.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=game%3Agrand-theft-auto-vi')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=game%3Agrand-theft-auto-vi')
+ expect(page.locator('.gameSocialIcon svg')).to_have_count(2)
+ expect(page.locator('.gameSocialFaces')).to_be_hidden()
+
+ expect(page.locator('#gamePostCount')).to_be_hidden()
+ expect(page.locator('#gamePostCount')).to_be_empty()
  expect(page.locator('.postBottomNav a[href="/discover"]')).to_have_attribute('aria-current','page')
  expect(page.locator('.gameLegacyHooks')).to_be_hidden()
  # Existing saved games remain untouched even though the UI no longer exposes a watchlist.
@@ -50,10 +59,28 @@ with sync_playwright() as p:
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
-  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout'),s=r('#gameSimilar');return p.top>=h.bottom-1&&a.top>=h.bottom-1&&s.top>=a.bottom-1&&(innerWidth>850?a.left>=p.right-1:a.top>=p.bottom-1)}'''),f'section overlap at {width}'
+  assert page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const h=r('.gameHubHero'),p=r('#gamePosts'),a=r('#gameAbout'),s=r('#gameSimilar');return p.top>=h.bottom-1&&a.top>=p.bottom-1&&(innerWidth>850?s.left>=a.right-1:s.top>=a.bottom-1)}'''),f'section overlap at {width}'
  page.set_viewport_size({'width':390,'height':844})
  page.goto(BASE+GAME,wait_until='domcontentloaded')
  page.screenshot(path='/tmp/aempy-game-hub-gta-mobile.png',full_page=True)
+ page.locator('.gameSocialActions').screenshot(path='/tmp/aempy-game-social-actions-guest.png')
+ # Passive API read failures must never surface a misleading zero or status message.
+ page.route(BASE+'/videos*',lambda route:route.fulfill(status=503,json={'error':'fixture unavailable'}))
+ page.route(BASE+'/games/ratings*',lambda route:route.fulfill(status=503,json={'error':'fixture unavailable'}))
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#gamePostCount')).to_be_hidden()
+ expect(page.locator('#gameCommunityRating')).to_be_hidden()
+ expect(page.locator('#videos')).to_be_empty()
+ expect(page.get_by_text('Posts temporarily unavailable',exact=True)).to_have_count(0)
+ expect(page.get_by_text('Rating unavailable',exact=True)).to_have_count(0)
+ page.route(BASE+'/games/ratings*',lambda route:route.fulfill(json={'ratings':{}}))
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#gameCommunityRating .gameRatingSignIn')).to_be_visible()
+ expect(page.locator('#gameCommunityRating .gameRatingLabel')).to_have_count(0)
+ expect(page.locator('#gameCommunityRating .gameRatingBar')).to_have_count(0)
+ # Restore the ordinary content and ratings fixture.
+ page.route(BASE+'/games/ratings*',lambda route:route.fulfill(json={'ratings':{'grand-theft-auto-vi':{'up':9,'down':1}}}))
+ page.route(BASE+'/videos*',lambda route:route.fulfill(json=mode['posts']))
  mode['posts']=fixture
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gamePostCount')).to_have_text('4 posts on Aempy')
@@ -141,6 +168,9 @@ with sync_playwright() as p:
  assert schema['mainEntity']['@type']=='VideoGame' and schema['mainEntity']['datePublished']=='2026-11-19'
  assert 'https://www.aempy.com'+GAME+'</loc>' in nojs.request.get(BASE+'/sitemap.xml').text()
  expect(nojs.locator('.gameAboutLink')).to_be_visible()
+ expect(nojs.locator('.directoryBack')).to_have_count(0)
+ expect(nojs.locator('#gameCommunityRating')).to_be_hidden()
+ expect(nojs.locator('#gamePostCount')).to_be_hidden()
  expect(nojs.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
  nojs.get_by_role('link',name='Recent',exact=True).click()
  expect(nojs.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Recent')

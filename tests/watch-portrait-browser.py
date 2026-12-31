@@ -31,7 +31,7 @@ with sync_playwright() as p:
   row.scroll_into_view_if_needed();row.locator('.mediaCoverImage').evaluate('img=>img.decode()')
   for width in (320,390,768,1366):
    page.set_viewport_size({'width':width,'height':844})
-   assert row.evaluate("""el=>{const a=el.querySelector('.mediaBrowseCover').getBoundingClientRect(),d=el.querySelector('.mediaBrowseDetails').getBoundingClientRect(),t=el.querySelector('.mediaTitleInfo strong');return Math.abs(a.width/a.height-.75)<.035&&a.right<d.left&&parseFloat(getComputedStyle(t).fontSize)>=22&&a.width<el.getBoundingClientRect().width*.28}"""),width
+   assert row.evaluate("""el=>{const a=el.querySelector('.mediaBrowseCover').getBoundingClientRect(),d=el.querySelector('.mediaBrowseDetails').getBoundingClientRect(),t=el.querySelector('.mediaTitleInfo strong');return Math.abs(a.width/a.height-.75)<.035&&a.right<d.left&&Math.abs(parseFloat(getComputedStyle(t).fontSize)-(innerWidth<=760?Math.min(20,Math.max(18,innerWidth*.05)):22))<.15&&a.width<el.getBoundingClientRect().width*.28}"""),width
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
   page.set_viewport_size({'width':390,'height':844});row.screenshot(path='/tmp/aempy-watch-portrait-'+id+'.png')
  row=page.locator('[data-media-card][data-id="spirited-away"]')
@@ -41,7 +41,9 @@ with sync_playwright() as p:
  expect(row.locator('.mediaTitleInfo small')).to_have_text('Studio Ghibli · Anime film · Fantasy')
  page.goto(BASE+'/entertainment/title/toy-story',wait_until='domcontentloaded')
  expect(page.locator('.mediaHero .mediaCoverImage')).to_have_attribute('src',data['toy-story']['url'])
- expect(page.locator('.mediaAbout').get_by_role('link',name='Pixar ↗',exact=True).last).to_have_attribute('href',data['toy-story']['sourceUrl'])
+ page.locator('.mediaAbout .gameSources summary').click()
+ expect(page.locator('.mediaAbout')).to_contain_text('Cover artwork: Pixar')
+ expect(page.locator('main a[href^="https://"]')).to_have_count(0)
  assert not errors,errors
  b.close()
 print('Watch portrait cards passed: verified artwork references, source metadata, fallback, title detail and responsive layout.')

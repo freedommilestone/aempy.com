@@ -63,13 +63,16 @@ with sync_playwright() as p:
  expect(page.locator('#mediaCount')).to_have_text('1 title')
  page.locator('.mediaTitleTile:visible .mediaTitleLink').click()
  expect(page.locator('h1')).to_have_text('Dune: Part Two')
- expect(page.get_by_role('link',name='Official reference ↗')).to_have_attribute('href','https://www.warnerbros.com/movies/dune-part-two')
+ expect(page.locator('main a[href^="https://"],main a[href^="/create"],.entertainmentBack')).to_have_count(0)
+ expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
+ expect(page.locator('.gameLogActivity')).to_have_attribute('href','/account?view=profile&section=interests&add=show%3Adune-part-two')
+ expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/interests?people=show%3Adune-part-two')
  expect(page.locator('.mediaAbout')).to_contain_text('2024')
  assert page.locator('iframe').count()==0
  schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())
  assert schema['mainEntity']['@type']=='Movie'
- expect(page.get_by_role('link',name='Create post',exact=False)).to_have_attribute('href','/create?topic=entertainment&title=dune-part-two&type=video')
- page.get_by_role('link',name='Create post',exact=False).click()
+ expect(page.locator('.postBottomNav a[href="/create"]')).to_be_visible()
+ page.goto(BASE+'/create?topic=entertainment&title=dune-part-two&type=video',wait_until='domcontentloaded')
  expect(page.locator('#videoForm')).to_be_hidden()
  expect(page.locator('#aiSignIn')).to_have_attribute('href','/account?returnTo=%2Fcreate%3Ftype%3Dvideo%26topic%3Dentertainment%26title%3Ddune-part-two')
  page.add_init_script("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps({'user':{'id':'mock-user'},'access_token':'mock-token','expires_at':time.time()+1000}))+")")
@@ -95,6 +98,7 @@ with sync_playwright() as p:
 
  expect(page.locator('#videoMediaRights')).to_be_visible()
  page.locator('#videoUrl').fill('https://www.youtube.com/watch?v=Media000001')
+ page.locator('#videoCategory').select_option('Reviews')
  page.locator('#videoMediaRights').check()
  requests=[]
  def publish(r):

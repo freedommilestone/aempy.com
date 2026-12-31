@@ -4,23 +4,27 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 KEY='sb-fyiygeejsylbthfcddgi-auth-token'
-game={'key':'game:elden-ring','name':'Elden Ring','kind':'game','label':'RPG','href':'/game/elden-ring'}
+game={'key':'game:elden-ring','name':'Elden Ring','kind':'game','label':'RPG','href':'/game/elden-ring','art':'/gallery/games/1245620.jpg'}
 show={'key':'show:one-piece','name':'One Piece','kind':'show','label':'Anime','href':'/entertainment/title/one-piece'}
-catalog=[game,show];shelves={'one':[],'two':[]};invites={'one':False,'two':False};calls=[]
+catalog=[game,show];shelves={'one':[],'two':[]};invites={'one':False,'two':False};calls=[];fail_next={'value':False}
 fixture=Path('/tmp/aempy-public-profile-fixture.html').read_text()
 import re
 profile=re.search('data-interest-profile="([a-f0-9]{64})"',fixture).group(1)
 def token(r):return r.request.headers.get('authorization','').replace('Bearer ','')
 def library(r):
- t=token(r);calls.append((t,r.request.method,r.request.url))
+ t=token(r);calls.append((t,r.request.method,r.request.url));added=None
  if r.request.method=='POST':
   x=r.request.post_data_json;rows=shelves[t]
-  if x['action']=='upsert':shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':x['status'],'visible':x['visible']}]+[a for a in rows if a['key']!=x['key']]
+  if fail_next['value']:
+   fail_next['value']=False;return r.fulfill(status=503,json={'error':'Activity temporarily unavailable.'})
+  if x['action']=='upsert':
+   added=x['key'] if not any(a['key']==x['key'] for a in rows) else None
+   shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':x['status'],'visible':x['visible']}]+[a for a in rows if a['key']!=x['key']]
   elif x['action']=='delete':shelves[t]=[a for a in rows if a['key']!=x['key']]
   elif x['action']=='invites':invites[t]=x['value']
  if '?profile=' in r.request.url:return r.fulfill(json={'entries':[{k:v for k,v in a.items() if k!='visible'} for a in shelves['one'] if a['visible']],'self':t=='one','invites':invites['one']})
  if '?people=' in r.request.url:return r.fulfill(json={'title':game,'people':[{'id':profile,'name':'Test creator','username':'creator','status':'Completed'}]})
- r.fulfill(json={'entries':shelves[t],'catalog':catalog,'canShare':True,'profile':profile,'invites':invites[t]})
+ r.fulfill(json={'entries':shelves[t],'catalog':catalog,'canShare':True,'profile':profile,'invites':invites[t],'addedKey':added})
 def community(r):
  x=r.request.post_data_json;calls.append(x)
  if x['action']=='mine':return r.fulfill(json={'communities':[{'slug':'club','name':'Gaming Club','role':'owner','review':'approved','archived':False,'mode':'free'}]})
@@ -52,19 +56,40 @@ with sync_playwright() as p:
  expect(page.get_by_role('heading',name='My Profile')).to_be_visible(timeout=25000)
  expect(page.get_by_role('searchbox')).to_have_value('Elden Ring')
  expect(page.locator('#myInterestSearch')).to_be_visible()
- page.get_by_label('Activity for Elden Ring').select_option('Played');page.locator('.myBadgeResults').get_by_role('button',name='＋ Add').click()
+ page.get_by_label('Activity for Elden Ring').select_option('Played')
+ fail_next['value']=True
+ page.locator('.myBadgeResults').get_by_role('button',name='＋ Add').click()
+ expect(page.locator('.myProfileInterests [role=alert]')).to_contain_text('Activity temporarily unavailable.')
+ expect(page.locator('.myBadgeUnlock')).to_have_count(0)
+ page.locator('.myBadgeResults').get_by_role('button',name='＋ Add').click()
+ unlock=page.locator('.myBadgeUnlock')
+ expect(unlock).to_be_visible();expect(unlock).to_contain_text('Elden Ring');expect(unlock).to_contain_text('Played · Private badge')
+ assert unlock.evaluate("el=>getComputedStyle(el).animationName")=='none'
+ expect(page.locator('.myBadgeSrOnly')).to_contain_text('Activity badge added: Elden Ring')
+ page.screenshot(path='/tmp/aempy-activity-badge-reduced-motion.png')
+ page.get_by_role('button',name='Dismiss activity badge confirmation').click()
+ expect(unlock).to_have_count(0)
  card=page.locator('.myBadgeCard').filter(has_text='Elden Ring')
  expect(card).to_contain_text('Elden Ring')
  card.get_by_text('Manage badge').click()
  expect(card.get_by_role('button',name='Private · Show')).to_be_visible()
  card.get_by_label('Status for Elden Ring').select_option('Completed')
  expect(card).to_contain_text('Completed')
+ expect(page.locator('.myBadgeUnlock')).to_have_count(0)
  card.get_by_role('button',name='Private · Show').click()
  expect(card.get_by_role('button',name='Public · Hide')).to_be_visible()
  page.get_by_text('Badge privacy & community invitations').click()
  page.get_by_label('Allow community invitations').click();expect(page.get_by_role('status').filter(has_text='Invitation preference saved.')).to_be_visible();expect(page.get_by_label('Allow community invitations')).to_be_checked()
+ page.emulate_media(reduced_motion='no-preference')
  page.get_by_role('searchbox').fill('One Piece');page.get_by_label('Activity for One Piece').select_option('Watched');page.locator('.myBadgeResults').get_by_role('button',name='＋ Add').click()
  expect(page.locator('.myBadgeGrid')).to_contain_text('One Piece')
+ expect(page.locator('.myBadgeUnlock')).to_be_visible()
+ expect(page.locator('.myBadgeUnlock')).to_contain_text('One Piece')
+ assert page.locator('.myBadgeUnlock').evaluate("el=>getComputedStyle(el).animationName")=='aempyBadgeEnter'
+ expect(page.locator('.myBadgeCard.myBadgeNew')).to_contain_text('One Piece')
+ page.wait_for_timeout(500)
+ page.screenshot(path='/tmp/aempy-activity-badge-animation.png')
+ expect(page.locator('.myBadgeUnlock')).to_have_count(0,timeout=6500)
  page.get_by_label('Filter activity').select_option('show');expect(page.locator('.myBadgeGrid')).not_to_contain_text('Elden Ring')
  page.get_by_label('Filter activity').select_option('all')
  page.get_by_role('button',name='＋ Log activity').click();expect(page.locator('#myInterestSearch')).to_be_hidden()

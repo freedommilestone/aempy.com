@@ -23,10 +23,14 @@
   const description=total?up+' positive, '+down+' negative votes for '+g.name:label+' for '+g.name
   // Discover consumes public aggregate ratings only. No actions, sign-in
   // prompts or personal vote state are produced on directory cards.
+  // Individual game pages should show no rating placeholders during a
+  // passive load failure. A successful empty aggregate still permits voting.
+  if(gamePage&&(!known||ratingsState!=='ready'))return ''
   if(readOnly)return known&&total?'<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div><div class="gameRatingBar has-votes" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div></div>':''
   const selected=myRatings[id]
   const token=ratingToken(),guest=!token||token===rejectedToken,needsAge=!guest&&!canVote
   const actions=!allowed?'':guest||needsAge?'<a class="gameRatingSignIn" href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'" aria-label="'+(needsAge?'Confirm age to vote for ':'Sign in to vote for ')+esc(g.name)+'">'+(needsAge?'Confirm age to vote':compactEmpty?'Rate game':'Sign in to vote')+'</a>':['up','down'].map(direction=>'<button type="button" data-game-vote="'+direction+'" data-game-id="'+esc(id)+'" aria-label="'+(direction==='up'?'Recommend ':'Not recommend ')+esc(g.name)+'" title="'+(direction==='up'?'Recommend':'Not recommended')+'" aria-pressed="'+(selected===direction)+'" '+(voting.has(id)||ratingsState==='loading'||gamePage&&ratingsState!=='ready'?'disabled':'')+'>'+thumb+'</button>').join('')
+  if(gamePage&&!total)return actions?'<div class="gameRatingActions gameRatingUnrated" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>':''
   if(compactEmpty){
    if(!allowed)return ''
    return (known&&total?'<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div><div class="gameRatingBar has-votes" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div></div>':!guest&&!needsAge?'<span class="gameRatingPrompt">Recommend this game?</span>':'')+(actions?'<div class="gameRatingActions" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>':'')
@@ -34,7 +38,7 @@
   return '<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div>'+(gamePage&&!total?'':'<div class="gameRatingBar'+(total?' has-votes':'')+'" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div>')+'</div><div class="gameRatingActions" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>'
  }
  function info(node){return {id:node.dataset.ratingId,name:node.dataset.ratingName}}
- function renderRating(node){const compact=node.dataset.ratingCompact==='true';node.innerHTML=ratingInner(info(node),compact);if(compact){node.hidden=!node.innerHTML;node.classList.toggle('has-votes',!!node.querySelector('.gameRatingBar.has-votes'))}}
+ function renderRating(node){const compact=node.dataset.ratingCompact==='true';node.innerHTML=ratingInner(info(node),compact);if(gamePage){const row=node.closest('#gameCommunityRating');if(row)row.hidden=!node.innerHTML}if(compact){node.hidden=!node.innerHTML;node.classList.toggle('has-votes',!!node.querySelector('.gameRatingBar.has-votes'))}}
  function updateRating(g,focusDirection,focusedNode){
   for(const node of root.querySelectorAll('[data-rating-id="'+CSS.escape(String(g.id))+'"]')){
    renderRating(node)
@@ -62,7 +66,7 @@
    if(token&&token!==rejectedToken)for(const [id,vote] of Object.entries(payload.mine||{}))if(vote==='up'||vote==='down')myRatings[id]=vote
    ratingsState='ready'
    setRatingNotice(defaultNotice)
-  }catch{if(serial===ratingSerial){ratingsState='unavailable';setRatingNotice('Community ratings are temporarily unavailable. Try again shortly.')}}
+  }catch{if(serial===ratingSerial){ratingsState='unavailable';setRatingNotice(gamePage?defaultNotice:'Community ratings are temporarily unavailable. Try again shortly.')}}
   finally{clearTimeout(timeout);if(serial===ratingSerial)refreshRatingCards()}
  }
  async function voteGame(button){
