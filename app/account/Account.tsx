@@ -55,6 +55,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   const activeProfile=record?.userId===user?.id?record?.profile:undefined
   const [preferenceRecord,setPreferenceRecord]=useState<{userId:string;value:Preferences}|null>(null)
   const [editingInterests,setEditingInterests]=useState(false)
+  const [signupJourney,setSignupJourney]=useState(false)
   const activePreferences=preferenceRecord?.userId===user?.id?preferenceRecord?.value:undefined
   const getToken=async()=>((await auth?.getSession())?.data.session?.access_token??null)
   async function preferenceRequest(token:string,signal?:AbortSignal):Promise<Preferences>{
@@ -94,6 +95,9 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   function finishInterests(value:Preferences){
     if(!user)return
     setPreferenceRecord({userId:user.id,value})
+    setSignupJourney(false)
+    const clean=new URL(location.href)
+    if(clean.searchParams.has('onboarding')){clean.searchParams.delete('onboarding');history.replaceState(null,'',clean.pathname+clean.search+clean.hash)}
     if(editingInterests){setEditingInterests(false);history.replaceState(null,'','/account?settings=1');setView({tab:'settings',library:'liked'});return}
     const dest=new URLSearchParams(location.search).get('returnTo')
     if(!dest&&!followingPage&&view.tab!=='profile'){location.replace('/');return}
@@ -157,13 +161,13 @@ export default function Account({followingPage=false,initialView=defaultAccountV
 
 
   useEffect(() => {
-    if (mode !== 'profile' || !user || !activeProfile || busy || !activePreferences?.completed || editingInterests || !['teen','adult'].includes(activeAge||'')) return
+    if (mode !== 'profile' || !user || !activeProfile || busy || (signupJourney&&!activePreferences?.completed) || editingInterests || !['teen','adult'].includes(activeAge||'')) return
     const path = new URLSearchParams(location.search).get('returnTo')
     if (path?.startsWith('/') && !path.startsWith('//')) {
       const target = new URL(path, location.origin)
       if (target.origin === location.origin && target.pathname !== '/account') location.replace(target.href)
     }
-  }, [mode, user, activeProfile, busy,activeAge,activePreferences?.completed,editingInterests])
+  }, [mode, user, activeProfile, busy,activeAge,activePreferences?.completed,editingInterests,signupJourney])
 
   function go(next: Mode, text = '') {
     setMode(next)
@@ -182,14 +186,14 @@ export default function Account({followingPage=false,initialView=defaultAccountV
     }
     const client = auth
     const params = new URLSearchParams(location.search)
-    setSponsoring(params.get('next') === 'sponsor');setEditingInterests(params.get('interests')==='1')
+    setSponsoring(params.get('next') === 'sponsor');setEditingInterests(params.get('interests')==='1');setSignupJourney(params.get('onboarding')==='1')
     let cancelled=false,checking=true
     let snapshotController:AbortController|undefined
     function remember(signedIn:boolean){
       try{if(signedIn)localStorage.setItem('aempy-member','1');else localStorage.removeItem('aempy-member')}catch{}
     }
     function clearAccount(){
-      setUser(null);setRecord(null);setAgeRecord(null);setPreferenceRecord(null)
+      setUser(null);setRecord(null);setAgeRecord(null);setPreferenceRecord(null);setSignupJourney(false)
       remember(false)
     }
     const { data } = client.onAuthStateChange((event, session) => {
@@ -321,9 +325,16 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         if(ageScreen!=='passed'||(ageAt(birthDate)??-1)<13)throw Error('Complete the date of birth check.')
         const identity=parseIdentity({username,displayName})
         if(!identity)throw Error('Choose a valid username (3–20 letters, numbers or underscores) and optional display name (1–40 characters).')
-        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: redirect + (followingPage?'?returnTo=%2Ffollowing':location.search),data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate} } })
+        const confirmation=new URL(redirect)
+        confirmation.search=followingPage?'?returnTo=%2Ffollowing':location.search
+        // Explicit first-signup journey, including the email confirmation
+        // callback. Missing optional preferences alone never means signup.
+        confirmation.searchParams.set('onboarding','1')
+        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: confirmation.href,data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate} } })
         if (error) throw Error(/database error saving new user/i.test(error.message)?'Could not register with that username. It may be taken; choose another and try again.':error.message)
         setBirthDate('')
+        setSignupJourney(true)
+        const clean=new URL(location.href);clean.searchParams.set('onboarding','1');history.replaceState(null,'',clean.pathname+clean.search+clean.hash)
         if (data.session) {
           setUser(data.user);go('profile')
           const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000)
@@ -333,6 +344,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
       } else {
         const { data, error } = await auth.signInWithPassword(credentials)
         if (error) throw error
+        setSignupJourney(new URLSearchParams(location.search).get('onboarding')==='1')
         setUser(data.user);go('profile')
         if(data.session){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);try{applySnapshot(data.session.user.id,await accountSnapshot(data.session.access_token,controller.signal))}finally{clearTimeout(timeout)}}
       }
@@ -350,7 +362,8 @@ export default function Account({followingPage=false,initialView=defaultAccountV
       const { error }=await auth.signOut({scope:'local'})
       if(error)throw error
       await fetch('/age',{method:'DELETE',keepalive:true}).catch(()=>{})
-      setUser(null);setRecord(null);setAgeRecord(null);setPreferenceRecord(null);setEmail('');setBirthDate('');go('login','Signed out on this device.')
+      const clean=new URL(location.href);clean.searchParams.delete('onboarding');history.replaceState(null,'',clean.pathname+clean.search+clean.hash)
+      setUser(null);setRecord(null);setAgeRecord(null);setPreferenceRecord(null);setSignupJourney(false);setEmail('');setBirthDate('');go('login','Signed out on this device.')
     } catch(error) {
       go('profile',error instanceof Error?error.message:'Could not sign out.')
     } finally {setBusy(false)}
@@ -398,8 +411,8 @@ export default function Account({followingPage=false,initialView=defaultAccountV
     if(activeAge==='ineligible')return <form onSubmit={e=>e.preventDefault()}><h1>Account unavailable</h1><p>Contact <a href="/help">Help &amp; Safety</a> for assistance.</p><button type="button" onClick={signOut}>Sign out</button></form>
     if(activeAge==='required')return <form onSubmit={completeAge}><h1>Confirm your date of birth</h1><p>We need your birthday to personalize content safely. This is private and cannot be changed in your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Save and continue</button><button type="button" onClick={signOut}>Sign out</button></form>
     if(!activeAge)return <AccountLoading view={view} followingPage={followingPage} status={ageError||'Checking content preferences…'} onRetry={ageError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
-    if(activeProfile&&!activePreferences)return <AccountLoading view={view} followingPage={followingPage} status='Loading your content preferences…' onSignOut={signOut}/>
-    if(activeProfile&&(!activePreferences?.completed||editingInterests))return <Onboarding key={user.id} getToken={getToken} editing={editingInterests} onComplete={finishInterests}/>
+    if(activeProfile&&signupJourney&&!activePreferences&&!editingInterests)return <AccountLoading view={view} followingPage={followingPage} status='Loading your content preferences…' onSignOut={signOut}/>
+    if(activeProfile&&(editingInterests||signupJourney&&!activePreferences?.completed))return <Onboarding key={user.id} getToken={getToken} editing={editingInterests} onComplete={finishInterests}/>
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
       <AccountHub view={view} onViewChange={setView} followingPage={followingPage} key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={getToken} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>

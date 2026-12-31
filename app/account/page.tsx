@@ -13,7 +13,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   const q=await searchParams
   // Preserve old bookmarks without keeping a redundant library destination.
   // Do not discard OAuth/recovery callbacks or their return destination.
-  if(!q.code&&!q.error&&!q.reset&&!q.returnTo&&!q.settings&&!q.interests){
+  if(!q.code&&!q.error&&!q.reset&&!q.returnTo&&!q.settings&&!q.interests&&!q.onboarding){
     if(q.library==='following')redirect('/following')
     if(q.library==='saved')redirect('/save-history')
     if(q.view==='library'&&!q.library||q.view==='posts')redirect('/account?view=profile')

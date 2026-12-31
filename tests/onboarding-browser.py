@@ -42,6 +42,12 @@ with sync_playwright() as p:
  for name,data in {'viewers':{},'timeline':{'me':'testplayer','following':[],'shares':[],'totals':{}},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'enabled':False,'price':0,'top':None}}.items():page.route(BASE+'/'+name+'*',handler(data))
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/account',wait_until='domcontentloaded')
+ expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=25000)
+ expect(page.get_by_role('heading',name='What do you enjoy?')).to_have_count(0)
+ page.goto(BASE+'/account?returnTo=%2Fgame%2F1245620',wait_until='domcontentloaded')
+ expect(page).to_have_url(BASE+'/game/1245620',timeout=15000)
+ # Explicit new-signup email-confirmation journey still offers personalization.
+ page.goto(BASE+'/account?onboarding=1',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='What do you enjoy?')).to_be_visible(timeout=25000)
  page.get_by_role('button',name='Cozy & simulation').click()
  expect(page.get_by_role('button',name='Cozy & simulation')).to_have_attribute('aria-pressed','true')

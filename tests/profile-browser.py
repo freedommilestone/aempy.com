@@ -2,6 +2,7 @@ from age_browser_helper import set_audience
 """Local mocked signup, existing-account onboarding and public-comment UI tests.
 Start with test-only Supabase URL/key; all auth, account, and comment calls are mocked."""
 import json, os, time
+from urllib.parse import urlsplit,parse_qs
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 USER={'id':'22000000-0000-0000-0000-000000000001','email':'creator@example.test','aud':'authenticated','role':'authenticated','app_metadata':{'provider':'email'},'user_metadata':{},'created_at':'2026-12-28T00:00:00Z'}
@@ -13,6 +14,8 @@ def auth_mock(route):
     if route.request.method=='OPTIONS':route.fulfill(status=200,headers=CORS,body='')
     elif '/signup' in route.request.url:
         payload=route.request.post_data_json
+        redirect=parse_qs(urlsplit(route.request.url).query).get('redirect_to',[''])[0]
+        assert parse_qs(urlsplit(redirect).query).get('onboarding')==['1']
         assert payload['data']=={'aempy_username':'game_explorer','aempy_display_name':'Game Explorer','aempy_birth_date':'1990-02-28'},payload
         route.fulfill(status=200,headers=CORS,json={'user':USER,'session':None})
     else:route.fulfill(status=200,headers=CORS,json=USER)

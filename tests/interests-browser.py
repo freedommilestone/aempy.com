@@ -50,7 +50,7 @@ with sync_playwright() as p:
  page.route(BASE+'/interests/api**',library);page.route(BASE+'/communities/api',community)
  page.route(BASE+'/profile/'+profile,lambda r:r.fulfill(body=fixture,content_type='text/html'))
  page.route(BASE+'/profiles',lambda r:r.fulfill(json={'profile':{'username':'tester','displayName':'Test Viewer','publicId':profile}}))
- for endpoint,body in {'age':{'status':'adult'},'preferences**':{'preferences':{'topics':[],'games':[],'completed':True}},'videos?catalog=1':[],'timeline':{'me':'fixture','following':[],'shares':[],'totals':{}},'subscriptions':{'channels':[]},'viewers':{},'profiles/social**':{'following':0,'followers':0,'people':[]},'notifications/api':{'unread':0,'preferences':{}},'credits/balance':{'availableCredits':0,'mode':'demo_only','checkoutAvailable':False}}.items():
+ for endpoint,body in {'age':{'status':'adult'},'preferences**':{'preferences':{'topics':[],'games':[],'completed':False}},'videos?catalog=1':[],'timeline':{'me':'fixture','following':[],'shares':[],'totals':{}},'subscriptions':{'channels':[]},'viewers':{},'profiles/social**':{'following':0,'followers':0,'people':[]},'notifications/api':{'unread':0,'preferences':{}},'credits/balance':{'availableCredits':0,'mode':'demo_only','checkoutAvailable':False}}.items():
   page.route(BASE+'/'+endpoint,(lambda v:lambda r:r.fulfill(json=v))(body))
  page.goto(BASE+'/interests?add=game%3A1245620',wait_until='domcontentloaded')
  expect(page).to_have_url(BASE+'/account?view=profile&section=interests&add=game%3A1245620')
@@ -109,9 +109,15 @@ with sync_playwright() as p:
  page.reload(wait_until='domcontentloaded')
  expect(action).to_contain_text('Added · Watched')
  expect(page.locator('.gameActivityNotice')).to_be_empty()
- # Existing badge link retains the private management path instead of rewriting the record.
+ # Existing badge tap stays on the title even after reload. Optional
+ # onboarding preferences may be absent for existing accounts after migration.
  action.click()
+ expect(page.locator('.gameActivityNotice')).to_contain_text('Already added to My Activity')
+ expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
+ assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+2
+ page.goto(BASE+'/account?view=profile&section=interests&add=show%3Aone-piece',wait_until='domcontentloaded')
  expect(page.locator('.myBadgeGrid')).to_contain_text('One Piece')
+ expect(page.get_by_role('heading',name='What do you enjoy?')).to_have_count(0)
  expect(page.locator('.myBadgeUnlock')).to_have_count(0)
  expect(page.locator('#myInterestSearch')).to_be_visible()
  page.get_by_label('Filter activity').select_option('show');expect(page.locator('.myBadgeGrid')).not_to_contain_text('Elden Ring')
@@ -128,6 +134,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-my-profile-interests.png')
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  expect(page.locator('.gameLogActivity')).to_contain_text('Added · Completed')
+ page.locator('.gameLogActivity').click();expect(page).to_have_url(BASE+'/game/1245620');expect(page.locator('.gameActivityNotice')).to_contain_text('Already added to My Activity')
  emblem=page.locator('.gameLogActivity .activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','game:1245620');assert emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")!=show_hue
  expect(emblem.locator('img')).to_have_count(1)
  session(page,'two')

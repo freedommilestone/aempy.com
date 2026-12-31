@@ -44,8 +44,14 @@
  link.addEventListener('click',async event=>{
   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
   if(saved){
-   if(link.classList.contains('activityCelebration'))event.preventDefault() // absorb accidental double-taps
-   return // existing badge can be managed in My Activity
+   event.preventDefault()
+   // Repeated taps, even after a reload, stay on the current title. A
+   // previously saved badge is not a request to open signup or settings.
+   if(!link.classList.contains('activityCelebration')){
+    status('Already added to My Activity.')
+    clearTimeout(timer);timer=setTimeout(()=>status(''),2400)
+   }
+   return
   }
   event.preventDefault()
   if(making)return
