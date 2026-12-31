@@ -1,16 +1,23 @@
 // Visual examples are UI only. They are never catalog posts, engagement,
 // payment records or indexed content. No video soundtrack is imported.
 import {steamSnapshot,type DirectoryEntry} from './discover-metrics'
+import verifiedPortraits from '../app/games/portrait-covers.json'
 import type {Audience} from './age'
 import {htmlEscape as e} from './gallery-seo'
 
+const portraitIds=new Set(verifiedPortraits.appIds)
+type PreviewFrame={url:string;label:string;portrait:boolean;fallback?:string}
 const bySteamId=new Map(steamSnapshot.games.map(g=>[String(g.id),g]))
 // Guest/teen visitors retain the existing public covers, but unreviewed
 // gameplay screenshots are not exposed before age eligibility is confirmed.
 // A small set of nonviolent game storefront screenshots can be shown to all.
 const familyScreens=new Set(['413150','1551360','255710','227300'])
-export function gamePreviewFrames(g:DirectoryEntry,audience:Audience){
- const art=g.art?[{url:g.art,label:'Game artwork',portrait:!!g.portrait}]:[]
+export function gamePreviewFrames(g:DirectoryEntry,audience:Audience):PreviewFrame[]{
+ const id=String(g.id)
+ // Prefer source-matched, verified Steam library covers rather than cropping
+ // a wide capsule into a poster. Existing artwork is the failure fallback.
+ const portrait=g.steam&&!g.portrait&&/^\d+$/.test(id)&&portraitIds.has(id)?'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+id+'/library_600x900.jpg':null
+ const art:PreviewFrame[]=portrait?[{url:portrait,label:'Game artwork',portrait:true,...(g.art?{fallback:g.art}:{})}]:g.art?[{url:g.art,label:'Game artwork',portrait:!!g.portrait}]:[]
  const steam=bySteamId.get(String(g.id))
  const shots=(audience==='adult'||familyScreens.has(String(g.id)))&&steam?
   (steam.shots||[]).filter(s=>typeof s==='string'&&/^https:\/\/(?:shared\.akamai\.steamstatic\.com|cdn\.akamai\.steamstatic\.com|cdn\.cloudflare\.steamstatic\.com|shared\.fastly\.steamstatic\.com|cdn\.fastly\.steamstatic\.com)\/[^?#]+\.(?:jpg|jpeg|png)(?:\?[^#]*)?$/i.test(s)).slice(0,3).map(url=>({url,label:'Steam store screenshot',portrait:false})): []

@@ -7,6 +7,13 @@
  const saved=()=>{try{return new Set(JSON.parse(localStorage.getItem('aempy-media-watchlist')||'[]'))}catch{return new Set()}}
  function updateStars(){const list=saved();document.querySelectorAll('[data-media-save]').forEach(b=>{const on=list.has(b.dataset.mediaSave);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Remove ':'Save ')+b.closest('[data-media-card]').dataset.name+(on?' from watchlist':''))})}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-media-save]');if(!b)return;const list=saved(),id=b.dataset.mediaSave;list.has(id)?list.delete(id):list.add(id);try{localStorage.setItem('aempy-media-watchlist',JSON.stringify([...list]))}catch{return}updateStars();if(search)render()})
+ // Broken or removed third-party artwork must never suppress the original
+ // neutral title card. The directory remains useful without the image host.
+ for(const img of document.querySelectorAll('.mediaCoverImage')){
+  const fail=()=>img.hidden=true
+  img.addEventListener('error',fail,{once:true})
+  if(img.complete&&!img.naturalWidth)fail()
+ }
  updateStars()
  if(!search)return
  const box=$('mediaCards'),genre=$('mediaGenre'),sort=$('mediaSort'),cards=[...box.querySelectorAll('[data-media-card]')],params=new URLSearchParams(location.search)

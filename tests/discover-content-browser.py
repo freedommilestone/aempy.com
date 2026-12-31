@@ -20,6 +20,8 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverTopLabel')).to_have_text('Top video')
  expect(tile.locator('.discoverPostPreview').first).to_have_attribute('href','/watch/TopVideo001')
  expect(tile.locator('.discoverFact-posts')).to_contain_text('4 Aempy posts')
+ expect(tile.locator('.discoverMeta')).to_contain_text('FromSoftware')
+ expect(tile.locator('.discoverGameSlide img').first).to_have_attribute('src','/gallery/games/1245620.jpg') # blocked CDN falls back to existing local artwork
  expect(tile.locator('.discoverPostPreview[href^="/articles/"]')).to_have_count(0)
  expect(page.locator('.discoverDescription,.discoverFacts,.discoverFact-change,.discoverFact-release')).to_have_count(0)
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
@@ -33,12 +35,13 @@ with sync_playwright() as p:
   details=tile.locator('.discoverGameHeader').bounding_box()
   video=tile.locator('.discoverTopVideo').bounding_box()
   # Both cover formats use the same edge-to-edge frame; no stacked card boxes.
-  assert abs(image['width']/image['height']-1.6)<.03,(width,image)
-  assert page.locator('.discoverGameRailWrap').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-1.6)<.03)'),width
+  assert abs(image['width']/image['height']-.75)<.03,(width,image)
+  assert page.locator('.discoverGameRailWrap').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-.75)<.03)'),width
   assert page.locator('.discoverGameSlide img').evaluate_all('els=>els.every(e=>getComputedStyle(e).objectFit==="cover")'),width
   assert tile.evaluate('e=>{const s=getComputedStyle(e);return s.borderTopWidth==="0px"&&s.borderLeftWidth==="0px"&&s.borderRightWidth==="0px"&&s.borderBottomWidth==="1px"&&s.backgroundColor==="rgba(0, 0, 0, 0)"}'),width
   assert image['x']+image['width']<=details['x']+1,(width,image,details)
-  assert abs(image['y']-details['y'])<12,(width,image,details)
+  assert details['y']>=image['y']-1 and details['y']<=image['y']+image['height'],(width,image,details)
+  assert tile.locator('.discoverGameText>strong').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)>=22'),width
   assert video['y']>=details['y']+details['height']-1,(width,video,details)
   if width<=760:assert video['x']<=image['x']+5 and video['width']>image['width']*1.8,(width,video,image)
 

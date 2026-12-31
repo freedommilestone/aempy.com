@@ -18,7 +18,7 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
   card=page.locator('#discoverCards .discoverTile').first
   art=card.locator('.discoverGameSlide').first.bounding_box()
-  assert art['width']>120 and art['height']>65,(width,art)
+  assert art['width']>=60 and abs(art['width']/art['height']-.75)<.035,(width,art)
   assert page.locator('#discoverCards').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")==1
  page.set_viewport_size({'width':390,'height':844})
  page.locator('header .search').click()

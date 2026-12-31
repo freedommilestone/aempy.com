@@ -76,15 +76,15 @@
  function ratingCard(g){return '<div class="gameRating" data-rating-id="'+esc(g.id)+'" data-rating-name="'+esc(g.name)+'" data-rating-compact="true" hidden></div>'}
  function card(g){
   const frames=g.frames||[]
-  const slides=frames.map(f=>'<a class="discoverGameSlide'+(f.portrait?' portrait':f.label==='Game artwork'?' artwork':'')+'" href="/game/'+esc(g.id)+'"><strong class="discoverArtPlaceholder" aria-hidden="true">'+ esc(g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase())+'</strong><img src="'+esc(f.url)+'" alt="'+esc(g.name+' '+f.label.toLowerCase())+'" loading="lazy" decoding="async"></a>')
-  if(!slides.length)slides.push('<a class="discoverGameSlide noArt" href="/game/'+esc(g.id)+'"><strong>'+esc(g.name)+'</strong></a>')
+  const slides=frames.map(f=>'<a class="discoverGameSlide'+(f.portrait?' portrait':f.label==='Game artwork'?' artwork':'')+'" href="/game/'+esc(g.id)+'"><strong class="discoverArtPlaceholder" aria-hidden="true">'+ esc(g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase())+'</strong><img src="'+esc(f.url)+'" alt="'+esc(g.name+' '+f.label.toLowerCase())+'"'+(f.fallback?' data-art-fallback="'+esc(f.fallback)+'"':'')+' loading="lazy" decoding="async"></a>')
+  if(!slides.length)slides.push('<a class="discoverGameSlide noArt" href="/game/'+esc(g.id)+'" aria-label="'+esc(g.name)+'"><strong aria-hidden="true">'+esc(g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase())+'</strong></a>')
   const rail='<div class="discoverGameRailWrap"><div class="discoverGameRail" tabindex="0" role="region" aria-label="'+esc(g.name+' artwork')+'">'+slides.join('')+'</div>'+(slides.length>1?'<button type="button" class="discoverArtNext" data-rail-dir="1" aria-label="Next image">›</button>':'')+'</div>'
-  const facts=(g.decision?.facts||[]).filter(f=>['steam','review','posts'].includes(f.kind))
+  const facts=(g.decision?.facts||[]).filter(f=>['steam','review','posts'].includes(f.kind)).sort((a,b)=>['posts','steam','review'].indexOf(a.kind)-['posts','steam','review'].indexOf(b.kind))
   const info=facts.map(f=>'<span class="discoverInlineFact discoverFact-'+esc(f.kind)+(f.kind==='steam'?' discoverSteam':f.kind==='posts'?' discoverPosts has-posts':'')+(f.tone?' '+esc(f.tone):'')+'"><strong'+(f.title?' title="'+esc(f.title)+'"':'')+'>'+esc(f.value)+'</strong> <small>'+esc(f.kind==='steam'?'Steam players (sample)':f.label)+'</small></span>').join('')
   const v=g.topVideo
-  const poster=v?'<a class="discoverPostPreview" href="'+esc(v.href)+'"><span class="discoverPostMedia '+esc(v.kind)+'">'+(v.image?'<img src="'+esc(v.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat"><span class="discoverVideoPlay" aria-hidden="true"></span></span></span><span class="discoverTopText"><strong>'+esc(v.title)+'</strong><small>'+esc(v.creator)+'</small></span></a>':data.sampleMode?'<button type="button" class="discoverPostPreview discoverSampleSlide" data-sample-title="'+esc(g.name+' · sample video')+'" data-sample-kind="video" data-sample-images="'+esc(JSON.stringify(frames.map(f=>f.url)))+'" aria-label="'+esc('Play sample video for '+g.name)+'"><span class="discoverPostMedia">'+(frames[0]?'<img src="'+esc(frames[0].url)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat"><span class="discoverVideoPlay" aria-hidden="true"></span></span></span><span class="discoverTopText"><strong>Sample video</strong><small>Layout example</small></span></button>':''
+  const poster=v?'<a class="discoverPostPreview" href="'+esc(v.href)+'"><span class="discoverPostMedia '+esc(v.kind)+'">'+(v.image?'<img src="'+esc(v.image)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat"><span class="discoverVideoPlay" aria-hidden="true"></span></span></span><span class="discoverTopText"><strong>'+esc(v.title)+'</strong><small>'+esc(v.creator)+'</small></span></a>':data.sampleMode?'<button type="button" class="discoverPostPreview discoverSampleSlide" data-sample-title="'+esc(g.name+' · sample video')+'" data-sample-kind="video" data-sample-images="'+esc(JSON.stringify(frames.map(f=>f.fallback||f.url)))+'" aria-label="'+esc('Play sample video for '+g.name)+'"><span class="discoverPostMedia">'+(frames[0]?'<img src="'+esc(frames[0].fallback||frames[0].url)+'" alt="" loading="lazy" decoding="async">':'')+'<span class="discoverPostFormat"><span class="discoverVideoPlay" aria-hidden="true"></span></span></span><span class="discoverTopText"><strong>Sample video</strong><small>Layout example</small></span></button>':''
   const bottom=poster?'<div class="discoverTopVideo" '+(!v?'data-nosnippet data-sample-card':'')+'><small class="discoverTopLabel">'+(v?(v.popular?'Top video':'Creator video'):'Sample preview')+'</small>'+poster+'</div>':''
-  return '<div class="discoverTile discoverContentRow discoverGameCard'+(poster?' has-content':'')+'">'+rail+'<div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc(g.genre)+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div></a>'+ratingCard(g)+'</div>'+'<div class="discoverPlayers" data-game-players="game:'+ esc(g.id)+'" hidden></div>'+bottom+'</div>'
+  return '<div class="discoverTile discoverContentRow discoverGameCard'+(poster?' has-content':'')+'">'+rail+'<div class="discoverGameHeader"><a class="discoverGameLink" href="/game/'+esc(g.id)+'"><div class="discoverGameText"><strong>'+esc(g.name)+'</strong><span class="discoverMeta">'+esc([g.decision?.developer,g.genre].filter(Boolean).join(' · '))+'</span>'+(info?'<div class="discoverInlineFacts">'+info+'</div>':'')+'</div></a>'+ratingCard(g)+'<div class="discoverPlayers" data-game-players="game:'+ esc(g.id)+'" hidden></div></div>'+bottom+'</div>'
  }
  document.getElementById('discoverCards').addEventListener('click',e=>{
   const button=e.target.closest('[data-rail-dir]');if(!button)return
@@ -94,7 +94,14 @@
   else rail.scrollBy({left:card.getBoundingClientRect().width,behavior})
  })
  function hideBrokenImages(root){
-  for(const img of root.querySelectorAll('img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
+  for(const img of root.querySelectorAll('img')){
+   const fallback=()=>{
+    const src=img.dataset.artFallback
+    if(src){delete img.dataset.artFallback;img.src=src;return}
+    img.hidden=true;img.removeEventListener('error',fallback)
+   }
+   img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback()
+  }
  }
  function scopeMatch(g){
   return {all:true,pc:g.pc,mobile:g.mobile,console:isConsole(g),crypto:g.blockchain,gameboy:g.gameBoy,tcg:g.tcg}[scope]

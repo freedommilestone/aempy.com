@@ -24,7 +24,7 @@ with sync_playwright() as p:
  for w in (320,390,768,1366):
   page.set_viewport_size({'width':w,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
-  assert tile.evaluate("el=>{const a=el.querySelector('.mediaBrowseCover').getBoundingClientRect(),b=el.querySelector('.mediaBrowseDetails').getBoundingClientRect(),s=getComputedStyle(el);return Math.abs(a.width/a.height-1.6)<.02&&a.right<b.left&&s.borderTopWidth==='0px'&&s.borderLeftWidth==='0px'&&s.borderRadius==='0px'}"),w
+  assert tile.evaluate("el=>{const a=el.querySelector('.mediaBrowseCover').getBoundingClientRect(),b=el.querySelector('.mediaBrowseDetails').getBoundingClientRect(),s=getComputedStyle(el);return Math.abs(a.width/a.height-.75)<.02&&a.right<b.left&&s.borderTopWidth==='0px'&&s.borderLeftWidth==='0px'&&s.borderRadius==='0px'}"),w
   assert page.locator('#mediaCards').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==1
  page.set_viewport_size({'width':390,'height':844})
  tile.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-watch-preview-mobile.png')

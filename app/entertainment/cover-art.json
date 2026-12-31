@@ -1,0 +1,493 @@
+{
+  "checked": "2026-12-30",
+  "covers": {
+    "arrietty": {
+      "url": "https://www.ghibli.jp/images/karigurashi.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/karigurashi/",
+      "provider": "Studio Ghibli",
+      "kind": "Official title artwork",
+      "width": 750,
+      "height": 1061
+    },
+    "avengers-endgame": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/p_avengersendgame_19751_e14a0104.jpeg?region=0%2C0%2C540%2C810&width=300",
+      "sourceUrl": "https://movies.disney.com/avengers-endgame",
+      "provider": "Disney Movies",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 450
+    },
+    "black-panther": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/p_blackpanther_19754_4ac13f07.jpeg?region=0%2C0%2C540%2C810&width=300",
+      "sourceUrl": "https://movies.disney.com/black-panther",
+      "provider": "Disney Movies",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 450
+    },
+    "bleach": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-Bleach_part1_INDEMAND_1536x2048-27-ZbVQKTDcWl3ajrPz84GZKg.jpg",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/bleach-video/video-unit/27",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 375,
+      "height": 500
+    },
+    "bleach-thousand-year-blood-war": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-VIZ_EBHTY02_EN_Google_3000x3000-41-l9p3y8IhBle2eB3fFv2iTw.jpg",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/bleach-thousand-year-blood-war-video/video-unit/41",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 500,
+      "height": 500
+    },
+    "brave": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824679148-ZNBQSL98YD28RUFCKN74/13_brave.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/brave",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "cars": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825066410-7Q9WVOAFRXF04T2P1P0Q/07_cars.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/cars",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "castle-in-the-sky": {
+      "url": "https://www.ghibli.jp/images/laputa.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/laputa/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "coco": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824400985-J31MP06K1WZFGORYTENN/19_coco.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/coco",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "death-note": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-DeathNote_INDEMAND_1536x2048-67-ihqFXX1ytVI6tizNvhZ27w.jpg",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/death-note-video/video-unit/67",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 375,
+      "height": 500
+    },
+    "elemental": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713823862678-C0UEIE52UM9TGSEF6LK7/elemental.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/elemental",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "elio": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1742400459526-X17H1RNNPJCUQGFMYT5H/ELIO_Payoff_Running_1s_v4.0_Mech4b.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/elio",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "finding-dory": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824487722-DLZ78JZYRVCWO3YX1TH5/17_dory.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/finding-dory",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 429
+    },
+    "finding-nemo": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825165047-UOJBSO5S7D9NZ62FV6NK/05_nemo.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/finding-nemo",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "from-up-on-poppy-hill": {
+      "url": "https://www.ghibli.jp/images/kokurikozaka.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/kokurikozaka/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "guardians-of-the-galaxy": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/p_guardiansofthegalaxy_21001_0bc56a15.jpeg?region=0%2C0%2C540%2C810&width=300",
+      "sourceUrl": "https://movies.disney.com/marvels-guardians-of-the-galaxy",
+      "provider": "Disney Movies",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 450
+    },
+    "howls-moving-castle": {
+      "url": "https://www.ghibli.jp/images/howl.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/howl/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "incredibles-2": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824356445-IFFARPEJ7AICF8VNP41Z/20_i2.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/incredibles-2",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "inside-out": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824601673-IBCSTMGMD5GJYRBCE16H/15_io.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/inside-out",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "inside-out-2": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713823442580-IOPQ2BS91U5DEOQ268PI/Insideout2.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/inside-out-2",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 375
+    },
+    "jujutsu-kaisen": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-VIZ_EJUJUS01_EN_Google_3000x3000-149-f5NH7wbQWtwhsHXz7cD6eA.jpg",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/jujutsu-kaisen-video/video-unit/149",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 500,
+      "height": 500
+    },
+    "kikis-delivery-service": {
+      "url": "https://www.ghibli.jp/images/majo.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/majo/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "luca": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824139671-D9DAKEPKQFJJZ9VS6OOF/23_luca.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/luca",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "mandalorian-grogu": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/disney_swthemandalorianandgrogu-streaming-poster_db80e8e9.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-the-mandalorian-and-grogu",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 450
+    },
+    "monsters-inc": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825205746-U1X8WXLMOEXR526UAKXZ/04_monsters_stroke.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/monsters-inc",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "my-neighbor-totoro": {
+      "url": "https://www.ghibli.jp/images/totoro.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/totoro/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "naruto": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-NAR_part1_INDEMAND_1536x2048-1-XY0I6t7Rl2AbvhnhfItECw.jpg",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/naruto-video/video-unit/1",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 375,
+      "height": 500
+    },
+    "naruto-shippuden": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-VIZ_ELEVS01_iTunes_SquareCoverArt_3000x3000-9-fwszQFfcGIe6RTNG3IYd-w.png",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/naruto-shippuden-video/video-unit/9",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 1040,
+      "height": 1040
+    },
+    "one-piece": {
+      "url": "https://www.toei-animation.com/wp-content/uploads/2019/02/one_piece_product.jpg",
+      "sourceUrl": "https://www.toei-animation.com/catalog/one-piece/",
+      "provider": "Toei Animation",
+      "kind": "Official title artwork",
+      "width": 540,
+      "height": 432
+    },
+    "one-punch-man": {
+      "url": "https://dw9to29mmj727.cloudfront.net/anime/thumbs/thumb-VIZ_OnePunchMan_EOPM_4000x4000-43-1YF3QBmyZyVDn_129QDXnA.jpg",
+      "sourceUrl": "https://www.viz.com/anime/tv-show/one-punch-man-video/video-unit/43",
+      "provider": "VIZ Media",
+      "kind": "Official title artwork",
+      "width": 500,
+      "height": 500
+    },
+    "ponyo": {
+      "url": "https://www.ghibli.jp/images/ponyo.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/ponyo/",
+      "provider": "Studio Ghibli",
+      "kind": "Official title artwork",
+      "width": 750,
+      "height": 1061
+    },
+    "porco-rosso": {
+      "url": "https://www.ghibli.jp/images/porco.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/porco/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "princess-mononoke": {
+      "url": "https://www.ghibli.jp/images/mononoke.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/mononoke/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "ratatouille": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825007761-2HI1RKGEXWLEPHTU4S2O/08_rat.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/ratatouille",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "rogue-one": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/rogueone_onesheeta_1000_309ed8f6.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/rogue-one",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "solo-star-wars": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/solo-theatrical-poster-1000_27861ab7.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/solo",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "soul": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824197471-KXNPCC0PSY3RULDC9QEW/22_soul.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/soul",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "spirited-away": {
+      "url": "https://www.ghibli.jp/images/chihiro.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/chihiro/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    },
+    "star-wars-a-new-hope": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/Star-Wars-New-Hope-IV-Poster_c217085b.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-iv-a-new-hope",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 448
+    },
+    "star-wars-attack-of-the-clones": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/Star-Wars-Attack-Clones-II-Poster_53baa2e7.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-ii-attack-of-the-clones",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 442
+    },
+    "star-wars-empire-strikes-back": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/Star-Wars-Empire-Strikes-Back-V-Poster_878f7fce.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 455
+    },
+    "star-wars-force-awakens": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/avco_payoff_1-sht_v7_lg_32e68793.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-vii-the-force-awakens",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "star-wars-last-jedi": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/the-last-jedi-theatrical-poster-film-page_bca06283.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-viii-the-last-jedi",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "star-wars-phantom-menace": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/Star-Wars-Phantom-Menace-I-Poster_3c1ff9eb.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-i-the-phantom-menace",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 442
+    },
+    "star-wars-return-of-the-jedi": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/Star-Wars-Return-Jedi-VI-Poster_a10501d2.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-vi-return-of-the-jedi",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 465
+    },
+    "star-wars-revenge-of-the-sith": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/Star-Wars-Revenge-Sith-III-Poster_646108ce.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-iii-revenge-of-the-sith",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 442
+    },
+    "star-wars-rise-of-skywalker": {
+      "url": "https://lumiere-a.akamaihd.net/v1/images/the-rise-of-skywalker-films-poster-catalog_c46adc71.jpeg?width=300",
+      "sourceUrl": "https://www.starwars.com/films/star-wars-episode-ix-the-rise-of-skywalker",
+      "provider": "StarWars.com",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 450
+    },
+    "the-boy-and-the-heron": {
+      "url": "https://www.ghibli.jp/images/kimitachi.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/kimitachi/",
+      "provider": "Studio Ghibli",
+      "kind": "Official title artwork",
+      "width": 750,
+      "height": 1061
+    },
+    "the-incredibles": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825129274-1Y4OZMFKBI2YBP7TJ2A0/06_incredibles.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/the-incredibles",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "the-tale-of-princess-kaguya": {
+      "url": "https://www.ghibli.jp/images/kaguyahime.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/kaguyahime/",
+      "provider": "Studio Ghibli",
+      "kind": "Official title artwork",
+      "width": 750,
+      "height": 1061
+    },
+    "the-wind-rises": {
+      "url": "https://www.ghibli.jp/images/kazetachinu.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/kazetachinu/",
+      "provider": "Studio Ghibli",
+      "kind": "Official title artwork",
+      "width": 750,
+      "height": 1061
+    },
+    "toy-story": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825322028-LRMZSFFZO3LTG7MJA8L5/01_ts.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/toy-story",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "toy-story-2": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713825244797-SNKAPII7MO3L4NQIT0Z1/03_ts2.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/toy-story-2",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "toy-story-3": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824744617-2CB8THO5CFZMQNQ92EBD/11_ts3.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/toy-story-3",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "toy-story-4": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824305144-T48ZJVWCWRSIWQL137BA/21_ts4.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/toy-story-4",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "toy-story-5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1781809722306-EZ8DC4V1XTLV03UJ0W6S/TS5.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/toy-story-5",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 444
+    },
+    "turning-red": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824089444-VX279SECCBTF9YOVBMRD/turning_red.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/turning-red",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "up": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824898078-UQAX4XXYT6XD1HEDPGK9/10_up.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/upfilm",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "wall-e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1713824936281-KX9BX5HWWPRNB5OYMR4D/09_walle.jpg?format=300w",
+      "sourceUrl": "https://www.pixar.com/wall-e",
+      "provider": "Pixar",
+      "kind": "Official cover",
+      "width": 300,
+      "height": 439
+    },
+    "when-marnie-was-there": {
+      "url": "https://www.ghibli.jp/images/marnie.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/marnie/",
+      "provider": "Studio Ghibli",
+      "kind": "Official title artwork",
+      "width": 750,
+      "height": 1061
+    },
+    "whisper-of-the-heart": {
+      "url": "https://www.ghibli.jp/images/mimi.jpg",
+      "sourceUrl": "https://www.ghibli.jp/works/mimi/",
+      "provider": "Studio Ghibli",
+      "kind": "Official cover",
+      "width": 750,
+      "height": 1061
+    }
+  }
+}
