@@ -7,7 +7,7 @@
  const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
  const anchor=(text,url,cls)=>{const a=el('a',text,cls);a.href=url;return a}
  const statuses={game:['Playing','Played','Completed'],show:['Watching','Watched','Completed']}
- const art=t=>{const cover=el('div',t.kind==='game'?'GAME':'SHOW','interestArt');if(t.art){try{const u=new URL(t.art,location.origin);if(u.origin===location.origin||u.protocol==='https:'&&['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com'].includes(u.hostname)){const i=el('img');i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';i.src=u.href;i.onerror=()=>i.remove();cover.append(i)}}catch{}}return cover}
+ const art=t=>window.aempyActivityEmblem(t,'interestArt')
  let reveal
  let entries=[],catalog=[],canShare=false,invites=false,filter='all',active=null,serial=0,busy=false
  const status=msg=>{if(page)$('interestStatus').textContent=msg;else $('interestPublic').textContent=msg}

@@ -5,10 +5,12 @@ import {readDirectory} from './game-directory'
 import {mediaTitles,mediaPath,mediaType} from './media-directory'
 import {getPublicProfile,getPublicProfileCards} from './public-profile'
 import type {Audience} from './age'
+import coverData from '../app/entertainment/cover-art.json'
+import {activityArtwork,activityHue} from './activity-emblem'
 export type Entry={key:string;status:string;visible:boolean;version?:string}
 type Shelf={entries:Entry[];invites:boolean}
 type State=Record<string,Shelf>
-export type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string}
+export type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string;hue?:number}
 const PATH='community/interest-library-v1.json'
 export const profileKey=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
 export const keyValid=(v:unknown):v is string=>typeof v==='string'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(v)
@@ -25,7 +27,7 @@ export async function interestCatalog(){
  const directory=await readDirectory()
  // Do not permit writes against a partial catalog when reviewed submissions are unavailable.
  if(!directory.available)throw Error('Directory unavailable')
- const titles:Title[]=[...directory.games.map(g=>({key:'game:'+g.id,name:g.name,kind:'game' as const,label:g.genre,href:'/game/'+g.id,art:g.art||undefined})),...mediaTitles.map(t=>({key:'show:'+t.id,name:t.name,kind:'show' as const,label:mediaType(t),href:mediaPath(t)}))]
+ const titles:Title[]=[...directory.games.map(g=>({key:'game:'+g.id,name:g.name,kind:'game' as const,label:g.genre,href:'/game/'+g.id,art:activityArtwork(g.art),hue:activityHue('game:'+g.id)})),...mediaTitles.map(t=>({key:'show:'+t.id,name:t.name,kind:'show' as const,label:mediaType(t),href:mediaPath(t),art:activityArtwork((coverData.covers as Record<string,{url:string}>)[t.id]?.url),hue:activityHue('show:'+t.id)}))]
  return new Map(titles.map(t=>[t.key,t]))
 }
 const empty=():Shelf=>({entries:[],invites:false})

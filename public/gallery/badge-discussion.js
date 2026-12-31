@@ -15,8 +15,7 @@
    const r=await fetch('/interests/api?badge='+encodeURIComponent(thread),{headers:{Authorization:'Bearer '+t},cache:'no-store',signal:request.signal}),data=await r.json()
    if(serial!==generation||token()!==t)return
    if(!r.ok)throw Error(data.error||'Badge unavailable.')
-   const info=node('div'),art=node('div',data.title.kind==='game'?'GAME':'SHOW','identityAvatar badgeIcon')
-   if(data.title.art){try{const u=new URL(data.title.art,location.origin);if(u.origin===location.origin||u.protocol==='https:'&&['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com'].includes(u.hostname)){const img=node('img');img.src=u.href;img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();art.append(img)}}catch{}}
+   const info=node('div'),art=window.aempyActivityEmblem(data.title,'identityAvatar badgeIcon')
    info.append(node('p','SHARED INTEREST BADGE','identityEyebrow'),node('h1',data.title.name),node('p',data.status+' · Self-reported'),link(data.owner.name+' · @'+data.owner.username,'/profile/'+data.id),node('p'),link('Explore title →',data.title.href))
    $('badgeIdentity').append(art,info);$('badgeIdentity').hidden=false;$('badgeDiscussion').hidden=false;$('badgeStatus').textContent=''
    const box=$('badgeThread');box.dataset.thread=thread

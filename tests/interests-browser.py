@@ -16,7 +16,7 @@ def library(r):
  if r.request.method=='POST':
   x=r.request.post_data_json;rows=shelves[t]
   if fail_next['value']:
-   fail_next['value']=False;return r.fulfill(status=503,json={'error':'Activity temporarily unavailable.'})
+   fail_next['value']=False;return r.fulfill(status=503,json={'error':'Library temporarily unavailable. Try again.' if x['action']=='add' else 'Activity temporarily unavailable.'})
   if x['action']=='add':
    if not any(a['key']==x['key'] for a in rows):
     added=x['key'];shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':'Played' if x['key'].startswith('game:') else 'Watched','visible':False}]+rows
@@ -88,10 +88,11 @@ with sync_playwright() as p:
  page.goto(BASE+'/entertainment/title/one-piece',wait_until='domcontentloaded')
  action=page.locator('.gameLogActivity')
  expect(action).to_contain_text('Watched')
+ emblem=action.locator('.activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','show:one-piece');show_hue=emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")
  before=len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])
  fail_next['value']=True
  action.click()
- expect(page.locator('.gameActivityNotice')).to_contain_text('Tap to retry')
+ expect(page.locator('.gameActivityNotice')).to_contain_text('Badge storage unavailable. Try again later.')
  assert not any(a['key']==show['key'] for a in shelves['one'])
  expect(action).not_to_have_class(re.compile('activityAdded'))
  action.click()
@@ -127,6 +128,8 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-my-profile-interests.png')
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  expect(page.locator('.gameLogActivity')).to_contain_text('Added · Completed')
+ emblem=page.locator('.gameLogActivity .activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','game:1245620');assert emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")!=show_hue
+ expect(emblem.locator('img')).to_have_count(1)
  session(page,'two')
  expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
  page.emulate_media(reduced_motion='reduce')

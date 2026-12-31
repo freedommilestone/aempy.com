@@ -1,19 +1,15 @@
 'use client'
 
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {activityArtwork,activityHue,activityInitials} from '../../lib/activity-emblem'
 
 type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string}
 type Badge=Title&{status:string;visible:boolean;badgeHref?:string;version?:string}
 type Library={entries:Badge[];catalog:Title[];canShare:boolean;invites:boolean;profile:string}
 const statuses={game:['Playing','Played','Completed'],show:['Watching','Watched','Completed']}
 function Cover({title}:{title:Title}){
- let src:string|undefined
- if(title.art)try{
-  const url=new URL(title.art,typeof location==='undefined'?'https://www.aempy.com':location.origin)
-  if((title.art.startsWith('/')&&!title.art.startsWith('//'))||url.protocol==='https:'&&['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com'].includes(url.hostname))src=title.art
- }catch{}
- const initials=title.name.trim().split(/\s+/).slice(0,3).map(part=>part[0]).join('').toUpperCase()
- return <span className="myBadgeCover" aria-hidden="true"><span className="myBadgeCoverFallback"><strong>{initials}</strong><small>{title.kind==='game'?'GAME':'SHOW'}</small></span>{src&&<img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>}</span>
+ const src=activityArtwork(title.art)
+ return <span className="myBadgeCover activityEmblem" data-emblem-key={title.key} style={{'--badge-hue':activityHue(title.key)} as CSSProperties} aria-hidden="true"><span className="activityEmblemFace"><strong>{activityInitials(title.name)}</strong>{src&&<img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>}</span></span>
 }
 
 export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<string|null>;add?:string}){

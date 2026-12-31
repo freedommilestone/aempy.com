@@ -65,7 +65,7 @@
    const entry=matching(result)
    if(!response.ok||!entry)throw Error(result.error||'Could not add badge. Try again.')
    render(entry,result.addedKey===key)
-  }catch(e){if(at===generation){caption.textContent='Add to your badges';status('Could not add badge. Tap to retry.',true)}}
+  }catch(e){if(at===generation){caption.textContent='Add to your badges';status(e?.message==='Library temporarily unavailable. Try again.'?'Badge storage unavailable. Try again later.':'Could not add badge. Tap to retry.',true)}}
   finally{clearTimeout(timeout);if(making===controller){making=null;link.removeAttribute('aria-busy')}}
  })
  addEventListener('storage',event=>{if(event.key===storageKey||event.key===null){reset();load()}})

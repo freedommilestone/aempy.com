@@ -1,0 +1,18 @@
+/* Collectible title emblems: official cover where available, stable title
+   monogram and palette otherwise. The frame is decorative, never a rarity. */
+.activityEmblem.activityEmblem{position:relative;display:grid;place-items:center;isolation:isolate;overflow:visible;border:0;border-radius:0;padding:3px;background:linear-gradient(145deg,hsl(var(--badge-hue,95) 77% 83%),hsl(var(--badge-hue,95) 51% 36%) 48%,hsl(var(--badge-hue,95) 70% 67%) 83%,hsl(var(--badge-hue,95) 52% 43%));clip-path:polygon(50% 0,96% 14%,96% 72%,50% 100%,4% 72%,4% 14%);box-shadow:none;min-width:0}
+.activityEmblem .activityEmblemFace{position:relative;display:grid;align-content:center;justify-items:center;isolation:isolate;width:100%;height:100%;min-height:0;overflow:hidden;background:radial-gradient(circle at 25% 16%,hsl(var(--badge-hue,95) 48% 35%),hsl(var(--badge-hue,95) 33% 14%) 75%);clip-path:polygon(50% 0,95% 14%,95% 71%,50% 100%,5% 71%,5% 14%)}
+.activityEmblem .activityEmblemFace strong{font:850 13px/1 M,Arial,sans-serif;letter-spacing:.02em;color:#f3f9ff;text-shadow:0 1px 7px #0009;text-align:center;max-width:94%;overflow-wrap:anywhere}
+.activityEmblem .activityEmblemFace img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.activityEmblem .activityEmblemFace img[hidden]{display:none!important}
+.activityEmblem .activityEmblemCheck{display:none;position:absolute;right:4px;bottom:9px;z-index:1;color:#213019;background:#d5ff64;border-radius:50%;width:15px;height:15px;font:900 11px/15px Arial,sans-serif;text-align:center}
+.gameHubPage .gameLogActivity .gameSocialIcon{background:transparent;border:0;padding:0;isolation:isolate}
+.gameHubPage .gameLogActivity .activityEmblem{width:100%;height:100%;max-width:48px;max-height:58px}
+.gameHubPage .gameLogActivity.activityAdded .activityEmblemCheck{display:block}
+.gameHubPage .gameLogActivity.activityCelebration .activityEmblem{filter:brightness(1.15)}
+.memberBadgeCover .activityEmblem{width:100%;height:100%}
+.accountHub .myBadgeUnlockArt .myBadgeCover.activityEmblem{border:0}
+/* Check seal sits outside the shield so the title monogram remains readable. */
+.gameHubPage .gameLogActivity .gameSocialIcon{position:relative}
+.gameHubPage .gameLogActivity.activityAdded .activityEmblemCheck{display:none}
+.gameHubPage .gameLogActivity.activityAdded .gameSocialIcon::after{content:'✓';position:absolute;right:-3px;bottom:0;z-index:2;display:grid;place-items:center;width:15px;height:15px;border:1.5px solid #192c24;border-radius:50%;background:#d5ff64;color:#213019;font:900 10px/1 Arial,sans-serif}

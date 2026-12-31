@@ -14,6 +14,7 @@ function load(file){
   if(name.endsWith('/gallery-posts'))return {readPublicCatalog:async()=>({posts:[],available:true})}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'elden-ring',name:'Elden Ring',genre:'RPG'}]})}
   if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
+  if(name.endsWith('.json'))return require(path.resolve(path.dirname(file),name))
   if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')
   return require(name)
  },out);return out
@@ -50,7 +51,7 @@ async function counts(uid,target){const r=await social.GET(new Request(origin+'/
  const edit=await req(adult,{action:'upsert',key:game,status:'Completed',visible:true});assert.equal(edit.data.entries[0].status,'Completed');assert.equal(edit.data.addedKey,null)
  const repeated=await req(adult,{action:'add',key:game})
  assert.equal(repeated.data.addedKey,null);assert.equal(repeated.data.entries[0].status,'Completed');assert.equal(repeated.data.entries[0].visible,true)
- const watched=await req(adult,{action:'add',key:show});assert.equal(watched.data.addedKey,show);assert.equal(watched.data.entries[0].status,'Watched');assert.equal(watched.data.entries[0].visible,false)
+ const watched=await req(adult,{action:'add',key:show});assert.notEqual(watched.data.entries[0].hue,watched.data.entries[1].hue);assert.equal(watched.data.addedKey,show);assert.equal(watched.data.entries[0].status,'Watched');assert.equal(watched.data.entries[0].visible,false)
  const publicResult=await req(other,null,'?profile='+hash(adult))
  const faces=await req(other,null,playerQuery)
  assert.equal(faces.status,200);assert.deepEqual(faces.data.players[game],[{id:hash(adult),name:'Test Adult',username:'test_member',avatar:'/profile-avatar/'+hash(adult)+'?v=1',status:'Completed'}])
