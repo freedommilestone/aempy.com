@@ -10,7 +10,7 @@
  const storageKey=window.AEMPY_AUTH_CONFIG?.storageKey||'sb-fyiygeejsylbthfcddgi-auth-token'
  const session=()=>window.aempyMemberSession?.()||null
  const actionLabel=key.startsWith('game:')?'Played':'Watched'
- let generation=0,read,making=null,saved=null,timer,burst
+ let generation=0,read,making=null,saved=null,timer,burst,publicAdd=false,summaryLoaded=false
  const same=(at,active)=>at===generation&&session()?.user?.id===active.user.id&&session()?.access_token===active.access_token
  function status(message,error=false){notice.textContent=message;notice.classList.toggle('activityError',error)}
  function clearCelebration(){clearTimeout(timer);link.classList.remove('activityCelebration');burst?.remove();burst=null}
@@ -27,9 +27,9 @@
   clearCelebration()
   link.classList.toggle('activityAdded',!!saved)
   link.setAttribute('aria-pressed',String(!!saved))
-  link.setAttribute('aria-label',saved?actionLabel+', added to My Activity. Tap to remove.':actionLabel+', add to My Activity')
-  link.title=saved?'Tap to remove from My Activity':'Add to My Activity'
-  caption.textContent=saved?'Added · '+entry.status:'Add to your badges'
+  link.setAttribute('aria-label',saved?actionLabel+', added to My Activity. Tap to remove.':actionLabel+(publicAdd?', show on public profile':', add to private My Activity'))
+  link.title=saved?'Tap to remove from My Activity':publicAdd?'Show this badge on your public profile':'Add to My Activity'
+  caption.textContent=saved?'Added · '+(entry.visible?'Public':'Private'):(publicAdd?'Show on public profile':summaryLoaded?'Add private badge':'Add to your badges')
   arrow.textContent=saved?'✓':'›'
   if(celebrate){
    link.classList.add('activityCelebration');starBurst()
@@ -38,7 +38,7 @@
  }
  function reset(){
   generation++;read?.abort();making?.abort();read=null;making=null
-  link.removeAttribute('aria-busy');render(null);status('')
+  link.removeAttribute('aria-busy');publicAdd=false;summaryLoaded=false;render(null);status('')
  }
  const matching=data=>Array.isArray(data.entries)?data.entries.find(e=>e.key===key&&['Playing','Played','Watching','Watched','Completed'].includes(e.status)):null
  async function load(){
@@ -51,7 +51,7 @@
    const response=await fetch('/interests/api?summary=1',{cache:'no-store',headers:{Authorization:'Bearer '+active.access_token},signal:controller.signal})
    if(!response.ok)return
    const result=await response.json()
-   if(Array.isArray(result.entries)&&!controller.signal.aborted&&same(at,active)&&!making)render(matching(result))
+   if(Array.isArray(result.entries)&&!controller.signal.aborted&&same(at,active)&&!making){publicAdd=result.canShare===true;summaryLoaded=true;render(matching(result))}
   }catch{}finally{if(read===controller)read=null}
  }
  link.setAttribute('role','button');link.setAttribute('aria-pressed','false')
@@ -60,7 +60,7 @@
   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
   event.preventDefault()
   if(making)return
-  const previous=saved,remove=!!previous
+  const previous=saved,remove=!!previous,showPublic=publicAdd&&!remove
   const controller=new AbortController(),at=generation;making=controller;read?.abort()
   clearCelebration();link.setAttribute('aria-busy','true');caption.textContent=remove?'Removing…':'Adding…';status('')
   let timeout
@@ -70,11 +70,12 @@
    const active=session()
    if(!active){location.assign(link.href);return}
    timeout=setTimeout(()=>controller.abort(),12000)
-   const response=await fetch('/interests/api',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:remove?'delete':'add',key}),signal:controller.signal})
+   const response=await fetch('/interests/api',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify(remove?{action:'delete',key}:{action:'add',key,visible:showPublic}),signal:controller.signal})
    if(!same(at,active))return
    if(response.status===401||response.status===403){location.assign(link.href);return}
    const result=await response.json(),entry=matching(result)
    if(!response.ok||!Array.isArray(result.entries)||(remove?!!entry:!entry))throw Error(result.error||'Could not update badge. Try again.')
+   publicAdd=result.canShare===true;summaryLoaded=true
    render(entry,!remove&&result.addedKey===key)
   }catch(e){if(at===generation){render(previous);status(e?.message==='Library temporarily unavailable. Try again.'?'Badge storage unavailable. Try again later.':remove?'Could not remove badge. Tap to retry.':'Could not add badge. Tap to retry.',true)}}
   finally{clearTimeout(timeout);if(making===controller){making=null;link.removeAttribute('aria-busy')}}

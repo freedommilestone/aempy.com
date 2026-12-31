@@ -26,6 +26,14 @@ export async function GET(req:Request){
    return reply(players!==null?{players:await gamePlayerCards(keys,person.id)}:{viewers:await showViewerCards(keys,person.id)})
   }
   if(target!==null||people!==null||badge!==null){
+   // Private badges are returned only to the verified account that owns
+   // this exact profile, on the already private/no-store authenticated API.
+   if(target===person.id&&people===null&&badge===null){
+    const own=await ownLibrary(person.id,person.audience)
+    const entries=own.canShare?own.entries.filter(e=>e.visible).map(({visible,...row})=>row):[]
+    const privateEntries=own.entries.filter(e=>!own.canShare||!e.visible).map(({badgeHref, ...row})=>({...row,visible:false}))
+    return reply({entries,privateEntries,self:true,canShare:own.canShare,invites:own.invites})
+   }
    if(person.audience!=='adult')return reply({error:'Social discovery is available to adults.'},403)
    if(badge!==null){const data=await sharedBadge(badge);return data?reply({...data,self:data.id===person.id}):reply({error:'Badge is private or unavailable.'},404)}
    if(target!==null){if(!profileKey(target)||!await getPublicProfile(target))return reply({error:'Profile unavailable.'},404);return reply({...await publicLibrary(target),self:target===person.id})}

@@ -418,3 +418,12 @@
 .myBadgeUnlockSpark{width:11px;height:11px;background:linear-gradient(145deg,#fffbd0,#ffc750 65%,#c7811b);clip-path:polygon(50% 0,65% 33%,100% 39%,73% 63%,81% 100%,50% 80%,19% 100%,27% 63%,0 39%,35% 33%);border-radius:0}
 .accountHub .myBadgeUnlock{border-color:#c99d52;box-shadow:0 12px 36px #0009,0 0 22px #ffce4a24}
 .accountHub .myBadgeUnlockCopy strong{color:#ffe09a}
+/* A compact badge shelf is visible on the default My Profile page. */
+.accountHub .myProfileBadgeShelf .hubTitle{margin-bottom:10px;align-items:center}
+.accountHub .myProfileBadgeShelf .hubTitle h2{display:flex;gap:7px;align-items:center;font-size:17px}
+.myProfileBadgeStrip{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 2px 8px}
+.myProfileBadgeTile{display:grid;justify-items:center;text-align:center;gap:4px;min-width:85px;width:85px;flex:0 0 85px;scroll-snap-align:start;text-decoration:none;border-radius:7px;color:#eff5f0}
+.myProfileBadgeTile .myBadgeCover{width:53px;height:65px}
+.myProfileBadgeTile strong{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.myProfileBadgeTile small{font-size:10px;color:#a6b7a8}
+.accountHub .myBadgeVisibility{margin-top:9px;min-height:36px;font-size:12px}

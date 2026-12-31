@@ -47,12 +47,40 @@
  function renderBadges(d){
   const box=$('interestPublic'),preview=$('profileBadgePreview'),shelf=$('profileFeaturedBadges')
   box.replaceChildren()
+  const ownPrivate=d.self&&Array.isArray(d.privateEntries)?d.privateEntries.filter(t=>t.visible===false):[]
+  function ownerBadge(t,isPrivate){
+   const tile=memberBadge(t),details=tile.querySelector('.memberBadgeText')
+   if(isPrivate)details.append(el('small','Private · only you','memberBadgePrivacyLabel'))
+   else details.append(el('small','Public','memberBadgePrivacyLabel'))
+   if(d.canShare){
+    const button=el('button',isPrivate?'Show on profile':'Hide from profile','memberBadgeVisibility'),message=el('small',null,'memberBadgePrivacyLabel')
+    button.type='button';button.onclick=async()=>{
+     const at=serial,current=token();if(!current||current!==active)return
+     button.disabled=true;message.textContent=''
+     try{
+      await api('/interests/api',{action:'visibility',key:t.key,visible:isPrivate},current)
+      if(at===serial&&token()===current)load()
+     }catch(e){if(at===serial){message.textContent=e.message;button.disabled=false}}
+    }
+    details.append(button,message)
+   }
+   return tile
+  }
   if(d.self)box.append(anchor('Manage activity →','/account?view=profile&section=interests','memberManage'))
-  if(!d.entries.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3','No shared badges yet'),el('p',d.self?'Share a game or show from My Profile to open your badge discussion.':'Shared badges will appear here.'));box.append(blank)}
-  else{const tags=el('div',null,'memberBadgeGrid');tags.append(...d.entries.map(memberBadge));box.append(tags)}
-  if(preview&&shelf){preview.replaceChildren(...d.entries.slice(0,4).map(memberBadge));shelf.hidden=!d.entries.length}
+  if(d.entries.length){const tags=el('div',null,'memberBadgeGrid');tags.append(...d.entries.map(t=>d.self?ownerBadge(t,false):memberBadge(t)));box.append(tags)}
+  if(ownPrivate.length){
+   const section=el('section',null,'memberPrivateBadges')
+   section.append(el('h3','Private badges · only you'),el('p','Show a badge on your profile to let other signed-in adults find you and join its discussion.'))
+   const grid=el('div',null,'memberBadgeGrid');grid.append(...ownPrivate.map(t=>ownerBadge(t,true)));section.append(grid);box.append(section)
+  }
+  if(!d.entries.length&&!ownPrivate.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3',d.self?'No badges yet':'No shared badges yet'),el('p',d.self?'Add games or shows to build your badge collection.':'Shared badges will appear here.'));box.append(blank)}
+  if(preview&&shelf){
+   const shown=[...d.entries,...ownPrivate].slice(0,4)
+   preview.replaceChildren(...shown.map(t=>{const tile=memberBadge(t);if(t.visible===false)tile.querySelector('.memberBadgeText').append(el('small','Private · only you','memberBadgePrivacyLabel'));return tile}));shelf.hidden=!shown.length
+  }
   ownerActions(d.self)
  }
+
  function render(){
   if(!page||!active)return
   const visible=entries.filter(t=>filter==='all'||t.kind===filter)

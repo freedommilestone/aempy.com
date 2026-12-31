@@ -19,13 +19,14 @@ def library(r):
    fail_next['value']=False;return r.fulfill(status=503,json={'error':'Library temporarily unavailable. Try again.' if x['action'] in ('add','delete') else 'Activity temporarily unavailable.'})
   if x['action']=='add':
    if not any(a['key']==x['key'] for a in rows):
-    added=x['key'];shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':'Played' if x['key'].startswith('game:') else 'Watched','visible':False}]+rows
+    added=x['key'];shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':'Played' if x['key'].startswith('game:') else 'Watched','visible':x.get('visible',False)}]+rows
   elif x['action']=='upsert':
    added=x['key'] if not any(a['key']==x['key'] for a in rows) else None
    shelves[t]=[{**next(a for a in catalog if a['key']==x['key']),'status':x['status'],'visible':x['visible']}]+[a for a in rows if a['key']!=x['key']]
+  elif x['action']=='visibility':shelves[t]=[{**a,'visible':x['visible']} if a['key']==x['key'] else a for a in rows]
   elif x['action']=='delete':shelves[t]=[a for a in rows if a['key']!=x['key']]
   elif x['action']=='invites':invites[t]=x['value']
- if '?profile=' in r.request.url:return r.fulfill(json={'entries':[{k:v for k,v in a.items() if k!='visible'} for a in shelves['one'] if a['visible']],'self':t=='one','invites':invites['one']})
+ if '?profile=' in r.request.url:return r.fulfill(json={'entries':[{k:v for k,v in a.items() if k!='visible'} for a in shelves['one'] if a['visible']],'self':t=='one','invites':invites['one'],**({'privateEntries':[a for a in shelves['one'] if not a['visible']],'canShare':True} if t=='one' else {})})
  if '?people=' in r.request.url:return r.fulfill(json={'title':game,'people':[{'id':profile,'name':'Test creator','username':'creator','status':'Completed'}]})
  r.fulfill(json={'entries':shelves[t],'catalog':catalog,'canShare':True,'profile':profile,'invites':invites[t],'addedKey':added})
 def community(r):
@@ -76,18 +77,19 @@ with sync_playwright() as p:
  card=page.locator('.myBadgeCard').filter(has_text='Elden Ring')
  expect(card).to_contain_text('Elden Ring')
  card.get_by_text('Manage badge').click()
- expect(card.get_by_role('button',name='Private · Show')).to_be_visible()
+ expect(card.get_by_role('button',name='Show on profile')).to_be_visible()
  card.get_by_label('Status for Elden Ring').select_option('Completed')
  expect(card).to_contain_text('Completed')
  expect(page.locator('.myBadgeUnlock')).to_have_count(0)
- card.get_by_role('button',name='Private · Show').click()
- expect(card.get_by_role('button',name='Public · Hide')).to_be_visible()
+ card.get_by_role('button',name='Show on profile').click()
+ expect(card.get_by_role('button',name='Hide from profile')).to_be_visible()
  page.get_by_text('Badge privacy & community invitations').click()
  page.get_by_label('Allow community invitations').click();expect(page.get_by_role('status').filter(has_text='Invitation preference saved.')).to_be_visible();expect(page.get_by_label('Allow community invitations')).to_be_checked()
  page.emulate_media(reduced_motion='no-preference')
  page.goto(BASE+'/entertainment/title/one-piece',wait_until='domcontentloaded')
  action=page.locator('.gameLogActivity')
  expect(action).to_contain_text('Watched')
+ expect(action).to_contain_text('Show on public profile')
  emblem=action.locator('.activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','show:one-piece');show_hue=emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")
  before=len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])
  fail_next['value']=True
@@ -101,7 +103,7 @@ with sync_playwright() as p:
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
  assert action.evaluate("el=>getComputedStyle(el).animationName")=='titleBadgeGlow'
  assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+2
- assert shelves['one'][0]['status']=='Watched' and not shelves['one'][0]['visible']
+ assert shelves['one'][0]['status']=='Watched' and shelves['one'][0]['visible']
  expect(action).to_have_attribute('aria-pressed','true')
  expect(page.locator('.activityStarParticle')).to_have_count(7)
  page.wait_for_timeout(230)
@@ -124,7 +126,7 @@ with sync_playwright() as p:
  expect(action).to_have_attribute('aria-pressed','true')
  expect(page.locator('.gameActivityNotice')).to_be_empty()
  page.reload(wait_until='domcontentloaded')
- expect(action).to_contain_text('Added · Watched')
+ expect(action).to_contain_text('Added · Public')
  expect(page.locator('.gameActivityNotice')).to_be_empty()
  # A saved badge remains selected after returning, but can be removed with one tap.
  action.click()
@@ -137,6 +139,10 @@ with sync_playwright() as p:
  assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+7
  page.goto(BASE+'/account?view=profile&section=interests&add=show%3Aone-piece',wait_until='domcontentloaded')
  expect(page.locator('.myBadgeGrid')).to_contain_text('One Piece')
+ # Newly clicked title is public, but user can hide it without changing status.
+ show_card=page.locator('.myBadgeCard').filter(has_text='One Piece');show_card.get_by_role('button',name='Hide from profile').click()
+ expect(show_card.get_by_role('button',name='Show on profile')).to_be_visible()
+ assert not shelves['one'][0]['visible']
  expect(page.get_by_role('heading',name='What do you enjoy?')).to_have_count(0)
  expect(page.locator('.myBadgeUnlock')).to_have_count(0)
  expect(page.locator('#myInterestSearch')).to_be_visible()
@@ -145,6 +151,8 @@ with sync_playwright() as p:
  page.get_by_role('button',name='＋ Log activity').click();expect(page.locator('#myInterestSearch')).to_be_hidden()
  page.get_by_role('navigation',name='Profile sections').get_by_role('link',name='Posts').click()
  expect(page.get_by_role('heading',name='Posts',exact=True)).to_be_visible()
+ expect(page.locator('.myProfileBadgeStrip')).to_contain_text('One Piece')
+ expect(page.locator('.myProfileBadgeStrip')).to_contain_text('Private')
  expect(page.locator('.earningsHero,.earningsHome')).to_have_count(0)
  page.get_by_role('navigation',name='Profile sections').get_by_role('link',name='Activity').click()
  expect(page.locator('.myBadgeGrid')).to_contain_text('Elden Ring')
@@ -153,19 +161,19 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
  page.set_viewport_size({'width':390,'height':844});page.evaluate('scrollTo(0,0)');page.screenshot(path='/tmp/aempy-my-profile-interests.png')
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
- expect(page.locator('.gameLogActivity')).to_contain_text('Added · Completed')
+ expect(page.locator('.gameLogActivity')).to_contain_text('Added · Public')
  expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','true')
  emblem=page.locator('.gameLogActivity .activityEmblem');expect(emblem).to_have_attribute('data-emblem-key','game:1245620');assert emblem.evaluate("el=>el.style.getPropertyValue('--badge-hue')")!=show_hue
  expect(emblem.locator('img')).to_have_count(1)
  session(page,'two')
- expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
+ expect(page.locator('.gameLogActivity')).to_contain_text('Show on public profile')
  page.emulate_media(reduced_motion='reduce')
  page.locator('.gameLogActivity').click()
  expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','true')
  expect(page.locator('.gameActivityNotice')).to_be_empty()
  assert page.locator('.gameLogActivity').evaluate("el=>getComputedStyle(el).animationName")=='none'
  expect(page.locator('.activityStarBurst')).to_have_count(0)
- assert shelves['two'][0]['status']=='Played' and not shelves['two'][0]['visible']
+ assert shelves['two'][0]['status']=='Played' and shelves['two'][0]['visible']
  assert shelves['one'][1]['status']=='Completed' and shelves['one'][1]['visible']
  page.locator('.gameLogActivity').focus();page.keyboard.press('Space')
  expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','false')
@@ -173,6 +181,16 @@ with sync_playwright() as p:
  assert not shelves['two']
  expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','false')
  assert shelves['one'][1]['status']=='Completed'
+ session(page,'one')
+ page.goto(BASE+'/profile/'+profile+'#profileInterests',wait_until='domcontentloaded')
+ expect(page.locator('#interestPublic .memberPrivateBadges')).to_contain_text('One Piece')
+ private=page.locator('#interestPublic .memberPrivateBadges .memberBadge').filter(has_text='One Piece')
+ expect(private).to_contain_text('Private · only you');private.get_by_role('button',name='Show on profile').click()
+ expect(page.locator('#interestPublic .memberPrivateBadges')).to_have_count(0)
+ shared=page.locator('#interestPublic .memberBadge').filter(has_text='One Piece');expect(shared).to_contain_text('Public')
+ shared.get_by_role('button',name='Hide from profile').click()
+ expect(page.locator('#interestPublic .memberPrivateBadges')).to_contain_text('One Piece')
+ page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  session(page,None)
  expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
  page.locator('.gameLogActivity').click()
@@ -190,7 +208,7 @@ with sync_playwright() as p:
  expect(page.get_by_text('No titles here yet')).to_be_visible(timeout=25000)
  session(page,'one');page.reload(wait_until='domcontentloaded');expect(page.locator('.myBadgeGrid')).to_contain_text('Elden Ring')
  card=page.locator('.myBadgeCard').filter(has_text='Elden Ring');card.get_by_text('Manage badge').click()
- card.get_by_role('button',name='Public · Hide').click();expect(card).to_contain_text('Private')
+ card.get_by_role('button',name='Hide from profile').click();expect(card).to_contain_text('Private')
  other=page.locator('.myBadgeCard').filter(has_text='One Piece');other.get_by_text('Manage badge').click()
  other.get_by_role('button',name='Remove One Piece').click();expect(page.locator('.myBadgeGrid')).not_to_contain_text('One Piece')
  session(page,None);page.reload(wait_until='domcontentloaded');expect(page.get_by_role('heading',name='Sign in',exact=True)).to_be_visible(timeout=25000);expect(page.locator('.myBadgeGrid')).to_have_count(0)

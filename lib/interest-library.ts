@@ -98,11 +98,13 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
  if(!profileKey(id)||audience==='guest')return {status:403,error:'Confirm your age first.'}
  const catalog=await interestCatalog()
  const title=keyValid(x.key)?catalog.get(x.key):undefined
- if(x.action==='add'&&(!title||Object.keys(x).some(k=>k!=='action'&&k!=='key')))return {status:400,error:'Select a listed title.'}
+ if(x.action==='add'&&(!title||Object.keys(x).some(k=>!['action','key','visible'].includes(k))||x.visible!==undefined&&typeof x.visible!=='boolean'))return {status:400,error:'Select a listed title.'}
+ if(x.action==='visibility'&&(!title||typeof x.visible!=='boolean'||Object.keys(x).some(k=>!['action','key','visible'].includes(k))))return {status:400,error:'Select a badge and visibility.'}
+ if(x.action==='visibility'&&x.visible===true&&audience!=='adult')return {status:403,error:'Public badges are available to adult accounts.'}
  if(x.action==='upsert'&&(!title||typeof x.status!=='string'||!statuses[title.kind].includes(x.status)||typeof x.visible!=='boolean'))return {status:400,error:'Select a listed title and a status.'}
  if(x.action==='delete'&&!keyValid(x.key))return {status:400,error:'Invalid title.'}
  if(x.action==='invites'&&typeof x.value!=='boolean')return {status:400,error:'Invalid preference.'}
- if(!['add','upsert','delete','invites'].includes(String(x.action)))return {status:400,error:'Invalid action.'}
+ if(!['add','upsert','visibility','delete','invites'].includes(String(x.action)))return {status:400,error:'Invalid action.'}
  for(let i=0;i<5;i++){
   const {data,etag}=await read(),s=shelf(data,id)
   let addedKey:string|undefined
@@ -114,7 +116,11 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
    if(x.action==='add'&&previous&&audience==='adult')return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:true,profile:id,addedKey:null}
    if(!previous)addedKey=title.key
    const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
-   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:x.action==='upsert'&&audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
+   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
+  }else if(x.action==='visibility'&&title){
+   const previous=s.entries.find(r=>r.key===title.key)
+   if(!previous)return {status:404,error:'Badge not found.'}
+   s.entries=s.entries.map(r=>r.key===title.key?{...r,visible:audience==='adult'&&x.visible===true}:r)
   }else if(x.action==='delete')s.entries=s.entries.filter(r=>r.key!==x.key)
   else if(x.action==='invites')s.invites=audience==='adult'&&x.value===true
   if(!s.entries.some(r=>r.visible))s.invites=false
