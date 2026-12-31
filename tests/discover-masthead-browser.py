@@ -20,8 +20,8 @@ with sync_playwright() as p:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,w)
    if w<=430:
     a,t,s=[page.locator(x).bounding_box() for x in ('header .brand','header h1','header .search')]
-    assert a['x']+a['width']<t['x'] and t['x']+t['width']<s['x'],(path,w,a,t,s)
-    assert abs(t['x']+t['width']/2-w/2)<2,(path,w,t)
+    assert a['x']+a['width']<s['x'] and a['x']<=16 and s['x']+s['width']>=w-16,(path,w,a,s)
+    assert t['width']<=1 and t['height']<=1 and page.locator('header h1').evaluate("e=>getComputedStyle(e).clipPath==='inset(50%)'"),(path,w,t)
     assert s['height']>=44 and s['width']>=44
     assert page.locator('header').bounding_box()['height']<=56
     assert page.locator('.discoverWorlds').bounding_box()['y']<=57
@@ -50,4 +50,4 @@ with sync_playwright() as p:
   expect(nojs.locator('main h1')).to_have_text(title)
   expect(nojs.locator('header .discoverPageTitle')).to_have_count(0)
  b.close()
-print('Discover masthead passed: shared single heading, centered mobile title, touch targets, tabs, search suggestions, responsive layouts and SEO.')
+print('Discover masthead passed: shared single heading, uncluttered mobile masthead, touch targets, tabs, search suggestions, responsive layouts and SEO.')

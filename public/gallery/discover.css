@@ -765,8 +765,8 @@ body.cleanPost{background:#0c1014}
 .discoverDirectory .discoverSearchPanel #discoverFilters{margin-top:10px;padding:10px 0 0;border-top:1px solid #303b43;border-radius:0}
 .discoverDirectory .discoverSearchPanel #discoverFilters[hidden],.discoverDirectory .discoverSearchPanel [hidden]{display:none!important}
 
-/* One Discover masthead on both main directory tabs. Keep the desktop
-   navigation and use the centered page title on compact touch layouts. */
+/* One compact Discover masthead on both directory tabs. The active navigation
+   identifies the destination; retain a semantic heading for accessibility. */
 .cleanPost .discoverPageHeader .discoverPageTitle{
  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
  clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0;
@@ -774,17 +774,12 @@ body.cleanPost{background:#0c1014}
 .discoverDirectory.discoverPageMain{padding-top:8px}
 @media(max-width:760px){
  .cleanPost .discoverPageHeader{
-  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
   height:54px;gap:8px;padding-inline:12px;border-bottom:0;
  }
  .cleanPost .discoverPageHeader .brand{grid-column:1;grid-row:1;justify-self:start;font-size:24px;line-height:1;min-height:44px}
- .cleanPost .discoverPageHeader .discoverPageTitle{
-  position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;
-  clip:auto;clip-path:none;grid-column:2;grid-row:1;justify-self:center;
-  color:#edf2f3;font:750 19px/1.2 M,Arial,sans-serif;letter-spacing:-.025em;transform:none;
- }
  .cleanPost .discoverPageHeader nav,.cleanPost .discoverPageHeader .menu{display:none!important}
- .cleanPost .discoverPageHeader .search{grid-column:3;grid-row:1;justify-self:end;margin:0;width:44px;height:44px}
+ .cleanPost .discoverPageHeader .search{grid-column:2;grid-row:1;justify-self:end;margin:0;width:44px;height:44px}
  .discoverDirectory.discoverPageMain{padding-top:0}
  .discoverDirectory.discoverPageMain .discoverWorlds{gap:0;margin:0 0 10px}
  .discoverDirectory.discoverPageMain .discoverWorlds a{
