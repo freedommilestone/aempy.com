@@ -144,6 +144,7 @@ with sync_playwright() as p:
     menu("Earnings dashboard")
     expect(page.get_by_role('heading',name='Estimated creator earnings')).to_be_visible(timeout=25000)
     menu("Account settings")
+    page.locator(".settingsGroup").filter(has_text="Sign-in & security").locator("summary").first.click()
     expect(page.get_by_text("creator@example.test").last).to_be_visible()
     expect(page.get_by_role("heading",name="Sign-in & security")).to_be_visible()
     expect(page.locator(".hubAdvanced").filter(has_text="Account ID & legacy source access")).not_to_have_attribute("open","")

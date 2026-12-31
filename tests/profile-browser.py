@@ -110,6 +110,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Save profile',exact=True).click()
     expect(page.get_by_role('heading',name='Explorer Updated')).to_be_visible()
     expect(page.get_by_text('Profile saved.',exact=False)).to_be_visible()
+    page.locator('.hubProfileHistory summary').click()
     expect(page.locator('.hubProfileHistory').get_by_role('link',name='View public profile →')).to_have_attribute('href','/profile/'+'a'*64)
     expect(page.locator('.hubProfileHistory')).to_contain_text('1 change')
     for width in [320,390,768,1280]:

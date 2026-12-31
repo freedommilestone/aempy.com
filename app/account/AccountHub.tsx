@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type {Audience} from '../../lib/age'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 import {defaultAccountView,type AccountView,type AccountTab as Tab,type AccountLibraryTab as LibraryTab} from '../../lib/account-view'
 import { aggregate, byHistory, catalog, channelHref, creatorPosts, emptyHistory, postHref, postKey, readHistory, selection, type Channel, type History, type Post, type Reaction } from '../../lib/account-hub'
 import './hub.css'
+import './settings.css'
 import '../../public/gallery/activity-badge.css'
 import EarningsPanel from './EarningsPanel'
 import ProfileInterests,{ProfileBadgePreview} from './ProfileInterests'
@@ -42,6 +43,9 @@ const glyphs={
 function Glyph({name}:{name:keyof typeof glyphs}){
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={glyphs[name]}/></svg>
 }
+function SettingsSection({title,icon,initialOpen=false,children}:{title:string;icon:keyof typeof glyphs;initialOpen?:boolean;children:ReactNode}){
+ return <details className="settingsGroup" open={initialOpen||undefined}><summary><h2><Glyph name={icon}/>{title}</h2><Glyph name="arrow"/></summary><div className="settingsGroupBody">{children}</div></details>
+}
 const sectionLabels:Record<Tab,string>={viewer:'Viewing activity',creator:'Earnings dashboard',settings:'Account settings',profile:'My Profile'}
 
 function PostCard({post,detail}:{post:Post;detail?:string}) {
@@ -59,7 +63,7 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
 export function AccountLoading({status,onRetry,onSignOut,followingPage=false,view=defaultAccountView}:{status:string;onRetry?:()=>void;onSignOut?:()=>void;followingPage?:boolean;view?:AccountView}){
  const isEarnings=!followingPage&&view.tab==='creator'
  const heading=followingPage?'Following & followers':view.tab==='profile'?'My Profile':sectionLabels[view.tab]
- return <div className="accountHub hubLoading" aria-busy={!onRetry}>
+ return <div className={"accountHub hubLoading"+(!followingPage&&view.tab==='settings'?' settingsHub':'')} aria-busy={!onRetry}>
   <header className="hubHeader"><div className="hubHeaderInner">
    <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
    <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
@@ -67,10 +71,10 @@ export function AccountLoading({status,onRetry,onSignOut,followingPage=false,vie
    <a className="hubNoticeBell" href="/notifications" aria-label="Notifications"><Glyph name="bell"/></a><span className="hubHeaderAccount hubSkeleton" aria-hidden="true"/>
   </div></header>
   <div className="hubFrame">
-   <section className="hubHero" aria-label="Loading account profile"><div className="hubIdentity"><span className="hubAvatar hubSkeleton" aria-hidden="true"/><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>Account</h1><span className="hubSkeleton hubSkeletonHandle" aria-hidden="true"/></div></div></section>
+   {(followingPage||view.tab!=='settings')&&<section className="hubHero" aria-label="Loading account profile"><div className="hubIdentity"><span className="hubAvatar hubSkeleton" aria-hidden="true"/><div><p className="hubEyebrow">YOUR ACCOUNT</p><h1>Account</h1><span className="hubSkeleton hubSkeletonHandle" aria-hidden="true"/></div></div></section>}
    <div className="hubWorkspace earningsWorkspace">
     <div className="hubContent">
-     {!isEarnings?<section className="hubWelcome hubLoadingSection" aria-busy={!onRetry}><div><p className="hubEyebrow">{view.tab==='settings'?'ACCOUNT CONTROL':followingPage?'YOUR CONNECTIONS':view.tab==='profile'?'YOUR PROFILE':'PRIVATE ACTIVITY'}</p><h2>{heading}</h2><p role="status">{status}</p></div></section>:<section className="earningsHero" aria-busy={!onRetry}><div className="earningsTop"><div><p className="earningsEyebrow">YOUR EARNINGS</p><h2>Estimated creator earnings</h2></div><span className="earningsPeriod">Last 30 days · USD</span></div><div className="hubSkeleton earningsLoadingAmount" aria-hidden="true"/><p role="status">{status}</p><div className="earningsMetrics" aria-hidden="true">{['Gross support','Paid comments','Earning posts & badges'].map(label=><div key={label}><small>{label}</small><span className="hubSkeleton earningsLoadingMetric"/></div>)}</div></section>}
+     {!isEarnings?<section className="hubWelcome hubLoadingSection" aria-busy={!onRetry}><div><p className="hubEyebrow">{view.tab==='settings'?'':followingPage?'YOUR CONNECTIONS':view.tab==='profile'?'YOUR PROFILE':'PRIVATE ACTIVITY'}</p><h2>{heading}</h2><p role="status">{status}</p></div></section>:<section className="earningsHero" aria-busy={!onRetry}><div className="earningsTop"><div><p className="earningsEyebrow">YOUR EARNINGS</p><h2>Estimated creator earnings</h2></div><span className="earningsPeriod">Last 30 days · USD</span></div><div className="hubSkeleton earningsLoadingAmount" aria-hidden="true"/><p role="status">{status}</p><div className="earningsMetrics" aria-hidden="true">{['Gross support','Paid comments','Earning posts & badges'].map(label=><div key={label}><small>{label}</small><span className="hubSkeleton earningsLoadingMetric"/></div>)}</div></section>}
      {onRetry?<div className="hubPanel"><button type="button" className="hubPrimary" onClick={onRetry}>Try again</button>{onSignOut&&<button type="button" className="hubSecondary" onClick={onSignOut}>Sign out</button>}</div>:!isEarnings?<div className="hubPanel hubLoadingRows" aria-hidden="true">{[1,2,3].map(n=><div key={n}><span className="hubSkeleton"/><span><i className="hubSkeleton"/><i className="hubSkeleton"/></span></div>)}</div>:<div className="hubPanel earningsChartPanel"><h2>Earnings activity</h2><div className="earningsPlot earningsPlotUnavailable" aria-hidden="true"/></div>}
     </div>
    </div>
@@ -105,10 +109,11 @@ function CreditBadge({balance}:{balance:number|null}){
 
 
 type ProfileSocial={following:number;followers:number;followersLowerBound?:boolean;discoverable?:boolean;enabled?:boolean;people?:{id:string;name:string;username:string;avatar?:string;channelKey?:string}[]}
-function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<string|null>,followingPage:boolean,reload:number){
+function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<string|null>,followingPage:boolean,reload:number,enabled=true){
  const ref=useRef(getToken);ref.current=getToken
  const [result,setResult]=useState<{userId:string;social:ProfileSocial|null;pending:boolean}>({userId,social:null,pending:true})
  useEffect(()=>{
+  if(!enabled){setResult({userId,social:null,pending:false});return}
   let active=true,controller:AbortController|undefined
   function assign(value:Partial<typeof result>){if(active)setResult(old=>({...old,...value,userId}))}
   async function load(){
@@ -125,12 +130,13 @@ function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<s
   const visible=()=>{if(!document.hidden)load()}
   window.addEventListener('pageshow',visible);document.addEventListener('visibilitychange',visible)
   return()=>{active=false;controller?.abort();window.removeEventListener('pageshow',visible);document.removeEventListener('visibilitychange',visible)}
- },[userId,audience,followingPage,reload])
+ },[userId,audience,followingPage,reload,enabled])
  return result.userId===userId?result:{social:null,pending:true}
 }
 
 export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring,view,onViewChange,followingPage=false}:{followingPage?:boolean;view:AccountView;onViewChange:(view:AccountView)=>void;user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const {tab,library}=view
+ const settingsOnly=!followingPage&&tab==='settings'
  const unread=useNotificationUnread({userId:user.id,getToken})
  const accountDrawer=useRef<HTMLDialogElement>(null)
  const accountTrigger=useRef<HTMLAnchorElement>(null)
@@ -138,7 +144,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const [drawerOpen,setDrawerOpen]=useState(false)
  const creditBalance=useCreditBalance(user.id,getToken,drawerOpen)
  const [version,refresh]=useState(0)
- const {social:profileSocial,pending:socialLoading}=useAccountSocial(user.id,audience,getToken,followingPage,version)
+ const {social:profileSocial,pending:socialLoading}=useAccountSocial(user.id,audience,getToken,followingPage,version,!settingsOnly)
  const profilePeople=profileSocial?.people||[]
  function openAccountDrawer(e:React.MouseEvent<HTMLElement>){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!accountDrawer.current?.showModal)return
@@ -226,17 +232,17 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    // responses are available; slow creator statistics no longer block saves.
    const assign=<K extends keyof Data>(key:K,value:Data[K])=>{if(!controller.signal.aborted)setData(old=>({...old,[key]:value}))}
    const results=await Promise.allSettled([
-    request('/videos?catalog=1',token).then(value=>assign('posts',Array.isArray(value)?value:null)),
-    request('/timeline',token,{action:'read'}).then(value=>assign('timeline',value)),
+    ...(!settingsOnly?[request('/videos?catalog=1',token).then(value=>assign('posts',Array.isArray(value)?value:null)),
+     request('/timeline',token,{action:'read'}).then(value=>assign('timeline',value))]:[]),
     request('/subscriptions',token,{action:'read',accountOverview:true,profileChannel:name}).then(value=>assign('channels',Array.isArray(value?.channels)?value.channels:null)),
-    ...(!followingPage?[request('/viewers',token).then(value=>assign('views',value))]:[]),
+    ...(!followingPage&&!settingsOnly?[request('/viewers',token).then(value=>assign('views',value))]:[]),
    ])
    if(controller.signal.aborted)return
-   if(results.some(r=>r.status==='rejected'))setStatus('Some data could not be loaded. Missing counters are shown as unavailable.')
+   if(results.some(r=>r.status==='rejected'))setStatus(settingsOnly?'Profile bio and links could not be loaded. Other settings are available.':'Some data could not be loaded. Missing counters are shown as unavailable.')
   }
   load().catch(e=>{if(!controller.signal.aborted)setStatus(e.message||'Account data unavailable.')}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
   return()=>controller.abort()
- },[user.id,version,followingPage])
+ },[user.id,version,followingPage,settingsOnly])
 
   function chooseTab(next:Tab,filter?:LibraryTab){
   onViewChange({tab:next,library:next==='viewer'?filter||'liked':'liked',...(next==='profile'?{profileSection:'posts'}:{})})
@@ -308,7 +314,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  }
  const libraryCounts:Record<LibraryTab,string>={liked:data.timeline&&data.posts?fmt(likes.length):'—',opened:data.posts?fmt(opened.length):'—',watched:data.posts?fmt(watched.length):'—'}
  const completed=complete.filter(step=>step.done).length
- return <div className="accountHub" id="hubTop">
+ return <div className={"accountHub"+(settingsOnly?" settingsHub":"")} id="hubTop">
   <header className="hubHeader">
    <div className="hubHeaderInner">
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
@@ -318,7 +324,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    </div>
   </header>
   <div className="hubFrame">
-   {!followingPage&&<section className={"hubHero "+(tab==='profile'?'myProfileIdentity':'earningsAccountIdentity')} aria-label="Your account profile">
+   {!followingPage&&!settingsOnly&&<section className={"hubHero "+(tab==='profile'?'myProfileIdentity':'earningsAccountIdentity')} aria-label="Your account profile">
     <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">{tab==='profile'?'MY PROFILE':'YOUR ACCOUNT'}</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>View public profile →</a>}</div></div>
     {tab==='profile'&&<div className="hubHeroLinks"><a className="hubSecondary" href="/account?settings=1" onClick={e=>viewLink(e,'settings')}>Edit profile</a></div>}
     <div className="hubSocialStats" aria-label="Profile relationships">
@@ -364,11 +370,11 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
       {browserPosts.length>0&&<section className="hubPanel"><h2>Shared from this browser</h2><p>These older videos are owned by this browser. You can link them to your profile without changing their original source credit or payout destination.</p><div className="hubCards">{browserPosts.slice(0,browserLimit).map(p=><div key={p.id}><PostCard post={p} detail={data.timeline?fmt(repostsFor(p))+' reposts':undefined}/>{audience==='adult'&&profileHref&&<button type="button" className="hubSecondary" onClick={()=>linkBrowserPost(p)}>Link to my profile</button>}</div>)}</div>{browserPosts.length>browserLimit&&<button type="button" className="hubSecondary" onClick={()=>setBrowserLimit(n=>n+12)}>Show more browser posts</button>}</section>}
       </>}
      </div>}
-     {!followingPage&&tab==='settings'&&<div className="hubContent">
-      <section className="hubWelcome"><div><p className="hubEyebrow">ACCOUNT CONTROL</p><h2>Account settings</h2><p>Manage your identity, security, preferences and privacy.</p></div></section>
-      <section className="hubPanel"><h2>Public profile</h2><p>Update your public identity. Changes are recorded automatically. Existing content, followers and earnings stay attached to your account.</p>
+     {settingsOnly&&<div className="settingsContent">
+      <header className="settingsPageTitle"><h1>Account settings</h1></header>
+      <SettingsSection title="Public profile" icon="account" initialOpen>
        <form className="hubProfileForm" onSubmit={saveName}>
-        <div className="hubPictureEditor"><span className="hubAvatar">{avatarNode(avatarSrc,draftName||identity.displayName)}</span><div><label htmlFor="profilePicture">Profile picture</label><input id="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>choosePicture(e.target.files?.[0])}/><button type="button" className="hubTextButton" onClick={()=>setAvatar(null)}>Remove picture</button></div></div>
+        <div className="hubPictureEditor"><span className="hubAvatar">{avatarNode(avatarSrc,draftName||identity.displayName)}</span><div><h3 className="settingsIdentityName">{identity.displayName}</h3><p className="settingsHandle">@{identity.username}</p><div className="settingsPictureActions"><label htmlFor="profilePicture" className="settingsPictureLabel">Change photo<input id="profilePicture" aria-label="Profile picture" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>choosePicture(e.target.files?.[0])}/></label>{avatarSrc&&<button type="button" className="hubTextButton" onClick={()=>setAvatar(null)}>Remove</button>}</div></div></div>
         <label>Username <input aria-label="Username" required maxLength={20} value={draftHandle} onChange={e=>setDraftHandle(e.target.value)} autoCapitalize="none" spellCheck={false}/><small>Unique, 3–20 letters, numbers or underscores. Past handles remain reserved to you.</small></label>
         <label>Display name (optional) <input aria-label="Display name" maxLength={40} value={draftName} onChange={e=>setDraftName(e.target.value)}/></label>
         <button className="hubPrimary" type="submit" disabled={nameBusy||pictureBusy}>{pictureBusy?'Preparing image…':nameBusy?'Saving…':'Save profile'}</button>
@@ -380,12 +386,12 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
         <label>Website links (one per line)<textarea name="links" defaultValue={(primary.draft?.links||primary.profile?.links||[]).join('\n')}/></label><label><input type="checkbox" name="showLinks" defaultChecked={primary.draft?.showLinks??!!primary.profile?.links?.length}/> Show links publicly</label>
         <button type="submit" className="hubPrimary">Save bio &amp; links</button>{bioStatus&&<p role="status">{bioStatus}</p>}
        </form></details>}
-       <div className="hubProfileHistory"><h3>Public change history</h3><p>{identity.trackingSince?'Recorded since '+new Date(identity.trackingSince).toLocaleDateString('en-US',{timeZone:'UTC'}):'Change history will appear once tracking is available.'}</p>{identity.history&&Object.entries({username:'Username',displayName:'Display name',avatar:'Profile picture'}).map(([key,label])=>{const dates=identity.history![key as keyof NonNullable<ProfileDetails['history']>];return <div className="hubSetting" key={key}><span>{label}</span><strong>{dates.length} {dates.length===1?'change':'changes'}{dates.length?' · '+new Date(dates.at(-1)!).toLocaleDateString('en-US',{timeZone:'UTC'}):''}</strong></div>})}{identity.publicId&&<a className="hubSecondary" href={"/profile/"+identity.publicId}>View public profile →</a>}</div>
-      </section>
-      <section className="hubPanel"><h2>Sign-in &amp; security</h2><p>These details are private.</p><div className="hubSetting"><span>Content preferences</span><strong>{audience==='adult'?'Standard content':'Teen-appropriate content'}</strong></div><div className="hubSetting"><span>Date of birth</span><strong>Confirmed privately</strong></div><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; legacy source access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external source.</p></details></section>
-      <section className="hubPanel"><h2>Activity &amp; preferences</h2><div className="hubSetting"><span>Interests and creator follows</span><a className="hubSecondary" href="/account?interests=1">Edit preferences →</a></div><div className="hubSetting"><span>Viewing history on this device</span><a className="hubTextButton" href="/account?library=liked">View activity →</a><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div></section>
-      <section className="hubPanel"><h2>Creator &amp; business tools</h2><div className="hubSetting"><span>Agent access</span><a className="hubSecondary" href="/agent-access">Connect agent →</a></div><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits"><CreditBadge balance={creditBalance}/> Open →</a></div><div className="hubSetting"><span>Creator monetization</span><a className="hubTextButton" href="/why-aempy">Why Aempy →</a></div></section>
-      <section className="hubPanel hubSupport"><h2>Support &amp; privacy</h2><div className="hubSetting"><span>Need help?</span><a className="hubTextButton" href="/help">Help &amp; safety →</a></div><div className="hubSetting"><span>Your privacy</span><a className="hubTextButton" href="/privacy">Privacy policy →</a></div><button type="button" className="hubSignOut" onClick={onSignOut}>Sign out</button></section>
+       <details className="hubAdvanced hubProfileHistory"><summary>Public change history</summary><p>{identity.trackingSince?'Recorded since '+new Date(identity.trackingSince).toLocaleDateString('en-US',{timeZone:'UTC'}):'Change history will appear once tracking is available.'}</p>{identity.history&&Object.entries({username:'Username',displayName:'Display name',avatar:'Profile picture'}).map(([key,label])=>{const dates=identity.history![key as keyof NonNullable<ProfileDetails['history']>];return <div className="hubSetting" key={key}><span>{label}</span><strong>{dates.length} {dates.length===1?'change':'changes'}{dates.length?' · '+new Date(dates.at(-1)!).toLocaleDateString('en-US',{timeZone:'UTC'}):''}</strong></div>})}{identity.publicId&&<a className="hubSecondary" href={"/profile/"+identity.publicId}>View public profile →</a>}</details>
+      </SettingsSection>
+      <SettingsSection title="Sign-in & security" icon="settings"><p>These details are private.</p><div className="hubSetting"><span>Content preferences</span><strong>{audience==='adult'?'Standard content':'Teen-appropriate content'}</strong></div><div className="hubSetting"><span>Date of birth</span><strong>Confirmed privately</strong></div><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; legacy source access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external source.</p></details></SettingsSection>
+      <SettingsSection title="Activity & preferences" icon="viewer"><div className="hubSetting"><span>Interests and creator follows</span><a className="hubSecondary" href="/account?interests=1">Edit preferences →</a></div><div className="hubSetting"><span>Viewing history on this device</span><a className="hubTextButton" href="/account?library=liked">View activity →</a><button type="button" className="hubSecondary" onClick={clearHistory}>Clear history</button></div></SettingsSection>
+      <SettingsSection title="Creator & business tools" icon="creator"><div className="hubSetting"><span>Agent access</span><a className="hubSecondary" href="/agent-access">Connect agent →</a></div><div className="hubSetting"><span>Game ads</span><a className="hubSecondary" href="/games/sponsor">{sponsoring?'Continue to your ad':'Manage game ads'} →</a></div><div className="hubSetting"><span>Aempy Credits</span><a className="hubSecondary" href="/credits"><CreditBadge balance={creditBalance}/> Open →</a></div><div className="hubSetting"><span>Creator monetization</span><a className="hubTextButton" href="/why-aempy">Why Aempy →</a></div></SettingsSection>
+      <SettingsSection title="Support & privacy" icon="help"><div className="hubSetting"><span>Need help?</span><a className="hubTextButton" href="/help">Help &amp; safety →</a></div><div className="hubSetting"><span>Your privacy</span><a className="hubTextButton" href="/privacy">Privacy policy →</a></div></SettingsSection><button type="button" className="hubSignOut settingsSignOut" onClick={onSignOut}>Sign out</button>
      </div>}
     </div>
    </div>

@@ -1,0 +1,52 @@
+/* Settings are a single, quiet workspace rather than another dashboard. */
+.settingsHub .earningsWorkspace{max-width:680px}
+.settingsHub .hubFrame{padding-top:18px}
+.settingsHub .settingsContent{display:grid;gap:0;min-width:0}
+.settingsHub .settingsPageTitle{background:none;border:0;padding:0 0 15px;position:static;display:block}
+.settingsHub .settingsPageTitle h1{font:800 clamp(24px,4vw,29px)/1.2 Aempy,Arial,sans-serif;letter-spacing:-.035em;transform:none;margin:0;color:#f2f5f4}
+.settingsHub .settingsGroup{min-width:0;border-bottom:1px solid #303b43;padding:0;background:none}
+.settingsHub .settingsGroup>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:11px 0;cursor:pointer;list-style:none;color:#ecf1f2}
+.settingsHub .settingsGroup>summary::-webkit-details-marker{display:none}
+.settingsHub .settingsGroup>summary h2{display:flex;align-items:center;gap:11px;font:730 16px/1.3 Aempy,Arial,sans-serif;margin:0;letter-spacing:normal}
+.settingsHub .settingsGroup>summary h2 svg{color:#adc4b1;flex:none}
+.settingsHub .settingsGroup>summary>svg{width:19px;height:19px;color:#9eafb9;transition:transform .15s}
+.settingsHub .settingsGroup[open]>summary>svg{transform:rotate(90deg)}
+.settingsHub .settingsGroupBody{padding:0 0 15px;min-width:0}
+.settingsHub .settingsGroupBody>p{font-size:12px;margin:0 0 9px}
+.settingsHub .hubProfileForm{margin:4px 0 14px;gap:13px}
+.settingsHub .hubProfileForm label{font-size:13px;gap:5px}
+.settingsHub .hubProfileForm input:not([type=file]):not([type=checkbox]),.settingsHub .hubProfileForm textarea{font-size:16px}
+.settingsHub .hubProfileForm label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+.settingsHub .hubProfileForm input[type=checkbox]{width:18px;height:18px;accent-color:var(--hub-lime)}
+.settingsHub .hubPictureEditor{gap:11px;align-items:center;flex-wrap:nowrap}
+.settingsHub .hubPictureEditor .hubAvatar{width:64px;height:64px;align-self:flex-start;font-size:26px}
+.settingsHub .hubPictureEditor>div{min-width:0}
+.settingsHub .settingsIdentityName{font:750 16px/1.3 Aempy,sans-serif;overflow-wrap:anywhere}
+.settingsHub .settingsHandle{font-size:12px;margin:2px 0 7px}
+.settingsHub .settingsPictureActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.settingsHub .hubProfileForm .settingsPictureLabel{position:relative;cursor:pointer;display:inline-flex;width:auto;min-height:44px;align-items:center;padding:6px 12px;border:1px solid #47565a;border-radius:8px;color:#e5efea;font-size:12px;background:#19232a}
+.settingsHub .hubProfileForm .settingsPictureLabel:focus-within{outline:2px solid var(--hub-lime);outline-offset:2px}
+.settingsHub .hubProfileForm .settingsPictureLabel input[type=file]{position:absolute;width:1px;min-width:0;height:1px;min-height:0;margin:-1px;padding:0;clip-path:inset(50%);overflow:hidden}
+.settingsHub .settingsPictureActions button{min-height:44px}
+.settingsHub .hubProfileForm .hubPrimary{min-height:44px}
+.settingsHub .hubAdvanced{border-top:1px solid #303b43;padding:8px 0;margin:5px 0 0}
+.settingsHub .hubAdvanced summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
+.settingsHub .hubAdvanced summary::before{content:'›';font-size:19px;color:#a8bbc2}
+.settingsHub .hubAdvanced[open] summary::before{transform:rotate(90deg)}
+.settingsHub .hubProfileHistory p{font-size:12px}
+.settingsHub .hubSetting{gap:9px;flex-wrap:wrap;padding:10px 0}
+.settingsHub .hubSetting>span:first-child{flex:1 1 110px;min-width:0}
+.settingsHub .hubSetting strong,.settingsHub .hubSetting code,.settingsHub .hubSetting small{min-width:0;max-width:62%;text-align:right}
+.settingsHub .hubSetting button,.settingsHub .hubSetting a{min-height:44px;min-width:0}
+.settingsHub .settingsSignOut{margin:18px 0 0;justify-self:start;min-height:44px}
+.settingsHub .hubStatus{margin-bottom:10px}
+.settingsHub.hubLoading .hubWelcome h2{font-size:clamp(24px,4vw,29px)}
+.settingsHub.hubLoading .hubWelcome .hubEyebrow{display:none}
+@media(max-width:760px){
+ .settingsHub .hubFrame{padding-top:13px}
+ .settingsHub .settingsGroup>summary{min-height:54px}
+ .settingsHub .settingsPageTitle{padding-bottom:10px}
+ .settingsHub .hubSetting strong,.settingsHub .hubSetting code,.settingsHub .hubSetting small{max-width:100%;text-align:left}
+ .settingsHub .hubProfileForm .hubPrimary{max-width:none;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.settingsHub .settingsGroup>summary>svg{transition:none}}
