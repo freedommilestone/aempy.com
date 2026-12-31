@@ -84,6 +84,24 @@ const p='community/videos.json',m='comment-media/'+'a'.repeat(36)+'.jpg'
  await target.del(m);assert.equal(await text(m),null);await assert.rejects(target.del(p))
  for(const table of domains.documentTables)tables[table].clear()
  sourceItem(p,'{"original":"keep exactly"}');sourceItem('comments/live.json','[{"receipt":"synthetic"}]');sourceItem(m,Buffer.from([1,2,3,4]))
+ // Fresh mode is explicit, requires accessible private destination, never
+ // certifies a migration and does not touch the inaccessible source.
+ process.env.AEMPY_STORAGE_BACKEND='supabase-fresh'
+ sourceReadBlocked=true;const freshReads=sourceReads
+ await assert.rejects(facade.get(p,{access:'private'}),/bucket unavailable/)
+ bucketMade=true;databaseBlocked=true
+ await assert.rejects(facade.get(p,{access:'private'}),/status unavailable/)
+ databaseBlocked=false
+ assert.equal(await facade.get(p,{access:'private'}),null)
+ const freshPath='community/interest-library-v1.json'
+ const newBadge=await facade.put(freshPath,'{"synthetic":[]}',privateOpts)
+ assert.equal(await text(freshPath),'{"synthetic":[]}')
+ await facade.put(freshPath,'{"synthetic":[1]}',{...privateOpts,allowOverwrite:true,ifMatch:newBadge.etag})
+ await assert.rejects(facade.put(freshPath,'{}',{...privateOpts,allowOverwrite:true,ifMatch:newBadge.etag}),core.StorageConflict)
+ assert.equal(tables.aempy_activity_records.size,1);assert.equal(tables[marker].size,0);assert.equal(sourceReads,freshReads);assert.equal(sourceWrites,0)
+ databaseBlocked=true;await assert.rejects(facade.get(freshPath,{access:'private'}));databaseBlocked=false
+ assert.equal(sourceReads,freshReads)
+ tables.aempy_activity_records.clear();sourceReadBlocked=false
  process.env.AEMPY_STORAGE_BACKEND='vercel-readonly';await assert.rejects(facade.put(p,'{}',privateOpts));assert.equal(sourceWrites,0)
  sourceBlocked=true;await assert.rejects(migration.migrationInventory(),/inaccessible/);assert.equal(tables[doc].size,0);sourceBlocked=false
  const plan=await migration.migrationInventory();assert.equal(plan.objects,3)
@@ -98,5 +116,6 @@ const p='community/videos.json',m='comment-media/'+'a'.repeat(36)+'.jpg'
  assert.equal(tables.aempy_post_records.get(p).updated_at,date.toISOString())
  process.env.AEMPY_STORAGE_BACKEND='supabase';const before=sourceReads;const blob=await facade.get(p,{access:'private'});assert.equal(await new Response(blob.stream).text(),'{"original":"keep exactly"}')
  await facade.put(p,'{"new":true}',{...privateOpts,allowOverwrite:true,ifMatch:blob.blob.etag});assert.equal(await text(p),'{"new":true}');assert.equal(sourceReads,before);assert.equal(sourceWrites,0)
- console.log('Supabase storage tests passed: atomic conditional writes, no overwrite, exact bytes, pagination, media, outage fail-closed, migration conflicts, source preservation, verified-only cutover.')
+ process.env.AEMPY_STORAGE_BACKEND='supabase-fresh';await assert.rejects(facade.get(p,{access:'private'}),/verified source inventory/);assert.equal(sourceWrites,0)
+ console.log('Supabase storage tests passed: explicit fresh start,  atomic conditional writes, no overwrite, exact bytes, pagination, media, outage fail-closed, migration conflicts, source preservation, verified-only cutover.')
 })().catch(e=>{console.error(e);process.exit(1)})

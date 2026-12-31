@@ -25,7 +25,7 @@ async function ownPosts(uid:string){
 export async function creatorEarnings(uid:string,now=Date.now()){
  const profile=profileIdFromUser(uid),from=Date.parse(day(now-29*DAY)+'T00:00:00.000Z')
  const [ledger,posts,notice]=await Promise.all([readRecentCreatorEarnings(profile,from,now),ownPosts(uid).catch(()=>null),readCommentNotices().catch(()=>null)])
- let partial=!posts||!notice||notice.entries.length>=5000
+ let partial=process.env.AEMPY_STORAGE_BACKEND==='supabase-fresh'&&process.env.AEMPY_PAYMENT_HISTORY_RECONCILED!=='yes'||!posts||!notice||notice.entries.length>=5000
  const own=posts||new Map<string,Title>()
  const badge=(key:string)=>validEarningThread(key)&&key.startsWith('badge:'+profile+':')
  const eligible=(key:string)=>own.has(key)||badge(key)

@@ -282,4 +282,12 @@ async function memberEarningsTest(){
  assert.equal(rows.filter(r=>r.thread===key).length,1,'self/test checkout not income')
  console.log('Member post earnings ledger tests passed: checkout metadata, confirmed payment retained after removal, deduplication, self/test exclusion.')
 }
-test().then(badgeTest).then(memberEarningsTest).catch(e=>{console.error(e);process.exit(1)})
+async function freshPaymentGate(){
+ process.env.AEMPY_STORAGE_BACKEND='supabase-fresh'
+ delete process.env.AEMPY_PAYMENT_HISTORY_RECONCILED
+ assert.equal(lib.payment(),null)
+ process.env.AEMPY_PAYMENT_HISTORY_RECONCILED='yes'
+ assert.ok(lib.payment())
+ delete process.env.AEMPY_STORAGE_BACKEND;delete process.env.AEMPY_PAYMENT_HISTORY_RECONCILED
+}
+test().then(badgeTest).then(memberEarningsTest).then(freshPaymentGate).catch(e=>{console.error(e);process.exit(1)})

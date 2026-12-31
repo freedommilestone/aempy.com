@@ -44,7 +44,7 @@ async function run(){
  const result=await api.creatorEarnings(actor,now)
  assert.equal(result.gross,2200);assert.equal(result.estimated,1540);assert.equal(result.comments,5);assert.equal(result.earningItems,5)
  assert.equal(result.daily.length,30);assert.equal(result.daily.reduce((n,d)=>n+d.estimated,0),1540)
- assert.equal(result.partial,false);assert(!JSON.stringify(result).includes('Hidden title'));assert(!JSON.stringify(result).includes(r))
+ assert.equal(result.partial,false);process.env.AEMPY_STORAGE_BACKEND='supabase-fresh';assert.equal((await api.creatorEarnings(actor,now)).partial,true);delete process.env.AEMPY_STORAGE_BACKEND;assert(!JSON.stringify(result).includes('Hidden title'));assert(!JSON.stringify(result).includes(r))
  assert(result.top.some(x=>x.title==='Unavailable post'));assert(result.top.some(x=>x.title==='Restricted post'))
  assert.equal((await api.creatorEarnings('other',now)).gross,0)
  fail=true;assert.equal((await api.creatorEarnings(actor,now)).partial,true);fail=false

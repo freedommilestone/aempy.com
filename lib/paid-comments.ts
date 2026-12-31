@@ -63,7 +63,7 @@ export async function update(key:string,change:(t:Thread)=>void|false){
  }
 }
 export function payment(){
- if(process.env.AEMPY_STORAGE_BACKEND==='vercel-readonly')return null
+ if(process.env.AEMPY_STORAGE_BACKEND==='vercel-readonly'||process.env.AEMPY_STORAGE_BACKEND==='supabase-fresh'&&process.env.AEMPY_PAYMENT_HISTORY_RECONCILED!=='yes')return null
  const secret=process.env.STRIPE_SECRET_KEY
  const share=70
  if(!secret||!process.env.STRIPE_COMMENT_WEBHOOK_SECRET||!Number.isInteger(share)||share<1||share>99)return null
