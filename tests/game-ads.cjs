@@ -1,6 +1,7 @@
 const ts=require('typescript'),assert=require('node:assert/strict')
 const storage=new Map()
-const mock={'../../lib/age-session':{adultMember:async()=>true},
+let eligibleAdult=true
+const mock={'../../lib/age-session':{adultMember:async()=>eligibleAdult},
  '@/lib/private-storage':{get:async path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'1'}}:null,put:async(path,data)=>storage.set(path,data)},
  '@supabase/supabase-js':{createClient:()=>({auth:{getUser:async id=>({data:{user:{id}}})}})}
 }
@@ -16,6 +17,12 @@ const ad={title:'Test game',pitch:'Explore a world.',sponsor:'Author',theme:'for
 const send=(id,action)=>route.POST(new Request('https://example.org/game-ads',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',...(id?{authorization:'Bearer '+id}:{})},body:JSON.stringify({ad,quantity:'250',action})}))
 async function test(){
  assert.equal((await send(null,'save')).status,401)
+ eligibleAdult=false
+ const forbidden=await send('teen','read')
+ assert.equal(forbidden.status,403)
+ assert.match((await forbidden.json()).error,/eligible adult/)
+ assert.equal((await send('teen','save')).status,403)
+ eligibleAdult=true
  assert.equal((await send('one','save')).status,200)
  assert.equal((await (await send('two','read')).json()).draft,null)
  assert.deepEqual((await (await send('one','read')).json()).draft.ad,ad)

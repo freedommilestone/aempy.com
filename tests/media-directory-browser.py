@@ -10,7 +10,7 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('https://**/*',lambda r:r.abort())
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
- page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment',exact=True).click()
+ page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch',exact=True).click()
  expect(page).to_have_url(BASE+'/entertainment')
  expect(page.locator('h1')).to_have_text('Entertainment.')
  expect(page.locator('#mediaFilters')).to_be_hidden()

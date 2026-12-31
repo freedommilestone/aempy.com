@@ -43,8 +43,8 @@ export default function Sponsor(){
  }
  useEffect(()=>{void request('read')},[])
  if(state==='loading')return <p>Loading your ads…</p>
- if(state==='error')return <button onClick={()=>request('read')}>Retry loading ads</button>
- if(state==='signin')return <div className="adLogin"><h2>Sign in to create an ad</h2><p>Any Aempy account can sponsor a game. Save a draft, preview the placement and track impressions here.</p><a className="adPrimary" href="/account?next=sponsor">Sign in</a> <a href="/account?signup=1&next=sponsor">Create account</a></div>
+ if(state==='error')return <div role="status"><p>{message||'Unable to load your ads.'}</p><button onClick={()=>request('read')}>Retry loading ads</button></div>
+ if(state==='signin')return <div className="adLogin"><h2>Sign in to create an ad</h2><p>Eligible adult Aempy accounts can sponsor a game. Save a draft, preview your creative and track qualified impressions here.</p><a className="adPrimary" href="/account?next=sponsor">Sign in</a> <a href="/account?signup=1&next=sponsor">Create account</a></div>
  function field(name:keyof Creative){
   return {value:ad[name],required:true,onChange:(e:{target:{value:string}})=>setAd({...ad,[name]:e.target.value})}
  }
@@ -63,9 +63,9 @@ export default function Sponsor(){
    <div role="status">{message}</div>
   </form>
   <div><h2>Ad preview</h2>
-   <div className={'gameAd '+ad.theme}><small>Sponsored · {ad.sponsor||'Your name'}</small><strong>{ad.title||'Game title'}</strong><div>{ad.pitch||'Tell players what makes this game worth trying.'}</div><b>View on {ad.url.includes('.itch.io/')?'itch.io':'Steam'} ↗</b></div>
-   <p>Up to three sponsored games rotate at the top of the page. An impression counts once per browser per campaign per UTC day when at least half the ad is visible for two seconds.</p>
-   <p>Unused impressions never expire. Delivery depends on traffic. Clicks and sales are not guaranteed.</p>
+   <div className={'gameAd '+ad.theme}><small>Ad · {ad.sponsor||'Your name'}</small><strong>{ad.title||'Game title'}</strong><div>{ad.pitch||'Tell players what makes this game worth trying.'}</div><b>View on {ad.url.includes('.itch.io/')?'itch.io':'Steam'} ↗</b></div>
+   <p>Up to three distinct paid games rotate across Discover’s Featured Games shelves and reach eligible adult viewers. A qualified impression counts once per browser per campaign per UTC day when at least half the ad is visible for two seconds.</p>
+   <p>Unused impressions never expire. Delivery depends on eligible traffic. Clicks and sales are not guaranteed.</p>
    <h2>Your campaigns</h2>
    {campaigns.length?campaigns.map((c,i)=><p key={i}>{c.title} · {c.total-c.remaining} of {c.total} impressions delivered</p>):<p>No paid campaigns yet.</p>}
   </div>

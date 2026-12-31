@@ -18,7 +18,7 @@ with sync_playwright() as p:
  expect(page.locator('.discoverInsight')).to_have_count(0)
  expect(page.locator('#discoverFilters')).to_be_hidden()
  expect(page.locator('.discoverHeading h1')).to_have_text('Discover.')
- expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch')).to_be_visible()
  expect(page.locator('.discoverStar')).to_have_count(0)
  assert page.locator('.discoverTile').first.bounding_box()['y']<585,'Initial mobile results should begin above the fold'
  expect(page.get_by_role('heading',name='Featured games',exact=True)).to_be_visible()

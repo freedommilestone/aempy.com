@@ -39,7 +39,7 @@
    const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=game.art;artwork.append(img);hideBrokenImage(img)
   }
   const shade=document.createElement('span');shade.className='featureShade';shade.setAttribute('aria-hidden','true')
-  const label=document.createElement('small');label.className='featureDisclosure';label.textContent='Sponsored · '+ad.sponsor
+  const label=document.createElement('small');label.className='featureDisclosure';label.textContent='Ad · '+ad.sponsor
   const copy=document.createElement('div');copy.className='featureCopy'
   for(const [tag,text,cls] of [['strong',ad.title,''],['span',ad.pitch,'featurePitch'],['b','View on '+(url.hostname==='store.steampowered.com'?'Steam':'itch.io')+' ↗','']]){
    const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;copy.append(el)

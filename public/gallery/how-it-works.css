@@ -1,0 +1,60 @@
+/* How it works: editorial photos and concise steps rather than dense boxes. */
+.howPage .howHero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,42px);align-items:center;padding:clamp(20px,4vw,42px)}
+.howPage .howHero h1{font-size:clamp(38px,5.1vw,64px)}
+.howHeroCopy{min-width:0}
+.howPhoto,.howAdExample{position:relative;isolation:isolate;min-width:0;margin:0;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#1b2925}
+.howPhoto img,.howAdExample img{display:block;width:100%;height:100%;object-fit:cover}
+.howPhoto figcaption{position:absolute;bottom:8px;left:8px;background:#0a1017dd;color:#eef1eb;padding:4px 7px;border-radius:5px;font:500 10px/1.4 M,Arial,sans-serif}
+.howJump{display:flex;align-items:center;gap:clamp(12px,3vw,26px);border-bottom:1px solid #34424a;margin:8px 0 0;padding:0 0 12px}
+.howJump a{font:700 13px/1.4 M,Arial,sans-serif;color:#c7d6dd;text-decoration:none;padding:8px 0}
+.howJump a:hover{color:var(--lime)}
+.howPage .howSection{padding:0;background:none;border:0;border-radius:0}
+.howSteps{list-style:none;margin:0;padding:0;display:grid;gap:13px;min-width:0}
+.howSteps li{display:flex;align-items:flex-start;gap:12px;min-width:0;border-bottom:1px solid #29363c;padding:0 0 14px}
+.howSteps li:last-child{border-bottom:0;padding-bottom:0}
+.howStepNumber{flex:none;font:800 18px/1.4 M,Arial,sans-serif;color:var(--lime);letter-spacing:-.025em}
+.howSteps li>div{min-width:0}
+.howSteps h3,.howExampleCopy h3{font:770 18px/1.3 M,Arial,sans-serif;color:#edf2f4;margin:0 0 6px}
+.howPage .howSteps p,.howPage .howExample p{font-size:14px;margin:0}
+.howPage .howSteps .infoLink{min-height:32px;margin-top:7px;font-size:12px}
+.howViewerSteps{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.howViewerSteps li{border:0;padding:0}
+.howExample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;background:#192820;border:1px solid #3f5342;border-radius:13px;padding:20px;align-items:center;margin-top:24px}
+.howComment{background:#101b17;border-radius:10px;padding:14px;min-width:0}
+.howCommentBadge{display:inline-block;padding:3px 6px;margin-bottom:11px;border-radius:5px;font:650 10px/1.35 M,Arial,sans-serif;color:#bdcdbb;background:#28372c}
+.howCommentHeader{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-width:0}
+.howAvatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:#3d523b;font:750 15px M;color:#e5f2db}
+.howCommentHeader>div{min-width:0;flex:1}
+.howCommentHeader strong,.howCommentHeader small{display:block;font-size:12px;overflow-wrap:anywhere}
+.howCommentHeader small{font-size:10px;color:#a7b8ae}
+.howAmount{font:770 13px M;color:#d5ff64;white-space:nowrap}
+.howSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,38px)}
+.howPage .moneyFlow{margin-top:24px}
+.howAdExample:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a1017ec,transparent 68%);pointer-events:none}
+.howAdExample figcaption{position:absolute;z-index:1;inset:10px 13px 13px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+.howAdExample figcaption small{position:absolute;top:0;left:0;padding:4px 7px;border-radius:5px;background:#0a1017e8;color:#fff;font:650 11px/1.4 M,Arial,sans-serif}
+.howAdExample figcaption strong{font:850 clamp(19px,3vw,27px)/1.2 M,Arial,sans-serif;color:#fff}
+.howAdExample figcaption span{font:650 12px/1.4 M,Arial,sans-serif;color:#dceabf}
+.howFormats{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
+.howFormats li{padding-bottom:12px;border-bottom:1px solid #29363c}
+.howFormats li:last-child{border:0;padding-bottom:0}
+.howFormats strong{display:block;font:750 16px/1.4 M;color:#eef3f6}
+.howFormats span{display:block;font:550 13px/1.5 M;color:#bfcdd4;margin-top:3px}
+.howPage a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(max-width:760px){
+ .howPage .howHero,.howSplit,.howExample,.howViewerSteps{grid-template-columns:minmax(0,1fr)}
+ .howPage .howHero{gap:13px;padding:20px 17px}
+ .howHeroCopy{display:contents}
+ .howHeroCopy>.infoEyebrow{order:1;margin:0}
+ .howPage .howHero h1{order:2;margin:0;font-size:clamp(34px,9vw,44px)}
+ .howHeroPhoto{order:3}
+ .howPage .howHeroCopy>p{order:4;margin:0;font-size:15px}
+ .howPage .howHeroCopy .infoActions{order:5;margin:0}
+ .howPhoto,.howAdExample{border-radius:11px}
+ .howJump{gap:16px}
+ .howJump a{font-size:12px}
+ .howViewerSteps{gap:13px}
+ .howViewerSteps li{padding-bottom:13px;border-bottom:1px solid #29363c}
+ .howViewerSteps li:last-child{border:0;padding:0}
+ .howExample{padding:14px;gap:14px}
+}

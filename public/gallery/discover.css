@@ -601,8 +601,8 @@ body.cleanPost{background:#0c1014}
 .discoverDirectory :is(#gameSponsors,#secondaryGameSponsors) .featuredGame .featureDisclosure{
  position:absolute;top:10px;left:10px;right:auto;z-index:1;max-width:calc(100% - 20px);
  display:inline-flex;align-items:center;min-height:23px;padding:4px 8px;
- color:#fff!important;background:#0a1017ed;border:1px solid #ffffff36;border-radius:5px;
- font:700 11px/1.25 M!important;overflow-wrap:anywhere;letter-spacing:0
+ color:#fff!important;background:#0a1017;border:1px solid #ffffff36;border-radius:5px;
+ font:700 12px/1.25 M!important;overflow-wrap:anywhere;letter-spacing:0
 }
 .discoverDirectory :is(#gameSponsors,#secondaryGameSponsors) .featuredGame .featureCopy{
  position:absolute;left:14px;right:14px;bottom:13px;z-index:1;
@@ -717,32 +717,41 @@ body.cleanPost{background:#0c1014}
 .discoverDirectory .discoverTopVideo .discoverTopText strong{color:#ebf0f3}
 .discoverDirectory .discoverTopVideo .discoverPostPreview:hover .discoverTopText strong{color:var(--lime)}
 
-/* One horizontal game card per row, including on phones. */
-.discoverDirectory #discoverCards.is-grid,.discoverDirectory #discoverCards.is-list{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:stretch}
-.discoverDirectory #discoverCards .discoverGameCard{display:grid!important;grid-template-columns:minmax(170px,30%) minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start}
-.discoverDirectory #discoverCards .discoverGameCard .discoverGameRailWrap{grid-column:1;grid-row:1/4;align-self:stretch;width:100%;max-width:100%;min-width:0;aspect-ratio:16/10;max-height:185px;min-height:0;border-radius:10px 0 0 10px}
-.discoverDirectory #discoverCards .discoverGameCard .discoverGameHeader{grid-column:2;padding:12px 14px 8px}
+/* One uncluttered game row per line. All artwork uses a consistent frame
+   and a single subtle divider separates entries, rather than boxed panels. */
+.discoverDirectory #discoverCards.is-grid,.discoverDirectory #discoverCards.is-list{grid-template-columns:minmax(0,1fr)!important;gap:0!important;align-items:stretch}
+.discoverDirectory #discoverCards .discoverGameCard,
+.discoverDirectory #discoverCards .discoverGameCard:hover{display:grid!important;grid-template-columns:minmax(0,min(30%,280px)) minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start;gap:0 16px!important;padding:14px 0!important;border:0!important;border-bottom:1px solid #27323a!important;border-radius:0!important;background:transparent!important;overflow:visible!important}
+.discoverDirectory #discoverCards .discoverGameCard:first-child{padding-top:4px!important}
+.discoverDirectory #discoverCards .discoverGameCard .discoverGameRailWrap{grid-column:1;grid-row:1/4;align-self:start;width:100%;max-width:100%;min-width:0;aspect-ratio:16/10;max-height:none;min-height:0;margin:0;border-radius:8px;background:#1a272d}
+.discoverDirectory #discoverCards .discoverGameSlide img,
+.discoverDirectory #discoverCards .discoverGameSlide.portrait img,
+.discoverDirectory #discoverCards .discoverGameSlide.artwork img{object-fit:cover;object-position:center;background:none}
+.discoverDirectory #discoverCards .discoverGameSlide.portrait img{object-position:50% 30%}
+.discoverDirectory #discoverCards .discoverArtNext{border:0;border-radius:50%;width:25px;height:25px;font-size:21px;background:#080d12b8;right:6px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverGameHeader{grid-column:2;padding:0;gap:7px}
 .discoverDirectory #discoverCards .discoverGameCard .discoverGameText>strong{font-size:18px}
-.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFacts{gap:4px 12px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverMeta{margin-top:3px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFacts{gap:4px 12px;margin-top:7px}
 .discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact strong,.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact small{font-size:12px!important}
-.discoverDirectory #discoverCards .discoverGameCard .discoverPlayers{grid-column:2;margin:0 14px 8px;justify-content:flex-start;gap:9px}
-.discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo{grid-column:2;margin:0 14px 12px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverPlayers{grid-column:2;margin:7px 0 0;justify-content:flex-start;gap:9px}
+.discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo{grid-column:2;margin:12px 0 0;padding:0;border:0}
 .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverPostPreview{grid-template-columns:96px minmax(0,1fr);max-width:550px}
 .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverTopText strong{font-size:14px}
 .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverTopText small{font-size:11px}
 @media(max-width:760px){
- .discoverDirectory #discoverCards .discoverGameCard{display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start}
- .discoverDirectory #discoverCards .discoverGameCard .discoverGameRailWrap{grid-column:1;grid-row:1/3;align-self:start;width:calc(100% - 7px);aspect-ratio:4/3;max-height:140px;min-height:0;margin:8px 0 8px 7px;border-radius:8px}
- .discoverDirectory #discoverCards .discoverGameCard .discoverGameHeader{grid-column:2;padding:10px 9px 8px;gap:5px}
+ .discoverDirectory #discoverCards .discoverGameCard,
+ .discoverDirectory #discoverCards .discoverGameCard:hover{grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto auto auto;gap:0 12px!important;padding:13px 0!important}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverGameRailWrap{grid-row:1/3;max-height:none;aspect-ratio:16/10;margin:0}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverGameHeader{gap:5px}
  .discoverDirectory #discoverCards .discoverGameCard .discoverGameText>strong{font-size:16px}
- .discoverDirectory #discoverCards .discoverGameCard .discoverInlineFacts{gap:3px 6px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverInlineFacts{gap:3px 6px;margin-top:6px}
  .discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact strong,.discoverDirectory #discoverCards .discoverGameCard .discoverInlineFact small{font-size:11px!important}
- .discoverDirectory #discoverCards .discoverGameCard .discoverPlayers{grid-column:2;margin:0 9px 9px;gap:5px}
- .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo{grid-column:1/-1;margin:0 9px 10px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverPlayers{margin:6px 0 0;gap:5px}
+ .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo{grid-column:1/-1;margin:10px 0 0}
  .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverPostPreview{grid-template-columns:86px minmax(0,1fr)}
  .discoverDirectory #discoverCards .discoverGameCard .discoverTopVideo .discoverTopText strong{font-size:13px}
 }
-
 /* A quick lookup first, with optional filters revealed only on demand. */
 .discoverDirectory .discoverSearchPanel{padding:0;border:0;border-radius:0;background:none;margin-bottom:14px}
 .discoverQuickSearch{display:flex;gap:8px;align-items:center}

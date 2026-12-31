@@ -10,7 +10,7 @@ import {ratingMarkup,titleRatingId} from './rating-markup'
 import {withGalleryFooter} from './gallery-footer'
 type Scope='all'|'anime'|'movies'
 const scopes={all:{label:'All titles',heading:'Entertainment',path:'/entertainment'},anime:{label:'Anime',heading:'Anime',path:'/entertainment/anime'},movies:{label:'Movies',heading:'Movies',path:'/entertainment/movies'}}
-export const entertainmentNavigation='<nav class="discoverWorlds" aria-label="Discover content"><a href="/discover">Games</a><a href="/entertainment" aria-current="page">Entertainment</a></nav>'
+export const entertainmentNavigation='<nav class="discoverWorlds" aria-label="Discover content"><a href="/discover">What to play</a><a href="/entertainment" aria-current="page">What to watch</a></nav>'
 export function entertainmentTabs(active:Scope|'ai'){
  const label=active==='ai'?'AI originals':scopes[active].label
  return '<details id="entertainmentCategoryPicker" class="discoverPlatformPicker"><summary aria-label="Choose Entertainment category"><span>'+e(label)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><nav class="discoverTabs platformTabs mediaTabs" aria-label="Entertainment sections">'+Object.entries(scopes).map(([k,s])=>'<a href="'+s.path+'"'+(k===active?' aria-current="page"':'')+'>'+s.label+'</a>').join('')+'<a href="/entertainment/ai"'+(active==='ai'?' aria-current="page"':'')+'>AI originals</a></nav></details>'

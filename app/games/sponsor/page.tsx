@@ -8,7 +8,7 @@ export default function Page(){
   <div className="adInner">
    <a href="/discover">← Discover</a>
    <h1>Sponsor a game<span>.</span></h1>
-   <p>Feature a game above the editorial picks on Discover.</p>
+   <p>Promote a game in Discover’s rotating Featured Games shelves.</p>
    <Sponsor/>
   </div>
  </main>

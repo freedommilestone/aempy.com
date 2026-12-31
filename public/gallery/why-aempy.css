@@ -48,3 +48,41 @@
  .whyRow{grid-template-columns:1fr}
  .whyRequirements{grid-column:auto}
 }
+
+/* Original illustrative photography brings the creator story to life.
+   Keep the eligibility numbers as readable HTML, not part of an image. */
+.whyPage .whyHero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,34px)}
+.whyHeroVisual{min-width:0;display:grid;gap:12px}
+.whyPhoto{position:relative;isolation:isolate;min-width:0;margin:0;border-radius:14px;overflow:hidden;background:#1b2925;aspect-ratio:3/2}
+.whyPhoto img{display:block;width:100%;height:100%;object-fit:cover}
+.whyPhoto figcaption{position:absolute;bottom:8px;left:8px;color:#eef1eb;background:#0a1017dd;border-radius:5px;padding:4px 7px;font:500 10px/1.4 M,Arial,sans-serif}
+.whyHeroVisual .whyPromise{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;padding:14px;background:#111d18}
+.whyHeroVisual .whyPromiseLabel,.whyHeroVisual .whyPromiseFoot{grid-column:1/-1}
+.whyHeroVisual .whyPromiseLabel{margin-bottom:6px}
+.whyHeroVisual .whyNumber{display:grid;gap:3px;align-content:start;margin:0;padding:5px 0 8px}
+.whyHeroVisual .whyNumber strong{font-size:clamp(32px,4vw,44px)}
+.whyHeroVisual .whyNumber span{font-size:12px;margin:0}
+.whyHeroVisual .whyPromiseFoot{font-size:11px}
+.whyPage .whyCommunity{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(18px,4vw,42px)}
+.whyCommunityCopy{min-width:0}
+.whyCommunityCopy .sectionTop{margin-bottom:0}
+.whyCommunityCopy .infoLink{margin-top:0}
+@media(max-width:760px){
+ .whyPage .whyHero,.whyPage .whyCommunity{grid-template-columns:minmax(0,1fr)}
+ .whyHeroVisual{gap:10px}
+ .whyPhoto{border-radius:11px}
+ .whyPage .whyHero{gap:20px}
+ .whyPage .whyCommunity{gap:16px}
+}
+@media(max-width:760px){
+ /* Put the photograph immediately after the headline on small screens. */
+ .whyPage .whyHero{gap:13px}
+ .whyPage .whyHeroCopy,.whyPage .whyHeroVisual{display:contents}
+ .whyHeroCopy>.infoEyebrow{order:1;margin-bottom:0}
+ .whyPage .whyHero h1{order:2;margin:0}
+ .whyHeroPhoto{order:3}
+ .whyPage .whyHeroCopy>p:not(.whyHeroNote){order:4;margin:0;font-size:15px}
+ .whyPage .whyHeroCopy .infoActions{order:5;margin-top:0}
+ .whyPage .whyHero .whyHeroNote{order:6;margin:0}
+ .whyHeroVisual .whyPromise{order:7}
+}

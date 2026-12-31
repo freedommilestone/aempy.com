@@ -24,7 +24,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='Featured games',exact=True)).to_be_visible()
  expect(page.locator('#gameSponsors .gameAd')).to_have_count(1)
- expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_have_text('Sponsored · Fixture studio')
+ expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_have_text('Ad · Fixture studio')
  expect(page.locator('#gameSponsors .gameAd .featureDisclosure')).to_be_visible()
  expect(page.locator('#gameSponsors .gameAd .featureArtwork img')).to_have_attribute('src','/gallery/games/413150.jpg')
  expect(page.locator('#gameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')

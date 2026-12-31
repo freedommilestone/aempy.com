@@ -16,6 +16,13 @@ with sync_playwright() as p:
  expect(page).to_have_url(BASE+'/why-aempy')
  expect(page.get_by_role('heading',level=1)).to_contain_text('Earn from your first supporter.')
  expect(page.locator('.whyComparison .whyRow')).to_have_count(8)
+ expect(page.locator('.whyPhoto img')).to_have_count(2)
+ for photo in page.locator('.whyPhoto').all():
+  photo.scroll_into_view_if_needed()
+  photo.locator('img').evaluate('img=>img.decode()')
+  assert photo.locator('img').evaluate('img=>img.naturalWidth===960&&img.naturalHeight===640&&!!img.alt')
+  expect(photo.locator('figcaption')).to_have_text('Illustrative creator scene')
+ expect(page.locator('.whyPromise .whyNumber strong')).to_have_text(['0','0'])
  expect(page.locator('.whyFeatured')).to_contain_text('0 followers')
  expect(page.locator('.whyRow h3')).to_have_text(['Aempy','YouTube','Twitch','X','Instagram','Facebook','Snapchat','TikTok'])
  expect(page.locator('.whyRequirements a[target="_blank"]')).to_have_count(9)
@@ -38,8 +45,12 @@ with sync_playwright() as p:
  for width in [320,390,768,1024,1440]:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
+  for photo in page.locator('.whyPhoto').all():
+   rect=photo.bounding_box()
+   assert rect['width']>180 and abs(rect['width']/rect['height']-1.5)<.03,(width,rect)
  page.set_viewport_size({'width':390,'height':844})
- page.screenshot(path='/tmp/aempy-why-mobile.png')
+ page.screenshot(path='/tmp/aempy-why-mobile.png',full_page=False)
+ page.locator('.whyCommunity').scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-why-community-mobile.png')
  expect(page.locator('.postBottomNav')).to_be_visible()
  page.locator('.whyHero a[href="#compare"]').click()
  expect(page).to_have_url(BASE+'/why-aempy#compare')

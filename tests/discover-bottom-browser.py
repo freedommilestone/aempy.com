@@ -16,7 +16,7 @@ with sync_playwright() as p:
  expect(page.locator('#secondaryGameSponsors .sampleGameAd .featureDisclosure')).to_have_count(4)
  assert all(t=='Sample placement · Not paid' for t in page.locator('#secondaryGameSponsors .featureDisclosure').all_text_contents())
  assert set(page.locator('#secondaryGameSponsors a').evaluate_all('els=>els.map(e=>e.href)')).isdisjoint(page.locator('#gameSponsors a').evaluate_all('els=>els.map(e=>e.href)'))
- expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_be_visible()
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch')).to_be_visible()
  expect(page.get_by_text('Games made with AI tools',exact=True)).to_have_count(0)
  expect(page.locator('#steamTools')).not_to_have_attribute('open','')
  expect(page.locator('.discoverSources')).to_be_hidden()
@@ -58,10 +58,20 @@ with sync_playwright() as p:
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(page.locator('#gameSponsors .gameAd:not(.sampleGameAd)')).to_have_count(2)
  expect(page.locator('#secondaryGameSponsors .gameAd:not(.sampleGameAd)')).to_have_count(1)
- expect(page.locator('#secondaryGameSponsors .featureDisclosure')).to_have_text('Sponsored · Fixture studio')
+ expect(page.locator('#secondaryGameSponsors .featureDisclosure')).to_have_text('Ad · Fixture studio')
  expect(page.locator('#secondaryGameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')
  expect(page.locator('#secondaryGameSponsors .featureArtwork img')).to_have_attribute('src','/gallery/games/620.jpg')
  assert len(set(page.locator('#gameSponsors a,#secondaryGameSponsors a').evaluate_all('els=>els.map(e=>e.href)')))==3
+ # Every paid card has an unambiguous, opaque label on the artwork, even
+ # when the image underneath is bright, and no sample claims to be paid.
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  for label in page.locator('#gameSponsors .featureDisclosure,#secondaryGameSponsors .featureDisclosure').all():
+   expect(label).to_have_text('Ad · Fixture studio')
+   assert label.evaluate('el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),c=el.closest(".featuredGame").getBoundingClientRect();return s.color==="rgb(255, 255, 255)"&&s.backgroundColor==="rgb(10, 16, 23)"&&parseFloat(s.fontSize)>=12&&r.top>=c.top&&r.bottom<=c.bottom&&r.left>=c.left&&r.right<=c.right}'),width
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('#secondaryGameSponsors .featuredGame').screenshot(path='/tmp/aempy-paid-card-disclosure.png')
+
  page.locator('header .search').click()
  expect(page.locator('.discoverSecondarySponsor')).to_be_hidden()
  expect(page.locator('.discoverSponsored')).to_be_hidden()

@@ -32,6 +32,11 @@ with sync_playwright() as p:
   image=tile.locator('.discoverGameRailWrap').bounding_box()
   details=tile.locator('.discoverGameHeader').bounding_box()
   video=tile.locator('.discoverTopVideo').bounding_box()
+  # Both cover formats use the same edge-to-edge frame; no stacked card boxes.
+  assert abs(image['width']/image['height']-1.6)<.03,(width,image)
+  assert page.locator('.discoverGameRailWrap').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-1.6)<.03)'),width
+  assert page.locator('.discoverGameSlide img').evaluate_all('els=>els.every(e=>getComputedStyle(e).objectFit==="cover")'),width
+  assert tile.evaluate('e=>{const s=getComputedStyle(e);return s.borderTopWidth==="0px"&&s.borderLeftWidth==="0px"&&s.borderRightWidth==="0px"&&s.borderBottomWidth==="1px"&&s.backgroundColor==="rgba(0, 0, 0, 0)"}'),width
   assert image['x']+image['width']<=details['x']+1,(width,image,details)
   assert abs(image['y']-details['y'])<12,(width,image,details)
   assert video['y']>=details['y']+details['height']-1,(width,video,details)

@@ -13,7 +13,7 @@ with sync_playwright() as p:
  page.route(BASE+'/entertainment/ratings*',lambda r:r.fulfill(json={'ratings':{'title-spirited-away':{'up':3,'down':1}}}))
  page.goto(BASE+'/entertainment',wait_until='domcontentloaded')
  expect(page.locator('h1')).to_have_text('Entertainment.')
- expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='Entertainment')).to_have_attribute('aria-current','page')
+ expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch')).to_have_attribute('aria-current','page')
  tile=page.locator('[data-media-card][data-id="spirited-away"]')
  expect(tile.locator('.mediaPostPreview')).to_have_count(1)
  expect(tile.locator('.mediaPostPreview')).to_have_attribute('href','/watch/Media001001')
