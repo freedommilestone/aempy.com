@@ -145,3 +145,60 @@
  .featuredBadgeList .memberBadge .interestArt{width:46px;height:56px}
  .featuredBadgeList .memberBadge .memberBadgeText small{font-size:10px}
 }
+
+/* A compact identity header and open, collectible badge shelves. No decorative
+   banner or repeated account-history information above the actual profile. */
+.memberProfilePage .memberProfileShell{border:0;border-radius:0;background:transparent;overflow:visible}
+.memberProfilePage .memberHead{padding:18px 24px 16px}
+.memberProfilePage .memberIdentityRow{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:15px;min-height:0;margin:0}
+.memberProfilePage .memberAvatar{width:86px;height:86px;border:1px solid #35463f;font-size:32px}
+.memberProfilePage .memberIdentityText{min-width:0}
+.memberProfilePage .memberHead h1{font-size:clamp(23px,3.5vw,30px);margin:0 0 5px;transform:none}
+.memberProfilePage .memberHandle{margin:0;overflow-wrap:anywhere}
+.memberProfilePage .memberActions{margin:0}
+.memberProfilePage .memberStats{margin-top:15px;gap:19px}
+.memberProfilePage .memberBio{margin:12px 0 0}
+.memberProfilePage .memberTabs{background:#0c1014;border-top:0;border-bottom:1px solid #2c3940;padding:0 12px}
+.memberProfilePage .memberTabs a{min-height:45px;border-bottom-width:2px}
+.memberProfilePage .memberPanel{background:transparent}
+.memberProfilePage .profileEmpty{border:0;background:transparent;min-height:136px;padding:24px 10px}
+.memberProfilePage .profileEmpty .memberPrimary{margin-top:10px}
+#profileInterests .memberManage{color:var(--lime);min-height:44px;display:inline-flex;align-items:center;margin-bottom:6px}
+#profileInterests .memberBadgeGroup{margin:0 0 16px;padding:0;background:none}
+#profileInterests .memberBadgeGroupHeading{display:flex;gap:7px;align-items:baseline;margin-bottom:10px}
+#profileInterests .memberBadgeGroupHeading h3{font:750 15px/1.25 M,Arial,sans-serif;color:#eaf0ed;margin:0}
+#profileInterests .memberBadgeGroupCount{color:#9eafb9;font:650 12px M}
+#profileInterests .memberBadgeGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+#profileInterests .memberBadge{border:0;border-radius:0;background:transparent;min-height:0;overflow:visible;align-items:center;text-align:center}
+#profileInterests .memberBadgeCover{display:block;width:clamp(70px,15vw,98px);aspect-ratio:4/5;max-width:100%;flex:none}
+#profileInterests .memberBadgeCover .activityEmblem{width:100%;height:100%;background:linear-gradient(145deg,hsl(var(--badge-hue,95) 77% 83%),hsl(var(--badge-hue,95) 51% 36%) 48%,hsl(var(--badge-hue,95) 70% 67%) 83%,hsl(var(--badge-hue,95) 52% 43%))}
+#profileInterests .memberBadgeText{width:100%;padding:8px 3px 0;align-items:center;gap:3px}
+#profileInterests .memberBadgeTitle{font:750 14px/1.3 M,Arial,sans-serif;text-align:center}
+#profileInterests .memberBadgeStatus{color:#b6c6c0;font-size:12px}
+#profileInterests .memberBadgeCTA{display:inline-flex;min-height:36px;align-items:center;margin:0;padding:0;color:#d5ff64}
+#profileInterests .memberBadgeVisibility{min-height:44px!important;max-width:100%;text-align:center;margin-top:3px}
+#profileInterests .memberPrivateBadges{padding:15px 0 0;margin-top:18px;background:none}
+#profileInterests .memberPrivateBadges>h3{font:750 16px M;margin:0 0 5px}
+#profileInterests .memberPrivateBadges>p{margin-bottom:12px}
+@media(max-width:760px){
+ .memberProfilePage .memberHead{padding:14px 14px 12px}
+ .memberProfilePage .memberIdentityRow{grid-template-columns:64px minmax(0,1fr);gap:9px 12px}
+ .memberProfilePage .memberAvatar{width:64px;height:64px;font-size:26px}
+ .memberProfilePage .memberHead h1{font-size:23px}
+ .memberProfilePage .memberHandle{font-size:13px}
+ .memberProfilePage .memberActions{grid-column:1/-1;justify-content:flex-end}
+ .memberProfilePage .memberActions #profilePrimaryAction{flex:1}
+ .memberProfilePage .memberActions #profilePrimaryAction a,.memberProfilePage .memberActions #profilePrimaryAction button{flex:1;min-height:44px}
+ .memberProfilePage .memberIconButton{width:44px;height:44px;min-height:44px}
+ .memberProfilePage .memberStats{margin-top:11px;gap:15px}
+ .memberProfilePage .memberTabs{top:60px;padding:0 4px}
+ .memberProfilePage .memberTabs a{padding-inline:6px;font-size:13px}
+ #profileInterests .memberBadgeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+ #profileInterests .memberBadgeCover{width:clamp(60px,22vw,90px)}
+ #profileInterests .memberBadgeTitle{font-size:13px}
+}
+
+/* Small collections should not force a separate mostly-empty row per medium. */
+#profileInterests .memberBadgeGroups.is-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#profileInterests .memberBadgeGroups.is-pair .memberBadgeGroupHeading{justify-content:center}
+#profileInterests .memberBadgeGroups.is-pair .memberBadgeGrid{grid-template-columns:minmax(0,1fr)}

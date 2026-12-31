@@ -32,7 +32,7 @@
  function memberBadge(t){
   const tile=el('article',null,'memberBadge'),cover=anchor('',t.badgeHref||t.href,'memberBadgeCover'),info=el('div',null,'memberBadgeText')
   cover.setAttribute('aria-label','Open '+t.name+' badge');cover.append(art(t))
-  info.append(anchor(t.name,t.badgeHref||t.href,'memberBadgeTitle'),el('small',[t.label,t.status].filter(Boolean).join(' · ')))
+  info.append(anchor(t.name,t.badgeHref||t.href,'memberBadgeTitle'),el('small',t.status,'memberBadgeStatus'))
   if(t.badgeHref)info.append(anchor('Discussion →',t.badgeHref,'memberBadgeCTA'))
   tile.append(cover,info);return tile
  }
@@ -67,13 +67,25 @@
    return tile
   }
   if(d.self)box.append(anchor('Manage activity →','/account?view=profile&section=interests','memberManage'))
-  if(d.entries.length){const tags=el('div',null,'memberBadgeGrid');tags.append(...d.entries.map(t=>d.self?ownerBadge(t,false):memberBadge(t)));box.append(tags)}
+  function groupBadges(rows,container,isPrivate=false){
+   const groups=el('div',null,'memberBadgeGroups')
+   if(rows.length===2&&rows.some(t=>t.kind==='game')&&rows.some(t=>t.kind==='show'))groups.classList.add('is-pair')
+   for(const [kind,label] of [['game','Games'],['show','Entertainment']]){
+    const group=rows.filter(t=>t.kind===kind);if(!group.length)continue
+    const section=el('section',null,'memberBadgeGroup'),head=el('div',null,'memberBadgeGroupHeading')
+    head.append(el('h3',label),el('span',String(group.length),'memberBadgeGroupCount'));section.append(head)
+    const grid=el('div',null,'memberBadgeGrid')
+    grid.append(...group.map(t=>d.self?ownerBadge(t,isPrivate):memberBadge(t)));section.append(grid);groups.append(section)
+   }
+   container.append(groups)
+  }
+  if(d.entries.length)groupBadges(d.entries,box)
   if(ownPrivate.length){
    const section=el('section',null,'memberPrivateBadges')
-   section.append(el('h3','Private badges · only you'),el('p','Show a badge on your profile to let other signed-in adults find you and join its discussion.'))
-   const grid=el('div',null,'memberBadgeGrid');grid.append(...ownPrivate.map(t=>ownerBadge(t,true)));section.append(grid);box.append(section)
+   section.append(el('h3','Private badges · only you'),el('p','Only you can see these. Share a badge to let eligible adults join its discussion.'))
+   groupBadges(ownPrivate,section,true);box.append(section)
   }
-  if(!d.entries.length&&!ownPrivate.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3',d.self?'No badges yet':'No shared badges yet'),el('p',d.self?'Add games or shows to build your badge collection.':'Shared badges will appear here.'));box.append(blank)}
+  if(!d.entries.length&&!ownPrivate.length){const blank=el('div',null,'profileEmpty');blank.append(el('h3',d.self?'No badges yet':'No shared badges yet'),el('p',d.self?'Add games or shows to build your badge collection.':'Shared badges will appear here.'));if(d.self)blank.append(anchor('Discover games & shows','/discover','memberPrimary'));box.append(blank)}
   if(preview&&shelf){
    const shown=[...d.entries,...ownPrivate].slice(0,4)
    preview.replaceChildren(...shown.map(t=>{const tile=memberBadge(t);if(t.visible===false)tile.querySelector('.memberBadgeText').append(el('small','Private · only you','memberBadgePrivacyLabel'));return tile}));shelf.hidden=!shown.length

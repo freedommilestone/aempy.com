@@ -56,6 +56,20 @@ with sync_playwright() as p:
  expect(page.get_by_role('tab',name='Activity')).to_have_attribute('aria-selected','true')
  expect(page.locator('#profilePosts')).to_be_hidden()
  expect(page.locator('#interestPublic .memberBadge')).to_have_count(2)
+ expect(page.locator('.memberCover,.memberJoined')).to_have_count(0)
+ expect(page.locator('.memberIdentityText h1')).to_have_text('New Name')
+ expect(page.locator('#interestPublic .memberBadgeGroupHeading h3')).to_have_text(['Games','Entertainment'])
+ expect(page.locator('#interestPublic .memberBadgeGroups.is-pair')).to_have_count(1)
+ a,b=[e.bounding_box() for e in page.locator('#interestPublic .memberBadgeGroup').all()]
+ assert abs(a['y']-b['y'])<2 and a['x']+a['width']<b['x'],(a,b)
+ expect(page.locator('#interestPublic .memberBadgeStatus')).to_have_text(['Completed','Watching'])
+ expect(page.locator('#interestPublic .memberBadge .activityEmblem')).to_have_count(2)
+ expect(page.locator('#interestPublic .memberBadgeCover').first).to_have_attribute('href',badge)
+ for width in (320,390,768,1280):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+  assert page.locator('#interestPublic .memberBadgeCover').first.evaluate('e=>e.getBoundingClientRect().height>e.getBoundingClientRect().width'),width
+ page.set_viewport_size({'width':390,'height':844})
  page.screenshot(path='/tmp/aempy-member-badges-mobile.png',full_page=False)
  page.get_by_role('tab',name='Activity').press('ArrowRight')
  expect(page.locator('#profileCollections')).to_be_visible()
