@@ -308,3 +308,18 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 @keyframes badgeStarHero{0%{opacity:0;transform:scale(.2) rotate(-45deg)}28%{opacity:1;transform:scale(1.15) rotate(9deg)}48%{opacity:1;transform:scale(.88) rotate(0)}100%{opacity:0;transform:translateY(-17px) scale(.52) rotate(22deg)}}
 @keyframes badgeStarParticle{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:translate(calc(var(--star-x)*.48),calc(var(--star-y)*.48)) scale(1.2)}65%{opacity:1;transform:translate(var(--star-x),var(--star-y)) rotate(var(--star-r)) scale(.85)}100%{opacity:0;transform:translate(var(--star-x),var(--star-y)) rotate(var(--star-r)) scale(.15)}}
 @media(prefers-reduced-motion:reduce){.gameHubPage .activityStarBurst{display:none!important}.gameHubPage .gameLogActivity.activityCelebration,.gameHubPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:none}}
+
+/* Less metadata in the game masthead; the About section owns the full facts.
+   Keep the decision metrics inline with their dated/source-specific labels. */
+.gameHubPage .compactGameHero{gap:11px 16px}
+.gameHubPage .compactGameHero .gameQuickMetrics{display:grid;gap:3px;margin:5px 0 0}
+.gameHubPage .compactGameHero .gameQuickMetric{display:flex;gap:4px 6px;align-items:baseline;flex-wrap:wrap}
+.gameHubPage .compactGameHero .gameQuickMetric strong{font:750 13px/1.35 M,Arial,sans-serif;white-space:nowrap}
+.gameHubPage .compactGameHero .gameQuickMetric small{display:inline;font:550 12px/1.35 M,Arial,sans-serif;text-transform:none;letter-spacing:normal;color:#a6b8c4;white-space:normal;margin:0}
+@media(max-width:760px){
+ .gameHubPage .compactGameHero{gap:10px}
+ .gameHubPage .compactGameHero .gameCover{width:98px}
+ .gameHubPage .compactGameHero .gameCover.portrait{width:76px}
+ .gameHubPage .compactGameHero h1{font-size:clamp(20px,5.6vw,25px);letter-spacing:-.035em;margin:0 0 4px}
+ .gameHubPage .compactGameHero .gameQuickMetric strong,.gameHubPage .compactGameHero .gameQuickMetric small{font-size:11px}
+}

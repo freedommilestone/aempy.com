@@ -913,7 +913,7 @@ function renderGameHub(){
   b.created-a.created||a.id.localeCompare(b.id))
  $('heading').textContent=gamePostOrder==='new'?'Recent posts':'Most popular posts'
  const count=$('gamePostCount')
- if(gameFresh||gameLoadFailed){count.textContent=gameFresh&&items.length?items.length+' '+(items.length===1?'post':'posts')+' on Aempy':'';count.hidden=!count.textContent}
+ if(count&&(gameFresh||gameLoadFailed)){count.textContent=gameFresh&&items.length?items.length+' '+(items.length===1?'post':'posts')+' on Aempy':'';count.hidden=!count.textContent}
  $('gameResultCount').textContent=(query||selected!=='All')&&filtered.length?filtered.length+' '+(filtered.length===1?'post':'posts'):''
  document.querySelector('.gameHubColumns').classList.toggle('noGamePosts',!items.length)
  $('videos').className='gamePostGrid'
