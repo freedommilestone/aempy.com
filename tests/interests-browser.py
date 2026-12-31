@@ -97,7 +97,7 @@ with sync_playwright() as p:
  expect(action).not_to_have_class(re.compile('activityAdded'))
  action.click()
  expect(action).to_have_class(re.compile('activityAdded'))
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge unlocked!')
+ expect(page.locator('.gameActivityNotice')).to_be_empty()
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
  assert action.evaluate("el=>getComputedStyle(el).animationName")=='titleBadgeGlow'
  assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+2
@@ -114,7 +114,7 @@ with sync_playwright() as p:
  expect(page.locator('.activityStarBurst')).to_have_count(0)
  action.click()
  expect(action).to_have_attribute('aria-pressed','false')
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge removed.')
+ expect(page.locator('.gameActivityNotice')).to_be_empty()
  assert not any(a['key']==show['key'] for a in shelves['one'])
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
  assert len([call for call in calls if isinstance(call,tuple) and call[1]=='POST'])==before+4
@@ -122,13 +122,14 @@ with sync_playwright() as p:
  expect(action).to_have_attribute('aria-pressed','false')
  action.click()
  expect(action).to_have_attribute('aria-pressed','true')
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge unlocked!')
+ expect(page.locator('.gameActivityNotice')).to_be_empty()
  page.reload(wait_until='domcontentloaded')
  expect(action).to_contain_text('Added · Watched')
  expect(page.locator('.gameActivityNotice')).to_be_empty()
  # A saved badge remains selected after returning, but can be removed with one tap.
  action.click()
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge removed.')
+ expect(action).to_have_attribute('aria-pressed','false')
+ expect(page.locator('.gameActivityNotice')).to_be_empty()
  expect(page).to_have_url(BASE+'/entertainment/title/one-piece')
  expect(action).to_have_attribute('aria-pressed','false')
  action.click()
@@ -160,13 +161,15 @@ with sync_playwright() as p:
  expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
  page.emulate_media(reduced_motion='reduce')
  page.locator('.gameLogActivity').click()
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge unlocked!')
+ expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','true')
+ expect(page.locator('.gameActivityNotice')).to_be_empty()
  assert page.locator('.gameLogActivity').evaluate("el=>getComputedStyle(el).animationName")=='none'
  expect(page.locator('.activityStarBurst')).to_have_count(0)
  assert shelves['two'][0]['status']=='Played' and not shelves['two'][0]['visible']
  assert shelves['one'][1]['status']=='Completed' and shelves['one'][1]['visible']
  page.locator('.gameLogActivity').focus();page.keyboard.press('Space')
- expect(page.locator('.gameActivityNotice')).to_have_text('Badge removed.')
+ expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','false')
+ expect(page.locator('.gameActivityNotice')).to_be_empty()
  assert not shelves['two']
  expect(page.locator('.gameLogActivity')).to_have_attribute('aria-pressed','false')
  assert shelves['one'][1]['status']=='Completed'

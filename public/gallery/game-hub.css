@@ -300,7 +300,6 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage .gameLogActivity{cursor:pointer}
 .gameHubPage .gameLogActivity.activityCelebration{animation:titleBadgeGlow .95s ease-out both}
 .gameHubPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:titleBadgePop .7s cubic-bezier(.2,.8,.3,1.35) both}
-.gameHubPage .gameLogActivity.activityCelebration+.gameActivityNotice{color:#ffe09a}
 .gameHubPage .activityStarBurst{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
 .gameHubPage .activityStarCenter,.gameHubPage .activityStarParticle{position:absolute;left:50%;top:50%;width:var(--star-size,10px);height:var(--star-size,10px);margin:calc(var(--star-size,10px) / -2) 0 0 calc(var(--star-size,10px) / -2);background:linear-gradient(135deg,#fffbd3 5%,#ffdf78 41%,#f9b52f 76%,#d88b19);clip-path:polygon(50% 0,64% 34%,100% 39%,73% 63%,81% 100%,50% 80%,19% 100%,27% 63%,0 39%,36% 34%);opacity:0}
 .gameHubPage .activityStarCenter{--star-size:33px;animation:badgeStarHero .92s cubic-bezier(.18,.85,.32,1.12) both;filter:drop-shadow(0 0 5px #ffeaa1)}

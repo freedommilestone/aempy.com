@@ -32,8 +32,8 @@
   caption.textContent=saved?'Added · '+entry.status:'Add to your badges'
   arrow.textContent=saved?'✓':'›'
   if(celebrate){
-   link.classList.add('activityCelebration');starBurst();status('Badge unlocked!')
-   timer=setTimeout(()=>{clearCelebration();status('')},2400)
+   link.classList.add('activityCelebration');starBurst()
+   timer=setTimeout(clearCelebration,2400)
   }
  }
  function reset(){
@@ -76,7 +76,6 @@
    const result=await response.json(),entry=matching(result)
    if(!response.ok||!Array.isArray(result.entries)||(remove?!!entry:!entry))throw Error(result.error||'Could not update badge. Try again.')
    render(entry,!remove&&result.addedKey===key)
-   if(remove){status('Badge removed.');timer=setTimeout(()=>status(''),2000)}
   }catch(e){if(at===generation){render(previous);status(e?.message==='Library temporarily unavailable. Try again.'?'Badge storage unavailable. Try again later.':remove?'Could not remove badge. Tap to retry.':'Could not add badge. Tap to retry.',true)}}
   finally{clearTimeout(timeout);if(making===controller){making=null;link.removeAttribute('aria-busy')}}
  })
