@@ -63,7 +63,8 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  const samples=sponsoredSamples(entries)
  const secondarySamples=sponsoredSamples(entries,secondarySampleAds)
  const pagePath=category==='all'?'/discover':'/games/'+category
- const header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverSearchPanel').hidden=false;document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')
+ let header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverSearchPanel').hidden=false;document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')
+ if(category==='all')header=header.replace('<header>','<header class="discoverPageHeader">').replace('</button>','</button><h1 class="discoverPageTitle">Discover</h1>')
  const rows=steamSnapshot.games.map((g,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/game/'+g.id+'">'+e(g.name)+'</a></td><td>'+e(g.dev)+'</td><td>'+e(g.genres.join(', '))+'</td></tr>').join('')
  const genres=[...new Set(entries.flatMap(g=>[g.genre,...g.genres]))].filter(x=>!['Free To Play','Early Access'].includes(x)).sort()
  const infoCopy=categoryInfo[category]
@@ -77,9 +78,10 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  .replace('<!--discover-count-->',e(entries.length+' games'))
  .replace('<!--discover-post-notice-->',publicCatalog.available?'hidden':'').replace('<!--discover-post-notice-text-->',publicCatalog.available?'':'Posts are temporarily unavailable. Game information is still available.')
  .replace('<!--discover-data-->',()=>jsonScript({games:entries.map(g=>({...g,decision:{developer:g.decision.developer,facts:g.decision.facts.filter(f=>['review','steam','posts'].includes(f.kind))}})),...twitchSnapshot,sampleMode,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
+ if(category==='all')template=template.replace('<main class="discoverMain discoverDirectory">','<main class="discoverMain discoverDirectory discoverPageMain">').replace(/<div class="discoverHeading">[\s\S]*?<\/h1><p>[\s\S]*?<\/p><\/div><\/div>/,'')
  if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace(/<!--secondary-sponsor-start-->[\s\S]*?<!--secondary-sponsor-end-->/,'').replace(/<!--steam-chart-start-->[\s\S]*?<!--steam-chart-end-->/,'').replace('id="steamTools"','id="directorySources"').replace('Data sources &amp; Steam charts','Data sources')
  else template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>#</th><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
- const html=await withGalleryFooter(template.replace("<!--header-->",header),audience)
+ const html=await withGalleryFooter(template.replace("<!--header-->",category==='all'?'<body class="cleanPost">'+header:header),audience)
  const info=publicPages[pagePath]
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical(pagePath),mainEntity:{'@type':'ItemList',numberOfItems:listing.length,itemListElement:entries.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.name,url:canonical('/game/'+g.id)}))}}
  return new Response(seoHtml(html,{path:pagePath,...info,schema,noindex:sampleMode}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})

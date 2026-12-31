@@ -12,7 +12,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
  page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch',exact=True).click()
  expect(page).to_have_url(BASE+'/discover/watch')
- expect(page.locator('h1')).to_have_text('Entertainment.')
+ expect(page.locator('header h1')).to_have_text('Discover')
  expect(page.locator('#mediaFilters')).to_be_hidden()
  expect(page.locator('#entertainmentCategoryPicker')).not_to_have_attribute('open','')
  expect(page.locator('#mediaCards .discoverStar')).to_have_count(0)
