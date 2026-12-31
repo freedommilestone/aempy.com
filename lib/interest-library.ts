@@ -96,20 +96,23 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
  if(!profileKey(id)||audience==='guest')return {status:403,error:'Confirm your age first.'}
  const catalog=await interestCatalog()
  const title=keyValid(x.key)?catalog.get(x.key):undefined
+ if(x.action==='add'&&(!title||Object.keys(x).some(k=>k!=='action'&&k!=='key')))return {status:400,error:'Select a listed title.'}
  if(x.action==='upsert'&&(!title||typeof x.status!=='string'||!statuses[title.kind].includes(x.status)||typeof x.visible!=='boolean'))return {status:400,error:'Select a listed title and a status.'}
  if(x.action==='delete'&&!keyValid(x.key))return {status:400,error:'Invalid title.'}
  if(x.action==='invites'&&typeof x.value!=='boolean')return {status:400,error:'Invalid preference.'}
- if(!['upsert','delete','invites'].includes(String(x.action)))return {status:400,error:'Invalid action.'}
+ if(!['add','upsert','delete','invites'].includes(String(x.action)))return {status:400,error:'Invalid action.'}
  for(let i=0;i<5;i++){
   const {data,etag}=await read(),s=shelf(data,id)
   let addedKey:string|undefined
   if(audience!=='adult'){s.entries=s.entries.map(e=>({...e,visible:false}));s.invites=false}
-  if(x.action==='upsert'&&title){
+  if((x.action==='upsert'||x.action==='add')&&title){
    if(s.entries.length>=150&&!s.entries.some(r=>r.key===title.key))return {status:429,error:'Your library can contain up to 150 titles.'}
    const previous=s.entries.find(r=>r.key===title.key)
+   // One-tap adds are idempotent and never replace existing status, visibility or version.
+   if(x.action==='add'&&previous&&audience==='adult')return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:true,profile:id,addedKey:null}
    if(!previous)addedKey=title.key
    const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
-   s.entries=[{key:title.key,status:String(x.status),visible:audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
+   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:x.action==='upsert'&&audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
   }else if(x.action==='delete')s.entries=s.entries.filter(r=>r.key!==x.key)
   else if(x.action==='invites')s.invites=audience==='adult'&&x.value===true
   if(!s.entries.some(r=>r.visible))s.invites=false

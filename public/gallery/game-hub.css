@@ -281,3 +281,16 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage .mediaTitleHub .gameSimilarArt{width:46px;aspect-ratio:3/4}
 .gameHubPage .mediaTitleHub .gameSimilarArt.portrait img{object-fit:cover}
 .gameHubPage .mediaTitleHub .gameCover.portrait{background:linear-gradient(140deg,#294238,#20313b)}
+
+/* One-tap badge confirmation, displayed only after an acknowledged save. */
+.gameHubPage .gameLogActivity.activityAdded{background:#192c24;box-shadow:inset 0 0 0 1px #5c8454}
+.gameHubPage .gameLogActivity.activityAdded .gameSocialText small,.gameHubPage .gameLogActivity.activityAdded .gameSocialArrow{color:#c7ee8b}
+.gameHubPage .gameLogActivity[aria-busy="true"]{cursor:progress}
+.gameHubPage .gameActivityNotice{display:block;color:#d5ff64;font:650 11px/1.4 M,Arial,sans-serif;padding:0 12px 8px;text-align:center}
+.gameHubPage .gameActivityNotice:empty{display:none}
+.gameHubPage .gameActivityNotice.activityError{color:#f7baaf}
+.gameHubPage .gameLogActivity.activityCelebration{animation:titleBadgeGlow .65s ease-out both}
+.gameHubPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:titleBadgePop .55s cubic-bezier(.2,.8,.3,1.35) both}
+@keyframes titleBadgeGlow{0%{box-shadow:inset 0 0 0 1px #5c8454}32%{box-shadow:inset 0 0 0 2px #d5ff64,0 0 14px #b8e75f66}100%{box-shadow:inset 0 0 0 1px #5c8454}}
+@keyframes titleBadgePop{0%{transform:scale(.93)}48%{transform:scale(1.16) rotate(-5deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gameHubPage .gameLogActivity.activityCelebration,.gameHubPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:none}}

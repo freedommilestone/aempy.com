@@ -49,7 +49,15 @@ export default function ProfileInterests({getToken,add}:{getToken:()=>Promise<st
    if(controller.signal.aborted)return
    if(!Array.isArray(value.catalog))throw Error('Activity catalog unavailable.')
    setData(value)
-   if(add){const match=value.catalog.find(t=>t.key===add);if(match)setSearch(match.name)}
+   if(add){
+    const match=value.catalog.find(t=>t.key===add)
+    if(match){
+     setSearch(match.name)
+     // A title-page Played/Watched action prepares a private draft, never writes automatically.
+     if(!value.entries.some(entry=>entry.key===match.key))
+      setSelectedStatus(old=>({...old,[match.key]:old[match.key]|| (match.kind==='game'?'Played':'Watched')}))
+    }
+   }
   }).catch(e=>{if(!controller.signal.aborted)setProblem(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
   return()=>{controller.abort();mutation.current?.abort();mutation.current=null}
  },[retry,add])
