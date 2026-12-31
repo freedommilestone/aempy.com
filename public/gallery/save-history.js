@@ -12,19 +12,19 @@
  function resetSearchForAccount(){const id=memberId();if(id!==searchOwner){searchOwner=id;search.value='';filter='all';limit=24}}
 
  function textElement(tag,value,cls){const el=document.createElement(tag);el.textContent=String(value??'');if(cls)el.className=cls;return el}
- function validPost(p){return p&&typeof p.id==='string'&&/^[\w-]{11}$/.test(p.id)&&typeof p.key==='string'&&(p.key===p.id||p.key.startsWith(p.id+'-')&&/^\d{1,16}$/.test(p.key.slice(12)))&&['/watch/'+p.id,'/articles/'+p.id].includes(p.href)&&['video','short','article'].includes(p.kind)&&typeof p.title==='string'}
+ function validPost(p){return p&&typeof p.id==='string'&&/^[\w-]{11}$/.test(p.id)&&typeof p.key==='string'&&(p.key===p.id||p.key.startsWith(p.id+'-')&&/^\d{1,16}$/.test(p.key.slice(12)))&&['/watch/'+p.id,'/articles/'+p.id].includes(p.href)&&['video','short','article','link'].includes(p.kind)&&typeof p.title==='string'}
  const norm=v=>String(v||'').normalize('NFKC').toLowerCase().trim()
  function goAccount(){location.assign('/account?returnTo=%2Fsave-history')}
  function clear(){resetSearchForAccount();const refine=$('historyRefine');if(refine){refine.textContent='';refine.hidden=true}posts=[];loaded=false;activeToken=null;list.replaceChildren();$('historyCount').textContent='';empty.hidden=true;more.hidden=true;pending.clear()}
  function showGate(message,label='Sign in'){clear();skeleton.hidden=true;status.textContent=message;gate.hidden=false;signIn.textContent=label}
  function imageUrl(value){try{const u=new URL(value,location.origin);return u.protocol==='https:'&&(u.origin===location.origin||u.hostname==='www.aempy.com'||u.hostname==='i.ytimg.com')?u.href:null}catch{return null}}
- const kindLabels={video:'Video',short:'Short',article:'Article'}
+ const kindLabels={video:'Video',short:'Short',article:'Article',link:'Link'}
  function createCard(p){
   const row=document.createElement('article');row.className='saveHistoryCard'
   const cover=document.createElement('a');cover.href=p.href;cover.className='saveHistoryCover';cover.setAttribute('aria-label','Open '+p.title)
   const fallback=textElement('span',kindLabels[p.kind],'saveHistoryArtLabel');cover.append(fallback)
   const src=imageUrl(p.image)
-  if(src&&p.kind!=='article'){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='strict-origin-when-cross-origin';img.src=src;img.onerror=()=>img.remove();cover.append(img)}
+  if(src&&!['article','link'].includes(p.kind)){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='strict-origin-when-cross-origin';img.src=src;img.onerror=()=>img.remove();cover.append(img)}
   const info=document.createElement('div');info.className='saveHistoryInfo'
   const link=textElement('a',p.title,'saveHistoryTitle');link.href=p.href
   info.append(link,textElement('span',p.channel||'Creator','saveHistoryCreator'),textElement('small',[kindLabels[p.kind],p.game].filter(Boolean).join(' · ')))

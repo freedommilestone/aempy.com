@@ -8,7 +8,7 @@
  const folderIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v12H3zM3 7V4h7l2 3"/><path d="M8 14h8M8 17h5"/></svg>'
  function cover(p,cls){
   const box=document.createElement('span');box.className=cls;box.innerHTML=folderIcon
-  if(p?.image&&p?.href&&p.kind!=='article')try{const u=new URL(p.image,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||u.hostname==='www.aempy.com'||u.hostname==='i.ytimg.com')){const img=document.createElement('img');img.src=u.href;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='strict-origin-when-cross-origin';img.onerror=()=>img.remove();box.append(img)}}catch{}
+  if(p?.image&&p?.href&&!['article','link'].includes(p.kind))try{const u=new URL(p.image,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||u.hostname==='www.aempy.com'||u.hostname==='i.ytimg.com')){const img=document.createElement('img');img.src=u.href;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='strict-origin-when-cross-origin';img.onerror=()=>img.remove();box.append(img)}}catch{}
   return box
  }
  function visibleCollections(){
@@ -28,7 +28,7 @@
    const button=document.createElement('button');button.type='button';button.className='savedFolderCard';button.dataset.collectionId=c.id;button.dataset.visibility=c.kind==='saved'?'private':c.status
    const caption=document.createElement('span');caption.className='savedFolderCaption';const title=document.createElement('strong'),meta=document.createElement('small')
    title.textContent=folderName(c);meta.textContent=c.items.length+' '+(c.items.length===1?'post':'posts')+' · '+(c.kind==='saved'?'Always private':labels[c.status]||'Private')
-   caption.append(title,meta);button.append(cover(c.items.find(p=>p.image&&p.href&&p.kind!=='article'),'savedFolderCover'),caption);button.onclick=()=>open(c);grid.append(button)
+   caption.append(title,meta);button.append(cover(c.items.find(p=>p.image&&p.href&&!['article','link'].includes(p.kind)),'savedFolderCover'),caption);button.onclick=()=>open(c);grid.append(button)
   }
  }
  function message(s){status.textContent=s}

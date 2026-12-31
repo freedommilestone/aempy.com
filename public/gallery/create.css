@@ -13,7 +13,7 @@
 .createStep>span{display:grid;place-items:center;width:28px;height:28px;border:1px solid #48613f;background:#283b26;border-radius:7px;color:var(--lime);font:750 13px M;flex:none}
 .createPage h2{font:760 19px/1.25 M;letter-spacing:-.025em;margin:0}
 .createPage h3{font:750 17px/1.3 M;margin:0 0 8px}
-.createTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.createTypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .createTypes button{display:grid;justify-items:start;gap:6px;padding:13px 11px;min-width:0;text-align:left;letter-spacing:normal;background:#10171d;border:1px solid #37444d;border-radius:10px;color:#dce6ec;font:700 14px M}
 .createTypes button svg{width:24px;height:24px;color:#a9bac3}
 .createTypes button small{font:500 11px/1.4 M;color:#a6b6c2}
@@ -163,3 +163,6 @@
 .createPage .originalProductionRow .createRights{display:flex;align-items:center;gap:8px;font:650 13px/1.4 M;color:#c7d6dd;margin:0;min-height:36px}
 .createPage .originalProductionRow input{appearance:auto;accent-color:var(--lime);width:18px;height:18px;min-height:18px;margin:0;padding:0;flex:none}
 .createPage .agentPostLink{margin:-12px 0 17px;font-size:12px}.createPage .agentPostLink a{color:var(--lime);text-decoration:none;font-weight:700}
+
+#createLayout #linkSourceFields[hidden]{display:none!important}
+@media(max-width:360px){.createPage .createTypes button{gap:3px}.createPage .createTypes button svg{width:15px;height:15px}}

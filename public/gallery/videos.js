@@ -575,7 +575,15 @@ function actions(v,compact=false){
  return `${buttons}${repostButton(v)}${collection}${boost}${share}${report}`
 }
 function postPath(v){return (v.article?'/articles/':'/watch/')+v.id}
+function externalLinkUrl(value){
+ try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.hostname.includes('.')?u:null}catch{return null}
+}
+function outboundPostLinks(v){
+ return [v.externalUrl,v.relatedUrl].map((value,i)=>{const u=externalLinkUrl(value);if(!u)return '';const host=u.hostname.replace(/^www\./,'');return `<a class="postExternalLink" href="${esc(u.href)}" target="_blank" rel="ugc nofollow noopener" referrerpolicy="strict-origin-when-cross-origin"><span><small>${i===0?(host==='x.com'?'Original post on X':'Original source'):'Related website'}</small><strong>${esc(host)}</strong></span><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a>`}).join('')
+}
 function articlePreview(v){
+ const u=externalLinkUrl(v.externalUrl)
+ if(u)return `<a class="storyCard linkStoryCard" href="${postPath(v)}"><strong>${u.hostname==='x.com'?'X POST':'LINK'} · ${esc(u.hostname.replace(/^www\./,''))}</strong><span>${esc((v.description||'').slice(0,240))}</span><b>View post &amp; discussion →</b></a>`
  return `<a class="storyCard" href="${postPath(v)}">
  <strong>ARTICLE · ${v.minutes} MIN READ</strong>
  <span>${esc(v.description.slice(0,240))}</span><b>Read article →</b></a>`
@@ -586,17 +594,17 @@ function writeArticle(v){
   location.assign('/account?returnTo='+encodeURIComponent(location.pathname))
   return
  }
- show(`<h2>${v?'Edit':'Write'} article</h2>
+ show(`<h2>${v.externalUrl?'Edit link post':'Edit article'}</h2>
  <form id="writeForm">
  <label>Title<input name="title" required maxlength="150" placeholder="Give your article a title"></label>
  <label>Game<input name="game" required maxlength="65" placeholder="Game title"></label>
- <label>Article<textarea name="description" required rows="10" maxlength="20000" placeholder="Share your guide, review or story…"></textarea></label>
+ <label>${v.externalUrl?'Your commentary':'Article'}<textarea name="description" required rows="10" maxlength="20000" placeholder="Share your guide, review or story…"></textarea></label>
  <label>Short description (optional)<textarea name="summary" rows="2" maxlength="200" placeholder="Search preview"></textarea></label>
- <label>Tags (optional)<input name="tags" maxlength="600" placeholder="Comma-separated tags"></label>
+ <label>Tags (optional)<input name="tags" maxlength="600" placeholder="Comma-separated tags"></label>${v.externalUrl?'<label>Original content link<input type="url" name="externalUrl" required maxlength="2048"></label><label><input type="checkbox" name="rightsConfirmed" required> I confirm this link and commentary are authorized and safe.</label>':''}<label>Related website (optional)<input name="relatedUrl" type="url" maxlength="2048" placeholder="https://…"></label>
  <small>Public on Aempy · Posting as ${esc(v?.channel||(social.me?handle(social.me):'your player account'))}</small>
  <div role="alert"></div><button class="primary">${v?'Save changes':'Publish article'}</button></form>`)
  const form=$('writeForm')
- if(v){for(const key of ['title','game','description','summary'])form.elements[key].value=v[key]||'';form.elements.tags.value=(v.tags||[]).join(', ')}
+ if(v){for(const key of ['title','game','description','summary','relatedUrl'])form.elements[key].value=v[key]||'';form.elements.tags.value=(v.tags||[]).join(', ');if(v.externalUrl)form.elements.externalUrl.value=v.externalUrl}
  form.elements.title.focus()
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -604,7 +612,7 @@ function writeArticle(v){
   const button=form.querySelector('button')
   button.disabled=true
   try{
-   const body={...Object.fromEntries(new FormData(form)),action:v?'editArticle':'article',id:v?.id}
+   const body={...Object.fromEntries(new FormData(form)),action:v?'editArticle':'article',id:v?.id,...(v.externalUrl?{rightsConfirmed:form.elements.rightsConfirmed.checked}:{})}
    const response=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify(body)})
    const result=await response.json()
    if(!response.ok)throw Error(result.message)
@@ -787,7 +795,7 @@ function homePostMeta(v){
 }
 function gameItem(v){
  const creator=creatorUrl(v)
- const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(channelLabel(v))} profile or source">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(channelLabel(v))}</a>${v.article?'<small>Article</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
+ const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(channelLabel(v))} profile or source">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(channelLabel(v))}</a>${v.article?'<small>'+(v.externalUrl?'Link':'Article')+'</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}">${thumbnail(v)}</div>`
  return `<div class="clip gameClip${v.article?' gameArticle':''}">${media}${meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
 }
@@ -901,9 +909,9 @@ const refreshPlayback=setupFeedPlayback()
 function renderGameHub(){
  const query=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(matchesGame)
- const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],[showHub?'Reviews':'Guides',showHub?'Reviews':'Guides'],['Articles','Articles']]
+ const kinds=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],[showHub?'Reviews':'Guides',showHub?'Reviews':'Guides'],['Articles','Articles'],['Links','Links']]
  $('categories').innerHTML=kinds.map(([key,label])=>'<button type="button" data-type="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')
- const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Reviews'&&v.category==='Reviews'||selected==='Articles'&&v.article
+ const match=v=>selected==='All'||selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Guides'&&v.category==='Guides'||selected==='Reviews'&&v.category==='Reviews'||selected==='Articles'&&v.article&&!v.externalUrl||selected==='Links'&&!!v.externalUrl
  const filtered=items.filter(v=>match(v)&&[v.title,v.channel,channelLabel(v),v.category,v.game,v.description||'',...(v.tags||[])].join(' ').toLowerCase().includes(query))
  const safe=n=>Number.isFinite(n)&&n>0?n:0
  const scores=new Map(filtered.map(v=>{
@@ -939,9 +947,9 @@ function render(){
   const scope=$('homeScope');scope.hidden=homeTabs.has(source);scope.textContent=scope.hidden?'':labels[source]
  }else updatePeople()
  if(!cleanHome)$('layouts').innerHTML=['list','grid'].map(k=>'<button data-layout="'+k+'" aria-label="'+k+' view" aria-pressed="'+(layout===k)+'">'+icon(k)+'</button>').join('')
- if(channel)$('categories').innerHTML=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Articles','Articles']].map(([type,label])=>'<button data-type="'+type+'" aria-pressed="'+(selected===type)+'">'+label+'</button>').join('')
- else if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
- const matchesType=v=>cleanHome||selected==='All'||(channel?(selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Articles'&&v.article):selected===v.category)
+ if(channel)$('categories').innerHTML=[['All','All posts'],['Videos','Videos'],['Shorts','Shorts'],['Articles','Articles'],['Links','Links']].map(([type,label])=>'<button data-type="'+type+'" aria-pressed="'+(selected===type)+'">'+label+'</button>').join('')
+ else if(!cleanHome)$('categories').innerHTML=['All',...(channel||game?new Set(items.map(v=>v.category)):['Articles','Links',...topics])].map(t=>'<button aria-pressed="'+(t===selected)+'" data-type="'+t+'">'+t+'</button>').join('')
+ const matchesType=v=>cleanHome||selected==='All'||(channel?(selected==='Videos'&&!v.article&&!v.short||selected==='Shorts'&&v.short||selected==='Articles'&&v.article&&!v.externalUrl||selected==='Links'&&!!v.externalUrl):selected===v.category)
  const filtered=items.filter(v=>(!player||sharesFor(v).some(s=>s.player===player))&&[v.game,v.channel,channelLabel(v),v.title].join(' ').toLowerCase().includes(q)&&matchesType(v)&&({all:true,trending:true,community:!v.art,mine:!!v.mine&&(!cleanHome||!!member),saved:sets.videos.has(v.id),liked:sets.liked.has(v.id),reposts:!!mine(v),following:isFollowed(v)||sets.following.has(v.sourceChannel)||!!viaFriend(v)})[source])
  if(player||source==='reposts'){
   const when=v=>sharesFor(v).find(s=>s.player===(player||social.me))?.time||0
@@ -970,7 +978,7 @@ function render(){
  if(demoFeed)filtered.splice(0)
  const paid=!demoFeed&&source==='all'&&!channel&&!player&&!game&&!q&&selected==='All'?promote(filtered):null
  $('videos').className=layout
- const ownEmpty=cleanHome&&source==='mine'?(!member?'<div class="homeMineEmpty"><h2>Your posts</h2><p>Sign in to see and manage the content you have published.</p><a class="homeMineAction" href="/account?returnTo=%2F%3Ffeed%3Dmine">Sign in</a></div>':postLoadState==='loading'?'<div class="homeMineEmpty"><h2>Loading your posts…</h2><p>Finding content associated with your account.</p></div>':postLoadState==='unavailable'?'<div class="homeMineEmpty"><h2>Posts unavailable</h2><p>We could not load your posts. Try again shortly.</p><a class="homeMineAction" href="/?feed=mine">Refresh</a></div>':q&&items.some(v=>v.mine)?'<div class="homeMineEmpty"><h2>No matching posts</h2><button class="homeMineAction" data-section="mine">Show all your posts</button></div>':window.AEMPY_AUDIENCE==='adult'?'<div class="homeMineEmpty"><h2>No posts yet</h2><p>Share a video, Short or article to start building your channel.</p><a class="homeMineAction" href="/create">Create your first post →</a></div>':'<div class="homeMineEmpty"><h2>No eligible posts</h2><p>Publishing is available to eligible adult accounts.</p><a class="homeMineAction" href="/account">Your account →</a></div>'):null
+ const ownEmpty=cleanHome&&source==='mine'?(!member?'<div class="homeMineEmpty"><h2>Your posts</h2><p>Sign in to see and manage the content you have published.</p><a class="homeMineAction" href="/account?returnTo=%2F%3Ffeed%3Dmine">Sign in</a></div>':postLoadState==='loading'?'<div class="homeMineEmpty"><h2>Loading your posts…</h2><p>Finding content associated with your account.</p></div>':postLoadState==='unavailable'?'<div class="homeMineEmpty"><h2>Posts unavailable</h2><p>We could not load your posts. Try again shortly.</p><a class="homeMineAction" href="/?feed=mine">Refresh</a></div>':q&&items.some(v=>v.mine)?'<div class="homeMineEmpty"><h2>No matching posts</h2><button class="homeMineAction" data-section="mine">Show all your posts</button></div>':window.AEMPY_AUDIENCE==='adult'?'<div class="homeMineEmpty"><h2>No posts yet</h2><p>Share a video, Short, article or link to start posting.</p><a class="homeMineAction" href="/create">Create your first post →</a></div>':'<div class="homeMineEmpty"><h2>No eligible posts</h2><p>Publishing is available to eligible adult accounts.</p><a class="homeMineAction" href="/account">Your account →</a></div>'):null
  if(cleanHome){
   // Returning from a comment checkout can target a post outside the first batch.
   const returned=new URLSearchParams(location.search).get('comments')
@@ -1095,7 +1103,7 @@ async function videoDetails(v){
  }
  function display(){
   box.replaceChildren()
-  box.hidden=!description&&!tags.length&&!editable
+  box.hidden=!description&&!tags.length&&!editable&&!v.relatedUrl
   if(box.hidden)return
   const details=document.createElement('details')
   details.className='watchDescriptionDisclosure'
@@ -1117,15 +1125,16 @@ async function videoDetails(v){
    for(const tag of tags){const chip=document.createElement('span');chip.textContent='#'+tag;list.append(chip)}
    body.append(list)
   }
+  if(v.relatedUrl){const template=document.createElement('template');template.innerHTML=outboundPostLinks(v);body.append(template.content)}
   if(editable){
    const edit=document.createElement('button');edit.type='button';edit.className='watchEditDetails';edit.textContent=description||tags.length?'Edit video details':'Add video details';edit.onclick=editor;body.append(edit)
   }
   details.append(body);box.append(details)
  }
  function editor(){
-  box.innerHTML=`<form id="editDetails">${v.art?'':'<label>Title<input name="title" maxlength="150" required></label>'+formatField(v.short)}${detailFields}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
+  box.innerHTML=`<form id="editDetails">${v.art?'':'<label>Title<input name="title" maxlength="150" required></label>'+formatField(v.short)}${detailFields}${v.art?'':'<label>Related website (optional)<input type="url" name="relatedUrl" maxlength="2048" placeholder="https://…"></label>'}<div class="actions"><button class="primary">Save changes</button><button type="button">Cancel</button></div><div role="status"></div></form>`
   const form=$('editDetails')
-  if(!v.art)form.elements.title.value=v.title
+  if(!v.art){form.elements.title.value=v.title;form.elements.relatedUrl.value=v.relatedUrl||''}
   form.description.value=description
   form.tags.value=tags.join(', ')
   form.description.focus()
@@ -1136,7 +1145,7 @@ async function videoDetails(v){
    const buttons=form.querySelectorAll('button')
    buttons.forEach(b=>b.disabled=true)
    try{
-    const r=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,...(!v.art?{title:form.elements.title.value,short:form.elements.format.value==='short'}:{})})})
+    const r=await fetch('/videos',{method:'POST',headers:memberHeaders(),body:JSON.stringify({id:v.id,action:v.art?'editPick':'edit',description:form.description.value,tags:form.tags.value,...(!v.art?{title:form.elements.title.value,short:form.elements.format.value==='short',relatedUrl:form.elements.relatedUrl.value}:{})})})
     const result=await r.json()
     if(!r.ok)throw Error(result.message)
     const saved=v.art?result:result.find(p=>p.id===v.id)
@@ -1144,7 +1153,7 @@ async function videoDetails(v){
     tags=saved.tags
     if(!v.art){
      if(saved.title!==v.title){location.reload();return}
-     v.short=saved.short
+     v.short=saved.short;v.relatedUrl=saved.relatedUrl
      document.querySelector('.watchBody .media').classList.toggle('portrait',!!v.short)
     }
     display()
@@ -1208,7 +1217,7 @@ function watch(v){
  const channelHref=creatorUrl(v)
  const detailMarkup=`<div class="watchPrimary">
  <div class="watchBody">
- ${v.article?`<strong class="articleKicker">ARTICLE · ${v.minutes} MIN READ</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
+ ${v.article?`<strong class="articleKicker">${v.externalUrl?'LINK POST':'ARTICLE · '+v.minutes+' MIN READ'}</strong>`:`<div class="media${v.short?' portrait':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
  <div class="watchMetaGrid">
  <h1>${esc(v.title)}</h1>
  <div class="watchMetaLine">${audience(v,v.article,true)}${v.mediaTitleId?`<a class="watchGame" href="/entertainment/title/${esc(v.mediaTitleId)}">${esc(v.game)}</a>`:`<span class="watchGame">${esc(v.game)}</span>`}</div>
@@ -1219,7 +1228,7 @@ function watch(v){
  <div id="message" role="status"></div>
  <div id="watchRepostDiscovery">${watchRepostBadge(v)}</div>
  ${aiDisclosure(v)}
- ${v.article?`<div class="articleText">${esc(v.description)}</div>${v.mine?'<button class="secondary" id="editArticle">Edit article</button>':''}`:''}
+ ${v.article?`<div class="articleText">${esc(v.description)}</div>${outboundPostLinks(v)}${v.mine?'<button class="secondary" id="editArticle">'+(v.externalUrl?'Edit post':'Edit article')+'</button>':''}`:''}
  </div>
  </div>
  <div class="postComments" id="postComments" role="region" aria-label="Comments"><div class="discussion" data-thread="${v.id}" data-preview="watch"></div></div>
@@ -1248,8 +1257,8 @@ function watch(v){
  const showMore=main.querySelector('.showRelated')
  function suggestions(){
   const q=$('videoSearch').value.toLowerCase().trim()
-  const matches=more.filter(o=>[o.title,o.channel,o.game,o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
-  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">ARTICLE<br><small>${o.minutes} min read</small></a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(channelLabel(o))} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(channelLabel(o))}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
+  const matches=more.filter(o=>[o.title,o.channel,o.game,o.externalUrl?'link':o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
+  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">${o.externalUrl?'LINK POST':'ARTICLE<br><small>'+o.minutes+' min read</small>'}</a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(channelLabel(o))} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(channelLabel(o))}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
   showMore.hidden=matches.length<=limit
   searchPanel.update(matches)
  }

@@ -933,3 +933,5 @@ html.homeFeedPage{overscroll-behavior-y:contain}
  .cleanWatch #videoDetails{margin-inline:14px}
  .cleanWatch .postComments{margin-inline:14px}
 }
+
+.postExternalLink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #33414b;border-radius:10px;margin:10px 0;text-decoration:none!important;color:var(--lime);background:#161e24;overflow-wrap:anywhere}.postExternalLink small{display:block;color:#aebbc4;font:500 12px/1.5 M}.postExternalLink strong{display:block;font-size:14px}.postExternalLink>span:last-child{flex-shrink:0;font-size:20px}.postExternalLink:hover{border-color:var(--lime)}.linkStoryCard strong{letter-spacing:.05em}.linkStoryCard b{color:var(--lime)}

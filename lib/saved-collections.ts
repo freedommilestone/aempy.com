@@ -116,7 +116,7 @@ export async function savedCollectionSitemapEntries(posts:PublicPost[]){
  try{const {state}=await readSavedCollections();return {available:true,entries:publicSavedCollections(state.collections,posts).map(c=>({path:savedCollectionPath(c.id),lastModified:c.updated}))}}
  catch{return {available:false,entries:[] as {path:string;lastModified:number}[]}}
 }
-const card=(p:PublicPost)=>({id:p.id,key:repostKey(p),title:p.title,channel:p.channelLabel||p.channel,href:postPath(p),image:thumb(p),game:p.game,category:p.category,kind:p.article?'article':p.short?'short':'video'})
+const card=(p:PublicPost)=>({id:p.id,key:repostKey(p),title:p.title,channel:p.channelLabel||p.channel,href:postPath(p),image:thumb(p),game:p.game,category:p.category,kind:p.externalUrl?'link':p.article?'article':p.short?'short':'video'})
 export async function readPrivateLibrary(userId:string,posts:PublicPost[],audience:Audience){
  const activity=await readActivity(),player=saver(userId),byKey=new Map(posts.filter(p=>contentAllowed(p,audience)).map(p=>[repostKey(p),p]))
  const list=(kind:AutoKind)=>activityRefs(activity,player,kind).flatMap(ref=>{const p=byKey.get(ref.key);const savedAt=kind==='saved'?activity.reactions?.[ref.key]?.savedAt?.[player]:undefined;return p&&p.id===ref.id?[{...card(p),...(typeof savedAt==='number'&&Number.isFinite(savedAt)&&savedAt>0&&savedAt<=Date.now()?{savedAt}:{})}]:[]})

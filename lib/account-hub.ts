@@ -1,4 +1,4 @@
-export type Post = { id: string; title: string; channel: string; channelLabel?:string; profileId?:string; username?:string; sourceChannel?:string; channelAvatar?:string; game: string; category: string; created: number; art?: string; article?: boolean; short?: boolean; mine?: boolean; description?: string; flags?: number; ai?: unknown }
+export type Post = { externalUrl?: string; relatedUrl?: string; id: string; title: string; channel: string; channelLabel?:string; profileId?:string; username?:string; sourceChannel?:string; channelAvatar?:string; game: string; category: string; created: number; art?: string; article?: boolean; short?: boolean; mine?: boolean; description?: string; flags?: number; ai?: unknown }
 export type Reaction = { liked: number; videos: number; myLike?: boolean; mySave?: boolean }
 export type Channel = { channel: string; count: number; following: boolean; managedByMe?: boolean; draft?: {bio:string;location:string;links:string[];showBio:boolean;showLocation:boolean;showLinks:boolean}; profile?: {bio?:string;location?:string;links?:string[]} }
 export type History = { opened: string[]; watched: string[]; liked: string[]; videos: string[] }

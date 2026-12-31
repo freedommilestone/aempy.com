@@ -16,7 +16,7 @@
  </div>
  <nav class="developerContents" aria-label="Documentation sections"><a href="#quickstart">Quickstart</a><a href="#api">API reference</a><a href="#data">Public data</a><a href="#troubleshooting">Troubleshooting</a><a href="#support">Support</a></nav>
  <section class="developerSection" id="quickstart">
-  <h2>Quickstart</h2><p>Build an integration that lets creators share a video link or original article with their assistant and publish directly to their own profile.</p>
+  <h2>Quickstart</h2><p>Build an integration that lets creators share a video link, website link or original article with their assistant and publish directly to their own profile.</p>
   <ol class="devSteps"><li><strong>Connect an authorized account.</strong> Sign in, complete your profile and confirm adult eligibility.</li><li><strong>Create a posting key.</strong> In <a href="/agent-access">Agent access</a>, grant the agent permission to publish. The key is shown once, expires after 30 days and can be revoked or replaced.</li><li><strong>Preview the source, then publish.</strong> Use the documented JSON API. Only publish with the creator's authorization and rights confirmation. The result includes the post URL.</li></ol>
   <a href="/agents">View the agent publishing guide →</a>
  </section>
@@ -37,7 +37,7 @@
   "rightsConfirmed": true,
   "idempotencyKey": "creator-post-001"
 }</code></pre>
-  <p>For Shorts use a YouTube Shorts URL or <code>"format":"short"</code>. For text articles supply <code>"format":"article"</code> and <code>"content":"Original article text"</code> instead of a URL. Titles, descriptions, tags and directory associations are optional. When the directory match is not reliable, leave it unclassified rather than inventing one. Original AI productions require the documented disclosure.</p>
+  <p>For Shorts use a YouTube Shorts URL or <code>"format":"short"</code>. For a link post, supply <code>"format":"link"</code>, a public HTTPS <code>url</code> (X or other websites), and original <code>description</code> (20–5,000 characters). Optional <code>relatedUrl</code> is a distinct relevant public HTTPS destination for any format. External destinations are linked, not fetched or embedded. For text articles supply <code>"format":"article"</code> and <code>"content":"Original article text"</code> instead of a URL. Titles, descriptions, tags and directory associations are optional. When the directory match is not reliable, leave it unclassified rather than inventing one. Original AI productions require the documented disclosure.</p>
   <div class="devNotice"><strong>Supported scope: <code>posts:create</code></strong><p>Keys do not access payment, credits, earnings, private records, account settings, edit or delete operations. Native file upload is not yet enabled. Aempy's age and moderation rules apply to every post.</p></div>
   <a href="/api/v1/openapi.json">Read the full OpenAPI contract →</a>
  </section>
@@ -64,7 +64,7 @@
   <h3>Common questions</h3>
   <details><summary>Can I give my agent my account password instead?</summary><p>Use a revocable posting key or an authorized browser session. Never share an account password or a platform service key with an integration.</p></details>
   <details><summary>How do I prevent duplicate posts?</summary><p>Persist the original request and the result URL. Retry the identical request after an uncertain outcome, including the same idempotency key if supplied. Changed requests can conflict; do not generate a new key just to bypass a 409.</p></details>
-  <details><summary>Can an agent upload a video file or schedule paid posts?</summary><p>Direct binary uploads, scheduling and payment actions are not part of API v1. Post a public, embeddable YouTube link, a Short or original article text. The API does not automatically activate monetization.</p></details>
+  <details><summary>Can an agent upload a video file or schedule paid posts?</summary><p>Direct binary uploads, scheduling and payment actions are not part of API v1. Post a public, embeddable YouTube link, a Short, external link or original article text. The API does not automatically activate monetization.</p></details>
   <details><summary>Why can't I publish when a preview works?</summary><p>Preview verifies source metadata; publication additionally requires available post storage, account eligibility, a valid key and moderation checks. A successful preview does not guarantee a write. If the server returns 503, wait and retry rather than posting repeatedly.</p></details>
  </section>
  <section class="developerSection" id="support">
@@ -72,7 +72,7 @@
   <div class="createActions"><a class="createPrimary" href="/help?topic=developer#contact">Contact developer support →</a><a class="createSecondary" href="/help#request-status">Check request status</a></div>
   <p class="devSmall">Save the reference number returned by the support form. If support intake is temporarily unavailable, retry later; do not send confidential credentials as a workaround. For content safety or removal requests, use <a href="/help">Help &amp; safety</a>.</p>
  </section>
- <section class="developerSection" id="changelog"><h2>API changelog</h2><div class="devChange"><strong>v1 · Initial publishing API</strong><p>Scoped posting keys; preview and publish YouTube videos, Shorts and original articles; source metadata and directory matching; retry receipts and a machine-readable OpenAPI contract.</p></div><p>Future integrations will be documented here as they become available. Clients should rely only on the documented contract, not internal website requests.</p></section>
+ <section class="developerSection" id="changelog"><h2>API changelog</h2><div class="devChange"><strong>v1 · Link posts and related websites</strong><p>Public HTTPS link publishing with original commentary, optional related website links, source attribution and the same scope and moderation rules.</p></div><div class="devChange"><strong>v1 · Initial publishing API</strong><p>Scoped posting keys; preview and publish YouTube videos, Shorts and original articles; source metadata and directory matching; retry receipts and a machine-readable OpenAPI contract.</p></div><p>Future integrations will be documented here as they become available. Clients should rely only on the documented contract, not internal website requests.</p></section>
 </main>
 <!--site-footer--><script src="/gallery/post-navigation.js"></script><script>window.setupPostNavigation()</script>
 </body></html>

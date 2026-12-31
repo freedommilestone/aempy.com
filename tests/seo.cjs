@@ -6,6 +6,7 @@ const fixture=[
  {id:'DemoArt0001',title:'Original indie guide',channel:'Demo & channel',game:'Elden Ring',category:'Articles',created:1798412522000,article:true,description:'Full article text '+('original guide '.repeat(100)),owner:'PRIVATE_OWNER_2',reports:[]},
  {id:'HiddenPost1',title:'Hidden flagged material',channel:'Hidden channel',game:'Elden Ring',category:'Guides',created:1798412522000,owner:'PRIVATE_OWNER_3',reports:['x','y','z']}
 ]
+fixture.push({id:'LinkPost001',title:'Indie dev update on X',channel:'Demo creator',game:'Elden Ring',category:'Links',created:1798412522000,article:true,description:'Original commentary on the latest development update.',externalUrl:'https://x.com/example/status/123456',relatedUrl:'https://example.org/game',owner:'PRIVATE_LINK_OWNER',reports:[]})
 const cache=new Map()
 function load(file){
  file=path.resolve(file);if(cache.has(file))return cache.get(file)
@@ -13,7 +14,7 @@ function load(file){
  const out={};cache.set(file,out)
  const dependency=id=>{
   if(id==='server-only')return {}
-  if(id==='@/lib/private-storage')return {get:async key=>{if(fail)throw Error('temporary');if(key==='community/creator-communities-v1.json')return {stream:JSON.stringify({communities:[{slug:'approved-community',review:'approved',archived:false},{slug:'pending-community',review:'pending',archived:false},{slug:'hidden-community',review:'hidden',archived:false},{slug:'archived-community',review:'approved',archived:true}]}),blob:{etag:'test'}};if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of fixture.slice(0,2))decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
+  if(id==='@/lib/private-storage')return {get:async key=>{if(fail)throw Error('temporary');if(key==='community/creator-communities-v1.json')return {stream:JSON.stringify({communities:[{slug:'approved-community',review:'approved',archived:false},{slug:'pending-community',review:'pending',archived:false},{slug:'hidden-community',review:'hidden',archived:false},{slug:'archived-community',review:'approved',archived:true}]}),blob:{etag:'test'}};if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of [...fixture.slice(0,2),fixture[3]])decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short,...(p.externalUrl||p.relatedUrl?['links-v1',p.externalUrl||'',p.relatedUrl||'']:[])])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
   if(id.startsWith('.')){const abs=path.resolve(path.dirname(file),id);if(abs.endsWith('.json'))return require(abs);return load(abs+'.ts')}
   return require(id)
  }
@@ -46,6 +47,11 @@ async function test(){
  assert.equal(r.status,200)
  assert.ok(html.includes(fixture[1].description))
  assert.ok(html.includes('"@type":"Article"'))
+ r=await feed.galleryFeed({audience:'guest',kind:'article',id:'LinkPost001'});html=await r.text()
+ assert.equal(r.status,200);assert(html.includes('href="https://x.com/example/status/123456"'));assert(html.includes('href="https://example.org/game"'));assert(html.includes('rel="ugc nofollow noopener"'));assert(html.includes('"@type":"SocialMediaPosting"'));assert(!html.includes('youtube-nocookie.com/embed/LinkPost001'));assert(!html.includes('PRIVATE_LINK_OWNER'))
+ fixture.push({...fixture[3],id:'LinkPost002',title:'Unreviewed link',externalUrl:'https://example.org/unreviewed-post'})
+ r=await feed.galleryFeed({audience:'guest',kind:'article',id:'LinkPost002'});assert.equal(r.status,403);assert(!(await r.text()).includes('https://example.org/unreviewed-post'))
+ r=await feed.galleryFeed({audience:'adult',kind:'article',id:'LinkPost002'});assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),'noindex, follow')
  r=await feed.galleryFeed({audience:'adult',kind:'watch',id:'DemoArt0001'})
  assert.equal(r.status,308);assert.equal(r.headers.get('location'),site+'/articles/DemoArt0001')
  r=await feed.galleryFeed({audience:'adult',kind:'watch',id:'HiddenPost1'});html=await r.text()
@@ -87,7 +93,7 @@ async function test(){
  r=await feed.galleryFeed({audience:'adult',kind:'game',id:'world-of-warcraft'});html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),null);assert.ok(html.includes('/watch/WowVideo001'))
  const map=load('app/sitemap.xml/route.ts')
  r=await map.GET();html=await r.text()
- assert.ok(html.includes(site+'/communities</loc>'));assert.ok(html.includes(site+'/communities/approved-community</loc>'));for(const name of ['pending-community','hidden-community','archived-community','create','api'])assert.ok(!html.includes(site+'/communities/'+name+'</loc>'));assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
+ assert.ok(html.includes(site+'/articles/LinkPost001</loc>'));assert.ok(!html.includes(site+'/articles/LinkPost002</loc>'));assert.ok(!html.includes('<video:player_loc>https://www.youtube-nocookie.com/embed/LinkPost001'));assert.ok(html.includes(site+'/communities</loc>'));assert.ok(html.includes(site+'/communities/approved-community</loc>'));for(const name of ['pending-community','hidden-community','archived-community','create','api'])assert.ok(!html.includes(site+'/communities/'+name+'</loc>'));assert.ok(html.includes(site+'/why-aempy</loc>'));assert.ok(html.includes('<video:video>'));assert.ok(html.includes(site+'/watch/DemoVideo01'));assert.ok(html.includes(site+'/articles/DemoArt0001'));assert.ok(html.includes(site+'/game/world-of-warcraft'));assert.ok(!html.includes(site+'/game/world-of-warcraft-classic</loc>'));assert.ok(!html.includes('HiddenPost1'));assert.ok(!html.includes('/account'));assert.ok(!html.includes('PRIVATE_OWNER'))
  // The former directory route keeps legacy bookmarks and campaigns, but never
  // appears in canonical discovery/navigation or sitemap links.
  assert.ok(html.includes(site+'/discover</loc>'))

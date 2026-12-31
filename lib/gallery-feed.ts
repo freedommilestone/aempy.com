@@ -32,6 +32,7 @@ export async function galleryFeed(page:Page){
   if(post){
    if((page.kind==='article')!==!!post.article)return Response.redirect(canonical(postPath(post)),308)
    const full=await detailsFor(post)
+   if(full.externalUrl&&!contentAllowed(full,'guest'))noindex=true
    title=postTitle(full);description=postDescription(full);image=thumb(full);schema=postSchema(full)
    const reposts=await readPublicReposts()
    const item=repostedPosts([post],reposts.shares,audience)[0]

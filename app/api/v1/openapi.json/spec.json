@@ -3,7 +3,7 @@
   "info": {
     "title": "Aempy delegated posting API",
     "version": "1.0.0",
-    "description": "Create authorized video, Short and article posts for an eligible creator. Keys are limited to posts:create. Do not publish without the creator's authorization and content rights. Direct uploads are not supported."
+    "description": "Create authorized video, Short, link and article posts for an eligible creator. Keys are limited to posts:create. Do not publish without the creator's authorization and content rights. Direct uploads are not supported."
   },
   "servers": [
     {
@@ -48,6 +48,18 @@
                     "content": "Your original article text",
                     "rightsConfirmed": true,
                     "idempotencyKey": "article-1"
+                  }
+                },
+                "link": {
+                  "value": {
+                    "action": "publish",
+                    "format": "link",
+                    "url": "https://x.com/example/status/12345",
+                    "description": "My thoughts on the latest game update and why it matters.",
+                    "title": "Game update discussion",
+                    "relatedUrl": "https://example.com/game",
+                    "rightsConfirmed": true,
+                    "idempotencyKey": "external-post-1"
                   }
                 }
               }
@@ -205,15 +217,16 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "maxLength": 600,
-            "description": "Public embeddable YouTube URL or Shorts URL, HTTPS only"
+            "maxLength": 2048,
+            "description": "Public HTTPS YouTube URL or (format link) public external URL. YouTube URLs retain 600-character limit."
           },
           "format": {
             "type": "string",
             "enum": [
               "video",
               "short",
-              "article"
+              "article",
+              "link"
             ]
           },
           "content": {
@@ -227,7 +240,8 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 5000
+            "maxLength": 5000,
+            "description": "For format link, required original commentary of 20\u20135000 characters. No external metadata is fetched."
           },
           "summary": {
             "type": "string",
@@ -306,6 +320,12 @@
             "type": "string",
             "maxLength": 100,
             "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "relatedUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Optional distinct relevant public HTTPS website or social link; user-generated outbound link."
           }
         },
         "oneOf": [

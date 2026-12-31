@@ -24,8 +24,8 @@ type ReviewAction='reviewing'|'hide'|'restore'|'dismiss'|'age-teen'|'age-adult'
 export type Report={id:string;postId:string;reason:Reason;details:string;created:number;updated:number;status:ReportStatus;reporter:string;rateKey?:string;postTitle?:string;postChannel?:string;postPath?:string}
 type Decision={visibility?:Visibility;ageReview?:{audience:'teen'|'adult';version:string};history:{action:ReviewAction;at:number;note:string}[]}
 type State={reports:Report[];decisions:Record<string,Decision>}
-type StoredPost={id:string;title:string;channel:string;article?:boolean;created:number;description?:string;summary?:string;sourceTitle?:string;reports?:string[];game?:string;category?:string;tags?:string[];ai?:unknown;short?:boolean}
-export type ModerationPost={id:string;title:string;channel:string;article?:boolean;description?:string;legacyReports:number;path:string;curated?:boolean;editorial?:boolean;ageVersion?:string;ageSuitable?:boolean}
+type StoredPost={externalUrl?:string;relatedUrl?:string;id:string;title:string;channel:string;article?:boolean;created:number;description?:string;summary?:string;sourceTitle?:string;reports?:string[];game?:string;category?:string;tags?:string[];ai?:unknown;short?:boolean}
+export type ModerationPost={externalUrl?:string;relatedUrl?:string;id:string;title:string;channel:string;article?:boolean;description?:string;legacyReports:number;path:string;curated?:boolean;editorial?:boolean;ageVersion?:string;ageSuitable?:boolean}
 const store='moderation/post-reports.json'
 const empty=():State=>({reports:[],decisions:{}})
 const uuid=/^[a-f0-9-]{36}$/
@@ -49,8 +49,8 @@ export function hiddenPost(id:string,legacyCount:number,decisions:State['decisio
 }
 // An approval is tied to the exact stored version, so edits and reuploads
 // must be reviewed again. Restriction always overrides the starter allowlist.
-export function ageVersion(p:{id:string;created?:number;title?:string;description?:string;summary?:string;sourceTitle?:string;game?:string;category?:string;tags?:string[];ai?:unknown;article?:boolean;short?:boolean}){
- return createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short,...(p.summary||p.sourceTitle?[p.summary||'',p.sourceTitle||'']:[])])).digest('hex')
+export function ageVersion(p:{id:string;created?:number;title?:string;description?:string;summary?:string;sourceTitle?:string;game?:string;category?:string;tags?:string[];ai?:unknown;article?:boolean;short?:boolean;externalUrl?:string;relatedUrl?:string}){
+ return createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short,...(p.summary||p.sourceTitle?[p.summary||'',p.sourceTitle||'']:[]),...(p.externalUrl||p.relatedUrl?['links-v1',p.externalUrl||'',p.relatedUrl||'']:[])])).digest('hex')
 }
 export function ageSuitable(p:Parameters<typeof ageVersion>[0],decisions:State['decisions']):boolean|undefined{
  const review=decisions[p.id]?.ageReview
@@ -61,7 +61,7 @@ export async function readModerationPosts(){
  let rows:StoredPost[]=[]
  try{const blob=await get('community/videos.json',{access:'private',useCache:false});rows=blob?.stream?await new Response(blob.stream).json():[]}catch(e){if(process.env.VERCEL_ENV==='production')throw e}
  if(!Array.isArray(rows))throw Error('Invalid post store')
- const community:ModerationPost[]=rows.filter(p=>validPostId(p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,article:p.article===true,description:p.description,legacyReports:Array.isArray(p.reports)?p.reports.length:0,ageVersion:ageVersion(p),path:(p.article?'/articles/':'/watch/')+p.id}))
+ const community:ModerationPost[]=rows.filter(p=>validPostId(p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,article:p.article===true,description:p.description,externalUrl:p.externalUrl,relatedUrl:p.relatedUrl,legacyReports:Array.isArray(p.reports)?p.reports.length:0,ageVersion:ageVersion(p),path:(p.article?'/articles/':'/watch/')+p.id}))
  const picks:ModerationPost[]=curated.filter(p=>!community.some(x=>x.id===p.id)).map(p=>({id:p.id,title:p.title,channel:p.channel,legacyReports:0,ageVersion:ageVersion(p),path:'/watch/'+p.id,curated:true}))
  return [...community,...picks,{id:editorialId,title:'5 AI tools every indie game developer should know',channel:'Aempy',article:true,editorial:true,path:'/articles/'+editorialId,legacyReports:0}]
 }

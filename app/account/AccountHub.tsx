@@ -51,8 +51,8 @@ const sectionLabels:Record<Tab,string>={viewer:'Viewing activity',creator:'Earni
 
 function PostCard({post,detail}:{post:Post;detail?:string}) {
  return <a className="hubPost" href={postHref(post)}>
-   {post.article?<div className="hubArticle"><span>ARTICLE</span><strong>{post.description?.slice(0,120)||post.title}</strong></div>:<div className="hubThumbnail"><Glyph name="watched"/><img src={post.art||`https://i.ytimg.com/vi/${post.id}/hqdefault.jpg`} alt="" loading="lazy" onError={event=>{event.currentTarget.style.display='none'}} /></div>}
-   <div className="hubPostInfo"><strong>{post.title}</strong><span>{post.channelLabel||post.channel}{detail?' · '+detail:''}</span><small>{post.article?'Article':post.short?'Short':post.category} · {post.game}</small></div>
+   {post.article?<div className="hubArticle"><span>{post.externalUrl?'LINK':'ARTICLE'}</span><strong>{post.description?.slice(0,120)||post.title}</strong></div>:<div className="hubThumbnail"><Glyph name="watched"/><img src={post.art||`https://i.ytimg.com/vi/${post.id}/hqdefault.jpg`} alt="" loading="lazy" onError={event=>{event.currentTarget.style.display='none'}} /></div>}
+   <div className="hubPostInfo"><strong>{post.title}</strong><span>{post.channelLabel||post.channel}{detail?' · '+detail:''}</span><small>{post.externalUrl?'Link':post.article?'Article':post.short?'Short':post.category} · {post.game}</small></div>
  </a>
 }
 function Empty({title,description,href='/',cta='Explore Home'}:{title:string;description:string;href?:string;cta?:string}){

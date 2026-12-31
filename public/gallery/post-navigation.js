@@ -74,7 +74,7 @@ window.mountPostSearch=(lookup,{label,emptyHint,resultPath})=>{
   for(const item of matches.slice(0,limit)){
    const link=document.createElement('a');link.href=resultPath(item)
    const name=document.createElement('strong');name.textContent=item.title
-   const detail=document.createElement('small');detail.textContent=[item.channel,item.article?'Article':item.short?'Short':'Video'].filter(Boolean).join(' · ')
+   const detail=document.createElement('small');detail.textContent=[item.channel,item.externalUrl?'Link':item.article?'Article':item.short?'Short':'Video'].filter(Boolean).join(' · ')
    link.append(name,detail);list.append(link)
   }
  }

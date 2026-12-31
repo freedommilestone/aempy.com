@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Post | Aempy</title><meta name="description" content="Share a gaming video, Short or article on Aempy.">
+<title>Post | Aempy</title><meta name="description" content="Share a video, Short, article or link on Aempy.">
 <meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="/gallery/style.css">
 <link rel="stylesheet" href="/gallery/post-navigation.css">
@@ -22,6 +22,7 @@
      <button type="button" data-create-type="video" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Video</strong></button>
      <button type="button" data-create-type="short" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Short</strong></button>
      <button type="button" data-create-type="article" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v5h5M8 11h8m-8 4h8m-8 4h5"/></svg><strong>Article</strong></button>
+     <button type="button" data-create-type="link" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-5 7-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 0 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg><strong>Link</strong></button>
     </div>
    </div>
    <div class="createCard createFormCard" id="videoEditor">
@@ -49,21 +50,22 @@
 
      <label for="videoPostTitle">Title</label><input id="videoPostTitle" name="title" maxlength="150" placeholder="Uses original YouTube title by default">
      <label for="videoDescription">Description</label><textarea id="videoDescription" name="description" rows="4" maxlength="5000" placeholder="Tell viewers what makes this video worth watching…"></textarea><label for="videoTags">Tags</label><input id="videoTags" name="tags" maxlength="600" placeholder="Gameplay, tips, boss fight"><div class="postTagChoices" id="videoTagChoices" aria-label="Suggested tags"></div><small class="createFieldHint">Up to 12 comma-separated tags.</small></details>
-     <div class="createPublish"><p class="createFieldHint" id="videoOwnership">Only post content you own or have permission to share. The original source stays credited.</p><div id="videoStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary" id="publishVideo">Post video →</button></div>
+     <details class="createOptional"><summary>Related website <span>Optional</span></summary><label for="videoRelated">Website or social link</label><input type="url" id="videoRelated" name="relatedUrl" maxlength="2048" placeholder="https://…" inputmode="url"><small class="createFieldHint">Relevant links only. No guarantees of search ranking.</small></details><div class="createPublish"><p class="createFieldHint" id="videoOwnership">Only post content you own or have permission to share. The original source stays credited.</p><div id="videoStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary" id="publishVideo">Post video →</button></div>
     </form>
    </div>
    <div class="createCard createFormCard" id="articleEditor" hidden>
-    <div class="createStep"><h2>Write an article</h2></div>
+    <div class="createStep"><h2 id="articleHeading">Write an article</h2></div>
     <div class="createSignIn" id="articleGate" hidden><h3>Sign in to publish articles</h3><p>Articles are associated with your Aempy account. Confirm your age to publish.</p><div class="createActions"><a id="articleSignIn" class="createPrimary" href="/account">Sign in →</a><a id="articleSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
     <form id="articleForm" method="post" hidden>
+     <div id="linkSourceFields" hidden><label for="externalUrl">Content link <span class="required">Required</span></label><input id="externalUrl" name="externalUrl" type="url" maxlength="2048" placeholder="https://x.com/… or https://…" inputmode="url" disabled><small class="createFieldHint" id="linkHostHint" role="status">Share a public HTTPS link to a post or website. Aempy links to the original. New posts require audience review before appearing to guests.</small><label class="createRights"><input type="checkbox" name="linkRights" id="linkRights" disabled><span>I have the right to share this link and my commentary. The destination is safe and relevant.</span></label></div>
 
-     <div id="articleGameInput"><label for="articleGame">Game <span class="required">Required</span></label><input id="articleGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
+     <div id="articleGameInput"><label for="articleGame">Game <span class="required" id="articleGameRequirement">Required</span></label><input id="articleGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
      <div id="articleMediaInput" hidden><label for="articleMedia">Anime, movie or show <span class="required">Required</span></label><select id="articleMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--article-media-options--></select><label class="createRights"><input id="articleMediaRights" name="mediaRights" type="checkbox" disabled><span>I confirm this is my original review, analysis or authorized work.</span></label></div>
-     <label for="articleContent">Article <span class="required">Required</span></label><textarea id="articleContent" name="description" required maxlength="20000" rows="10" placeholder="Share your guide, review, story or experience…"></textarea><small class="createFieldHint" id="articleCount">0 / 20,000 characters</small>
-     <div class="postAssist"><button type="button" class="createSecondary suggestButton" id="articleSuggest">✦ AI suggestions</button><small>Optional. Sends your draft to AI; never rewrites the article.</small><div id="articleSuggestions" class="postSuggestions" hidden></div><p id="articleSuggestStatus" class="createFieldHint" role="status"></p></div>
+     <label for="articleContent"><span id="articleContentLabel">Article</span> <span class="required">Required</span></label><textarea id="articleContent" name="description" required maxlength="20000" rows="10" placeholder="Share your guide, review, story or experience…"></textarea><small class="createFieldHint" id="articleCount">0 / 20,000 characters</small>
+     <div class="postAssist"><button type="button" class="createSecondary suggestButton" id="articleSuggest">✦ AI suggestions</button><small>Optional. Sends your draft to AI; never rewrites your text.</small><div id="articleSuggestions" class="postSuggestions" hidden></div><p id="articleSuggestStatus" class="createFieldHint" role="status"></p></div>
      <label for="articleTitle">Title <span class="required">Required</span></label><input id="articleTitle" name="title" required maxlength="150" placeholder="Give your article a clear title">
      <details class="createOptional postDetails" id="articleDetails"><summary>Short description &amp; tags <span>Optional</span></summary><label for="articleSummary">Short description (search preview)</label><textarea id="articleSummary" name="summary" maxlength="200" rows="2" placeholder="A short preview of your article"></textarea><label for="articleTags">Tags</label><input id="articleTags" name="tags" maxlength="600" placeholder="Indie games, review, guide"><div class="postTagChoices" id="articleTagChoices" aria-label="Suggested tags"></div><small class="createFieldHint">Up to 12 comma-separated tags.</small></details>
-     <div class="createPublish"><p class="createFieldHint">Only post original or authorized content.</p><div id="articleStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary">Post article →</button></div>
+     <details class="createOptional"><summary>Related website <span>Optional</span></summary><label for="articleRelated">Website or social link</label><input type="url" id="articleRelated" name="relatedUrl" maxlength="2048" placeholder="https://…" inputmode="url"><small class="createFieldHint">Add a related game, creator site or social profile. No guarantees of search ranking.</small></details><div class="createPublish"><p class="createFieldHint">Only post original or authorized content.</p><div id="articleStatus" class="createStatus" role="status" aria-live="polite"></div><button type="submit" class="createPrimary">Post article →</button></div>
     </form>
    </div>
    <datalist id="createGames"><!--game-options--></datalist>
@@ -72,7 +74,7 @@
    <div class="createCard createPreview"><div class="createEyebrow">PREVIEW</div><div id="mediaPreview" class="createPreviewMedia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><img id="previewThumb" alt="YouTube thumbnail preview" hidden></div><h3 id="previewTitle">Your video</h3><p id="previewMeta" class="createHint">Paste a link to preview its thumbnail.</p><p class="createFieldHint" id="previewNote">Video title and channel are verified during publishing.</p></div>
   </aside>
  </div>
- <div class="createCard createSuccess" id="createSuccess" hidden tabindex="-1" role="status"><span class="createSuccessIcon" aria-hidden="true">✓</span><h2 id="successTitle">Post published</h2><p id="successText">Your content is now public on Aempy.</p><div class="createActions"><a id="successLink" class="createPrimary" href="/">View your post →</a><a id="successSeries" class="createSecondary" href="/discover/watch" hidden>View series →</a><button type="button" id="createAnother" class="createSecondary">Post another</button><a class="createSecondary" href="/account?view=profile">My Profile</a></div></div>
+ <div class="createCard createSuccess" id="createSuccess" hidden tabindex="-1" role="status"><span class="createSuccessIcon" aria-hidden="true">✓</span><h2 id="successTitle">Post published</h2><p id="successText">Your content is now published on Aempy, subject to age and moderation rules.</p><div class="createActions"><a id="successLink" class="createPrimary" href="/">View your post →</a><a id="successSeries" class="createSecondary" href="/discover/watch" hidden>View series →</a><button type="button" id="createAnother" class="createSecondary">Post another</button><a class="createSecondary" href="/account?view=profile">My Profile</a></div></div>
 </main>
 <!--site-footer-->
 <script src="/gallery/post-navigation.js"></script>
