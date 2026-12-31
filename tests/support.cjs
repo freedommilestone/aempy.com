@@ -30,6 +30,10 @@ async function test(){
  configured=false
  assert.equal((await post()).status,503)
  configured=true
+ assert.equal((await post({...fields,topic:'developer',details:'Leaked credential aempy_post_'+ 'Z'.repeat(43)})).status,400)
+ const dev=await post({...fields,topic:'developer',email:'developer@example.test',details:'POST /api/v1/posts returns 503 with a redacted response.'})
+ assert.equal(dev.status,201)
+ assert.equal((await (await status((await dev.json()).id)).json()).topic,undefined)
  const r=await post()
  assert.equal(r.status,201)
  const {id}=await r.json()

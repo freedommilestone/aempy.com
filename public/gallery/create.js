@@ -4,7 +4,7 @@
  const videoForm=$('videoForm'),articleForm=$('articleForm')
  const token=()=>window.memberToken()
  const eligible=()=>!!token()&&window.AEMPY_AUDIENCE==='adult'
- const returnPath=(format)=>'/create?type='+format+(topic==='ai'?'&topic=ai':topic==='entertainment'?'&topic=entertainment'+(mediaSelect(format).value?'&title='+encodeURIComponent(mediaSelect(format).value):''):format==='article'&&$('articleGame').value?'&game='+encodeURIComponent($('articleGame').value):'')
+ const returnPath=(format)=>'/create?type='+format+(format!=='article'&&videoLink($('videoUrl').value)?'&url='+encodeURIComponent('https://www.youtube.com/'+(format==='short'?'shorts/':'watch?v=')+videoLink($('videoUrl').value).id):'')+(topic==='ai'?'&topic=ai':topic==='entertainment'?'&topic=entertainment'+(mediaSelect(format).value?'&title='+encodeURIComponent(mediaSelect(format).value):''):format==='article'&&$('articleGame').value?'&game='+encodeURIComponent($('articleGame').value):'')
  const signIn=()=>'/account?returnTo='+encodeURIComponent(returnPath('article'))
  const mediaSelect=format=>$(format==='article'?'articleMedia':'videoMedia')
  let type='video',topic='gaming',busy=false,previewId='',metaId='',source=null,metadataTimer,metadataRequest=null,suggestionRequest=null
@@ -59,15 +59,15 @@
   gamingFields.hidden=ai;aiFields.hidden=!ai
   for(const el of gamingFields.querySelectorAll('input,select'))el.disabled=ai
   for(const el of aiFields.querySelectorAll('input,select'))el.disabled=!ai
-  $('videoGameInput').hidden=ent;$('videoGame').disabled=ai||ent;$('videoGame').required=!ai&&!ent
+  $('videoGameInput').hidden=ent;$('videoGame').disabled=ai||ent;$('videoGame').required=false
   $('videoMediaInput').hidden=!ent;$('videoMedia').disabled=!ent;$('videoMedia').required=ent
   $('videoMediaRightsRow').hidden=!ent;$('videoMediaRights').disabled=!ent;$('videoMediaRights').required=ent
   $('articleGameInput').hidden=ent;$('articleGame').disabled=ent;$('articleGame').required=!ent
   $('articleMediaInput').hidden=!ent;$('articleMedia').disabled=!ent;$('articleMedia').required=ent;$('articleMediaRights').disabled=!ent;$('articleMediaRights').required=ent
-  const categories=ent?['Reviews','Guides','Highlights','Trailers']:['Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
+  const categories=ent?['Other','Reviews','Guides','Highlights','Trailers']:['Other','Gameplay','Highlights','Guides','Speedruns','Reviews','Trailers']
   const category=$('videoCategory'),chosen=category.value
   category.replaceChildren(...categories.map(c=>new Option(c,c)));if(categories.includes(chosen))category.value=chosen
-  $('videoGame').required=!ai&&!ent;$('aiUse').required=ai;$('aiType').required=ai;$('aiRights').required=ai
+  $('videoGame').required=false;$('aiUse').required=ai;$('aiType').required=ai;$('aiRights').required=ai
   $('aiGate').hidden=eligible();videoForm.hidden=!eligible()
   if(window.AEMPY_AUDIENCE==='teen'){$('aiGate').querySelector('h3').textContent='Publishing is not available for this account';$('aiGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
   const nextSignIn='/account?returnTo='+encodeURIComponent(returnPath(type))
@@ -140,7 +140,7 @@
   metadataTimer=setTimeout(async()=>{
    if(type==='article'||videoLink($('videoUrl').value)?.id!==parsed.id||!eligible())return
    const controller=new AbortController();metadataRequest=controller
-   try{const result=await suggestionApi({...draft('video'),videoId:parsed.id,action:'preview'},controller);if(controller.signal.aborted||metaId!==parsed.id)return;source=result.source||null;$('videoBasic').hidden=!source;refreshPreview()}
+   try{const result=await suggestionApi({...draft('video'),videoId:parsed.id,action:'preview'},controller);if(controller.signal.aborted||metaId!==parsed.id)return;source=result.source||null;$('videoBasic').hidden=!source;if(source&&topic==='gaming'&&!$('videoGame').value){const words=v=>' '+v.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ',text=words(source.title),matches=[...$('createGames').options].map(o=>o.value).filter(name=>words(name).trim().length>=6&&text.includes(words(name)));if(matches.length===1)$('videoGame').value=matches[0]}refreshPreview()}
    catch{if(!controller.signal.aborted&&metaId===parsed.id)$('videoLinkHint').textContent='Preview unavailable. You can still post a valid public link.'}
    finally{if(metadataRequest===controller)metadataRequest=null}
   },500)
@@ -202,9 +202,9 @@
   const status=$('videoStatus')
   if(!eligible())return fail(status,'Sign in and confirm your age to publish.')
   if(!parsed)return fail(status,'Enter a valid public YouTube video or Shorts link.')
-  if(topic==='gaming'&&!values.game?.trim())return fail(status,'Enter a game title.')
+
   const tagError=errorFor(values.tags);if(tagError)return fail(status,tagError)
-  const body={action:'post',id:parsed.id,short:type==='short',game:values.game,category:values.category,description:values.description,tags:values.tags,...(values.title?.trim()?{title:values.title.trim()}:{})}
+  const body={action:'post',id:parsed.id,short:type==='short',game:values.game?.trim()||'General',category:values.category,description:values.description,tags:values.tags,...(values.title?.trim()?{title:values.title.trim()}:{})}
   const headers={'Content-Type':'application/json',...(token()?{Authorization:'Bearer '+token()}:{})}
   if(topic==='entertainment'){if(!values.mediaTitleId||!values.mediaRights)return fail(status,'Choose a title and confirm your rights.');body.mediaTitleId=values.mediaTitleId;body.rightsConfirmed=true;delete body.game}
   if(topic==='ai'){
@@ -248,5 +248,6 @@
  if(query.get('topic')==='entertainment'){topic='entertainment';const title=query.get('title')||'';$('videoMedia').value=title;$('articleMedia').value=title}
  for(const format of ['video','article'])mediaSelect(format).addEventListener('change',()=>{const url=new URL(location.href);mediaSelect(format).value?url.searchParams.set('title',mediaSelect(format).value):url.searchParams.delete('title');history.replaceState(null,'',url.pathname+url.search);$('aiSignIn').href='/account?returnTo='+encodeURIComponent(returnPath(type));$('aiSignUp').href=$('aiSignIn').href+'&signup=1';$('articleSignIn').href=signIn();$('articleSignUp').href=signIn()+'&signup=1';refreshPreview()})
  const game=query.get('game');if(game&&game.length<=65){$('videoGame').value=game;$('articleGame').value=game}
- select(query.get('type')||'video')
+ const prefill=query.get('url'),prefillLink=prefill&&videoLink(prefill);if(prefillLink)$('videoUrl').value=prefill;
+ select(query.get('type')||(prefillLink?.short?'short':'video'))
 })()

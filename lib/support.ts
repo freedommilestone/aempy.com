@@ -3,7 +3,7 @@ import {get,put} from '@/lib/private-storage'
 import {createHmac,randomUUID} from 'node:crypto'
 
 export const supportTopics={
- account:'Account or sign-in',payments:'Payments or payouts',advertising:'Advertising',privacy:'Privacy or data request',content:'Report a post or comment',
+ account:'Account or sign-in',developer:'Developer / API integration',payments:'Payments or payouts',advertising:'Advertising',privacy:'Privacy or data request',content:'Report a post or comment',
  copyright:'Copyright concern',intimate:'Nonconsensual intimate image or video',other:'Other question'
 } as const
 export type Topic=keyof typeof supportTopics
@@ -24,6 +24,8 @@ export function validateRequest(input:unknown){
  if(typeof topic!=='string'||!Object.hasOwn(supportTopics,topic))return null
  const email=clean(x.email,254),name=clean(x.name??'',100),location=clean(x.location??'',600),details=clean(x.details,3000)
  if(!email||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).test(email)||name===null||location===null||!details||details.length<10||x.website)return null
+ // Prevent accidentally storing a developer's active posting credential.
+ if(topic==='developer'&&/aempy_post_[A-Za-z0-9_-]{43}|Bearer\s+[A-Za-z0-9_.-]{20,}/i.test([name,email,location,details].join(' ')))return null
  if(location){
   try{const url=new URL(location);if(url.protocol!=='https:'||!['aempy.com','www.aempy.com'].includes(url.hostname)||url.username||url.password||url.port)return null}catch{return null}
  }

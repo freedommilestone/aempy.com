@@ -11,7 +11,7 @@ export async function POST(req:Request){
   const text=await req.text()
   if(text.length>14000)return json({error:'Request too large.'},413)
   const input=validateRequest(JSON.parse(text))
-  if(!input)return json({error:'Check the required fields and use an Aempy content link when reporting content.'},400)
+  if(!input)return json({error:'Check the required fields, remove any credentials, and use an Aempy content link when reporting content.'},400)
   const result=await createTicket(input,(req.headers.get('x-vercel-forwarded-for')||'').split(',')[0].slice(0,100))
   if('limited' in result)return json({error:'Too many requests. Please use your existing reference or try again later.'},429)
   return json({id:result.id,status:'new'},201)

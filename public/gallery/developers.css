@@ -1,0 +1,32 @@
+.createPage .developerMain{width:min(100%,920px);max-width:920px;padding:32px 20px 70px}
+.developerHero{padding:15px 0 24px}
+.developerHero h1{font-size:clamp(30px,5vw,49px);max-width:760px}
+.devVersion{margin-left:8px;padding:4px 8px;border:1px solid #42614b;border-radius:999px;color:#d5ff64;font-size:10px;letter-spacing:0}
+.createPage .developerMain .developerHero p:not(.createEyebrow){font-size:17px;max-width:710px}
+.developerContents{display:flex;flex-wrap:wrap;gap:8px 20px;padding:14px 0;border-block:1px solid #303c45;margin:0}
+.createPage .developerMain .developerContents a{font:650 13px/1.5 M,Arial,sans-serif;white-space:nowrap;color:#aebbc7;text-decoration:none}
+.createPage .developerMain .developerContents a:hover,.createPage .developerMain .developerContents a:focus-visible{color:var(--lime)}
+.createPage .developerMain .developerSection{position:static;inset:auto;z-index:auto;text-shadow:none;background:none;border:0;border-bottom:1px solid #303c45;padding:30px 0;scroll-margin-top:74px}
+.createPage .developerMain .developerSection:last-child{border-bottom:none}
+.createPage .developerMain .developerSection h2{font-size:24px;margin-bottom:12px}
+.createPage .developerMain .developerSection h3{font-size:17px;margin:18px 0 8px}
+.createPage .developerMain .developerSection p{max-width:780px}
+.devSteps{padding-left:23px;display:grid;gap:14px;line-height:1.6;color:#bdc8d0}
+.devSteps strong{color:#e8eff3}
+.devEndpoint{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;background:#17262a;border:1px solid #364b4d;border-radius:8px;font:650 14px/1.5 monospace}
+.devMethod{color:var(--lime);background:#304126;padding:3px 7px;border-radius:5px;font:780 11px M}
+.devNotice{background:#182521;border-left:3px solid #b7e66a;padding:13px 16px;margin:18px 0}
+.createPage .developerMain .devNotice p{margin:5px 0 0;font-size:14px}
+.devLinks{display:grid;gap:0;margin:16px 0;border-top:1px solid #303c45}
+.createPage .developerMain .devLinks a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid #303c45;color:#edf2f7;text-decoration:none}
+.devLinks strong{display:block;font-size:15px}.devLinks small{display:block;margin-top:4px;font:500 12px/1.5 M;color:#aebbc7;overflow-wrap:anywhere}
+.devStatusList{display:grid;gap:0;margin:14px 0;border-top:1px solid #303c45}
+.devStatusList>div{display:grid;grid-template-columns:135px minmax(0,1fr);gap:10px;padding:12px 4px;border-bottom:1px solid #303c45}
+.devStatusList code{color:#d5ff64;font-weight:700;font-size:13px}
+.devStatusList span{color:#bdc8d0;font:500 14px/1.6 M}
+.developerSection details{border-bottom:1px solid #303c45;padding:14px 0}
+.developerSection summary{font:700 14px/1.5 M;cursor:pointer}
+.createPage .developerMain .developerSection details p{margin-bottom:4px}
+.createPage .developerMain .devSmall{font-size:12px;color:#9babb7;margin-top:18px}
+.devChange{border-left:2px solid #394b54;padding:4px 0 1px 14px}
+@media(max-width:530px){.createPage .developerMain{padding:16px 16px 80px}.developerHero{padding:8px 0 20px}.developerContents{gap:10px 15px}.createPage .developerMain .developerContents a{font-size:12px}.devStatusList>div{grid-template-columns:1fr;gap:6px}.createPage .developerMain .developerSection{padding:24px 0}.createPage .developerMain .developerSection h2{font-size:22px}}

@@ -1,0 +1,336 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Aempy delegated posting API",
+    "version": "1.0.0",
+    "description": "Create authorized video, Short and article posts for an eligible creator. Keys are limited to posts:create. Do not publish without the creator's authorization and content rights. Direct uploads are not supported."
+  },
+  "servers": [
+    {
+      "url": "https://www.aempy.com"
+    }
+  ],
+  "paths": {
+    "/api/v1/posts": {
+      "post": {
+        "operationId": "prepareOrPublishPost",
+        "summary": "Preview or publish creator content",
+        "security": [
+          {
+            "PostingKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostInput"
+              },
+              "examples": {
+                "preview": {
+                  "value": {
+                    "action": "preview",
+                    "url": "https://www.youtube.com/watch?v=VIDEO_ID"
+                  }
+                },
+                "publish": {
+                  "value": {
+                    "action": "publish",
+                    "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                    "rightsConfirmed": true
+                  }
+                },
+                "article": {
+                  "value": {
+                    "action": "publish",
+                    "format": "article",
+                    "content": "Your original article text",
+                    "rightsConfirmed": true,
+                    "idempotencyKey": "article-1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preview or exact retry of an existing post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Published; returns id, title, format and canonical url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields, missing rights confirmation or source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or revoked posting key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ineligible account, origin or moderation restriction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate source or conflicting idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Only JSON supported; uploads not yet available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Source could not be verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage or verification temporarily unavailable; retry identical request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PostingKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Aempy posting key",
+        "description": "Create at https://www.aempy.com/agent-access. Never use a password or share the key in a URL."
+      }
+    },
+    "schemas": {
+      "PostInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "publish"
+            ],
+            "default": "preview"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 600,
+            "description": "Public embeddable YouTube URL or Shorts URL, HTTPS only"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "video",
+              "short",
+              "article"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Original article body; mutually exclusive with url"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "game": {
+            "type": "string",
+            "maxLength": 65
+          },
+          "mediaTitleId": {
+            "type": "string",
+            "description": "Exact title ID from /entertainment/directory.json"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Gameplay",
+              "Highlights",
+              "Guides",
+              "Speedruns",
+              "Reviews",
+              "Trailers",
+              "Other"
+            ]
+          },
+          "ai": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "aiUse",
+              "rightsConfirmed"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "anime",
+                  "show",
+                  "film",
+                  "clip"
+                ]
+              },
+              "aiUse": {
+                "enum": [
+                  "generated",
+                  "assisted"
+                ]
+              },
+              "rightsConfirmed": {
+                "const": true
+              },
+              "seriesTitle": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "episode": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9999
+              }
+            }
+          },
+          "rightsConfirmed": {
+            "type": "boolean",
+            "description": "Must be true to publish; confirm creator has the rights and authorized publication."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "url"
+            ],
+            "not": {
+              "required": [
+                "content"
+              ]
+            }
+          },
+          {
+            "required": [
+              "content"
+            ],
+            "not": {
+              "required": [
+                "url"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer documentation | Aempy</title>
+<meta name="description" content="Integrate with Aempy: developer documentation, secure agent publishing, public game and entertainment data, API examples, troubleshooting and developer support.">
+<link rel="stylesheet" href="/gallery/style.css"><link rel="stylesheet" href="/gallery/post-navigation.css"><link rel="stylesheet" href="/gallery/create.css"><link rel="stylesheet" href="/gallery/agent-access.css"><link rel="stylesheet" href="/gallery/developers.css">
+</head>
+<body class="createPage developerPage"><!--header-->
+<main class="agentMain developerMain" id="developer-main">
+ <div class="developerHero">
+  <div class="createEyebrow">BUILD WITH AEMPY <span class="devVersion">API v1</span></div>
+  <h1>Developer documentation</h1>
+  <p>Everything you need to connect an AI agent, publish creator content, use directory data and get integration support.</p>
+  <div class="createActions"><a href="/agent-access" class="createPrimary">Get a posting key →</a><a href="/api/v1/openapi.json" class="createSecondary">OpenAPI JSON</a></div>
+ </div>
+ <nav class="developerContents" aria-label="Documentation sections"><a href="#quickstart">Quickstart</a><a href="#api">API reference</a><a href="#data">Public data</a><a href="#troubleshooting">Troubleshooting</a><a href="#support">Support</a></nav>
+ <section class="developerSection" id="quickstart">
+  <h2>Quickstart</h2><p>Build an integration that lets creators share a video link or original article with their assistant and publish directly to their own profile.</p>
+  <ol class="devSteps"><li><strong>Connect an authorized account.</strong> Sign in, complete your profile and confirm adult eligibility.</li><li><strong>Create a posting key.</strong> In <a href="/agent-access">Agent access</a>, grant the agent permission to publish. The key is shown once, expires after 30 days and can be revoked or replaced.</li><li><strong>Preview the source, then publish.</strong> Use the documented JSON API. Only publish with the creator's authorization and rights confirmation. The result includes the post URL.</li></ol>
+  <a href="/agents">View the agent publishing guide →</a>
+ </section>
+ <section class="developerSection" id="api">
+  <h2>API reference</h2>
+  <div class="devEndpoint"><span class="devMethod">POST</span><code>/api/v1/posts</code></div>
+  <p>Base URL: <code>https://www.aempy.com</code>. Authenticate using <code>Authorization: Bearer &lt;posting key&gt;</code>. Send JSON, not form data or a video file. Use the key only on Aempy's documented endpoint.</p>
+  <h3>Preview a public link</h3><p>Assuming your secure runtime has already provided the <code>AEMPY_POSTING_KEY</code> environment variable, replace <code>VIDEO_ID</code> with an authorized public YouTube video ID. This action does not publish or create a stored draft.</p>
+  <pre><code>curl --fail-with-body -X POST 'https://www.aempy.com/api/v1/posts' \
+  -H "Authorization: Bearer ${AEMPY_POSTING_KEY}" \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"preview","url":"https://www.youtube.com/watch?v=VIDEO_ID"}'</code></pre>
+  <h3>Publish with permission</h3>
+  <p>Once the creator approves publication and confirms their content rights, send the same link as a publish request. Include an idempotency key if you want an explicit retry identifier.</p>
+  <pre><code>{
+  "action": "publish",
+  "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+  "rightsConfirmed": true,
+  "idempotencyKey": "creator-post-001"
+}</code></pre>
+  <p>For Shorts use a YouTube Shorts URL or <code>"format":"short"</code>. For text articles supply <code>"format":"article"</code> and <code>"content":"Original article text"</code> instead of a URL. Titles, descriptions, tags and directory associations are optional. When the directory match is not reliable, leave it unclassified rather than inventing one. Original AI productions require the documented disclosure.</p>
+  <div class="devNotice"><strong>Supported scope: <code>posts:create</code></strong><p>Keys do not access payment, credits, earnings, private records, account settings, edit or delete operations. Native file upload is not yet enabled. Aempy's age and moderation rules apply to every post.</p></div>
+  <a href="/api/v1/openapi.json">Read the full OpenAPI contract →</a>
+ </section>
+ <section class="developerSection" id="data">
+  <h2>Public data &amp; discovery</h2><p>Read source-backed catalog data without an account or a posting key. Follow canonical URLs and link back to the original source. Missing metrics are unknown, not zero.</p>
+  <div class="devLinks">
+   <a href="/games/directory.json"><div><strong>Game directory JSON</strong><small>GET /games/directory.json · Game IDs and available facts</small></div><span aria-hidden="true">↗</span></a>
+   <a href="/entertainment/directory.json"><div><strong>Entertainment directory JSON</strong><small>GET /entertainment/directory.json · Anime and film title IDs</small></div><span aria-hidden="true">↗</span></a>
+   <a href="/llms.txt"><div><strong>AI agent resource index</strong><small>GET /llms.txt · Public pages and integration documentation</small></div><span aria-hidden="true">↗</span></a>
+   <a href="/sitemap.xml"><div><strong>Canonical sitemap</strong><small>GET /sitemap.xml · Indexable pages</small></div><span aria-hidden="true">↗</span></a>
+  </div>
+  <p>Honor cache headers and retry delays. Do not scrape restricted content, private data, or undocumented mutation endpoints. The directory does not provide guaranteed real-time player counts or guaranteed search rankings.</p>
+ </section>
+ <section class="developerSection" id="troubleshooting">
+  <h2>Troubleshooting</h2><p>Read the HTTP status and JSON response before deciding what to do next.</p>
+  <div class="devStatusList" role="list">
+   <div role="listitem"><code>200 / 201</code><span><strong>Success.</strong> A preview is not a publication. Confirm a publish receipt and its URL; a duplicate retry may return 200.</span></div>
+   <div role="listitem"><code>400 / 415 / 422</code><span><strong>Input or source issue.</strong> Validate fields, content type, rights and the public embeddable URL.</span></div>
+   <div role="listitem"><code>401 / 403</code><span><strong>Authorization.</strong> Check key expiry, revocation, origin, eligibility or moderation rules. Do not bypass restrictions.</span></div>
+   <div role="listitem"><code>409</code><span><strong>Conflict.</strong> The source or retry key already exists. Do not overwrite another creator's post.</span></div>
+   <div role="listitem"><code>413 / 429</code><span><strong>Limits.</strong> Reduce request size or wait before trying again. Up to five new posts per hour; up to 60 API requests per hour per active key.</span></div>
+   <div role="listitem"><code>503</code><span><strong>Temporarily unavailable.</strong> Retry the identical request with a delay. Never mark a failed request as published.</span></div>
+  </div>
+  <h3>Common questions</h3>
+  <details><summary>Can I give my agent my account password instead?</summary><p>Use a revocable posting key or an authorized browser session. Never share an account password or a platform service key with an integration.</p></details>
+  <details><summary>How do I prevent duplicate posts?</summary><p>Persist the original request and the result URL. Retry the identical request after an uncertain outcome, including the same idempotency key if supplied. Changed requests can conflict; do not generate a new key just to bypass a 409.</p></details>
+  <details><summary>Can an agent upload a video file or schedule paid posts?</summary><p>Direct binary uploads, scheduling and payment actions are not part of API v1. Post a public, embeddable YouTube link, a Short or original article text. The API does not automatically activate monetization.</p></details>
+  <details><summary>Why can't I publish when a preview works?</summary><p>Preview verifies source metadata; publication additionally requires available post storage, account eligibility, a valid key and moderation checks. A successful preview does not guarantee a write. If the server returns 503, wait and retry rather than posting repeatedly.</p></details>
+ </section>
+ <section class="developerSection" id="support">
+  <h2>Developer support</h2><p>Send a private integration or API support request. Include the endpoint, HTTP status, approximate UTC time, a redacted response and clear steps to reproduce. Do not include credentials, session tokens, passwords, private user data or full authorization headers.</p>
+  <div class="createActions"><a class="createPrimary" href="/help?topic=developer#contact">Contact developer support →</a><a class="createSecondary" href="/help#request-status">Check request status</a></div>
+  <p class="devSmall">Save the reference number returned by the support form. If support intake is temporarily unavailable, retry later; do not send confidential credentials as a workaround. For content safety or removal requests, use <a href="/help">Help &amp; safety</a>.</p>
+ </section>
+ <section class="developerSection" id="changelog"><h2>API changelog</h2><div class="devChange"><strong>v1 · Initial publishing API</strong><p>Scoped posting keys; preview and publish YouTube videos, Shorts and original articles; source metadata and directory matching; retry receipts and a machine-readable OpenAPI contract.</p></div><p>Future integrations will be documented here as they become available. Clients should rely only on the documented contract, not internal website requests.</p></section>
+</main>
+<!--site-footer--><script src="/gallery/post-navigation.js"></script><script>window.setupPostNavigation()</script>
+</body></html>

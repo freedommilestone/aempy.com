@@ -1,0 +1,13 @@
+.agentMain{max-width:720px;margin:0 auto;padding:24px 16px 92px}.agentHero{margin:26px 0}.agentHero h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:6px 0 14px}.agentHero p,.agentCard p{color:var(--muted,#adbbc4);line-height:1.55}.agentCard{padding:24px;margin:0 0 16px}.agentCard h2{margin:0 0 10px;font-size:23px}.agentPermissions{list-style:none;padding:0;display:grid;gap:10px;font-size:14px;margin:20px 0}.agentCard .createRights{margin:20px 0}.agentSecret{padding:16px;background:#172621;border-radius:12px;margin-top:22px;overflow:hidden}.agentSecret input{width:100%;min-width:0;padding:12px;font-family:monospace}.agentMain pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101820;border:1px solid #293b45;border-radius:12px;padding:16px;color:#e2ecf0;font-size:12px}.agentMain code{overflow-wrap:anywhere}.agentMain [hidden]{display:none!important}.agentMain #agentMessage{margin-bottom:0}.agentMain .createActions{flex-wrap:wrap}.agentStep{display:flex;gap:15px;align-items:flex-start}.agentStep b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d8fb7c;color:#111b16;flex:none}.agentStep h3{margin:3px 0 6px}.agentStep p{margin:0 0 18px}@media(max-width:480px){.agentCard{padding:18px}.agentMain .createPrimary{min-height:44px}.agentMain .createSecondary{min-height:40px}}
+/* The inherited gallery landing page positions section elements as overlays.
+   Agent setup and documentation are ordinary scrolling document layouts. */
+.createPage .agentMain{position:static;overflow:visible;height:auto;min-height:65vh;width:min(100%,720px)}
+.createPage .agentMain .agentCard{position:static;top:auto;left:auto;z-index:auto;text-shadow:none;background:#151d23}
+.createPage .agentMain p{font:500 15px/1.6 M,Arial,sans-serif;letter-spacing:normal;margin:8px 0 16px}
+.createPage .agentMain .createEyebrow{font:750 10px/1.4 M;letter-spacing:.1em;color:var(--lime)}
+.createPage .agentMain .agentHero p:not(.createEyebrow){font-size:17px}
+.createPage .agentMain .createFieldHint{font-size:12px}
+.createPage .agentMain a:not(.createPrimary):not(.createSecondary){color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+.createPage .agentMain .agentSecret input{height:auto;min-height:44px;background:#10171d;border:1px solid #506052;color:#edf2f7;border-radius:8px;margin-top:6px;font-size:15px;letter-spacing:normal}
+.createPage .agentMain .createRights input{width:18px;height:18px;flex:none;accent-color:var(--lime)}
+.createPage .agentMain .agentStep b{font:800 14px M}

@@ -12,7 +12,7 @@
 <!--header-->
 <main class="createMain" id="createMain">
  <a class="backHome" href="/">← Back to Home</a>
- <div class="createHeading"><h1>Post</h1><a class="createSecondary" href="/account?view=profile">My Profile →</a></div>
+ <div class="createHeading"><h1>Post</h1><a class="createSecondary" href="/account?view=profile">My Profile →</a></div><p class="createFieldHint agentPostLink">Post with an AI assistant? <a href="/agent-access">Connect an agent →</a></p>
  <div class="createLayout" id="createLayout">
   <div class="createEditor">
    <div class="createCard createTypeCard">
@@ -34,7 +34,7 @@
      <div id="mobileLinkPreview" class="mobileLinkPreview" hidden><img id="mobileThumb" alt="YouTube thumbnail preview"><div><strong id="mobileSourceTitle">Video preview</strong><small id="mobileSourceChannel">Source is verified when you post.</small></div></div>
      <div id="originalProductionRow" class="originalProductionRow" hidden><label class="createRights"><input id="originalProduction" type="checkbox" aria-controls="videoAIFields"><span>Original AI production</span></label></div>
      <div class="createFields" id="videoGameFields">
-      <div id="videoGameInput"><label for="videoGame">Game <span class="required">Required</span></label><input id="videoGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
+      <div id="videoGameInput"><label for="videoGame">Game <span class="required">Optional</span></label><input id="videoGame" name="game" maxlength="65" list="createGames" placeholder="Search or leave blank for General"></div>
       <div id="videoMediaInput" hidden><label for="videoMedia">Anime, movie or show <span class="required">Required</span></label><select id="videoMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--media-options--></select></div>
       <div><label for="videoCategory">Category</label><select id="videoCategory" name="category"><option>Gameplay</option><option>Highlights</option><option>Guides</option><option>Speedruns</option><option>Reviews</option><option>Trailers</option></select></div>
      </div>

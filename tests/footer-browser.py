@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
-LINKS=['/why-aempy','/how-it-works','/advertise','/help','/community-guidelines','/privacy','/terms']
+LINKS=['/why-aempy','/how-it-works','/advertise','/help','/developers','/community-guidelines','/privacy','/terms']
 with sync_playwright() as p:
  kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process']}
  if os.environ.get('CHROMIUM_PATH'):kwargs['executable_path']=os.environ['CHROMIUM_PATH']
@@ -34,4 +34,4 @@ with sync_playwright() as p:
   expect(page.locator('main a[href="'+old+'"]')).to_be_visible()
   assert page.request.get(BASE+old).status==200
  browser.close()
-print('Footer tests passed: seven essential links, six public routes, 320-1366px, no-JS access and retained editorial pages.')
+print('Footer tests passed: eight essential links, six public routes, 320-1366px, no-JS access and retained editorial pages.')
