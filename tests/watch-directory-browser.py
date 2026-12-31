@@ -16,6 +16,8 @@ with sync_playwright() as p:
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch')).to_have_attribute('aria-current','page')
  tile=page.locator('[data-media-card][data-id="spirited-away"]')
  expect(tile.locator('.mediaPostPreview')).to_have_count(1)
+ expect(page.locator('.mediaCreatorCount')).to_have_count(0)
+ expect(tile.locator('.mediaTitleInfo small')).to_have_text('Anime film · 2001 · Fantasy')
  expect(tile.locator('.mediaPostPreview')).to_have_attribute('href','/watch/Media001001')
  expect(tile.locator('.mediaTopLabel')).to_have_text('Top video')
  expect(tile.locator('.gameRatingLabel')).to_have_text('75% positive · 4 votes')

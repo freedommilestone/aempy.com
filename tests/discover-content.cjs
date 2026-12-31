@@ -53,6 +53,7 @@ function load(f){
  assert.equal(guest.headers.get('cache-control'),'private, no-store')
  const data=JSON.parse(html.match(/id="discoverSnapshot" type="application\/json">([\s\S]*?)<\/script>/)[1])
  assert.equal(data.games[0].name,'Elden Ring');assert.equal(data.games[0].postCount,4)
+ assert.ok(!html.includes('discoverFact-posts'));assert.ok(data.games.every(g=>g.decision.facts.every(f=>f.kind!=='posts')))
  assert.equal(data.games[0].topVideo.id,'TopVideo001');assert.equal(data.games[0].topVideo.popular,true);assert.equal(data.games.find(g=>g.name==='Stardew Valley').topVideo.popular,false)
  assert.ok(html.includes('href="/watch/TopVideo001"'));assert.ok(!html.includes('href="/articles/GameClip001"'));assert.ok(!html.includes('href="/watch/NewVideo001"'));assert.ok(!html.includes('class="discoverPostPreview discoverSampleSlide"'))
  assert.ok(!html.includes('Private age-restricted example'));assert.ok(!html.includes('secret_saver'));assert.ok(!html.includes('private_player'));assert.ok(!html.includes('class="discoverDescription"'));assert.ok(!html.includes('discoverFact-change'))

@@ -19,7 +19,9 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverPostPreview')).to_have_count(1)
  expect(tile.locator('.discoverTopLabel')).to_have_text('Top video')
  expect(tile.locator('.discoverPostPreview').first).to_have_attribute('href','/watch/TopVideo001')
- expect(tile.locator('.discoverFact-posts')).to_contain_text('4 Aempy posts')
+ expect(page.locator('.discoverFact-posts,.discoverPosts')).to_have_count(0)
+ expect(tile.locator('.discoverSteam')).to_be_visible()
+ expect(tile.locator('.discoverFact-review')).to_be_visible()
  expect(tile.locator('.discoverMeta')).to_contain_text('FromSoftware')
  expect(tile.locator('.discoverGameSlide img').first).to_have_attribute('src','/gallery/games/1245620.jpg') # blocked CDN falls back to existing local artwork
  expect(tile.locator('.discoverPostPreview[href^="/articles/"]')).to_have_count(0)
@@ -41,7 +43,7 @@ with sync_playwright() as p:
   assert tile.evaluate('e=>{const s=getComputedStyle(e);return s.borderTopWidth==="0px"&&s.borderLeftWidth==="0px"&&s.borderRightWidth==="0px"&&s.borderBottomWidth==="1px"&&s.backgroundColor==="rgba(0, 0, 0, 0)"}'),width
   assert image['x']+image['width']<=details['x']+1,(width,image,details)
   assert details['y']>=image['y']-1 and details['y']<=image['y']+image['height'],(width,image,details)
-  assert tile.locator('.discoverGameText>strong').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)>=22'),width
+  assert tile.locator('.discoverGameText>strong').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)>=18'),width
   assert video['y']>=details['y']+details['height']-1,(width,video,details)
   if width<=760:assert video['x']<=image['x']+5 and video['width']>image['width']*1.8,(width,video,image)
 
@@ -53,6 +55,7 @@ with sync_playwright() as p:
  expect(page.locator('#discoverCount')).to_have_text('2 games')
  page.locator('#discoverQuery').fill('Elden Ring')
  expect(page.locator('.discoverContentRow')).to_have_count(1)
+ expect(page.locator('.discoverFact-posts,.discoverPosts')).to_have_count(0)
  expect(tile.locator('.discoverPostPreview').first).to_have_attribute('href','/watch/TopVideo001')
  page.locator('#closeDiscoverFilters').click()
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()

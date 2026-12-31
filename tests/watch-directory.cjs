@@ -8,6 +8,7 @@ const activity={reactions:{'Media001001-1':{liked:['a','b','c'],videos:['private
 function load(f){f=path.resolve(f);if(cache.has(f))return cache.get(f);const out={},code=ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;cache.set(f,out);new Function('require','exports',code)(name=>{
  if(name==='@/lib/private-storage')return {get:async k=>({stream:JSON.stringify(k==='community/reposts.json'?activity:{})})}
  if(name==='server-only')return {}
+ if(name.endsWith('/gallery-feed'))return {galleryFeed:()=>{throw Error('Title detail routes are outside this directory test')}}
  if(name.endsWith('/gallery-posts'))return {readPublicCatalog:async()=>({posts,community:posts.filter(p=>!p.art),available:true}),postPath:p=>(p.article?'/articles/':'/watch/')+p.id,thumb:p=>'https://i.ytimg.com/vi/'+p.id+'/hqdefault.jpg'}
  if(name.endsWith('/repost-discovery'))return {repostKey:p=>p.id+'-'+p.created}
  if(name.startsWith('.')){const abs=path.resolve(path.dirname(f),name);return abs.endsWith('.json')?require(abs):load(abs+'.ts')}
@@ -17,7 +18,8 @@ function load(f){f=path.resolve(f);if(cache.has(f))return cache.get(f);const out
  const {mediaDirectoryPage}=load('lib/media-directory-page.ts')
  const guest=await mediaDirectoryPage('all','guest'),html=await guest.text()
  assert.equal(guest.headers.get('cache-control'),'private, no-store')
- assert.match(html,/<h1>Entertainment<span>\.<\/span><\/h1>/)
+ assert.match(html,/<h1 class="discoverPageTitle">Discover<\/h1>/)
+ assert.ok(!html.includes('class="mediaCreatorCount"'));assert.ok(html.includes('Anime film · 2001 · Fantasy'))
  assert.equal((html.match(/data-media-card /g)||[]).length,87)
  assert.ok(html.includes('href="/watch/Media001001"'))
  assert.ok(!html.includes('href="/watch/Media001002"')&&!html.includes('href="/articles/Media001003"')&&!html.includes('href="/watch/Media001004"')&&!html.includes('Restricted title preview')&&!html.includes('private-user-id'))

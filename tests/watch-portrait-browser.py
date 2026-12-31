@@ -23,7 +23,7 @@ with sync_playwright() as p:
    else:page.route(data[id]['url'],lambda r:r.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#365267"/></svg>',content_type='image/svg+xml'))
  page.goto(BASE+'/discover/watch',wait_until='domcontentloaded')
  expect(page.locator('#mediaCount')).to_have_text('87 titles')
- for id,meta in [('one-piece','Toei Animation · Anime series · Adventure'),('toy-story','Pixar · Movie · Animation')]:
+ for id,meta in [('one-piece','Anime series · Adventure'),('toy-story','Movie · 1995 · Animation')]:
   row=page.locator('[data-media-card][data-id="'+id+'"]')
   expect(row.locator('.mediaTitleInfo strong')).to_have_text(catalog[id]['name'])
   expect(row.locator('.mediaTitleInfo small')).to_have_text(meta)
@@ -38,7 +38,7 @@ with sync_playwright() as p:
  row.scroll_into_view_if_needed()
  expect(row.locator('.mediaCoverImage')).to_be_hidden()
  expect(row.locator('.mediaBrowseArt strong')).to_be_visible()
- expect(row.locator('.mediaTitleInfo small')).to_have_text('Studio Ghibli · Anime film · Fantasy')
+ expect(row.locator('.mediaTitleInfo small')).to_have_text('Anime film · 2001 · Fantasy')
  page.goto(BASE+'/entertainment/title/toy-story',wait_until='domcontentloaded')
  expect(page.locator('.mediaHero .mediaCoverImage')).to_have_attribute('src',data['toy-story']['url'])
  page.locator('.mediaAbout .gameSources summary').click()
