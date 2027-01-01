@@ -29,7 +29,7 @@
  let limit=24,watchlist=params.get('saved')==='1'
  const panel=$('mediaSearchPanel'),picker=$('entertainmentCategoryPicker'),filters=$('mediaFilters'),toggle=$('toggleMediaFilters'),trigger=document.querySelector('header .search'),suggestionList=$('mediaSuggestions'),status=$('mediaSuggestionStatus')
  function advanced(open){filters.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){picker.open=false;hideSuggestions()}}
- const surface=window.mountContextSearch?.({panel,input:search,label:'Search entertainment titles',results:['.discoverListHeading','#gameRatingNotice','.discoverPostNotice','#mediaCards','#mediaEmpty','#mediaMore'],onOpen:()=>{picker.open=false;advanced(false);hideSuggestions();shelves.forEach(shelf=>shelf.hidden=true)},onClose:()=>{picker.open=false;advanced(false);hideSuggestions()},restore:{capture:()=>({limit,watchlist,q:search.value,genre:genre.value,sort:sort.value}),apply:s=>{if(!s)return;limit=s.limit;watchlist=s.watchlist;search.value=s.q;genre.value=s.genre;sort.value=s.sort;render(false)}}})
+ const surface=window.mountContextSearch?.({panel,input:search,label:'Search entertainment titles',compactField:'.discoverQuickSearch',results:['.discoverListHeading','#gameRatingNotice','.discoverPostNotice','#mediaCards','#mediaEmpty','#mediaMore'],onOpen:()=>{picker.open=false;advanced(false);hideSuggestions();shelves.forEach(shelf=>shelf.hidden=true)},onClose:()=>{picker.open=false;advanced(false);hideSuggestions()},restore:{capture:()=>({limit,watchlist,q:search.value,genre:genre.value,sort:sort.value}),apply:s=>{if(!s)return;limit=s.limit;watchlist=s.watchlist;search.value=s.q;genre.value=s.genre;sort.value=s.sort;render(false)}}})
  function setSearch(open,focus=true){if(open)surface?.open(focus);else surface?.close(focus)}
  trigger.setAttribute('aria-label','Search entertainment titles');trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');trigger.onclick=()=>setSearch(panel.hidden)
  $('mediaFilterDone').onclick=()=>setSearch(false)
@@ -40,10 +40,12 @@
  $('mediaTitle').dataset.defaultTitle=$('mediaTitle').textContent
  search.value=(params.get('q')||'').slice(0,160);genre.value=params.get('genre')||'';if(!genre.value)genre.value='';sort.value=params.get('sort')||'featured';if(!sort.value)sort.value='featured'
  function matches(c,q){const fields=c.dataset.search.split(' | ').map(norm);return !q||fields.some(f=>f.includes(q))||q.split(/\s+/).every(t=>fields.some(f=>f.includes(t)))}
+ function relevance(c,q){const title=norm(c.dataset.name),fields=c.dataset.search.split(' | ').map(norm);return title===q?5:fields.includes(q)?4:title.startsWith(q)?3:title.includes(q)?2:1}
  function render(update=true){
   const q=norm(search.value),list=saved()
   for(const shelf of shelves)shelf.hidden=!panel.hidden||!!q||!!genre.value||sort.value!=='featured'||watchlist
   const results=cards.filter(c=>matches(c,q)&&(!genre.value||c.dataset.genre.split('|').includes(genre.value))&&(!watchlist||list.has(c.dataset.id)))
+  if(sort.value==='featured'&&q)results.sort((a,b)=>relevance(b,q)-relevance(a,q))
   if(sort.value==='name')results.sort((a,b)=>a.dataset.name.localeCompare(b.dataset.name))
   if(sort.value==='newest')results.sort((a,b)=>Number(b.dataset.year||0)-Number(a.dataset.year||0)||a.dataset.name.localeCompare(b.dataset.name))
   const shown=new Set(results.slice(0,limit));for(const c of cards)c.hidden=!shown.has(c);for(const c of results)box.append(c)
@@ -62,14 +64,17 @@
  function hideSuggestions(){suggestions=[];active=-1;suggestionList.hidden=true;suggestionList.replaceChildren();search.setAttribute('aria-expanded','false');search.removeAttribute('aria-activedescendant');status.textContent=''}
  function showSuggestions(){
   const q=norm(search.value);if(!q)return hideSuggestions();active=-1
-  suggestions=cards.filter(c=>matches(c,q)).sort((a,b)=>{const score=c=>norm(c.dataset.name)===q?3:norm(c.dataset.name).startsWith(q)?2:norm(c.dataset.name).includes(q)?1:0;return score(b)-score(a)}).slice(0,7)
+  suggestions=cards.filter(c=>matches(c,q)&&(!genre.value||c.dataset.genre.split('|').includes(genre.value))&&(!watchlist||saved().has(c.dataset.id))).sort((a,b)=>relevance(b,q)-relevance(a,q)).slice(0,7)
   if(!suggestions.length)return hideSuggestions();suggestionList.replaceChildren()
-  suggestions.forEach((c,i)=>{const row=document.createElement('div');row.className='discoverSuggestion';row.id='mediaSuggestion-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.dataset.index=String(i);const text=document.createElement('strong');text.textContent=c.dataset.name;const small=document.createElement('small');small.textContent=[c.dataset.year,c.dataset.genre.split('|')[0]].filter(Boolean).join(' · ');row.append(text,small);suggestionList.append(row)})
+  suggestions.forEach((c,i)=>{const row=document.createElement('div');row.className='discoverSuggestion';row.id='mediaSuggestion-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.dataset.index=String(i);const mark=document.createElement('span');mark.className='discoverSuggestionIcon';mark.setAttribute('aria-hidden','true');mark.textContent='▸';const cover=c.querySelector('.mediaCoverImage');if(cover){const img=document.createElement('img');img.src=cover.src;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();mark.append(img)}const text=document.createElement('span');text.className='discoverSuggestionText';const title=document.createElement('strong');title.textContent=c.dataset.name;const small=document.createElement('small');small.textContent=[c.dataset.year,c.dataset.genre.split('|')[0]].filter(Boolean).join(' · ');text.append(title,small);const arrow=document.createElement('span');arrow.className='discoverSuggestionArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';row.append(mark,text,arrow);suggestionList.append(row)})
   suggestionList.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=suggestions.length+' suggestions available.'
  }
- function pick(i){const c=suggestions[i];if(!c)return;search.value=c.dataset.name;limit=24;render();hideSuggestions();search.focus({preventScroll:true})}
- search.addEventListener('input',()=>{limit=24;render();showSuggestions()})
+ function pick(i){const c=suggestions[i];if(!c)return;const href=c.querySelector('.mediaTitleLink')?.getAttribute('href');if(href)location.assign(href)}
+ search.addEventListener('input',e=>{if(e.isComposing)return;limit=24;render();showSuggestions()})
+ search.addEventListener('compositionend',()=>{limit=24;render();showSuggestions()})
+ search.addEventListener('focus',showSuggestions)
  search.addEventListener('keydown',e=>{
+  if(e.isComposing)return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(suggestionList.hidden)showSuggestions();if(!suggestions.length)return;e.preventDefault();active=active<0?(e.key==='ArrowDown'?0:suggestions.length-1):(active+suggestions.length+(e.key==='ArrowDown'?1:-1))%suggestions.length;[...suggestionList.children].forEach((r,i)=>r.setAttribute('aria-selected',String(i===active)));search.setAttribute('aria-activedescendant',suggestionList.children[active].id)}
   else if(e.key==='Enter'){e.preventDefault();if(active>=0)pick(active);else hideSuggestions()}
   else if(e.key==='Escape'&&!suggestionList.hidden){e.preventDefault();hideSuggestions()}

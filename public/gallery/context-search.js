@@ -14,10 +14,10 @@
   return !root||root.closest('header')?document.body:root
  }
  window.aempyContextSearchRequested=wanted
- window.mountContextSearch=({panel,input,label='Search',results=[],onOpen,onClose,restore,onReturn,extraTrigger})=>{
+ window.mountContextSearch=({panel,input,label='Search',results=[],onOpen,onClose,restore,onReturn,extraTrigger,compactField})=>{
   if(!panel||!input)return null
   const trigger=document.querySelector('header .search')
-  let screen=null,back=null,moved=[],hrefs=[],hiddenFields=[],backOriginal=null,returnFocus=null,scroll=0,snapshot=null,pushed=false,closing=false,returning=false
+  let screen=null,back=null,moved=[],hrefs=[],hiddenFields=[],backOriginal=null,fieldOriginal=null,returnFocus=null,scroll=0,snapshot=null,pushed=false,closing=false,returning=false
   const nodes=()=>[panel,...collect(results).filter(n=>n!==panel&&!panel.contains(n))]
   function mount(focus=true,source=trigger,makeHistory=true){
    if(screen||closing)return
@@ -42,6 +42,10 @@
    body.append(nav);screen.append(body);root.append(screen)
    for(const n of items){const marker=document.createComment('search-return');n.before(marker);moved.push({n,marker});body.append(n)}
    panel.hidden=false
+   // The three primary search screens use a single sticky row: back and input.
+   // Keep the actual input and its handlers; restore it before the panel closes.
+   const field=compactField&&panel.querySelector(compactField)
+   if(field){const marker=document.createComment('search-field-return');field.before(marker);fieldOriginal={field,marker};nav.append(field);screen.classList.add('contextSearchCompact')}
    // Server-rendered search forms and scoped paging/filter links stay on
    // the dedicated search route after submission or navigation.
    for(const form of panel.querySelectorAll('form[method="get"]')){
@@ -60,16 +64,17 @@
    // Escape should first dismiss context-specific suggestions/filters; other
    // Escape presses use the same history-aware Back action.
    screen.addEventListener('cancel',e=>{e.preventDefault();close()})
-   screen.showModal()
+   screen.showModal();dispatchEvent(new Event('aempy-search-screen'))
    if(focus)input.focus({preventScroll:true})
    else back.focus({preventScroll:true})
   }
   function unmount(focus=true){
    if(!screen)return
    const previous=screen;screen=null
+   if(fieldOriginal){fieldOriginal.marker.replaceWith(fieldOriginal.field);fieldOriginal=null}
    for(const {n,marker} of moved){marker.replaceWith(n)}
    moved=[];if(backOriginal){const o=backOriginal;back.innerHTML=o.html;back.className=o.className;back.onclick=o.onclick;if(o.label===null)back.removeAttribute('aria-label');else back.setAttribute('aria-label',o.label);o.marker.replaceWith(back);backOriginal=null}for(const {a,href} of hrefs)a.setAttribute('href',href);hrefs=[];hiddenFields.forEach(f=>f.remove());hiddenFields=[];previous.close();previous.remove();panel.hidden=true
-   document.documentElement.classList.remove('contextSearchActive')
+   document.documentElement.classList.remove('contextSearchActive');dispatchEvent(new Event('aempy-search-screen'))
    trigger?.setAttribute('aria-expanded','false');extraTrigger?.setAttribute('aria-expanded','false')
    onClose?.()
    restore?.apply?.(snapshot)

@@ -60,8 +60,8 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Search',exact=True).click()
  expect(page.locator('#videoSearch')).to_be_visible()
  page.locator('#videoSearch').fill('Elden Ring')
- expect(page.locator('#videos .clip')).to_have_count(3)
- page.get_by_role('button',name='Search',exact=True).click()
+ expect(page.locator('#homeSearchPosts .homeSearchPost')).to_have_count(3)
+ page.get_by_role('button',name='Back from search').click()
  expect(page.locator('#videos .clip')).to_have_count(13)
  # The default feed includes every content type without filter or Options controls.
  expect(page.get_by_role('combobox',name='Content filter')).to_have_count(0)

@@ -715,6 +715,35 @@ async function refreshHome(){
   setTimeout(()=>{if(!homeRefreshing&&!feedback.dataset.pulling)feedback.hidden=true},1800)
  }
 }
+// Search all eligible posts, not only the selected feed tab. Keep the
+// lightweight result list separate from playback, ranking and paid placements.
+let homeSearchLimit=20
+function homeSearchNormalize(value){return String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function renderHomeSearch(updateUrl=false){
+ if(!cleanHome||!$('homeSearchResults'))return
+ const input=$('videoSearch'),raw=input.value.trim(),q=homeSearchNormalize(raw),terms=q.split(/\s+/).filter(Boolean)
+ const status=$('homeSearchStatus'),people=$('homeSearchCreators'),results=$('homeSearchPosts'),more=$('homeSearchMore')
+ $('clearHomeSearch').hidden=!raw
+ if(updateUrl&&window.aempyHomeSearch?.isOpen()){const url=new URL(location.href);raw?url.searchParams.set('q',raw):url.searchParams.delete('q');history.replaceState(history.state,'',url.pathname+url.search)}
+ people.replaceChildren();results.replaceChildren();more.hidden=true
+ if(!q){status.textContent=raw?'Enter a title, creator or game.':'Find posts, creators or game-related content.';return}
+ if(postLoadState==='loading'){status.textContent='Searching posts…';return}
+ const rows=[...new Map(videos().map(v=>[v.id,v])).values()]
+ const matches=fields=>fields.some(f=>f.includes(q))||terms.every(t=>fields.some(f=>f.includes(t)))
+ const score=fields=>fields.some(f=>f===q)?4:fields.some(f=>f.startsWith(q))?3:fields.some(f=>f.includes(q))?2:1
+ const primary=v=>[v.title,v.game,v.channel,v.username,channelLabel(v)].map(homeSearchNormalize)
+ const ranked=rows.map(v=>({v,fields:primary(v),all:[...primary(v),v.category,v.description,...(Array.isArray(v.tags)?v.tags:[])].map(homeSearchNormalize)})).filter(({all})=>matches(all)).sort((a,b)=>score(b.fields)-score(a.fields)||score(b.all)-score(a.all)||Number(b.v.created)-Number(a.v.created))
+ const creators=[...new Map(rows.filter(v=>matches([v.channel,v.username,channelLabel(v)].map(homeSearchNormalize))).map(v=>[creatorUrl(v),v])).values()].sort((a,b)=>score([b.channel,b.username,channelLabel(b)].map(homeSearchNormalize))-score([a.channel,a.username,channelLabel(a)].map(homeSearchNormalize))).slice(0,5)
+ if(creators.length)people.innerHTML='<h2>Creators</h2>'+creators.map(v=>'<a class="homeSearchCreator" href="'+esc(creatorUrl(v))+'">'+avatar(v)+'<span><strong>'+esc(channelLabel(v))+'</strong><small>View profile</small></span><b aria-hidden="true">›</b></a>').join('')
+ if(ranked.length)results.innerHTML='<h2>Posts</h2>'+ranked.slice(0,homeSearchLimit).map(({v})=>{
+  const kind=v.externalUrl?'Link':v.article?'Article':v.short?'Short':'Video'
+  const art=v.article&&!v.art?'':v.art||'https://i.ytimg.com/vi/'+encodeURIComponent(v.id)+'/hqdefault.jpg'
+  return '<a class="homeSearchPost" href="'+esc(postPath(v))+'"><span class="homeSearchArt">'+(art?'<img src="'+esc(art)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'<b>'+kind+'</b>')+'</span><span class="homeSearchPostText"><strong>'+esc(v.title)+'</strong><small>'+esc([channelLabel(v),kind,v.game].filter(Boolean).join(' · '))+'</small></span><b aria-hidden="true">›</b></a>'
+ }).join('')
+ for(const img of results.querySelectorAll('img')){const fail=()=>img.hidden=true;img.addEventListener('error',fail,{once:true});if(img.complete&&!img.naturalWidth)fail()}
+ status.textContent=ranked.length?ranked.length+' matching '+(ranked.length===1?'post':'posts')+(postLoadState==='unavailable'?' · Live posts unavailable':''):creators.length?'Matching creators':postLoadState==='unavailable'?'Live posts unavailable. Try again shortly.':'No matching posts or creators.'
+ more.hidden=ranked.length<=homeSearchLimit;more.textContent='Show more posts · '+Math.min(homeSearchLimit,ranked.length)+' of '+ranked.length
+}
 function setupCleanHome(){
  if(!cleanHome)return
  const header=document.querySelector('header'),nav=header.querySelector('nav')
@@ -726,8 +755,13 @@ function setupCleanHome(){
  const search=header.querySelector('.search'),lookup=document.querySelector('.homeLookup')
  const menu=header.querySelector('.menu');menu.setAttribute('aria-expanded','false')
  menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))}
- const surface=window.mountContextSearch?.({panel:lookup,input:$('videoSearch'),label:'Search Home',results:['#homeLoading','#status','#videos','#homeMore','#homeEnd'],restore:{capture:()=>({q:$('videoSearch').value,limit:homePageLimit}),apply:s=>{if(!s)return;$('videoSearch').value=s.q;homePageLimit=s.limit;render()}}})
+ const input=$('videoSearch')
+ if(new URLSearchParams(location.search).get('search')==='1')input.value=(new URLSearchParams(location.search).get('q')||'').slice(0,160)
+ const surface=window.mountContextSearch?.({panel:lookup,input,label:'Search Home',compactField:'.homeSearchField',onOpen:()=>{const query=new URLSearchParams(location.search);if(query.get('search')==='1')input.value=(query.get('q')||'').slice(0,160);homeSearchLimit=20;renderHomeSearch()},onClose:()=>{input.value='';homeSearchLimit=20;renderHomeSearch();const url=new URL(location.href);if(url.searchParams.get('search')==='1'&&!history.state?.aempyContextSearch){url.searchParams.delete('q');history.replaceState(history.state,'',url.pathname+url.search)}}})
  search.onclick=()=>surface?.toggle(search)
+ $('clearHomeSearch').onclick=()=>{input.value='';homeSearchLimit=20;renderHomeSearch(true);input.focus({preventScroll:true})}
+ $('homeSearchMore').onclick=()=>{homeSearchLimit+=20;renderHomeSearch()}
+ input.addEventListener('compositionend',()=>{homeSearchLimit=20;renderHomeSearch(true)})
  window.aempyHomeSearch=surface;surface?.openFromUrl()
  window.dispatchEvent(new Event('aempy-mobile-nav'))
 }
@@ -852,7 +886,7 @@ function setupFeedPlayback(){
    pending=best
    timer=setTimeout(()=>{
     pending=null
-    if(best.isConnected&&!document.hidden)start(best)
+    if(best.isConnected&&!document.hidden&&!document.querySelector('dialog[open]'))start(best)
    },300)
   }
  }
@@ -862,6 +896,7 @@ function setupFeedPlayback(){
  addEventListener('pagehide',stop)
  addEventListener('pageshow',schedule)
  addEventListener('aempy-account-drawer',schedule)
+ addEventListener('aempy-search-screen',schedule)
  document.addEventListener('visibilitychange',()=>document.hidden?stop():schedule())
  document.addEventListener('fullscreenchange',schedule)
  motion.addEventListener('change',schedule)
@@ -900,6 +935,7 @@ function renderGameHub(){
  window.mountThreads()
 }
 function render(){
+ if(cleanHome&&window.aempyHomeSearch?.isOpen())renderHomeSearch()
  if(cleanHome&&homeInitialising){
   // During first-load ranking, only update selected navigation. The neutral
   // loading shell stays in place until every initial data source settles.
@@ -908,7 +944,7 @@ function render(){
   return
  }
  if(game){renderGameHub();return}
- const q=$('videoSearch').value.trim().toLowerCase()
+ const q=cleanHome?'':$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(v=>game?matchesGame(v):!channel||v.channel===channel||v.sourceChannel===channel)
  if(channel)profile(items)
  socialHeading()
@@ -1260,7 +1296,7 @@ function watch(v){
  }
 }
 panel.addEventListener('close',()=>content.replaceChildren())
-$('videoSearch').oninput=()=>{if(game)gameLimit=18;if(cleanHome)homePageLimit=HOME_BATCH;render()}
+$('videoSearch').oninput=e=>{if(cleanHome){if(!e.isComposing){homeSearchLimit=20;renderHomeSearch(true)}return}if(game)gameLimit=18;render()}
 document.addEventListener('click',async e=>{
  if(cleanHome||watchId||channel||game){document.querySelectorAll('.postMore[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const header=document.querySelector('header'),nav=header.querySelector('nav');if(!header.contains(e.target)){nav.classList.remove('open');header.querySelector('.menu').setAttribute('aria-expanded','false')}}
  const btn=e.target.closest('button')

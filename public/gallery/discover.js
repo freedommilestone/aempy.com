@@ -49,7 +49,7 @@
  }
  filterToggle.onclick=()=>setAdvanced(filterPanel.hidden)
  let sponsorHidden=[]
- const surface=window.mountContextSearch?.({panel:searchPanel,input:query,label:'Search games',results:['.discoverListHeading','#gameRatingNotice','#discoverPostNotice','#discoverCards','#discoverEmpty','#discoverMore'],onOpen:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden=[...document.querySelectorAll('.discoverSponsored,.discoverSecondarySponsor')].map(el=>[el,el.hidden]);sponsorHidden.forEach(([el])=>el.hidden=true)},onClose:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden.forEach(([el,wasHidden])=>el.hidden=wasHidden);sponsorHidden=[]},restore:{capture:()=>({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout,q:query.value,genre:genre.value,price:price.value,sort:sort.value}),apply:s=>{if(!s)return;({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout}=s);query.value=s.q;genre.value=s.genre;price.value=s.price;sort.value=s.sort;render(false)}}})
+ const surface=window.mountContextSearch?.({panel:searchPanel,input:query,label:'Search games',compactField:'.discoverQuickSearch',results:['.discoverListHeading','#gameRatingNotice','#discoverPostNotice','#discoverCards','#discoverEmpty','#discoverMore'],onOpen:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden=[...document.querySelectorAll('.discoverSponsored,.discoverSecondarySponsor')].map(el=>[el,el.hidden]);sponsorHidden.forEach(([el])=>el.hidden=true)},onClose:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden.forEach(([el,wasHidden])=>el.hidden=wasHidden);sponsorHidden=[]},restore:{capture:()=>({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout,q:query.value,genre:genre.value,price:price.value,sort:sort.value}),apply:s=>{if(!s)return;({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout}=s);query.value=s.q;genre.value=s.genre;price.value=s.price;sort.value=s.sort;render(false)}}})
  function setSearch(open,focus=true){if(open)surface?.open(focus);else surface?.close(focus)}
  function closeFilters(){setSearch(false)}
  $('closeDiscoverFilters').onclick=closeFilters
@@ -58,6 +58,7 @@
   if(event.key!=='Escape'||searchPanel.hidden||event.defaultPrevented)return
   if(!suggestionList.hidden){hideSuggestions();event.preventDefault();return}
   if(picker.open){picker.open=false;picker.querySelector('summary').focus({preventScroll:true})}
+  else if(!filterPanel.hidden){setAdvanced(false);filterToggle.focus({preventScroll:true})}
   else closeFilters()
   event.preventDefault()
  })
@@ -179,6 +180,7 @@
   suggestions.forEach((item,index)=>{
    const row=document.createElement('div');row.className='discoverSuggestion';row.id='discoverSuggestion-'+index;row.dataset.suggestionIndex=String(index);row.setAttribute('role','option');row.setAttribute('aria-selected','false')
    const mark=document.createElement('span');mark.className='discoverSuggestionIcon';mark.setAttribute('aria-hidden','true');mark.textContent=item.kind==='game'?'▸':'⌕'
+   if(item.kind==='game'&&item.game.frames?.[0]?.url){const img=document.createElement('img');img.src=item.game.frames[0].url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();mark.append(img)}
    const text=document.createElement('span');text.className='discoverSuggestionText'
    const title=document.createElement('strong');title.textContent=item.label
    const detail=document.createElement('small');detail.textContent=item.kind==='game'?[item.game.genre,item.game.dev].filter(Boolean).join(' · ')||'Game':item.kind==='genre'?'Genre · Filter games':'Studio · Search games'
