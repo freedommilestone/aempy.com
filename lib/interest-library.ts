@@ -201,3 +201,44 @@ export async function titleCommunityPeople(key:string,viewer:string){
  for(const row of sample){const card=cards.get(row.id);if(card)people.push({...card,status:row.status,invites:row.invites})}
  return {title,joined:mine?.visible===true&&statuses[kind].includes(mine.status),hasPrivateBadge:!!mine&&!mine.visible,memberCount:rows.length,people}
 }
+
+// One scan of the private membership shelf for the viewer's joined titles.
+// Only explicitly public memberships are eligible. The preview uses existing
+// public profile cards, never private account identifiers or private activity.
+export async function joinedCommunityMemberPreviews(viewer:string){
+ const {data}=await read()
+ const keys=new Set(shelf(data,viewer).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
+ const groups=new Map([...keys].map(key=>[key,{memberCount:0,ids:[] as string[]}]))
+ const entries=Object.entries(data).sort(([a],[b])=>a===viewer?-1:b===viewer?1:a.localeCompare(b))
+ for(const [id,s] of entries){
+  if(!profileKey(id)||!Array.isArray(s?.entries))continue
+  const seen=new Set<string>()
+  for(const r of s.entries){
+   const group=groups.get(r?.key)
+   if(!group||seen.has(r.key)||r.visible!==true||!statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status))continue
+   seen.add(r.key);group.memberCount++
+   if(group.ids.length<4)group.ids.push(id)
+  }
+ }
+ const ids=[...new Set([...groups.values()].flatMap(g=>g.ids))]
+ const batches=Array.from({length:Math.ceil(ids.length/30)},(_,i)=>ids.slice(i*30,i*30+30))
+ const cards=new Map<string,Awaited<ReturnType<typeof getPublicProfileCards>>[number]>()
+ for(let i=0;i<batches.length;i+=4)for(const batch of await Promise.all(batches.slice(i,i+4).map(getPublicProfileCards)))for(const card of batch)cards.set(card.id,card)
+ return Object.fromEntries([...groups].map(([key,g])=>[key,{memberCount:g.memberCount,people:g.ids.flatMap(id=>cards.has(id)?[cards.get(id)!]:[])}]))
+}
+
+// Full roster is joined-community-only, paginated by stable public profile
+// ID. Re-check membership and visibility on every page; a stale cursor is
+// harmless even when someone joined or left after the preceding request.
+export async function joinedCommunityRoster(key:string,viewer:string,after?:string){
+ const [{data},catalog]=await Promise.all([read(),interestCatalog()])
+ const title=catalog.get(key)
+ if(!title)return {status:404 as const,error:'Community unavailable.'}
+ const eligible=(s:Shelf)=>Array.isArray(s?.entries)&&s.entries.some(r=>r?.key===key&&r.visible===true&&statuses[title.kind].includes(r.status))
+ if(!eligible(shelf(data,viewer)))return {status:403 as const,error:'Join this community to browse its members.'}
+ const ids=Object.entries(data).filter(([id,s])=>profileKey(id)&&eligible(s)).map(([id])=>id).sort()
+ const page=ids.filter(id=>!after||id>after).slice(0,30)
+ const people=await getPublicProfileCards(page)
+ const last=page.at(-1)
+ return {status:200 as const,title,memberCount:ids.length,people,nextCursor:last&&ids.some(id=>id>last)?last:null}
+}

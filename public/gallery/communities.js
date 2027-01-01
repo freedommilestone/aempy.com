@@ -36,6 +36,44 @@
   const entry=t=>({key:t.key,name:t.name,kind:'community',label:t.label+' · Community',href:titleHref(t.key),art:t.art,search:t.name+' '+t.label})
   const partyEntry=c=>({key:'party:'+c.slug,name:c.name,kind:'party',label:(parentNames.get(c.titleKey)||c.category||'Party')+' · Party',href:'/communities/'+c.slug,art:directory.find(t=>t.key===c.titleKey)?.art,search:c.name+' '+(parentNames.get(c.titleKey)||c.category||''),unread:c.unreadDiscussions,next:c.nextPlayDate&&Number.isFinite(c.nextPlayDate.start)?calendarTime(c.nextPlayDate.start):'',extra:[c.role,c.visibility==='invite'?'Invite-only':'',c.archived?'Archived':c.review==='hidden'?'Restricted':''].filter(Boolean).join(' · ')})
   const row=t=>'<article class="titleCommunityCard"><a href="'+esc(t.href)+'"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span><span class="titleCommunityText"><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+(t.extra?' · '+esc(t.extra):'')+'</small>'+(t.next?'<small class="partyDateNext">Next: '+esc(t.next)+'</small>':'')+'</span>'+unreadBadge(t.unread)+'<span class="partyChevron" aria-hidden="true">›</span></a></article>'
+  const validPerson=p=>p&&typeof p.name==='string'&&typeof p.username==='string'&&/^[a-f0-9]{64}$/.test(p.id)
+  const memberFace=p=>'<span class="communityMemberFace" aria-hidden="true">'+esc(p.name.slice(0,1).toUpperCase())+(typeof p.avatar==='string'&&p.avatar.startsWith('/profile-avatar/'+p.id+'?v=')&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" loading="lazy" alt="" onerror="this.hidden=true">':'')+'</span>'
+  const joinedRow=t=>{
+   const people=(t.memberPreview?.people||[]).filter(validPerson).slice(0,4),n=t.memberPreview?.memberCount,count=Number.isInteger(n)&&n>0?n+' '+(n===1?'member':'members'):'View members'
+   return '<article class="joinedCommunityRow" data-joined-key="'+esc(t.key)+'"><a class="joinedCommunityCover" href="'+esc(t.href)+'" aria-label="Open '+esc(t.name)+' community"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span></a><div class="joinedCommunityText"><a class="joinedCommunityTitle" href="'+esc(t.href)+'"><strong>'+esc(t.name)+'</strong><span aria-hidden="true">›</span></a><button type="button" class="communityMemberStack" data-community-members="'+esc(t.key)+'" aria-label="View members of '+esc(t.name)+'" aria-haspopup="dialog">'+(people.length?'<span class="communityMemberFaces">'+people.map(memberFace).join('')+'</span>':'')+'<small>'+esc(count)+'</small></button></div></article>'
+  }
+  const roster=$('communityMembersDialog'),rosterList=$('communityMembersList'),rosterMore=$('communityMembersMore'),rosterStatus=$('communityMembersStatus')
+  let rosterKey=null,rosterCursor=null,rosterGeneration=0,rosterBusy=false,rosterPeople=new Set(),rosterOpener=null
+  function resetRoster(){
+   rosterGeneration++;rosterKey=null;rosterCursor=null;rosterBusy=false;rosterPeople.clear();rosterList.replaceChildren();rosterStatus.textContent='';rosterMore.hidden=true
+  }
+  roster.addEventListener('close',()=>{const key=rosterKey,opener=rosterOpener;resetRoster();rosterOpener=null;const focus=opener?.isConnected?opener:key?groups.querySelector('[data-community-members="'+CSS.escape(key)+'"]'):null;focus?.focus({preventScroll:true})})
+  $('communityMembersClose').onclick=()=>roster.close()
+  async function loadRoster(append=false){
+   if(rosterBusy||!rosterKey||!roster.open)return
+   const at=rosterGeneration,key=rosterKey;rosterBusy=true;rosterMore.disabled=true;rosterStatus.textContent='Loading members…'
+   try{
+    const d=await api({action:'roster',titleKey:key,...(append&&rosterCursor?{after:rosterCursor}:{})})
+    if(at!==rosterGeneration||!roster.open)return
+    const records=(d.people||[]).filter(validPerson).filter(p=>!rosterPeople.has(p.id))
+    if(!append)rosterList.replaceChildren()
+    for(const p of records){if(rosterPeople.has(p.id))continue;rosterPeople.add(p.id);rosterList.insertAdjacentHTML('beforeend','<a class="communityMemberListRow" href="/profile/'+esc(p.id)+'">'+memberFace(p)+'<span class="communityMemberListName"><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+'</small></span><span aria-hidden="true">›</span></a>')}
+    const n=d.memberCount;$('communityMembersCount').textContent=Number.isInteger(n)?n+' '+(n===1?'member':'members'):''
+    rosterCursor=typeof d.nextCursor==='string'&&/^[a-f0-9]{64}$/.test(d.nextCursor)?d.nextCursor:null
+    rosterMore.hidden=!rosterCursor;rosterMore.textContent='Show more members';rosterStatus.textContent=rosterPeople.size||rosterCursor?'':'No available member profiles.'
+   }catch(e){
+    if(at!==rosterGeneration||!roster.open)return
+    if([401,403,404].includes(e.status)){rosterList.replaceChildren();rosterPeople.clear();$('communityMembersCount').textContent='';rosterMore.hidden=true}
+    else{rosterMore.hidden=false;rosterMore.textContent='Try again'}
+    rosterStatus.textContent=e.message
+   }finally{if(at===rosterGeneration){rosterBusy=false;rosterMore.disabled=false}}
+  }
+  rosterMore.onclick=()=>loadRoster(!!rosterCursor)
+  groups.addEventListener('click',e=>{
+   const button=e.target.closest('[data-community-members]');if(!button)return
+   const t=personal.find(t=>t.key===button.dataset.communityMembers&&t.kind==='community');if(!t)return
+   resetRoster();rosterKey=t.key;rosterOpener=button;$('communityMembersHeading').textContent=t.name+' members';$('communityMembersCount').textContent='';roster.showModal();loadRoster()
+  })
   let personal=[],generation=0,mineReady=false,mineBusy=false,searchRows=[],selected=-1,limit=24,allResults=false
   const normalize=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
   function matched(){
@@ -92,20 +130,21 @@
    if(mineBusy||document.hidden)return
    mineBusy=true;const at=++generation
    if(!mineReady){groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()}
-   if(!token()){mineReady=false;mineBusy=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>';renderSearch();return}
+   if(!token()){if(roster.open)roster.close();mineReady=false;mineBusy=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>';renderSearch();return}
    if(!mineReady)state.textContent='Loading your communities…'
    try{
-    const d=await api({action:'mine'});if(at!==generation)return
-    const joined=(d.titleCommunities||[]).filter(validTitle).map(entry).filter(validEntry),owned=(d.communities||[]).map(partyEntry).filter(validEntry),pending=(d.invitations||[]).map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
+    const d=await api({action:'mine',withMemberPreviews:true});if(at!==generation)return
+    const joined=(d.titleCommunities||[]).filter(validTitle).map(t=>({...entry(t),memberPreview:d.memberPreviews?.[t.key]})).filter(validEntry),owned=(d.communities||[]).map(partyEntry).filter(validEntry),pending=(d.invitations||[]).map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
     const changed=JSON.stringify(personal)!==JSON.stringify([...joined,...owned,...pending]);personal=[...joined,...owned,...pending];mineReady=true
     state.innerHTML=joined.length?'':'<p>No communities joined yet. Explore a community above or search for one.</p>'
-    groups.innerHTML=joined.map(row).join('')
+    if(roster.open&&!joined.some(t=>t.key===rosterKey))roster.close()
+    if(changed||!groups.children.length)groups.innerHTML=joined.map(joinedRow).join('')
     $('partyMine').hidden=false
     parties.innerHTML=owned.length?owned.map(row).join(''):'<p>No parties yet.</p>'
     invites.hidden=!pending.length
     invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(row).join(''):''
     if(changed||panel.hidden)renderSearch()
-   }catch(e){if(at===generation&&[401,403].includes(e.status)){mineReady=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[]}if(at===generation&&!mineReady){state.innerHTML='<p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>';renderSearch()}}finally{if(at===generation)mineBusy=false}
+   }catch(e){if(at===generation&&[401,403].includes(e.status)){if(roster.open)roster.close();mineReady=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[]}if(at===generation&&!mineReady){state.innerHTML='<p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>';renderSearch()}}finally{if(at===generation)mineBusy=false}
   }
   window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh','aempy-party-refresh'].includes(event.key))refreshMine()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMine()})

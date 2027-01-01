@@ -39,10 +39,17 @@ export async function POST(req:Request){
    const parties=communityAction(state,person,{action:'titleParties',titleKey:key})
    return reply({...data,...parties.data as object})
   }
+  if(x.action==='roster'){
+   if(!library.keyValid(x.titleKey)||x.after!=null&&!library.profileKey(x.after))return reply({error:'Invalid member list request.'},400)
+   const roster=await library.joinedCommunityRoster(x.titleKey,person.id,x.after||undefined)
+   if(roster.status!==200)return reply({error:roster.error},roster.status)
+   return reply({title:roster.title,memberCount:roster.memberCount,people:roster.people,nextCursor:roster.nextCursor})
+  }
   if(x.action==='mine'){
    const {state}=await readCommunities(),result=communityAction(state,person,x)
    const titleCommunities=await library.titleCommunities(person.id)
-   return reply({...result.data as object,titleCommunities},result.status)
+   const memberPreviews=x.withMemberPreviews===true?await library.joinedCommunityMemberPreviews(person.id).catch(()=>null):undefined
+   return reply({...result.data as object,titleCommunities,...(x.withMemberPreviews===true?{memberPreviews}: {})},result.status)
   }
   let keys=new Set<string>(),targetKeys=new Set<string>()
   if(x.action==='createParty'||x.action==='join'){

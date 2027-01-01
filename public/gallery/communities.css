@@ -201,3 +201,45 @@
  .communityShelfNav button{height:40px;min-height:40px;width:44px}
 }
 @media(max-width:760px) and (pointer:coarse){.communityShelfNav{display:none!important}}
+
+/* Joined title rows: the artwork/title still opens the community; the
+   overlapping profile stack is an independent, accessible roster action. */
+.communityPage[data-community-page=directory] .joinedCommunityRow{display:grid;grid-template-columns:66px minmax(0,1fr);gap:13px;align-items:center;padding:9px 2px;border-bottom:1px solid #303c43;min-width:0;min-height:83px}
+.joinedCommunityRow .joinedCommunityCover{display:block;text-decoration:none}
+.joinedCommunityRow .titleCommunityArt{width:66px;height:76px;border:0;border-radius:8px}
+.joinedCommunityText{min-width:0;display:grid;gap:2px}
+.communityMain .joinedCommunityTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;text-decoration:none}
+.joinedCommunityTitle strong{font-size:16px;line-height:1.2;font-weight:750;color:#eef4f6;overflow-wrap:anywhere}
+.joinedCommunityTitle span{font-size:21px;line-height:1;color:#93a5ac;padding-right:4px}
+.communityMain .communityMemberStack{display:flex;align-items:center;justify-self:start;gap:8px;max-width:100%;min-width:0;min-height:44px;border:0;background:none;padding:0;color:#b7c6ce;text-align:left;cursor:pointer;border-radius:7px}
+.communityMemberStack:hover small{color:var(--lime)}
+.communityMemberFaces{display:flex;align-items:center;flex:0 0 auto;padding-left:1px}
+.communityMemberFace{display:grid;place-items:center;position:relative;overflow:hidden;width:28px;height:28px;border-radius:50%;background:#354a45;color:#e6f1e5;font:800 12px/1 M,Arial,sans-serif;flex:none}
+.communityMemberFaces .communityMemberFace{border:2px solid #0c1115}
+.communityMemberFaces .communityMemberFace+.communityMemberFace{margin-left:-8px}
+.communityMemberFace img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.communityMain .communityMemberStack small{font:650 12px/1.3 M,Arial,sans-serif;color:#b7c6ce;overflow-wrap:anywhere}
+.communityMain .communityMembersDialog{position:fixed;inset:auto;margin:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:min(78vh,740px);box-sizing:border-box;padding:0;overflow:auto;border:1px solid #34434c;border-radius:15px;background:#0d141a;color:#eef4f6;font:500 14px/1.45 M,Arial,sans-serif;overscroll-behavior:contain}
+.communityMain .communityMembersDialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+.communityMembersHead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #303c43;background:#0d141a}
+.communityMembersHead>div{min-width:0}
+.communityMain .communityMembersHead h2{font-size:18px;line-height:1.3}
+.communityMain .communityMembersHead small{font-size:12px;color:#aebec9}
+.communityMain .communityMembersClose{display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;border:0;background:transparent;color:#edf3f5;border-radius:50%;cursor:pointer}
+.communityMembersClose svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.communityMembersList{padding:0 16px}
+.communityMain .communityMemberListRow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #303c43;text-decoration:none;min-width:0}
+.communityMemberListRow .communityMemberFace{width:43px;height:43px;font-size:17px}
+.communityMemberListName{min-width:0;flex:1;display:grid;gap:3px}
+.communityMemberListName strong{font:750 15px/1.35 M,Arial,sans-serif;color:#eef4f6;overflow-wrap:anywhere}.communityMemberListRow:hover .communityMemberListName strong{color:var(--lime)}
+.communityMemberListName small{font-size:12px;color:#aebec9;overflow-wrap:anywhere}
+.communityMemberListRow>span:last-child{font-size:20px;color:#93a5ac}
+#communityMembersStatus:not(:empty){padding:12px 16px;color:#aebec9}
+.communityMain #communityMembersMore{margin:12px 16px 16px;min-height:44px}
+.communityMemberStack:focus-visible,.communityMembersClose:focus-visible,.communityMemberListRow:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:600px){
+ .communityPage[data-community-page=directory] .joinedCommunityRow{grid-template-columns:62px minmax(0,1fr)}
+ .joinedCommunityRow .titleCommunityArt{width:62px;height:72px}
+ .communityMain .communityMembersDialog{inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;transform:none;border:0;border-radius:0}
+ .communityMembersHead{padding-top:max(12px,env(safe-area-inset-top))}
+}

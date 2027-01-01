@@ -13,7 +13,7 @@ function load(file){
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
-  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>ids.map(id=>({id,name:'Member',username:'member'}))}
+  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>{assert.ok(ids.length<=30,'profile lookup batch bounded');return ids.map(id=>({id,name:'Member',username:'member',avatar:'/profile-avatar/'+id+'?v=1'}))}}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'test-game',name:'Test Game',genre:'RPG'},{id:'other-game',name:'Other Game',genre:'Action'},{id:'grand-theft-auto-vi',name:'Grand Theft Auto VI',genre:'Action'}]})}
   if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'test-show',name:'Test Show'},{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
   if(name.endsWith('.json'))return require(path.resolve(path.dirname(file),name))
@@ -206,6 +206,28 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal((await call('member',{action:'title',titleKey})).data.joined,false)
  await library.editLibrary(member,'adult',{action:'visibility',key:titleKey,visible:true})
  assert.equal((await call('member',{action:'title',titleKey})).data.joined,true)
+ // Member previews are requested only on the signed-in Communities page.
+ // Hidden activity and unrelated title interests never enter previews/rosters.
+ await library.editLibrary(other,'adult',{action:'add',key:titleKey,visible:false})
+ for(let i=1;i<=33;i++)assert.equal((await library.setTitleMembership(i.toString(16).padStart(64,'0'),titleKey,true)).status,200)
+ const minePreview=await call('owner',{action:'mine',withMemberPreviews:true})
+ const preview=minePreview.data.memberPreviews[titleKey]
+ assert.equal(preview.memberCount,35);assert.equal(preview.people.length,4)
+ assert.equal(preview.people[0].id,owner);assert.ok(preview.people.every(p=>p.id!==other&&p.avatar.startsWith('/profile-avatar/')))
+ assert.equal((await call('owner',{action:'mine'})).data.memberPreviews,undefined)
+ assert.equal((await call('other',{action:'mine',withMemberPreviews:true})).data.memberPreviews[titleKey],undefined)
+ assert.equal((await call(null,{action:'roster',titleKey})).status,401)
+ assert.equal((await call('teen',{action:'roster',titleKey})).status,403)
+ assert.equal((await call('other',{action:'roster',titleKey})).status,403)
+ assert.equal((await call('owner',{action:'roster',titleKey,after:'bad'})).status,400)
+ const r1=(await call('owner',{action:'roster',titleKey})).data
+ assert.equal(r1.memberCount,35);assert.equal(r1.people.length,30);assert.ok(r1.nextCursor)
+ const r2=(await call('owner',{action:'roster',titleKey,after:r1.nextCursor})).data
+ assert.equal(r2.people.length,5);assert.equal(r2.nextCursor,null)
+ const ids=[...r1.people,...r2.people].map(p=>p.id)
+ assert.equal(new Set(ids).size,35);assert.ok(ids.includes(owner)&&ids.includes(member)&&!ids.includes(other))
+ await library.setTitleMembership(member,titleKey,false)
+ assert.equal((await call('member',{action:'roster',titleKey})).status,403)
  fs.writeFileSync('/tmp/aempy-title-community-gta.html',await(await pages.titleCommunityPage('game:grand-theft-auto-vi','guest')).text())
  fs.writeFileSync('/tmp/aempy-title-community-show.html',await(await pages.titleCommunityPage('show:one-piece','guest')).text())
  fs.writeFileSync('/tmp/aempy-title-community.html',await(await pages.titleCommunityPage(titleKey,'guest')).text())
