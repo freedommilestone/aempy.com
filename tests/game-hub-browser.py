@@ -157,12 +157,13 @@ with sync_playwright() as p:
  expect(page.locator('.gameClip .postMore[open] .reportPostLink')).to_have_attribute('href','/report/MockVideo01')
  expect(page.locator('.gameClip .postMore[open] [data-boost]')).to_be_visible()
  page.locator('.gameClip .postMore[open] summary').click()
- if page.locator('#gameControls').is_visible():page.get_by_role('button',name='Close search').click()
+ if page.locator('#gameControls').is_visible():page.get_by_role('button',name='Back from search').click()
  page.locator('header .search').click()
  expect(page.locator('#videoSearch')).to_be_focused()
  page.locator('#videoSearch').fill('quick')
  expect(page.locator('.gameClip')).to_have_count(1)
  page.locator('#videoSearch').fill('')
+ page.get_by_role('button',name='Back from search').click()
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':900})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow with content at {width}'

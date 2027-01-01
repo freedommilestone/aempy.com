@@ -42,7 +42,7 @@ with sync_playwright() as p:
  page.locator('header .search').click()
  expect(page.locator('#profileSearch')).to_be_focused()
  expect(page.locator('.profilePostFilters')).to_be_visible()
- page.get_by_role('button',name='Close search').click()
+ page.get_by_role('button',name='Back from search').click()
  expect(page.locator('#profilePostsSearchPanel')).to_be_hidden()
  expect(page.locator('#profileBadgePreview .memberCommunityRow')).to_have_count(2)
  expect(page.locator('#profileSocialCounts')).to_contain_text('4')

@@ -726,7 +726,9 @@ function setupCleanHome(){
  const search=header.querySelector('.search'),lookup=document.querySelector('.homeLookup')
  const menu=header.querySelector('.menu');menu.setAttribute('aria-expanded','false')
  menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))}
- search.onclick=()=>{lookup.hidden=!lookup.hidden;search.setAttribute('aria-expanded',String(!lookup.hidden));if(!lookup.hidden){lookup.scrollIntoView({block:'center'});$('videoSearch').focus()}else{$('videoSearch').value='';render()}}
+ const surface=window.mountContextSearch?.({panel:lookup,input:$('videoSearch'),label:'Search Home',results:['#homeLoading','#status','#videos','#homeMore','#homeEnd'],restore:{capture:()=>({q:$('videoSearch').value,limit:homePageLimit}),apply:s=>{if(!s)return;$('videoSearch').value=s.q;homePageLimit=s.limit;render()}}})
+ search.onclick=()=>surface?.toggle(search)
+ window.aempyHomeSearch=surface;surface?.openFromUrl()
  window.dispatchEvent(new Event('aempy-mobile-nav'))
 }
 
@@ -1360,7 +1362,7 @@ async function init(){
   if(repost)repost.outerHTML=repostButton(v)
   btn.outerHTML=reactionButton(v,"liked")
  })
- if(cleanHome&&new URLSearchParams(location.search).get('search')==='1'){history.replaceState({},'','/');document.querySelector('header .search').click()}
+ if(cleanHome)window.aempyHomeSearch?.openFromUrl()
  fetching=false
  if(cleanHome){
   homeReady=true;homeEnd();updateHomeIndicator()

@@ -1,0 +1,25 @@
+/* Search is its own full-height screen, not a form over the browsing feed. */
+html.contextSearchActive,html.contextSearchActive body{overflow:hidden!important}
+dialog.contextSearchPage{position:fixed!important;inset:0!important;box-sizing:border-box;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;transform:none!important;background:#0d1117!important;color:#edf2f5;overflow:auto;overscroll-behavior:contain;font:550 15px/1.45 M,Arial,sans-serif;letter-spacing:normal;scrollbar-width:thin;text-shadow:none}
+dialog.contextSearchPage::backdrop{background:#0d1117;backdrop-filter:none}
+.contextSearchBody{width:100%;max-width:880px;min-height:100%;box-sizing:border-box;margin:auto;padding:0 18px max(24px,env(safe-area-inset-bottom));text-align:left}
+.contextSearchNav{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:4;min-height:57px;padding:max(6px,env(safe-area-inset-top)) 0 6px;background:#0d1117;border-bottom:1px solid #2b3941;box-sizing:border-box}
+.contextSearchNav .contextSearchBack{display:grid;place-items:center;width:44px;height:44px;min-height:44px;flex:none;background:transparent;color:#eef3f5;border:0;border-radius:50%;padding:0;margin:0;cursor:pointer}
+.contextSearchBack svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.contextSearchTitle{font:800 18px/1.2 M,Arial,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.contextSearchPage :is(.browseSearchHead,.postSearchHead),.contextSearchPage :is(.browseSearchPanel,.discoverSearchPanel) :is(#closeDiscoverFilters,#mediaFilterDone,#aiFilterDone){display:none!important}
+.contextSearchPage :is(.browseSearchPanel,.discoverSearchPanel,.postSearchPanel,.homeLookup){position:relative!important;inset:auto!important;display:grid!important;gap:8px;max-width:none!important;width:100%!important;margin:10px 0 12px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left;box-sizing:border-box;overflow:visible!important}
+.contextSearchPage input[type=search]{min-height:46px;width:100%;box-sizing:border-box;font:550 16px/1.4 M,Arial,sans-serif;color:#eef3f6;background:#1b242b;border:1px solid #34444e;border-radius:999px;padding:9px 14px;outline-offset:2px}
+.contextSearchPage .discoverSearch input[type=search],.contextSearchPage .saveHistorySearch input[type=search],.contextSearchPage .gameSearch input[type=search]{background:none;border:0;padding-left:0}
+.contextSearchPage .discoverQuickSearch{display:block}
+.contextSearchPage .postSearchLinks{max-height:none;overflow:visible}
+.contextSearchPage .postSearchLinks a{padding:13px 4px;min-height:56px;border-radius:0}
+.contextSearchPage .postSearchLinks strong{font-size:15px}
+.contextSearchPage .postSearchLinks small{font-size:12px}
+.contextSearchPage .postSearchHint{font-size:13px}
+.contextSearchPage .contextSearchBack:focus-visible{outline:2px solid var(--lime)}
+.contextSearchPage [hidden]{display:none!important}
+@media(max-width:760px){.contextSearchBody{padding:0 12px max(20px,env(safe-area-inset-bottom))}.contextSearchNav{min-height:54px}.contextSearchTitle{font-size:16px}}
+
+/* One consistent back arrow regardless of the original filter-button style. */
+dialog.contextSearchPage .contextSearchNav button.contextSearchBack{background:transparent!important;border:0!important;color:#eef3f5!important;box-shadow:none!important;border-radius:50%!important;padding:0!important}

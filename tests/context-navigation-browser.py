@@ -52,7 +52,7 @@ with sync_playwright() as p:
     page.locator('header .search').click()
     expect(page.locator('#discoverSearchPanel')).to_be_visible()
     page.mouse.wheel(0,500);page.wait_for_timeout(220)
-    assert not page.locator('header').evaluate("e=>e.classList.contains('aempyHeaderHidden')")
+    expect(page.locator('#contextSearchPage')).to_be_visible()
     page.locator('#closeDiscoverFilters').click()
     # Desktop retains the original breadcrumb and normal menu.
     page.goto(BASE+'/why-aempy',wait_until='domcontentloaded')

@@ -61,7 +61,7 @@ with sync_playwright() as p:
  expect(page.locator('.saveHistoryTitle')).to_have_text(a['title']);assert calls==[('history','one')]
  expect(page.locator('#historySearchPanel')).to_be_hidden()
  page.locator('header .search').click();expect(page.locator('#historySearch')).to_be_focused()
- page.get_by_role('button',name='Close search').click();expect(page.locator('#historySearchPanel')).to_be_hidden()
+ page.get_by_role('button',name='Back from search').click();expect(page.locator('#historySearchPanel')).to_be_hidden()
  page.evaluate('window.hubIdentity=1')
  page.get_by_role('link',name='Add to collection').click()
  expect(page.get_by_role('tab',name='Collections')).to_have_attribute('aria-selected','true')

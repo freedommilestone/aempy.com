@@ -59,7 +59,7 @@ with sync_playwright() as p:
  expect(page.locator('.gameClip .title')).to_have_text('One Piece article')
  page.get_by_role('button',name='All posts',exact=True).click()
  page.locator('#videoSearch').fill('new Short');expect(page.locator('.gameClip')).to_have_count(1)
- page.locator('#videoSearch').fill('');page.get_by_role('button',name='Close search').click()
+ page.locator('#videoSearch').fill('');page.get_by_role('button',name='Back from search').click()
  page.evaluate('window.scrollTo(0,0)');page.screenshot(path='/tmp/aempy-media-title-populated.png',full_page=True)
  assert not errors,errors
  b.close()

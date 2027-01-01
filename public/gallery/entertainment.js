@@ -42,7 +42,7 @@
   $('clearEntertainmentSearch').hidden=!search.value.trim()
   filterVisibility()
   window.mountThreads?.()
-  if(updateUrl){const url=new URL(location.href);if(mode==='all')url.searchParams.delete('kind');else url.searchParams.set('kind',mode);if(search.value.trim())url.searchParams.set('q',search.value.trim());else url.searchParams.delete('q');history.replaceState(null,'',url.pathname+url.search)}
+  if(updateUrl){const url=new URL(location.href);if(mode==='all')url.searchParams.delete('kind');else url.searchParams.set('kind',mode);if(search.value.trim())url.searchParams.set('q',search.value.trim());else url.searchParams.delete('q');history.replaceState(history.state,'',url.pathname+url.search)}
  }
  for(const b of document.querySelectorAll('[data-entertainment-mode]'))b.onclick=()=>{mode=b.dataset.entertainmentMode;limit=18;render()}
  search.oninput=()=>{limit=18;render()}
@@ -51,5 +51,5 @@
  $('entertainmentMore').onclick=()=>{limit+=18;render()}
  $('resetEntertainment').onclick=()=>{mode='all';search.value='';limit=18;render();reveal?.open()}
  render(false)
- if(params.get('search')==='1')reveal?.open()
+ if(params.get('search')==='1'&&!reveal?.isOpen())reveal?.open(false)
 })()

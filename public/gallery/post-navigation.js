@@ -78,23 +78,13 @@ window.mountPostSearch=(lookup,{label,emptyHint,resultPath})=>{
    link.append(name,detail);list.append(link)
   }
  }
- function hide(restoreFocus=false){
-  if(lookup.hidden)return
-  lookup.hidden=true;search.setAttribute('aria-expanded','false')
-  if(input.value){input.value='';input.dispatchEvent(new Event('input'))}
-  if(restoreFocus)search.focus({preventScroll:true})
- }
- function show(){
-  header.querySelector('nav').classList.remove('open');menu.setAttribute('aria-expanded','false')
-  lookup.hidden=false;search.setAttribute('aria-expanded','true')
-  update();input.focus({preventScroll:true})
- }
+ const surface=window.mountContextSearch?.({panel:lookup,input,label,onOpen:()=>{header.querySelector('nav').classList.remove('open');menu.setAttribute('aria-expanded','false');lookup.hidden=false;update()},onClose:()=>{if(input.value){input.value='';input.dispatchEvent(new Event('input'))}}})
+ function hide(restoreFocus=false){surface?.close(restoreFocus)}
  more.onclick=()=>{limit+=20;update()}
- search.onclick=()=>lookup.hidden?show():hide(true)
- close.onclick=()=>hide(true)
- menu.addEventListener('click',()=>hide())
- document.addEventListener('click',e=>{if(!lookup.hidden&&!lookup.contains(e.target)&&!search.contains(e.target))hide()})
- document.addEventListener('keydown',e=>{if(!lookup.hidden&&e.key==='Escape'){e.preventDefault();hide(true)}})
+ search.onclick=()=>surface?.toggle(search)
+ close.onclick=()=>surface?.close()
+ surface?.openFromUrl()
+
  return {update,hide}
 }
 
@@ -111,17 +101,18 @@ window.mountBrowseSearch=(panel,{label='Search this page',heading='Search & filt
  const title=document.createElement('strong');title.textContent=heading
  const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='browseSearchClose';dismiss.setAttribute('aria-label','Close search');dismiss.textContent='×'
  head.append(title,dismiss);panel.prepend(head)
- let opener=trigger
- function close(focus=true){
-  panel.hidden=true;setExpanded(false)
-  if(focus)opener?.focus({preventScroll:true})
-  for(const details of panel.querySelectorAll('details[open]'))details.open=false
+ const scopeResults={
+  communitySearchPanel:['#communitySearchResults'],
+  gameControls:['.gamePostsHeading','#status','#videos','#gameShowMore'],
+  profilePostsSearchPanel:['#profilePosts .memberPostGrid','#profilePosts .memberPaging','#profilePosts .profileEmpty'],
+  historySearchPanel:['.saveHistoryListHeading','#historyRefine','#historyStatus','#historyGate','#historySkeleton','#historyList','#historyEmpty','#historyMore'],
+  publicCollectionSearchPanel:['#savedCollectionNoMatches','#savedCollectionGrid'],
+  aiSearchPanel:['#entertainmentSeries','#entertainmentPosts','#entertainmentSeriesEmpty','#entertainmentNoResults']
  }
- function open(focus=true,source=trigger){
-  beforeOpen?.();opener=source;panel.hidden=false;setExpanded(true)
-  if(focus){panel.scrollIntoView({block:'start'});input?.focus({preventScroll:true})}
- }
- function toggle(source=trigger){if(panel.hidden)open(true,source);else close()}
+ const surface=window.mountContextSearch?.({panel,input,label,results:scopeResults[panel.id]||[],extraTrigger,onOpen:()=>{beforeOpen?.();panel.hidden=false;setExpanded(true)},onClose:()=>{setExpanded(false);for(const details of panel.querySelectorAll('details[open]'))details.open=false},restore:{capture:()=>input.value,apply:q=>{if(q!=null&&input.value!==q){input.value=q;input.dispatchEvent(new Event('input'))}}}})
+ const close=(focus=true)=>surface?.close(focus)
+ const open=(focus=true,source=trigger)=>surface?.open(focus,source)
+ const toggle=source=>surface?.toggle(source||trigger)
  trigger.setAttribute('aria-label',label);trigger.onclick=()=>toggle(trigger)
  if(extraTrigger)extraTrigger.onclick=()=>toggle(extraTrigger)
  dismiss.onclick=()=>close()
@@ -131,7 +122,7 @@ window.mountBrowseSearch=(panel,{label='Search this page',heading='Search & filt
   if(expanded){expanded.open=false;expanded.querySelector('summary')?.focus({preventScroll:true})}else close()
   e.preventDefault()
  })
- close(false)
- if(autoOpen)open(false)
- return {open,close,toggle,isOpen:()=>!panel.hidden}
+ panel.hidden=true;setExpanded(false)
+ if(autoOpen||window.aempyContextSearchRequested?.())surface?.openFromUrl()
+ return {open,close,toggle,isOpen:()=>surface?.isOpen()||false}
 }

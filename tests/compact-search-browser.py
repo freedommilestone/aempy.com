@@ -18,11 +18,11 @@ with sync_playwright() as p:
   page.locator('#'+input).fill('invalid-match-zz399')
   for width in [320,390,768,1366]:
    page.set_viewport_size({'width':width,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,width)
-  page.get_by_role('button',name='Done searching' if panel=='mediaSearchPanel' else 'Close search').click()
+  page.get_by_role('button',name='Back from search').click()
   expect(page.locator('#'+panel)).to_be_hidden()
   expect(page.locator('header .search')).to_have_attribute('aria-expanded','false')
   page.locator('header .search').click()
-  expect(page.locator('#'+input)).to_have_value('invalid-match-zz399')
+  expect(page.locator('#'+input)).to_have_value('')
   page.keyboard.press('Escape');expect(page.locator('#'+panel)).to_be_hidden()
  assert not errors,errors
  b.close()

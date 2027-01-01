@@ -34,8 +34,9 @@ with sync_playwright() as p:
  expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(0)
  expect(page.locator('#mediaCount')).to_have_text('1 title')
  page.locator('#clearMediaSearch').click()
- expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(2)
+ expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(0)
  page.locator('#mediaFilterDone').click()
+ expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(2)
  expect(page.locator('[data-media-feature-shelf] .discoverSponsorLink')).to_have_count(0)
  expect(page.get_by_role('link',name='Promote a title',exact=True)).to_have_count(0)
  assert not events,events

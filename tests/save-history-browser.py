@@ -52,7 +52,7 @@ with sync_playwright() as p:
  page.get_by_role('searchbox',name='Search save history').fill('Boss')
  expect(page.locator('.saveHistoryCard')).to_have_count(2)
  page.locator('#historySearch').fill('')
- page.get_by_role('button',name='Close search').click()
+ page.get_by_role('button',name='Back from search').click()
  expect(page.locator('#historySearchPanel')).to_be_hidden()
  expect(page.locator('.saveHistoryCollection').first).to_have_attribute('href','/save-history?tab=collections&post=Saved000001&key=Saved000001-1')
  for w in [320,390,768,1366]:
@@ -65,7 +65,7 @@ with sync_playwright() as p:
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#historyCount')).to_have_text('2 posts')
  page.locator('header .search').click();page.locator('#historySearch').fill('Boss')
- page.get_by_role('button',name='Close search').click()
+ page.get_by_role('button',name='Back from search').click()
  set_session(page,'account-two')
  expect(page.locator('.saveHistoryTitle')).to_have_text(d['title'])
  expect(page.locator('#historyRefine')).to_be_hidden();expect(page.locator('#historySearch')).to_have_value('')

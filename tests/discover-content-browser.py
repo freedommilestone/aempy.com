@@ -59,7 +59,7 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverPostPreview').first).to_have_attribute('href','/watch/TopVideo001')
  page.locator('#closeDiscoverFilters').click()
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
- expect(tile.locator('.discoverGameLink')).to_have_attribute('href','/game/1245620')
+ expect(page.locator('.discoverGameLink[href="/game/1245620"]')).to_be_visible()
  assert not errors,errors
  browser.close()
 print('Content-first Discover browser passed: real ranked cards, direct post links, compact creator-first cards, filtered results, compact stats and no overflow.')
