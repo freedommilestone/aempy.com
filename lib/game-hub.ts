@@ -4,7 +4,7 @@ import {htmlEscape as e} from './gallery-seo'
 import {type PublicPost} from './gallery-posts'
 import {ratingMarkup} from './rating-markup'
 import {discoverMetrics} from './discover-metrics'
-import {activityArtwork,activityHue,activityInitials} from './activity-emblem'
+import {titleBadgeControl} from './activity-emblem'
 
 const initials=(name:string)=>name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase()
 function cover(game:DiscoverGame,kind='gameCover'){
@@ -15,10 +15,8 @@ const dateLabel=(value:string)=>{const d=new Date(value+'T00:00:00Z');return Num
 // member avatars are rendered independently by the adult-only social API.
 const playerIcon='<svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="19" fill="#8AC6B3" fill-opacity=".07" stroke="#79A99D" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M7 34c0-4.5 4-7.7 8.5-7.7 2 0 3.8.7 5.2 1.9M41 34c0-4.5-4-7.7-8.5-7.7-2 0-3.8.7-5.2 1.9" stroke="#83B6A5" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="19" r="5.4" fill="#26473D" stroke="#83B6A5" stroke-width="1.6"/><circle cx="34" cy="19" r="5.4" fill="#26473D" stroke="#83B6A5" stroke-width="1.6"/><path d="M14 38c0-5.9 4.5-9.7 10-9.7S34 32.1 34 38" fill="#28483F" stroke="#B5E3CC" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="19.3" r="7.1" fill="#28483F" stroke="#B5E3CC" stroke-width="1.9"/><circle cx="38.5" cy="8.5" r="6" fill="#B5E3CC" stroke="#18352E" stroke-width="1.5"/><path d="M38.5 5.8v5.4m-2.7-2.7h5.4" stroke="#18352E" stroke-width="1.6" stroke-linecap="round"/></svg>'
 export function gameSocialActions(id:string|number,name:string,art:string|null|undefined,kind:'game'|'show'='game'){
- const key=kind+':'+String(id),encoded=e(encodeURIComponent(key)),show=kind==='show',image=activityArtwork(art)
- const emblem='<span class="activityEmblem" data-emblem-key="'+e(key)+'" style="--badge-hue:'+activityHue(key)+'" aria-hidden="true"><span class="activityEmblemFace"><strong>'+e(activityInitials(name))+'</strong>'+(image?'<img src="'+e(image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+'</span><span class="activityEmblemCheck">✓</span></span>'
- const action=(type:string,href:string,label:string,description:string,art:string)=>'<a class="gameSocialLink '+type+'" href="'+href+'"'+(type==='gameLogActivity'?' data-activity-key="'+e(key)+'"':'')+'><span class="gameSocialIcon">'+art+'</span><span class="gameSocialText"><strong>'+label+'</strong><small>'+description+'</small></span><span class="gameSocialArrow" aria-hidden="true">›</span></a>'
- return '<div class="gameSocialActions" role="group" aria-label="'+(show?'Your viewing activity and fan discovery':'Your game activity and player discovery')+'"><div class="gameSocialAction">'+action('gameLogActivity','/account?view=profile&amp;section=interests&amp;add='+encoded,show?'Watched':'Played','Add to your badges',emblem)+'<span class="gameActivityNotice" role="status" aria-live="polite"></span></div><div class="gameSocialAction gameFindAction">'+action('gameFindPlayers','/communities/title/'+encoded,show?'Find fans':'Find players','Community &amp; parties',playerIcon)+'<div class="discoverPlayers gameSocialFaces" '+(show?'data-show-viewers':'data-game-players')+'="'+e(key)+'" data-avatar-only="true" hidden></div></div></div>'
+ const key=kind+':'+String(id),encoded=e(encodeURIComponent(key)),show=kind==='show'
+ return '<div class="gameSocialActions" role="group" aria-label="'+(show?'Your viewing activity and fan discovery':'Your game activity and player discovery')+'">'+titleBadgeControl(key,name,art)+'<div class="gameSocialAction gameFindAction"><a class="gameSocialLink gameFindPlayers" href="/communities/title/'+encoded+'"><span class="gameSocialIcon">'+playerIcon+'</span><span class="gameSocialText"><strong>'+(show?'Find fans':'Find players')+'</strong><small>Community &amp; parties</small></span><span class="gameSocialArrow" aria-hidden="true">›</span></a><div class="discoverPlayers gameSocialFaces" '+(show?'data-show-viewers':'data-game-players')+'="'+e(key)+'" data-avatar-only="true" hidden></div></div></div>'
 }
 
 export function gameHub(game:DiscoverGame,posts:PublicPost[],available:boolean){

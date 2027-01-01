@@ -6,13 +6,46 @@
 .activityEmblem .activityEmblemFace img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .activityEmblem .activityEmblemFace img[hidden]{display:none!important}
 .activityEmblem .activityEmblemCheck{display:none;position:absolute;right:4px;bottom:9px;z-index:1;color:#213019;background:#d5ff64;border-radius:50%;width:15px;height:15px;font:900 11px/15px Arial,sans-serif;text-align:center}
-.gameHubPage .gameLogActivity .gameSocialIcon{background:transparent;border:0;padding:0;isolation:isolate}
-.gameHubPage .gameLogActivity .activityEmblem{width:100%;height:100%;max-width:48px;max-height:58px}
-.gameHubPage .gameLogActivity.activityAdded .activityEmblemCheck{display:block}
-.gameHubPage .gameLogActivity.activityCelebration .activityEmblem{filter:brightness(1.15)}
+:is(.gameHubPage,.communityPage) .gameLogActivity .gameSocialIcon{background:transparent;border:0;padding:0;isolation:isolate}
+:is(.gameHubPage,.communityPage) .gameLogActivity .activityEmblem{width:100%;height:100%;max-width:48px;max-height:58px}
+:is(.gameHubPage,.communityPage) .gameLogActivity.activityAdded .activityEmblemCheck{display:block}
+:is(.gameHubPage,.communityPage) .gameLogActivity.activityCelebration .activityEmblem{filter:brightness(1.15)}
 .memberBadgeCover .activityEmblem{width:100%;height:100%}
 .accountHub .myBadgeUnlockArt .myBadgeCover.activityEmblem{border:0}
 /* Check seal sits outside the shield so the title monogram remains readable. */
-.gameHubPage .gameLogActivity .gameSocialIcon{position:relative}
-.gameHubPage .gameLogActivity.activityAdded .activityEmblemCheck{display:none}
-.gameHubPage .gameLogActivity.activityAdded .gameSocialIcon::after{content:'✓';position:absolute;right:-3px;bottom:0;z-index:2;display:grid;place-items:center;width:15px;height:15px;border:1.5px solid #192c24;border-radius:50%;background:#d5ff64;color:#213019;font:900 10px/1 Arial,sans-serif}
+:is(.gameHubPage,.communityPage) .gameLogActivity .gameSocialIcon{position:relative}
+:is(.gameHubPage,.communityPage) .gameLogActivity.activityAdded .activityEmblemCheck{display:none}
+:is(.gameHubPage,.communityPage) .gameLogActivity.activityAdded .gameSocialIcon::after{content:'✓';position:absolute;right:-3px;bottom:0;z-index:2;display:grid;place-items:center;width:15px;height:15px;border:1.5px solid #192c24;border-radius:50%;background:#d5ff64;color:#213019;font:900 10px/1 Arial,sans-serif}
+
+/* Same star celebration and selected state in title communities. */
+.communityPage .gameLogActivity.activityAdded{background:#192c24;box-shadow:inset 0 0 0 1px #5c8454}
+.communityPage .gameLogActivity.activityAdded .gameSocialText small,.communityPage .gameLogActivity.activityAdded .gameSocialArrow{color:#c7ee8b}
+.communityPage .gameLogActivity[aria-busy="true"]{cursor:progress}
+.communityPage .gameActivityNotice{display:block;color:#d5ff64;font:650 11px/1.4 M,Arial,sans-serif;padding:0 12px 8px;text-align:center}
+.communityPage .gameActivityNotice:empty{display:none}
+.communityPage .gameActivityNotice.activityError{color:#f7baaf}
+.communityPage .gameLogActivity.activityCelebration{animation:titleBadgeGlow .65s ease-out both}
+.communityPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:titleBadgePop .55s cubic-bezier(.2,.8,.3,1.35) both}
+@keyframes titleBadgeGlow{0%{box-shadow:inset 0 0 0 1px #5c8454}32%{box-shadow:inset 0 0 0 2px #d5ff64,0 0 14px #b8e75f66}100%{box-shadow:inset 0 0 0 1px #5c8454}}
+@keyframes titleBadgePop{0%{transform:scale(.93)}48%{transform:scale(1.16) rotate(-5deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.communityPage .gameLogActivity.activityCelebration,.communityPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:none}}
+
+/* An earned star pops over the shield and throws seven gold particles.
+   Decorative and confined to the action card; removed after confirmation. */
+.communityPage .gameLogActivity{cursor:pointer}
+.communityPage .gameLogActivity.activityCelebration{animation:titleBadgeGlow .95s ease-out both}
+.communityPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:titleBadgePop .7s cubic-bezier(.2,.8,.3,1.35) both}
+.communityPage .activityStarBurst{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.communityPage .activityStarCenter,.communityPage .activityStarParticle{position:absolute;left:50%;top:50%;width:var(--star-size,10px);height:var(--star-size,10px);margin:calc(var(--star-size,10px) / -2) 0 0 calc(var(--star-size,10px) / -2);background:linear-gradient(135deg,#fffbd3 5%,#ffdf78 41%,#f9b52f 76%,#d88b19);clip-path:polygon(50% 0,64% 34%,100% 39%,73% 63%,81% 100%,50% 80%,19% 100%,27% 63%,0 39%,36% 34%);opacity:0}
+.communityPage .activityStarCenter{--star-size:33px;animation:badgeStarHero .92s cubic-bezier(.18,.85,.32,1.12) both;filter:drop-shadow(0 0 5px #ffeaa1)}
+.communityPage .activityStarParticle{animation:badgeStarParticle .83s var(--star-delay,0s) ease-out both}
+@keyframes titleBadgeGlow{0%{box-shadow:inset 0 0 0 1px #5c8454}28%{box-shadow:inset 0 0 0 2px #ffdc80,0 0 18px #ffce5a75}100%{box-shadow:inset 0 0 0 1px #5c8454}}
+@keyframes badgeStarHero{0%{opacity:0;transform:scale(.2) rotate(-45deg)}28%{opacity:1;transform:scale(1.15) rotate(9deg)}48%{opacity:1;transform:scale(.88) rotate(0)}100%{opacity:0;transform:translateY(-17px) scale(.52) rotate(22deg)}}
+@keyframes badgeStarParticle{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:translate(calc(var(--star-x)*.48),calc(var(--star-y)*.48)) scale(1.2)}65%{opacity:1;transform:translate(var(--star-x),var(--star-y)) rotate(var(--star-r)) scale(.85)}100%{opacity:0;transform:translate(var(--star-x),var(--star-y)) rotate(var(--star-r)) scale(.15)}}
+@media(prefers-reduced-motion:reduce){.communityPage .activityStarBurst{display:none!important}.communityPage .gameLogActivity.activityCelebration,.communityPage .gameLogActivity.activityCelebration .gameSocialIcon{animation:none}}
+
+
+.titleBadgeShare{display:block;min-height:34px;margin:4px auto 5px;padding:5px 9px;background:transparent;border:0;color:#d5ff64;font:700 11px/1.4 M,Arial,sans-serif;text-align:center;cursor:pointer}
+.titleBadgeShare[hidden]{display:none!important}
+.titleBadgeShare:focus-visible{outline:2px solid #d5ff64;outline-offset:2px;border-radius:5px}
+.titleBadgeShare:disabled{opacity:.55}

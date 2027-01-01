@@ -203,7 +203,7 @@ with sync_playwright() as p:
  expect(page.locator('#interestPublic .memberPrivateBadges')).to_contain_text('One Piece')
  page.goto(BASE+'/game/1245620',wait_until='domcontentloaded')
  session(page,None)
- expect(page.locator('.gameLogActivity')).to_contain_text('Add to your badges')
+ expect(page.locator('.gameLogActivity')).to_contain_text('Public badge joins community')
  page.locator('.gameLogActivity').click()
  expect(page.get_by_role('heading',name='Sign in',exact=True)).to_be_visible(timeout=25000)
  shelves['two']=[]

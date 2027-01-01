@@ -14,8 +14,8 @@ function load(file){
   if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
   if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>ids.map(id=>({id,name:'Member',username:'member'}))}
-  if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'test-game',name:'Test Game',genre:'RPG'},{id:'other-game',name:'Other Game',genre:'Action'}]})}
-  if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'test-show',name:'Test Show'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
+  if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'test-game',name:'Test Game',genre:'RPG'},{id:'other-game',name:'Other Game',genre:'Action'},{id:'grand-theft-auto-vi',name:'Grand Theft Auto VI',genre:'Action'}]})}
+  if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'test-show',name:'Test Show'},{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
   if(name.endsWith('.json'))return require(path.resolve(path.dirname(file),name))
   if(name.endsWith('/studio-auth'))return {hasStudioSession:async()=>studio}
   if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts')
@@ -128,6 +128,17 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  d=await call('owner',{action:'joinTitle',titleKey:show,confirm:true});assert.equal(d.data.joined,true);assert.equal(d.data.title.kind,'show')
  await library.editLibrary(owner,'adult',{action:'delete',key:show})
  assert.ok(!(await call('owner',{action:'mine'})).data.titleCommunities.some(t=>t.key===show))
+ await library.editLibrary(member,'adult',{action:'delete',key:titleKey})
+ assert.equal((await call('member',{action:'title',titleKey})).data.joined,false)
+ assert.equal((await call('member',{action:'title',titleKey})).data.hasPrivateBadge,false)
+ assert.equal((await call('member',{action:'read',slug:pub.slug})).data.community.role,'member')
+ await library.editLibrary(member,'adult',{action:'add',key:titleKey,visible:false})
+ assert.equal((await call('member',{action:'title',titleKey})).data.hasPrivateBadge,true)
+ assert.equal((await call('member',{action:'title',titleKey})).data.joined,false)
+ await library.editLibrary(member,'adult',{action:'visibility',key:titleKey,visible:true})
+ assert.equal((await call('member',{action:'title',titleKey})).data.joined,true)
+ fs.writeFileSync('/tmp/aempy-title-community-gta.html',await(await pages.titleCommunityPage('game:grand-theft-auto-vi','guest')).text())
+ fs.writeFileSync('/tmp/aempy-title-community-show.html',await(await pages.titleCommunityPage('show:one-piece','guest')).text())
  fs.writeFileSync('/tmp/aempy-title-community.html',await(await pages.titleCommunityPage(titleKey,'guest')).text())
  console.log('Communities passed: verified adult gates, create, free join, private discussions and replies, roles, reports, admin review/version gating, archive/restore, removal, paid checkout fail-closed, SSR privacy.')
 })().catch(e=>{console.error(e);process.exit(1)})

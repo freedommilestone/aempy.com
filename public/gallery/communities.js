@@ -72,38 +72,43 @@
   }
   $('browseCommunities').onclick=()=>switchTab('discover');$('myCommunities').onclick=()=>switchTab('mine')
   reveal=window.mountBrowseSearch?.($('communitySearchPanel'),{label:'Search communities',heading:'Search communities',input:$('communitySearch'),beforeOpen:()=>{if(tab!=='discover')switchTab('discover')}})
+  window.addEventListener('storage',event=>{if(event.key==='aempy-badge-refresh'&&tab==='mine'&&token())switchTab('mine')})
   const view=new URLSearchParams(location.search).get('view');if(view==='mine'||view==='parties')switchTab('mine',{focusParties:view==='parties'});else filter()
   return
  }
  if(page==='title'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(slug)){
-  let data=null,titleBusy=false
-  const path=titleHref(slug),actionLabel=slug.startsWith('game:')?'Played':'Watched'
+  let data=null,titleGeneration=0
+  function membershipCopy(joined,hasPrivateBadge){
+   $('titleMembershipText').textContent=joined?'You’re in this community.':hasPrivateBadge?'Your badge is private. Share it to join.':'Public badges join this community. Private badges stay private.'
+   $('createTitleParty').hidden=!joined
+  }
   function renderTitle(d){
    data=d;const partyList=d.parties||[],joined=d.joined===true
-   $('titleMemberCount').textContent=d.memberCount+' '+(d.memberCount===1?'member':'members')+' with shared badges';$('titleMemberCount').hidden=false
-   $('titleMembershipText').textContent=joined?'You’re in this community through your public badge. Leaving hides the badge but keeps your parties.':d.hasPrivateBadge?'Your badge is private. Make it public only if you want to join this community.':'Add a public '+actionLabel+' badge to join this community.'
-   $('titleMembershipActions').innerHTML='<button type="button" class="'+(joined?'communitySecondary':'communityPrimary')+'" id="titleJoinToggle">'+(joined?'Make badge private & leave':d.hasPrivateBadge?'Make badge public & join':'Add public '+actionLabel+' badge & join')+'</button>'
-   $('titleJoinToggle').onclick=()=>titleAction(joined?'leaveTitle':'joinTitle')
-   $('createTitleParty').hidden=!joined
+   $('titleMemberCount').textContent=d.memberCount+' '+(d.memberCount===1?'member':'members');$('titleMemberCount').hidden=!d.memberCount
+   membershipCopy(joined,d.hasPrivateBadge)
    $('titleParties').innerHTML=partyList.map(c=>card(c)).join('');$('titlePartyEmpty').hidden=partyList.length>0
    const manageable=partyList.filter(c=>['owner','moderator'].includes(c.role)&&(c.review==='approved'||c.visibility==='invite')&&!c.archived)
    $('titlePeople').hidden=false
    $('titlePeopleCards').innerHTML=(d.people||[]).map((p,i)=>'<article class="titlePersonCard"><a href="/profile/'+esc(p.id)+'"><span class="titlePersonAvatar">'+(typeof p.avatar==='string'&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" alt="" loading="lazy">':esc(p.name.slice(0,1).toUpperCase()))+'</span><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · '+esc(p.status)+'</small></span></a>'+(p.invites&&manageable.length?'<details class="partyInvite"><summary>Invite to party</summary><select aria-label="Select party" data-invite-select="'+i+'">'+manageable.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('')+'</select><button class="communitySecondary" data-title-invite="'+i+'">Send invite</button></details>':'')+'</article>').join('')||'<p>No other members have shared a badge for this title yet.</p>'
   }
-  async function titleAction(action){
-   if(titleBusy)return;titleBusy=true
-   const b=$('titleJoinToggle');if(b)b.disabled=true
-   try{const d=await api({action,titleKey:slug,...(action!=='title'?{confirm:true}:{})});renderTitle(d);status(action==='joinTitle'?'Joined the community.':action==='leaveTitle'?'Badge is now private.':'')}
-   catch(e){status(e.message);if(action==='title')$('titleMembershipActions').innerHTML='<a class="communityPrimary" href="/account?returnTo='+encodeURIComponent(path)+'">Open account</a>'}
-   finally{titleBusy=false;if(b)b.disabled=false}
+  async function refreshTitle(){
+   const at=++titleGeneration
+   try{const d=await api({action:'title',titleKey:slug});if(at===titleGeneration)renderTitle(d)}
+   catch(e){if(at===titleGeneration)status(e.message)}
   }
+  window.addEventListener('aempy:badge-changed',event=>{
+   if(event.detail?.key!==slug)return
+   membershipCopy(event.detail.joined,event.detail.privateBadge)
+   refreshTitle()
+  })
+  window.addEventListener('storage',event=>{if(event.key==='aempy-badge-refresh'&&token())refreshTitle()})
   $('titlePeopleCards').addEventListener('click',async ev=>{
    const b=ev.target.closest('[data-title-invite]');if(!b||b.disabled||!data)return
    const i=Number(b.dataset.titleInvite),p=data.people[i],select=$('titlePeopleCards').querySelector('[data-invite-select="'+i+'"]');if(!p||!select)return
    b.disabled=true;try{await api({action:'invite',slug:select.value,target:p.id});status('Invitation sent. They can decide whether to join.')}catch(e){status(e.message)}finally{b.disabled=false}
   })
   $('createTitleParty').hidden=true
-  if(token())titleAction('title')
+  if(token())refreshTitle()
   return
  }
  let info=null,busy=false

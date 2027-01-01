@@ -77,18 +77,18 @@
 .communityPage[data-community-page=directory] .titleCommunityText strong{font-size:16px;font-weight:750}
 .communityPage[data-community-page=directory] .titleCommunityText small{font-size:12px;margin-top:3px}
 .communityPage[data-community-page=directory] .titleCommunityCard a>span:last-child{font-size:21px;padding:0 4px;color:#93a5ac}
-.communityPage[data-community-page=directory] .communityGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
-.communityPage[data-community-page=directory] .communityCard{border:0;border-bottom:1px solid #303c43;border-radius:0;background:none}
-.communityPage[data-community-page=directory] .communityCardLink{display:flex;align-items:center;gap:12px;padding:12px 0}
-.communityPage[data-community-page=directory] .communityCardArt{flex:0 0 60px;height:60px;background:#24362e;border-radius:10px;padding:0;display:grid;place-items:center}
-.communityPage[data-community-page=directory] .communityCardArt>span:first-child{width:43px;height:43px;background-color:transparent}
-.communityPage[data-community-page=directory] .communityBadge{display:none}
-.communityPage[data-community-page=directory] .communityCardText{padding:0;min-width:0;flex:1}
-.communityPage[data-community-page=directory] .communityCardText h2{font-size:16px;font-weight:750}
-.communityPage[data-community-page=directory] .communityCardText p{-webkit-line-clamp:1;margin:4px 0;color:#aebbc4;font-size:12px}
-.communityPage[data-community-page=directory] .communityCardText .communityMeta{margin:4px 0 0;gap:5px;color:#aebbc4;font-size:11px}
-.communityPage[data-community-page=directory] .communityMeta span{background:none;padding:0}
-.communityPage[data-community-page=directory] .communityMeta span+span::before{content:'·';margin-right:5px}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCard{border:0;border-bottom:1px solid #303c43;border-radius:0;background:none}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardLink{display:flex;align-items:center;gap:12px;padding:12px 0}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardArt{flex:0 0 60px;height:60px;background:#24362e;border-radius:10px;padding:0;display:grid;place-items:center}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardArt>span:first-child{width:43px;height:43px;background-color:transparent}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityBadge{display:none}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardText{padding:0;min-width:0;flex:1}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardText h2{font-size:16px;font-weight:750}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardText p{-webkit-line-clamp:1;margin:4px 0;color:#aebbc4;font-size:12px}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityCardText .communityMeta{margin:4px 0 0;gap:5px;color:#aebbc4;font-size:11px}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityMeta span{background:none;padding:0}
+.communityPage:is([data-community-page=directory],[data-community-page=title]) .communityMeta span+span::before{content:'·';margin-right:5px}
 .communityPage[data-community-page=directory] #partyInvitations{margin:0 0 18px}
 .communityPage[data-community-page=directory] #partyInvitations h2,.communityQuietEmpty{grid-column:1/-1}
 .communityQuietEmpty{padding:15px 0 8px;border:0;border-bottom:1px solid #303c43}
@@ -99,9 +99,23 @@
 .communityPage[data-community-page=directory] #titleCommunityMore{display:flex;margin:16px auto 8px;border-radius:999px;border:1px solid #3a4a53;background:transparent;min-width:150px;min-height:40px;font-size:13px}
 @media(max-width:600px){
  .communityPage[data-community-page=directory] .communityMain{padding:12px 16px 85px}
- .communityPage[data-community-page=directory] .communityGrid,.communityPage[data-community-page=directory] .titleCommunityGrid{grid-template-columns:1fr}
+ .communityPage:is([data-community-page=directory],[data-community-page=title]) .communityGrid,.communityPage[data-community-page=directory] .titleCommunityGrid{grid-template-columns:1fr}
  .communityDirectoryHeading p{font-size:12px;line-height:1.45}
  .communityDirectoryHeading .communityCreate{font-size:12px;padding:7px 10px}
  .communityPage[data-community-page=directory] .titleCommunityCard .titleCommunityArt{width:62px;height:72px}
 }
 .communityPage[data-community-page=directory] .partyTitleLabel{font-size:11px;color:#a5c795;margin-top:2px;overflow-wrap:anywhere}
+
+/* A title badge is the same one-tap control on content and community pages. */
+.communityPage .titleCommunityMembership{display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px 0 14px;margin:0 0 10px;border-bottom:1px solid #303c43}
+.communityPage .titleCommunityMembership .titleBadgeAction{flex:0 1 225px;min-width:0}
+.communityPage .titleCommunityMembership .gameLogActivity{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;gap:11px;min-height:62px;padding:8px 10px;border-radius:11px;background:#172229;color:#edf3f5;text-decoration:none!important;outline-offset:3px}
+.communityPage .titleCommunityMembership .gameLogActivity.activityAdded{background:#192c24}
+.communityPage .titleCommunityMembership .gameSocialIcon{position:relative;display:grid;place-items:center;width:40px;height:45px;isolation:isolate}
+.communityPage .titleCommunityMembership .gameSocialText{display:grid;gap:3px;min-width:0}
+.communityPage .titleCommunityMembership .gameSocialText strong{font-weight:800;font-size:15px}
+.communityPage .titleCommunityMembership .gameSocialText small{font-size:10px;line-height:1.35}
+.communityPage .titleCommunityMembership .gameSocialArrow{color:var(--lime);font-size:18px}
+.communityPage .titleCommunityMembership p{font-size:12px;flex:1;max-width:30ch;margin:0;line-height:1.45}
+.communityPage .titleCommunityMembership .titleBadgeShare{color:var(--lime);font-size:12px}
+@media(max-width:400px){.communityPage .titleCommunityMembership{gap:9px}.communityPage .titleCommunityMembership .titleBadgeAction{flex:0 0 54%}.communityPage .titleCommunityMembership .gameLogActivity{grid-template-columns:32px minmax(0,1fr);gap:7px;padding:7px 8px}.communityPage .titleCommunityMembership .gameSocialIcon{width:32px;height:37px}.communityPage .titleCommunityMembership .gameSocialArrow{display:none}.communityPage .titleCommunityMembership p{font-size:11px}}
