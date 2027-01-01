@@ -12,6 +12,7 @@ function load(path){
  return api
 }
 const boosts=mock['../../lib/boosts']=load('lib/boosts.ts')
+mock['../../lib/advertiser-campaigns']={approvedGameDraft:async()=>false}
 const route=load('app/game-ads/route.ts')
 const ad={title:'Test game',pitch:'Explore a world.',sponsor:'Author',theme:'forest',url:'https://studio.itch.io/game'}
 const send=(id,action)=>route.POST(new Request('https://example.org/game-ads',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',...(id?{authorization:'Bearer '+id}:{})},body:JSON.stringify({ad,quantity:'250',action})}))

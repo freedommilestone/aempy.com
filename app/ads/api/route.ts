@@ -1,6 +1,6 @@
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
-import {advertiserSnapshot,modifyDraft} from '../../../lib/advertiser-campaigns'
+import {advertiserSnapshot,modifyDraft,requestAdReview} from '../../../lib/advertiser-campaigns'
 export const dynamic='force-dynamic'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 export async function POST(req:Request){
@@ -17,6 +17,7 @@ export async function POST(req:Request){
   let input;try{input=JSON.parse(raw)}catch{return reply({error:'Invalid request.'},400)}
   if(!input||typeof input!=='object'||Array.isArray(input))return reply({error:'Invalid request.'},400)
   if(input.action==='read')return reply(await advertiserSnapshot(member.user.id))
+  if(['request-review','withdraw-review'].includes(input.action)){const r=await requestAdReview(member.user.id,input);return reply(r.error?{error:r.error}:{success:true},r.status)}
   const result=await modifyDraft(member.user.id,input)
   return reply(result.error?{error:result.error}:{draft:result.draft},result.status)
  }catch{return reply({error:'Advertising dashboard temporarily unavailable. Please retry.'},503)}

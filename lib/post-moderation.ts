@@ -95,11 +95,11 @@ export async function submitPostReport(postId:string,input:NonNullable<ReturnTyp
  }
  throw Error('Unable to save report')
 }
-export async function reviewReportedPost(postId:string,action:string,note:string){
+export async function reviewReportedPost(postId:string,action:string,note:string,expectedAgeVersion?:string){
  if(!validPostId(postId)||!['reviewing','hide','restore','dismiss','age-teen','age-adult'].includes(action)||note.trim().length>1000)return false
  const post=(await readModerationPosts()).find(p=>p.id===postId),known=!!post
  const ageAction=action==='age-teen'||action==='age-adult'
- if(ageAction&&(!post?.ageVersion||!note.trim()))return false
+ if(ageAction&&(!post?.ageVersion||!note.trim()||(expectedAgeVersion!==undefined&&post.ageVersion!==expectedAgeVersion)))return false
  for(let i=0;i<4;i++){
   const {state,etag}=await readModeration()
   if(!known&&!state.reports.some(r=>r.postId===postId))return false

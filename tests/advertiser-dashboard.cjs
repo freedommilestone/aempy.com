@@ -26,6 +26,19 @@ async function run(){
  conflict=true
  const create=await post(alice,{action:'create',id,draft:ad})
  assert.equal(create.status,200);assert.equal((await create.json()).draft.version,1)
+ assert.equal((await campaign.readAdReviews()).rows.length,0)
+ assert.equal((await post(alice,{action:'request-review',id,version:1})).status,400)
+ assert.equal((await post(bob,{action:'request-review',id,version:1,consent:true})).status,409)
+ assert.equal((await post(alice,{action:'request-review',id,version:1,consent:true})).status,200)
+ const review=(await campaign.readAdReviews()).rows[0]
+ assert.equal(review.status,'pending')
+ assert.equal(await campaign.approvedGameDraft(alice,ad,'250'),false)
+ assert.equal((await campaign.decideAdReview(review.id,review.version,'approved','Reviewed destination and disclosure')).status,200)
+ assert.equal(await campaign.approvedGameDraft(alice,ad,'250'),true)
+ assert.equal(await campaign.approvedGameDraft(alice,ad,'1000'),false)
+ assert.equal(await campaign.approvedGameDraft(bob,ad,'250'),false)
+ assert.equal((await post(alice,{action:'withdraw-review',id,version:1})).status,200)
+ assert.equal(await campaign.approvedGameDraft(alice,ad,'250'),false)
  const path='game-ad-drafts/'+alice+'/campaigns-v1.json'
  assert.ok(docs.has(path))
  await post(alice,{action:'create',id,draft:{...ad,title:'Repeat cannot overwrite'}})

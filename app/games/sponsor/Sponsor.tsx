@@ -15,6 +15,7 @@ export default function Sponsor(){
  const [plans,setPlans]=useState<Record<string,number>>({})
  const [quantity,choose]=useState('250')
  const [enabled,enable]=useState(false)
+ const [approved,setApproved]=useState<{ad:Creative;quantity:string}|null>(null)
  const [busy,setBusy]=useState(false)
  const [message,tell]=useState('')
  const [campaigns,list]=useState<Delivery[]>([])
@@ -37,6 +38,7 @@ export default function Sponsor(){
    if(version!==generation.current)return
    if(!response.ok)throw Error(data?.error||'Could not save ad.')
    if(action==='read'){
+    setApproved(null)
     const id=new URLSearchParams(location.search).get('draft')
     if(id){
      const selected=await fetch('/ads/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'read'}),cache:'no-store'})
@@ -45,7 +47,8 @@ export default function Sponsor(){
      if(version!==generation.current)return
      const row=snapshot.drafts?.find((r:{id:string;kind:string;archived:boolean})=>r.id===id&&r.kind==='game'&&!r.archived)
      if(!row)throw Error('This campaign draft is not available.')
-     setAd({title:row.title,sponsor:row.sponsor,pitch:row.pitch,url:row.url,theme:row.theme});choose(row.quantity)
+     const selectedAd={title:row.title,sponsor:row.sponsor,pitch:row.pitch,url:row.url,theme:row.theme};setAd(selectedAd);choose(row.quantity)
+     if(snapshot.reviews?.some((r:{draftId:string;draftVersion:number;status:string})=>r.draftId===row.id&&r.draftVersion===row.version&&r.status==='approved'))setApproved({ad:selectedAd,quantity:row.quantity})
     }else if(data.draft){setAd(data.draft.ad);choose(data.draft.quantity)}
     setPlans(data.plans)
     enable(data.enabled)
@@ -70,6 +73,7 @@ export default function Sponsor(){
   })
   return()=>{generation.current++;listener?.data.subscription.unsubscribe()}
  },[])
+ const approvedExact=!!approved&&approved.quantity===quantity&&Object.keys(ad).every(k=>ad[k as keyof Creative]===approved.ad[k as keyof Creative])
  if(state==='loading')return <p>Loading your ads…</p>
  if(state==='error')return <div role="status"><p>{message||'Unable to load your ads.'}</p><button onClick={()=>request('read')}>Retry loading ads</button></div>
  if(state==='signin')return <div className="adLogin"><h2>Sign in to create an ad</h2><p>Eligible adult Aempy accounts can sponsor a game. Save a draft, preview your creative and track qualified impressions here.</p><a className="adPrimary" href={"/account?returnTo="+encodeURIComponent(returnTo)}>Sign in</a> <a href={"/account?signup=1&returnTo="+encodeURIComponent(returnTo)}>Create account</a></div>
@@ -86,8 +90,8 @@ export default function Sponsor(){
    <label>Background<select {...field('theme')}><option value="forest">Forest</option><option value="night">Night</option><option value="sunset">Sunset</option></select></label>
    <label>Impression package<select value={quantity} onChange={e=>choose(e.target.value)}>{Object.entries(plans).map(([n,c])=><option value={n} key={n}>{Number(n).toLocaleString('en-US')} impressions · US${c/100}</option>)}</select></label>
    <button disabled={busy}>Save draft</button>
-   <button type="button" className="adPrimary" disabled={!enabled||busy} onClick={e=>{if(e.currentTarget.form?.reportValidity())void request('checkout')}}>Continue to Stripe · US${plans[quantity]/100}</button>
-   {!enabled&&<small>Payments are unavailable. You can still save a private draft.</small>}
+   <button type="button" className="adPrimary" disabled={!enabled||!approvedExact||busy} onClick={e=>{if(e.currentTarget.form?.reportValidity())void request('checkout')}}>Continue to Stripe · US${plans[quantity]/100}</button>
+   {!approvedExact&&<small>Submit the exact campaign for review in your <a href="/ads">Ads dashboard</a> before checkout.</small>}{!enabled&&<small>Payments are unavailable. You can still save a private draft.</small>}
    <div role="status">{message}</div>
   </form>
   <div><h2>Ad preview</h2>

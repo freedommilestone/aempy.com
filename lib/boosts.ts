@@ -102,3 +102,10 @@ export async function activate(s:Stripe.Checkout.Session){
   return true
  })
 }
+
+// Only aggregate confirmed live receipts; do not expose customer identifiers.
+export async function adminDelivery(){
+ const {campaigns}=await load('community/boosts-live.json')
+ const paid=campaigns.filter(c=>Number.isSafeInteger(c.paidCents)&&c.paidCents!>=0)
+ return {campaigns:campaigns.length,active:campaigns.filter(c=>c.remaining>0).length,delivered:campaigns.reduce((n,c)=>n+c.total-c.remaining,0),grossCents:paid.length||!campaigns.length?paid.reduce((n,c)=>n+c.paidCents!,0):null,partial:paid.length!==campaigns.length}
+}

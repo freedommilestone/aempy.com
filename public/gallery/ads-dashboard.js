@@ -69,11 +69,15 @@
   const visible=filter==='archived'?archived:filter==='all'||filter==='draft'?active:[]
   for(const row of visible){
    const price=row.quantity&&model.plans[row.quantity]!==undefined?fmt(Number(row.quantity))+' planned impressions · '+money(model.plans[row.quantity])+' estimate':'No package available yet'
-   const entry=add(row.title,row.archived?'Archived':'Draft',kinds[row.kind]+' · '+locations[row.kind],price+' · '+recent(row))
+   const review=(model.reviews||[]).find(r=>r.draftId===row.id&&r.draftVersion===row.version)
+   const entry=add(row.title,row.archived?'Archived':review&&review.status!=='withdrawn'?({pending:'In review',approved:'Approved',rejected:'Changes requested'}[review.status]||'Draft'):'Draft',kinds[row.kind]+' · '+locations[row.kind],price+' · '+recent(row))
    if(row.archived)entry.actions.append(action('Restore',()=>change(row,'restore')))
    else{
     entry.actions.append(action('Edit',()=>openEditor(row.kind,row)))
-    if(row.kind==='game'&&model.gameCheckoutAvailable===true){const link=el('a','Review checkout ↗','adsTextButton');link.href='/games/sponsor?draft='+encodeURIComponent(row.id);entry.actions.append(link)}
+    if(review?.note&&review.status!=='withdrawn')entry.body.append(el('p',review.note))
+    if(review&&['pending','approved'].includes(review.status))entry.actions.append(action('Withdraw review',()=>reviewChange(row,'withdraw-review')))
+    else entry.actions.append(action('Request review',()=>reviewChange(row,'request-review')))
+    if(row.kind==='game'&&review?.status==='approved'&&model.gameCheckoutAvailable===true){const link=el('a','Review checkout ↗','adsTextButton');link.href='/games/sponsor?draft='+encodeURIComponent(row.id);entry.actions.append(link)}
     if(['boost','comment'].includes(row.kind)){const link=postLink(row.url,'View post ↗');if(link)entry.actions.append(link)}
     entry.actions.append(action('Archive',()=>change(row,'archive')))
    }
@@ -128,6 +132,19 @@
    if(member!==expected||token!==expectedToken)return
    model.drafts=model.drafts.map(d=>d.id===row.id?r.draft:d)
    renderList();status(operation==='archive'?'Draft archived.':'Draft restored.')
+  }catch(e){if(member===expected&&token===expectedToken)status(e.message)}
+  finally{if(member===expected&&token===expectedToken)busy=false}
+ }
+ async function reviewChange(row,operation){
+  if(busy)return
+  if(operation==='request-review'&&!confirm('Share this saved campaign version with Aempy administrators for review? This does not publish the ad or charge you.'))return
+  const expected=member,expectedToken=token
+  busy=true;status('')
+  try{
+   await call({action:operation,id:row.id,version:row.version,consent:operation==='request-review'})
+   if(member!==expected||token!==expectedToken)return
+   busy=false;await load()
+   if(member===expected&&token===expectedToken)status(operation==='request-review'?'Campaign submitted for private review.':'Campaign review withdrawn.')
   }catch(e){if(member===expected&&token===expectedToken)status(e.message)}
   finally{if(member===expected&&token===expectedToken)busy=false}
  }

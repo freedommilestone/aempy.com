@@ -3,6 +3,7 @@ import {get,put} from '@/lib/private-storage'
 import {createClient} from '@supabase/supabase-js'
 import {randomUUID} from 'node:crypto'
 import Stripe from 'stripe'
+import {approvedGameDraft} from '../../lib/advertiser-campaigns'
 import {creative,gameEnabled,plans,sponsorStats} from '../../lib/boosts'
 
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
@@ -25,6 +26,7 @@ export async function POST(req:Request){
  const quantity=input.quantity
  if(!ad||typeof quantity!=='string'||!Object.hasOwn(plans,quantity))return reply({error:'Check your ad fields and use a direct Steam or itch.io game URL.'},400)
  if(input.action==='checkout'&&(!gameEnabled()||input.amount!==plans[quantity]))return reply({error:'Checkout unavailable or price changed. Reload to check pricing.'},409)
+ if(input.action==='checkout'&&!await approvedGameDraft(user.id,ad,quantity).catch(()=>false))return reply({error:'Submit this exact campaign and package from your Ads dashboard for approval before checkout.'},409)
  await put(path,JSON.stringify({ad,quantity}),{access:'private',allowOverwrite:true,addRandomSuffix:false,contentType:'application/json'})
  if(input.action==='save')return reply({saved:true})
  const page='https://www.aempy.com/games/sponsor'

@@ -1,0 +1,14 @@
+import {hasStudioSession} from '../../lib/studio-auth'
+import {adminOverview} from '../../lib/admin-operations'
+import {adminPage,redirectAdmin} from '../../lib/admin-pages'
+import {htmlEscape as e} from '../../lib/gallery-seo'
+export const dynamic='force-dynamic'
+const number=(value:number|null)=>value===null?'—':value.toLocaleString('en-US')
+export async function GET(){
+ if(!await hasStudioSession())return redirectAdmin()
+ const data=await adminOverview(),p=data.platform,a=p.advertising
+ const cards=data.work.map(w=>'<a class="queue" href="'+e(w.href)+'"><div><h3>'+e(w.label)+'</h3><p>'+e(w.description)+'</p></div><div class="count">'+(w.partial?'≥ ':'')+number(w.count)+'<small>'+(w.count===null?'Unavailable':w.priority?e(w.priority)+' priority':'Open')+'</small></div><span aria-hidden="true">›</span></a>').join('')
+ const priority=data.priorityCases.length?data.priorityCases.map(c=>'<a class="queue urgent" href="'+e(c.href)+'"><div><strong>'+e(c.label)+'</strong><p>'+e(c.id)+'</p></div><span>Review ›</span></a>').join(''):'<p class="muted">No priority items in available queues. Unavailable queues still need checking.</p>'
+ const metric=(label:string,value:unknown,detail='')=>'<article class="metric"><p>'+e(label)+'</p><strong>'+e(value)+'</strong><small>'+e(detail)+'</small></article>'
+ return adminPage('Operations dashboard','<div class="eyebrow">SITE OPERATIONS</div><h1>Admin dashboard</h1><p class="lead">Review incoming work, protect the community and track platform readiness.</p><div class="summary">'+metric('Member profiles',number(p.profiles),'Not total registrations')+metric('New profiles · 7 days',number(p.newProfiles7d))+metric('Storage',p.storage.reachable?'Healthy':'Check required',p.storage.backend)+metric('Live ad receipts',number(a?.campaigns??null),'Available confirmed records')+'</div><section><h2>Priority inbox</h2>'+priority+'</section><section><h2>Review queues</h2><div class="queues">'+cards+'</div></section><section><h2>Monetization & delivery</h2><div class="summary">'+metric('Qualified ad impressions',number(a?.delivered??null))+metric('Active paid campaigns',number(a?.active??null))+metric('Gross recorded ad purchases',a?.grossCents==null?'—':(a.partial?'≥ ':'')+'$'+(a.grossCents/100).toFixed(2),'Not net income')+'</div><p class="muted">Payment history: '+(p.paymentHistoryReconciled?'configured as reconciled':'not reconciled')+'. Game checkout '+(p.gameCheckoutConfigured?'configured':'disabled')+' · Boost checkout '+(p.boostCheckoutConfigured?'configured':'disabled')+'. Configuration is not proof of successful payouts or checkout.</p></section><section><h2>Agent operations</h2><p>Read-only structured queue data is available with the existing private Studio session. Decisions still require review in the protected tools. Never automate removal, payments or privacy decisions without appropriate authorization.</p><a href="/admin/api">View operations JSON ↗</a></section>')
+}

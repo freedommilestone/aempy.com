@@ -18,7 +18,7 @@ export async function login(_previous: LoginState, form: FormData): Promise<Logi
     return { error: "That access code isn’t correct. Please try again." };
   }
   jar.set(SESSION_COOKIE, createSessionToken(), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_SECONDS });
-  redirect("/dashboard");
+  redirect(form.get("next")==="admin"?"/admin":"/dashboard");
 }
 
 export async function logout() {
