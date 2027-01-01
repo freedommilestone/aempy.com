@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {get,put} from '@/lib/private-storage'
 import {cookies} from 'next/headers'
 import {after} from 'next/server'
@@ -18,7 +19,8 @@ const path='community/reposts.json'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
- const body=await req.json().catch(()=>null)
+ const rate=await apiRateGuard(req,'timeline-api');if(rate)return rate
+ const body=await readBoundedJson(req,4096);if(body instanceof Response)return body
  if(!body||!['read','follow','repost','liked','videos'].includes(body.action))return reply(null,400)
  const {action,id,value}=body
  if(action!=='read'&&typeof value!=='boolean')return reply(null,400)
@@ -28,6 +30,7 @@ export async function POST(req:Request){
   const user=await verifiedMember(req)
   if(!user)return reply(null,401)
   identity='user:'+user.id;accountId=user.id
+  if(action!=='read'){const memberRate=await apiRateGuard(req,'interaction-member',user.id);if(memberRate)return memberRate}
  }else{
   const jar=await cookies()
   const key=jar.get('aempy_player')?.value||randomUUID()

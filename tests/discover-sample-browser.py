@@ -29,7 +29,7 @@ with sync_playwright() as p:
  expect(row.locator('.discoverSampleSlide')).to_have_count(1)
  expect(row.locator('.discoverArtNext')).to_be_visible()
  row.locator('.discoverArtNext').click()
- page.wait_for_function("document.querySelector('#discoverCards .discoverGameRail').scrollLeft>0")
+ page.wait_for_function("()=>document.querySelector('#discoverCards .discoverGameRail').scrollLeft>0")
  row.locator('.discoverGameRail').evaluate("e=>e.scrollLeft=0")
  page.locator('#closeDiscoverFilters').click()
  row.scroll_into_view_if_needed()

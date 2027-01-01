@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {readAudience,adultMember} from '../../lib/age-session'
 import {cookies} from 'next/headers'
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto'
@@ -13,6 +14,7 @@ function sign(visitor:string,campaign:string,key:string,issued:number){
 }
 export async function GET(req:Request){
  if(readAudience(req)!=='adult')return reply({active:[],plans:{},enabled:false})
+ const rate=await apiRateGuard(req,'ad-delivery-api');if(rate)return rate
  const games=new URL(req.url).searchParams.get("placement")==="games"
  const jar=await cookies()
  const visitor=jar.get('aempy_ad')?.value||randomUUID()
@@ -31,7 +33,8 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
- const input=await req.json().catch(()=>null)
+ const rate=await apiRateGuard(req,'ad-delivery-api');if(rate)return rate
+ const input=await readBoundedJson(req,12000);if(input instanceof Response)return input
  if(['progress','impression','click'].includes(input?.action)){if(readAudience(req)!=='adult')return reply(null,403)}else if(!await adultMember(req))return reply({error:'Boosts require an eligible adult account.'},403)
  if(input?.action==='progress'&&typeof input.session==='string')return reply(await progress(input.session))
  if(input?.action==='impression'||input?.action==='click'){

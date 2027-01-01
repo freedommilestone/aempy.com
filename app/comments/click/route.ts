@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {isIP} from 'node:net'
 import {readAudience} from '../../../lib/age-session'
 import {contentAllowed} from '../../../lib/age'
@@ -14,6 +15,7 @@ export async function POST(req:Request){
  // navigates the reviewed link directly. Counting is best-effort only.
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')!=='same-origin'||req.headers.get('content-type')!=='application/json')return empty(403)
  if(Number(req.headers.get('content-length'))>512)return empty(413)
+ const rate=await apiRateGuard(req,'comment-click');if(rate)return rate
  try{
   const raw=await req.text()
   if(raw.length>512)return empty(413)

@@ -185,7 +185,7 @@ with sync_playwright() as p:
  """))
  auto.goto(BASE+'/',wait_until='domcontentloaded')
  expect(auto.locator('#videos .clip')).to_have_count(13)
- auto.wait_for_function('playEvents.length>=1',timeout=15000)
+ auto.wait_for_function('()=>playEvents.length>=1',timeout=15000)
  assert auto.evaluate('playEvents.every(e=>e.muted)')
  expect(auto.locator('.feedPlayer')).to_have_count(1)
  initial=auto.evaluate('playEvents.at(-1).id')

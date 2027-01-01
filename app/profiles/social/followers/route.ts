@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../../lib/security-rate-limit'
 import {memberContext} from '../../../../lib/member'
 import {audienceFromBirthdate} from '../../../../lib/age'
 import {profileIdFromUser,getPublicProfileCards} from '../../../../lib/public-profile'
@@ -6,6 +7,7 @@ import {readProfileFollows} from '../../../../lib/profile-social'
 export const dynamic='force-dynamic'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'social-api');if(rate)return rate
  try{
   const m=await memberContext(req);if(!m)return reply({error:'Sign in first.'},401)
   const {data,error}=await m.client.from('aempy_birthdays').select('birth_date').eq('user_id',m.user.id).maybeSingle()

@@ -52,7 +52,7 @@ with sync_playwright() as p:
   else:held.append(route)
  page.route(BASE+'/videos*',hold)
  page.goto(BASE+'/',wait_until='domcontentloaded')
- page.wait_for_function("document.querySelector('#homeMore') !== null")
+ page.wait_for_function("()=>document.querySelector('#homeMore') !== null")
  verify_shell(page)
  expect(page.locator('#videos .homeClip').first).to_be_visible()
  expect(page.locator('header .mobileProfileTrigger')).to_have_count(1)
@@ -62,7 +62,7 @@ with sync_playwright() as p:
   page.wait_for_timeout(100)
  assert held,'initial videos request not made'
  held[0].fulfill(json=[])
- page.wait_for_function("!document.querySelector('[data-home-first-card]')")
+ page.wait_for_function("()=>!document.querySelector('[data-home-first-card]')")
  verify_shell(page)
  after=page.locator('.homeFeedHeader').bounding_box()
  assert abs(before['height']-after['height'])<2,(before,after)

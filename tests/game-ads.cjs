@@ -8,9 +8,10 @@ const mock={'../../lib/age-session':{adultMember:async()=>eligibleAdult},
 function load(path){
  const code=ts.transpileModule(require('fs').readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
  const api={}
- new Function('require','exports',code)(id=>mock[id]||require(id),api)
+ new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),api)
  return api
 }
+mock['./payment-integrity']=mock['../../../lib/payment-integrity']=load('lib/payment-integrity.ts')
 const boosts=mock['../../lib/boosts']=load('lib/boosts.ts')
 mock['../../lib/advertiser-campaigns']={approvedGameDraft:async()=>false}
 const route=load('app/game-ads/route.ts')

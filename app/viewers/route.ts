@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {get,put} from '@/lib/private-storage'
 import {createHash,randomUUID} from 'node:crypto'
 import {cookies} from 'next/headers'
@@ -21,14 +22,17 @@ async function browser(){
  }
  return id
 }
-export async function GET(){
+export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'viewers-read');if(rate)return rate
  await browser()
  const {viewers}=await load()
  return reply(lifetimeViews(viewers))
 }
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
- const id=(await req.json().catch(()=>null))?.id
+ const rate=await apiRateGuard(req,'viewers-write');if(rate)return rate
+ const body=await readBoundedJson(req,1024);if(body instanceof Response)return body
+ const id=body?.id
  if(typeof id!=='string'||!/^[-\w]{11}$/.test(id))return reply(null,404)
  const target=await subject(id)
  if(!target)return reply(null,404)

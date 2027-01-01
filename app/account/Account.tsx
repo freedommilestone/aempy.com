@@ -8,6 +8,7 @@ import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
 import {genderOptions,validGender,type Gender} from '../../lib/gender'
 import {memberStorageKey} from '../../lib/member-session-config'
+import {newPasswordMinimum,newPasswordError} from '../../lib/password-policy'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 import {accountViewFromSearch,defaultAccountView,type AccountView} from '../../lib/account-view'
 
@@ -25,7 +26,7 @@ const titles = {
   profile: 'Your account'
 }
 type Mode = keyof typeof titles
-let exchange: ReturnType<NonNullable<typeof auth>['exchangeCodeForSession']> | undefined
+let exchange: {code:string;promise:ReturnType<NonNullable<typeof auth>['exchangeCodeForSession']>} | undefined
 
 export default function Account({followingPage=false,initialView=defaultAccountView}:{followingPage?:boolean;initialView?:AccountView}) {
   const [view,setView]=useState<AccountView>(initialView)
@@ -37,6 +38,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   },[followingPage,initialView.tab,initialView.library,initialView.profileSection,initialView.add])
   const [sponsoring, setSponsoring] = useState(false)
   const [mode, setMode] = useState<Mode>('login')
+  const [passwordRecovery,setPasswordRecovery]=useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [busy, setBusy] = useState(true)
   const [boot,setBoot]=useState<'checking'|'ready'|'unavailable'>('checking')
@@ -173,6 +175,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
 
   function go(next: Mode, text = '') {
     setMode(next)
+    if(next!=='change')setPasswordRecovery(false)
     setMessage(text)
     if(next==='signup'&&ageScreen!=='ineligible'){setAgeScreen('entry');setBirthDate('');setAgeError('')}
     if(next!=='signup'||ageScreen!=='passed')setGender('')
@@ -224,13 +227,14 @@ export default function Account({followingPage=false,initialView=defaultAccountV
     }
     async function start() {
       const code = params.get('code')
-      let linkError=false
+      let linkError=false,recoveryCallback=false
       if (code || params.has('error')) {
         try{
           if (!code) throw new Error()
-          exchange ??= client.exchangeCodeForSession(code)
-          const {error}=await exchange
+          if(exchange?.code!==code)exchange={code,promise:client.exchangeCodeForSession(code)}
+          const {error,data}=await exchange.promise
           if(error)throw error
+          recoveryCallback=params.has('reset')&&('redirectType' in data)&&data.redirectType==='recovery'&&!!data.session
         }catch{linkError=true}
         // Keep the PKCE callback single-use, without reprocessing on retries.
         if(!cancelled){
@@ -251,7 +255,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         return accountSnapshot(token,controller.signal).finally(()=>clearTimeout(timeout))
       }
       let token=stored.session.access_token
-      let pending=params.has('reset')?null:snapshot(token)
+      let pending=recoveryCallback?null:snapshot(token)
       let verified=await client.getUser(token)
       // Recover an expired/rejected access token once using the SDK's
       // refresh-token handling. Never bypass server-side identity checks.
@@ -265,7 +269,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         }
         if(!refreshed.data.session){signedOut('Your session ended. Please sign in again.');return}
         token=refreshed.data.session.access_token
-        pending=params.has('reset')?null:snapshot(token)
+        pending=recoveryCallback?null:snapshot(token)
         verified=await client.getUser(token)
       }
       if(cancelled)return
@@ -289,7 +293,8 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         applySnapshot(verified.data.user.id,results)
       }
       setUser(verified.data.user);remember(true)
-      go(params.has('reset')&&!linkError?'change':'profile',linkError?'This link could not be verified. Your existing account is still signed in.':'')
+      setPasswordRecovery(recoveryCallback)
+      go(recoveryCallback?'change':'profile',linkError?'This link could not be verified. Your existing account is still signed in.':'')
       setBoot('ready')
     }
     start().catch(()=>{
@@ -305,12 +310,14 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!auth || busy) return
-    const password = String(new FormData(e.currentTarget).get('password') ?? '')
+    const formData=new FormData(e.currentTarget)
+    const password = String(formData.get('password') ?? '')
     const redirect = location.origin + '/account'
     const credentials = { email: email.trim(), password }
     setBusy(true)
     setMessage('')
     try {
+      if(mode==='signup'||mode==='change'){const invalid=newPasswordError(password);if(invalid)throw Error(invalid)}
       if (mode === 'profile') {
         const { error } = await auth.signOut({ scope: 'local' })
         if (error) throw error
@@ -321,8 +328,13 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         if (error) throw error
         go('login','If an account exists, open the reset email in this browser.')
       } else if (mode === 'change') {
-        const { error } = await auth.updateUser({ password })
-        if (error) throw error
+        const current=String(formData.get('currentPassword')??'')
+        if(!passwordRecovery&&!current)throw Error('Enter your current password.')
+        // Account changes supply the current password to Auth for verification.
+        // A genuine, successfully exchanged recovery flow has its own proof.
+        const { error } = await auth.updateUser({password,...(!passwordRecovery?{current_password:current}:{})})
+        if(error)throw error
+        const clean=new URL(location.href);clean.searchParams.delete('reset');history.replaceState(null,'',clean.pathname+clean.search+clean.hash)
         go('profile','Password updated.')
       } else if (mode === 'signup') {
         if(ageScreen!=='passed'||(ageAt(birthDate)??-1)<13)throw Error('Complete the date of birth check.')
@@ -429,7 +441,8 @@ export default function Account({followingPage=false,initialView=defaultAccountV
     <>
       {mode === 'signup' && <><p className="identityHint">Date of birth recorded for age-appropriate content. It stays private.</p>{identityFields}<label>Gender (optional)<select name="gender" autoComplete="off" value={gender} onChange={e=>setGender(validGender(e.target.value)?e.target.value:'')}><option value="">Prefer not to say</option>{genderOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select><small className="identityHint">Optional. Helps us understand our audience. Never shown on your public profile.</small></label></>}
       {mode !== 'change'  && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
-      {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least 8 characters'} /></label>}
+      {mode==='change'&&!passwordRecovery&&<label>Current password<input type="password" name="currentPassword" required autoComplete="current-password" /></label>}
+      {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : newPasswordMinimum} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least '+newPasswordMinimum+' characters'} /></label>}
     </>
     {message && <p role="status">{message}</p>}
     <button disabled={busy} type="submit">{mode === 'profile' ? 'Sign out' : mode === 'forgot' ? 'Send reset link' : titles[mode]}</button>

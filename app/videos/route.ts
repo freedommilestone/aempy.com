@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {publicLink,publicPostLinks,type PostLinks} from '../../lib/post-links'
 import {ownsPost,postMemberOwner,sourceName} from '../../lib/post-identity'
 import {adultMember,readAudience} from '../../lib/age-session'
@@ -35,6 +36,7 @@ async function publicList(posts:Clip[],owner:string,admin:boolean,member?:string
 }
 const error=(message:string,status=400)=>Response.json({message},{status,headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow',...(status===429?{'Retry-After':'3600'}:{}),...(status===503?{'Retry-After':'60'}:{})}});
 export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'feed-api');if(rate)return rate
  try{
   const audience=readAudience(req)
   const pick=new URL(req.url).searchParams.get('pick')
@@ -86,15 +88,19 @@ export async function POST(req:Request){
   // Scoped credentials are accepted only at the dedicated creation endpoint.
   // Neither session cookies nor arbitrary action/owner fields grant authority.
   if(req.headers.has('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return error('Invalid origin.',403);
+  const rate=await apiRateGuard(req,'agent-api');if(rate)return rate;
   const {authorizeAgent}=await import('../../lib/agent-access');
   const grant=await authorizeAgent(req);if(grant instanceof Response)return grant;agent=grant;author=grant.author;
   const {readAgentPost}=await import('../../lib/agent-post');const result=await readAgentPost(req,author.owner);if(result instanceof Response)return result;
   prepared=result;input=result.input;
  }else{
   if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return error('Invalid request.',403);
-  input=await req.json().catch(()=>null);
+  if(Number(req.headers.get('content-length'))>100000)return error('Post request too large.',413);
+  const rate=await apiRateGuard(req,'post-api');if(rate)return rate;
   admin=await hasStudioSession();if(!admin&&!await adultMember(req))return error('Sign in and confirm an eligible adult account before publishing or editing content.',403);
   author=await articleAuthor(req);
+  if(author){const memberRate=await apiRateGuard(req,'post-member',author.owner);if(memberRate)return memberRate;}
+  input=await readBoundedJson(req,100000);if(input instanceof Response)return input;
  }
  const writing=input?.action==='article'||input?.action==='editArticle';
  if(writing&&!author)return error('Sign in to write an article.',401)

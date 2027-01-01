@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
 import {readPublicCatalog} from '../../../lib/gallery-posts'
@@ -5,6 +6,7 @@ import {readPrivateSaves} from '../../../lib/saved-collections'
 export const dynamic='force-dynamic'
 const reply=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'library-api');if(rate)return rate
  try{
   const member=await memberContext(req)
   if(!member)return reply({error:'Sign in to see your save history.'},401)

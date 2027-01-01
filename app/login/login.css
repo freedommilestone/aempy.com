@@ -21,3 +21,5 @@
 .access-back:hover { color: white; }
 .access-footer { font: italic 16px Georgia,serif; color: #c4b5df; margin: 25px 0 0; }
 @media(max-width: 480px) { .access-page { padding: 28px 16px; } .access-card { padding: 29px 24px; } .access-card h1 { font-size: 37px; } }
+
+.access-mfa { margin-top: 15px; }

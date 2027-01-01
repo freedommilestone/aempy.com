@@ -5,7 +5,7 @@ import {normalizedUsername,validDisplayName,validPublicId} from './profile'
 import {safeSponsorUrl,validSponsorId} from './sponsor-url'
 export type SearchEntry={
  receipt?:string;name?:string;username?:string;profileId?:string;message?:string;created?:number
- live?:boolean;searchConsent?:boolean;searchReview?:{at:number;version:string;status:'approved'|'rejected'}
+ live?:boolean;paymentHeld?:boolean;searchConsent?:boolean;searchReview?:{at:number;version:string;status:'approved'|'rejected'}
  media?:string;sponsorUrl?:string;sponsorId?:string
 }
 export function searchVersion(entry:SearchEntry){
@@ -13,7 +13,7 @@ export function searchVersion(entry:SearchEntry){
 }
 export function eligibleSearchComment(entry:SearchEntry){
  const msg=typeof entry?.message==='string'?entry.message.trim():''
- return entry?.live===true&&entry.searchConsent===true&&typeof msg==='string'&&msg.length>=30&&msg.length<=400&&
+ return entry?.live===true&&entry.paymentHeld!==true&&entry.searchConsent===true&&typeof msg==='string'&&msg.length>=30&&msg.length<=400&&
   (msg.match(/[\p{L}\p{N}]/gu)||[]).length>=20&&
   // Reject markup, link dumps and email addresses from the public text. Sponsors have a separate reviewed link.
   !/(?:https?:\/\/|www\.|[\w.%+-]+@[\w.-]+\.[a-z]{2,}|<[^>]*>)/i.test(msg)&&

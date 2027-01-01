@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
 import {advertiserSnapshot,modifyDraft,requestAdReview} from '../../../lib/advertiser-campaigns'
@@ -5,6 +6,7 @@ export const dynamic='force-dynamic'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply({error:'Invalid request.'},403)
+ const rate=await apiRateGuard(req,'ad-dashboard-api');if(rate)return rate
  try{
   const member=await memberContext(req)
   if(!member)return reply({error:'Sign in first.'},401)

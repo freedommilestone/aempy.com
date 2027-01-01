@@ -11,7 +11,7 @@ mock['../../../lib/studio-auth']={hasStudioSession:async()=>admin,loginConfigure
 function load(path){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
  const out={}
- new Function('require','exports',code)(id=>mock[id]||require(id),out)
+ new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),out)
  return out
 }
 mock['../../../lib/support']=load('lib/support.ts')

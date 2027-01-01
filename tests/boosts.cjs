@@ -2,8 +2,9 @@ const ts=require('typescript'),assert=require('node:assert/strict')
 let stored
 const blob={get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,data)=>{stored=data}}
 const code=ts.transpileModule(require('fs').readFileSync('lib/boosts.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
-const api={}
-new Function('require','exports',code)(id=>id==='@/lib/private-storage'?blob:require(id),api)
+const api={},integrity={}
+new Function('require','exports',ts.transpileModule(require('fs').readFileSync('lib/payment-integrity.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(require,integrity)
+new Function('require','exports',code)(id=>id==='@/lib/private-storage'?blob:id==='./payment-integrity'?integrity:require(id),api)
 async function test(){
  const key='E3Huy2cdih0'
  const session={id:'cs_test',mode:'payment',status:'complete',currency:'usd',amount_total:200,payment_status:'unpaid',metadata:{key,product:'aempy-boost',quantity:'250'}}

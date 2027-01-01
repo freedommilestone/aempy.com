@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {verifiedProfile} from '../../../lib/member'
 import {memberAudience} from '../../../lib/age-session'
 import {profileIdFromUser} from '../../../lib/public-profile'
@@ -7,6 +8,7 @@ const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cach
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'Unauthorized request.'},403)
  if(Number(req.headers.get('content-length'))>18000)return reply({error:'Request too large.'},413)
+ const rate=await apiRateGuard(req,'community-api');if(rate)return rate
  try{
   const raw=await req.text()
   if(raw.length>18000)return reply({error:'Request too large.'},413)
@@ -14,6 +16,7 @@ export async function POST(req:Request){
   if(!x||typeof x!=='object'||Array.isArray(x))return reply({error:'Invalid request.'},400)
   const [member,audience]=await Promise.all([verifiedProfile(req),memberAudience(req)])
   if(!member)return reply({error:'Sign in to join or create communities.'},401)
+  if(!['mine','read','title','titleParties'].includes(x.action)){const memberRate=await apiRateGuard(req,'community-member',member.user.id);if(memberRate)return memberRate}
   if(audience!=='adult')return reply({error:'Communities are currently available to signed-in adult accounts.'},403)
   if(!member.profile)return reply({error:'Complete your public username and display name first.'},403)
   const person={id:profileIdFromUser(member.user.id),name:member.profile!.displayName,username:member.profile!.username}

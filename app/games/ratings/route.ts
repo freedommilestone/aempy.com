@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {verifiedMember} from '../../../lib/member'
 import {readDirectory} from '../../../lib/game-directory'
 import {ratingInput,readRatings,setRating} from '../../../lib/game-ratings'
@@ -17,6 +18,7 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return json({error:'Invalid request.'},403)
  if(Number(req.headers.get('content-length'))>1024)return json({error:'Request too large.'},413)
+ const rate=await apiRateGuard(req,'rating-api');if(rate)return rate
  try{
   const raw=await req.text()
   if(raw.length>1024)return json({error:'Request too large.'},413)
@@ -24,6 +26,7 @@ export async function POST(req:Request){
   if(!input)return json({error:'Choose a valid game and rating.'},400)
   const member=await verifiedMember(req)
   if(!member)return json({error:'Sign in to vote.'},401)
+  const memberRate=await apiRateGuard(req,'rating-member',member.id);if(memberRate)return memberRate
   const directory=await readDirectory()
   if(!directory.games.some(g=>String(g.id)===input.id))return json({error:directory.available?'Game not found.':'Game directory temporarily unavailable.'},directory.available?404:503)
   return json(await setRating(input.id,member.id,input.vote))

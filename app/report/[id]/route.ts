@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {cookies} from 'next/headers'
 import {randomUUID} from 'node:crypto'
 import {reportReasons,parseReport,readModerationPosts,readVisibility,hiddenPost,submitPostReport,validPostId,type ModerationPost} from '../../../lib/post-moderation'
@@ -24,6 +25,11 @@ export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){
 export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
  if(req.headers.get('origin')!==new URL(req.url).origin||!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return html(null,true,{status:403,error:'Invalid request. Open the report page again.'})
  if(Number(req.headers.get('content-length'))>16000)return html(null,true,{status:413,error:'Report details are too long.'})
+ const rate=await apiRateGuard(req,'report-api');if(rate){
+  const page=html(null,true,{status:rate.status,error:rate.status===429?'Report limit reached. Try again shortly or use Help & Safety.':'Reporting is temporarily unavailable. Use Help & Safety to submit your concern.'})
+  const retry=rate.headers.get('retry-after');if(retry)page.headers.set('Retry-After',retry)
+  return page
+ }
  try{
   const {id}=await params;const found=await lookup(id)
   if(!found)return html(null,true,{status:404})

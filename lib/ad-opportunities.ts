@@ -69,8 +69,8 @@ async function inventory(){
  let activeGame=0,activeBoost=0
  for(const c of records){
   if(!c||typeof c!=='object'||!integer((c as {remaining?:unknown}).remaining))throw Error('Ad records unavailable')
-  const row=c as {ad?:unknown;remaining:number}
-  if(row.remaining>0)row.ad?activeGame++:activeBoost++
+  const row=c as {ad?:unknown;remaining:number;paymentHeld?:true}
+  if(!row.paymentHeld&&row.remaining>0)row.ad?activeGame++:activeBoost++
  }
  return {activeGame,activeBoost}
 }

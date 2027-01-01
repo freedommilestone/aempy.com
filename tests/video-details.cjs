@@ -19,9 +19,10 @@ new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/entert
 mock['../../lib/entertainment']=entertainment
 mock['../../lib/media-directory']={mediaById:()=>undefined}
 const identity={};new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/post-identity.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(identity);mock['../../lib/post-identity']=identity
+const links={};new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/post-links.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(links);mock['../../lib/post-links']=links
 const code=ts.transpileModule(require('fs').readFileSync('app/videos/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
-new Function('require','exports',code)(id=>mock[id]||require(id),api)
+new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),api)
 const send=(fields={})=>api.POST(new Request('https://example.org/videos',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json'},body:JSON.stringify({id,action:'edit',description:'First\nSecond',tags:' #RPG, RPG, Xbox ',...fields})}))
 async function test(){
  assert.equal((await send()).status,403)

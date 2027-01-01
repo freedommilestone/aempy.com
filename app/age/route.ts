@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {memberContext} from '../../lib/member'
 import {ageCookie,ageCookieName} from '../../lib/age-session'
 import {ageAt,audienceFromBirthdate} from '../../lib/age'
@@ -6,12 +7,14 @@ const attrs='; Path=/; HttpOnly; Secure; SameSite=Lax'
 const reply=(body:unknown,status=200,value='')=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Set-Cookie':ageCookieName+'='+value+attrs+'; Max-Age='+(value?1800:0)}})
 async function handle(req:Request,claim=false){
  try{
+  const rate=await apiRateGuard(req,'age-api');if(rate)return rate
   const member=await memberContext(req)
   if(!member)return reply({error:'Sign in first.'},401)
   let row=await member.client.from('aempy_birthdays').select('birth_date').eq('user_id',member.user.id).maybeSingle()
   if(row.error)throw row.error
   if(!row.data&&claim){
-   const data=await req.json().catch(()=>null),age=ageAt(data?.birthDate)
+   const data=await readBoundedJson(req,1024);if(data instanceof Response)return data
+   const age=ageAt(data?.birthDate)
    if(age===null)return reply({error:'Enter a valid date of birth.'},400)
    if(age<13)return reply({error:'An Aempy account cannot be created for this date of birth. Contact Help & Safety if you need assistance.',ineligible:true},403)
    const inserted=await member.client.from('aempy_birthdays').insert({user_id:member.user.id,birth_date:data.birthDate}).select('birth_date').single()

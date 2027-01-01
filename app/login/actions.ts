@@ -1,27 +1,24 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createSessionToken, loginConfigured, SESSION_COOKIE, SESSION_SECONDS, validAccessCode } from "../../lib/studio-auth";
+import { authenticateStudio, revokeStudioSession, SESSION_COOKIE, SESSION_SECONDS } from "../../lib/studio-auth";
 
-export type LoginState = { error: string };
-const ATTEMPT_COOKIE = "aempy_login_wait";
+export type LoginState={error:string};
 
-export async function login(_previous: LoginState, form: FormData): Promise<LoginState> {
-  if (!loginConfigured()) return { error: "Studio access is being connected. Please try again shortly." };
-  const jar = await cookies();
-  // A short server-enforced retry delay prevents accidental rapid submissions.
-  if (jar.has(ATTEMPT_COOKIE)) return { error: "Please wait a few seconds, then try again." };
-  const code = form.get("code");
-  if (typeof code !== "string" || !validAccessCode(code)) {
-    jar.set(ATTEMPT_COOKIE, "1", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/login", maxAge: 3 });
-    return { error: "That access code isn’t correct. Please try again." };
+export async function login(_previous:LoginState,form:FormData):Promise<LoginState>{
+  const result=await authenticateStudio(form.get("code"),form.get("otp"),await headers());
+  if(!result.ok){
+    if(result.reason==="limited")return {error:"Too many sign-in attempts. Please try again in 15 minutes."};
+    if(result.reason==="unavailable")return {error:"Studio sign-in is temporarily unavailable. Please try again shortly."};
+    return {error:"Sign-in details aren't correct. Please try again."};
   }
-  jar.set(SESSION_COOKIE, createSessionToken(), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_SECONDS });
+  const jar=await cookies();
+  jar.set(SESSION_COOKIE,result.token,{httpOnly:true,secure:process.env.NODE_ENV==="production"||!!process.env.VERCEL,sameSite:"lax",path:"/",maxAge:SESSION_SECONDS});
   redirect(form.get("next")==="admin"?"/admin":"/dashboard");
 }
-
-export async function logout() {
+export async function logout(){
+  await revokeStudioSession();
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");
 }

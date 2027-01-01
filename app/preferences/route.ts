@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {memberContext} from '../../lib/member'
 import {audienceFromBirthdate,contentAllowed} from '../../lib/age'
 import {readDirectory} from '../../lib/game-directory'
@@ -25,6 +26,7 @@ async function options(audience:'adult'|'teen'){
  return {games,creators:creatorSuggestions(eligible)}
 }
 export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'preference-api');if(rate)return rate
  try{
   const ctx=await context(req);if(!ctx)return json({error:'Confirm your account and age first.'},401)
   const {value}=await readPreferences(ctx.member.user.id)
@@ -40,9 +42,10 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return json({error:'Invalid request.'},403)
  if(Number(req.headers.get('content-length'))>8000)return json({error:'Request too large.'},413)
+ const rate=await apiRateGuard(req,'preference-api');if(rate)return rate
  try{
   const ctx=await context(req);if(!ctx)return json({error:'Confirm your account and age first.'},401)
-  const input=await req.json().catch(()=>null)
+  const input=await readBoundedJson(req,8000);if(input instanceof Response)return input
   // Skip is a genuine choice; no default follows or forced interests.
   const {value:current}=await readPreferences(ctx.member.user.id)
   if(input?.skip===true){const value={...current,completed:true};await savePreferences(ctx.member.user.id,value);return json({preferences:value})}

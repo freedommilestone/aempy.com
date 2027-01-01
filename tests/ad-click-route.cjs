@@ -4,7 +4,8 @@ let stored='',visitor='browser-a',adult=true
 const secret='synthetic-test-secret'
 process.env.STUDIO_SESSION_SECRET=secret
 const mock={'@/lib/private-storage':{get:async()=>stored?{stream:stored,blob:{etag:'v'}}:null,put:async(_,v)=>{stored=v}},'../../lib/age-session':{readAudience:()=>adult?'adult':'guest',adultMember:async()=>false},'next/headers':{cookies:async()=>({get:()=>({value:visitor}),set(){}})},'../../lib/paid-comments':{subject:async()=>null},'../../lib/member':{verifiedMember:async()=>null}}
-function load(path){const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,api={};new Function('require','exports',code)(id=>mock[id]||require(id),api);return api}
+function load(path){const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,api={};new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),api);return api}
+mock['./payment-integrity']=mock['../../../lib/payment-integrity']=load('lib/payment-integrity.ts')
 const boosts=mock['../../lib/boosts']=load('lib/boosts.ts'),route=load('app/boosts/route.ts')
 const base='https://www.aempy.com',send=(input,origin=base)=>route.POST(new Request(base+'/boosts',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(input)}))
 async function run(){

@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
 import {profileIdFromUser, getPublicProfile} from '../../../lib/public-profile'
@@ -12,6 +13,7 @@ async function context(req:Request){
  return {id:profileIdFromUser(member.user.id),audience:audienceFromBirthdate(data?.birth_date)}
 }
 export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'activity-api');if(rate)return rate
  try{
   const person=await context(req)
   if(!person)return reply({error:'Sign in to see your library.'},401)
@@ -46,9 +48,11 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'Invalid request.'},403)
+ const rate=await apiRateGuard(req,'activity-api');if(rate)return rate
  try{
   const person=await context(req)
   if(!person)return reply({error:'Sign in first.'},401)
+  const memberRate=await apiRateGuard(req,'interaction-member',person.id);if(memberRate)return memberRate
   if(Number(req.headers.get('content-length'))>2000)return reply({error:'Request too large.'},413)
   const raw=await req.text();if(raw.length>2000)return reply({error:'Request too large.'},413)
   const x=JSON.parse(raw);if(!x||typeof x!=='object'||Array.isArray(x))return reply({error:'Invalid request.'},400)

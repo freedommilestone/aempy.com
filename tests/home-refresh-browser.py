@@ -62,7 +62,7 @@ with sync_playwright() as p:
  expect(page.locator('#videos .title').nth(1)).to_have_text('Post 46')
  expect(page.locator('#videos .clip')).to_have_count(16)
  expect(page.locator('#homeNewPosts')).to_be_hidden()
- page.wait_for_function('scrollY===0')
+ page.wait_for_function('()=>scrollY===0')
  assert state['refreshes']==1
  # Load the rest; no duplicates at the end.
  while page.locator('#homeMore').is_visible():

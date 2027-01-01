@@ -19,7 +19,7 @@ new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/notifi
 mock['../../lib/notification-events']=noticeEvents
 const code=ts.transpileModule(require('fs').readFileSync('app/timeline/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
-new Function('require','exports',code)(id=>mock[id]||require(id),api)
+new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),api)
 async function send(action,id,value,publishProfile){
  const r=await api.POST(new Request('https://example.org/timeline',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({action,id,value,publishProfile})}))
  return r.ok?r.json():r.status

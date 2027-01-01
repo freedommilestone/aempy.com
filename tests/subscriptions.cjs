@@ -20,7 +20,7 @@ new Function('exports',ts.transpileModule(require('fs').readFileSync('lib/notifi
 mock['../../lib/notification-events']=noticeEvents
 const code=ts.transpileModule(require('fs').readFileSync('app/subscriptions/route.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
 const api={}
-new Function('require','exports',code)(id=>mock[id]||require(id),api)
+new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),api)
 async function send(action,value,legacy=[],name='Xbox',extra={}){
  const res=await api.POST(new Request('https://example.org/subscriptions',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',...(user?{authorization:'Bearer test'}:{})},body:JSON.stringify({name,action,value,legacy,...extra})}))
  return res.ok?(await res.json()).channels.find(row=>row.channel===name):res.status

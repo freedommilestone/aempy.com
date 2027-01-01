@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {adultMember} from '../../lib/age-session'
 import {get,put} from '@/lib/private-storage'
 import {createClient} from '@supabase/supabase-js'
@@ -9,13 +10,14 @@ import {creative,gameEnabled,plans,sponsorStats} from '../../lib/boosts'
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
+ const rate=await apiRateGuard(req,'ad-dashboard-api');if(rate)return rate
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
  if(!token)return reply(null,401)
  const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})
  const user=(await client.auth.getUser(token)).data.user
  if(!user||user.is_anonymous)return reply(null,401)
  if(!await adultMember(req))return reply({error:'Advertising requires an eligible adult account.'},403)
- const input=await req.json().catch(()=>null)
+ const input=await readBoundedJson(req,12000);if(input instanceof Response)return input
  const path='game-ad-drafts/'+user.id+'.json'
  if(input?.action==='read'){
   const draft=await get(path,{access:'private',useCache:false})

@@ -19,6 +19,7 @@ function load(f){
  const output={},code=ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
  cache.set(f,output)
  new Function('require','exports',code)(name=>{
+  if(name.endsWith('/security-rate-limit'))return require('./security-rate-limit-fixture.cjs')
   if(name.endsWith('/age-session'))return {readAudience:()=> 'adult',adultMember:async req=>!!req.headers.get('authorization')}
   if(name==='@/lib/private-storage')return blob
   if(name==='next/headers')return {cookies:async()=>({get:k=>cookieJar.has(k)?{value:cookieJar.get(k)}:undefined,set:(k,v)=>cookieJar.set(k,v)})}

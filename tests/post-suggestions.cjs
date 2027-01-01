@@ -1,5 +1,5 @@
 const ts=require('typescript'),fs=require('fs'),assert=require('node:assert/strict')
-function load(path,mocks={}){const exports={};new Function('require','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(id=>mocks[id]||require(id),exports);return exports}
+function load(path,mocks={}){const exports={};new Function('require','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mocks[id]||require(id),exports);return exports}
 const model=load('lib/post-suggestions.ts')
 const age=load('lib/age.ts')
 let signed=true,birthday='1990-01-01',quota=true,calls=0,mode='success',metadataCalls=0,reservations=0

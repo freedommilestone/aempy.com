@@ -4,7 +4,7 @@ const mock={},storage=new Map()
 function load(path){
  const code=ts.transpileModule(require('fs').readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
  const out={}
- new Function('require','exports',code)(id=>mock[id]||require(id),out)
+ new Function('require','exports',code)(id=>id.endsWith('/security-rate-limit')?require('./security-rate-limit-fixture.cjs'):mock[id]||require(id),out)
  return out
 }
 let admin=false,checkout,verified,member=true,hasProfile=true,activeUser='test-user',audience='adult',stripeDown=false
@@ -19,9 +19,13 @@ mock['@/lib/private-storage']={
  get:path=>storage.has(path)?{stream:storage.get(path),blob:{etag:'etag'}}:null,
  put:(path,v)=>storage.set(path,v)
 }
+function verifiedSession(){
+ const live=verified.livemode===true,amount=verified.amount_total,creator=Number(verified.metadata.creatorAmount),destination=verified.metadata.destination||'acct_test'
+ return {...verified,livemode:live,status:'complete',payment_intent:{object:'payment_intent',id:'pi_'+verified.id,livemode:live,currency:'usd',status:'succeeded',amount,amount_received:amount,transfer_data:{destination,amount:creator},latest_charge:{object:'charge',id:'ch_'+verified.id,payment_intent:'pi_'+verified.id,livemode:live,currency:'usd',paid:true,captured:true,status:'succeeded',amount,amount_captured:amount,amount_refunded:0,refunded:false,disputed:false,transfer:{object:'transfer',id:'tr_'+verified.id,livemode:live,currency:'usd',amount:creator,destination,source_transaction:'ch_'+verified.id,amount_reversed:0,reversed:false}}}}
+}
 mock.stripe={default:class{
  accounts={retrieve:async()=>{if(stripeDown)throw Error('Stripe unavailable');return {id:'acct_test',capabilities:{transfers:'active'},payouts_enabled:true}}}
- checkout={sessions:{create:async input=>{checkout=input;return {url:'test'}},retrieve:async()=>verified}}
+ checkout={sessions:{create:async input=>{checkout=input;return {url:'test'}},retrieve:async()=>verifiedSession()}}
  webhooks={constructEvent:(_,signature)=>{if(signature!=='valid')throw Error();return {type:'checkout.session.completed',livemode:verified?.livemode===true,data:{object:verified}}}}
 }}
 mock['./curated-posts.json']=require('../lib/curated-posts.json')
@@ -39,14 +43,15 @@ const badgeOwner='a'.repeat(64),badge='badge:'+badgeOwner+':game:elden-ring:lega
 mock['./interest-library']={parseBadgeThread:id=>id===badge?{id:badgeOwner,key:'game:elden-ring',version:'legacy',thread:id,href:'/profile/'+badgeOwner+'/badge/game%3Aelden-ring/legacy'}:null,sharedBadge:async id=>badgeVisible&&id===badge?{}:null}
 mock['./post-identity']=load('lib/post-identity.ts')
 mock['./earnings-ledger']=load('lib/earnings-ledger.ts')
+mock['./payment-integrity']=mock['../../../lib/payment-integrity']=load('lib/payment-integrity.ts')
 const lib=load('lib/paid-comments.ts')
 mock['../../lib/paid-comments']=mock['../../../lib/paid-comments']=lib
 const route=load('app/comments/route.ts'),hook=load('app/comments/webhook/route.ts'),click=load('app/comments/click/route.ts')
 const id='E3Huy2cdih0'
 const send=(action,price=101,extra={})=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify({id,action,price,name:'Imposter',username:'fake_handle',message:'Good game',...extra})}))
-const notify=signature=>hook.POST(new Request('https://example.org',{method:'POST',headers:{'stripe-signature':signature}}))
+const notify=signature=>hook.POST(new Request('https://example.org',{method:'POST',headers:{'stripe-signature':signature},body:'fixture'}))
 async function badgeTest(){
- process.env.STRIPE_SECRET_KEY='sk_live_mock';process.env.STRIPE_COMMENT_WEBHOOK_SECRET='mock'
+ process.env.VERCEL_ENV='production';process.env.AEMPY_LIVE_CHECKOUT_VERIFIED='yes';process.env.AEMPY_PAYMENT_HISTORY_RECONCILED='yes';process.env.STRIPE_SECRET_KEY='sk_live_mock';process.env.STRIPE_COMMENT_WEBHOOK_SECRET='mock'
  admin=false;member=true;hasProfile=true;audience='adult';activeUser='test-user';stripeDown=false;badgeVisible=true
  const b=(action,price=200,extra={})=>send(action,price,{id:badge,...extra})
  assert.equal((await b('read')).status,200)
@@ -89,6 +94,7 @@ async function badgeTest(){
 }
 async function test(){
  process.env.STRIPE_SECRET_KEY='sk_test_mock'
+ process.env.AEMPY_TEST_CHECKOUT='enabled';process.env.AEMPY_TEST_STORAGE_ISOLATED='yes'
  process.env.AEMPY_CREDITS_DEMO='1'
  process.env.VERCEL_ENV='production'
  assert.equal((await (await send('read')).json()).creditsPreview,false)
@@ -147,7 +153,7 @@ async function test(){
  assert.equal(preview.top.receipt,undefined)
  assert.equal(preview.top.media,undefined)
  assert.equal(preview.profile,undefined)
- const original=storage.get('comments/'+id+'.json')
+ const original=storage.get('comments-test/'+id+'.json')
  await lib.update(id,t=>t.entries.push(
   {receipt:'older-high',name:'Higher supporter',username:'higher',message:'x'.repeat(400),amount:500,created:100},
   {receipt:'legacy',name:'Legacy',message:'Legacy amount unknown',created:9999},
@@ -159,10 +165,10 @@ async function test(){
  assert.equal(featured.top.amount,500)
  assert.equal(featured.top.message.length,181)
  assert.equal(featured.top.receipt,undefined)
- storage.set('comments/'+id+'.json',original)
+ storage.set('comments-test/'+id+'.json',original)
  member=true
  const media=load('app/comments/media/route.ts')
- const post=(body)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org'},body}))
+ const post=(body)=>route.POST(new Request('https://example.org/comments',{method:'POST',headers:{origin:'https://example.org',authorization:'Bearer test'},body}))
  const upload=bytes=>{
   const data=new FormData()
   data.set('payload',JSON.stringify({id,price:101,message:'',name:'Player',action:'checkout'}))
@@ -188,7 +194,9 @@ async function test(){
   assert.equal((await get()).status,404)
  }
  // A fixture representing a verified live Stripe session, not a real payment.
- process.env.STRIPE_SECRET_KEY='sk_live_mock'
+ process.env.VERCEL_ENV='production';process.env.AEMPY_LIVE_CHECKOUT_VERIFIED='yes';process.env.AEMPY_PAYMENT_HISTORY_RECONCILED='yes';process.env.STRIPE_SECRET_KEY='sk_live_mock'
+ storage.set('comment-payouts/live/studio-'+id+'.json','{"id":"acct_test"}')
+ storage.set('comments/'+id+'.json',JSON.stringify({price:101,entries:[]}))
  verified={...verified,id:'cs_live_fixture',livemode:true}
  await notify('valid');await notify('valid')
  const alerts=(await mock['./comment-notices'].readCommentNotices()).entries
@@ -208,9 +216,9 @@ async function test(){
  assert.equal((await send('checkout',101,{...good,searchConsent:false})).status,400)
  assert.equal((await send('checkout',101,{...good,message:'Too short'})).status,400)
  assert.equal((await send('checkout',101,{...good,message:'Our useful guide is found at https://other-domain.com'})).status,400)
- process.env.STRIPE_SECRET_KEY='sk_test_mock'
+ process.env.VERCEL_ENV='preview';process.env.STRIPE_SECRET_KEY='sk_test_mock'
  assert.equal((await send('checkout',101,good)).status,400)
- process.env.STRIPE_SECRET_KEY='sk_live_mock'
+ process.env.VERCEL_ENV='production';process.env.STRIPE_SECRET_KEY='sk_live_mock'
  assert.equal((await send('checkout',101,good)).status,200)
  assert.equal(checkout.metadata.searchConsent,'yes')
  assert.equal(checkout.metadata.sponsorUrl,good.sponsorUrl)
@@ -277,7 +285,7 @@ async function memberEarningsTest(){
  verified={...verified,id:'cs_self',metadata:{...verified.metadata,profileId:profile}}
  await notify('valid')
  verified={...verified,id:'cs_test',livemode:false,metadata:{...verified.metadata,profileId:'b'.repeat(64)}}
- process.env.STRIPE_SECRET_KEY='sk_test_mock';await notify('valid')
+ process.env.VERCEL_ENV='preview';process.env.STRIPE_SECRET_KEY='sk_test_mock';await notify('valid')
  rows=await mock['./earnings-ledger'].readRecentCreatorEarnings(profile,Date.now()-86400000,Date.now())
  assert.equal(rows.filter(r=>r.thread===key).length,1,'self/test checkout not income')
  console.log('Member post earnings ledger tests passed: checkout metadata, confirmed payment retained after removal, deduplication, self/test exclusion.')

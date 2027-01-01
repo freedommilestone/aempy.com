@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {readAudience,adultMember} from '../../lib/age-session'
 import {hasStudioSession} from '../../lib/studio-auth'
 import {creditsPreviewEnabled} from '../../lib/credits-preview'
@@ -32,9 +33,13 @@ export async function POST(req:Request){
  const multipart=req.headers.get('content-type')?.startsWith('multipart/form-data;')
  if(Number(req.headers.get('content-length'))>4300000)return fail('Maximum upload size is 4 MB.',413)
  if(req.headers.get('origin')!==new URL(req.url).origin||!multipart&&req.headers.get('content-type')!=='application/json')return fail('Invalid request.',403)
+ if(multipart&&!req.headers.get('authorization'))return fail('Sign in to upload comment attachments.',401)
+ const rate=await apiRateGuard(req,'comment-api');if(rate)return rate
  try{
   const form=multipart?await req.formData():null
-  const input=form?JSON.parse(String(form.get('payload'))):await req.json()
+  const input=form?JSON.parse(String(form.get('payload'))):await readBoundedJson(req,32000)
+  if(input instanceof Response)return input
+  if(!input||typeof input!=='object'||Array.isArray(input))return fail('Invalid request.')
   const {id,action,price,message,ref,youtube,sponsorUrl:rawSponsor,searchConsent:rawConsent}=input
   const studioAccess=await hasStudioSession()
   const badge=typeof id==='string'&&id.startsWith('badge:')
@@ -160,7 +165,7 @@ export async function POST(req:Request){
    mode:'payment',payment_method_types:['card'],success_url:base+'&paid={CHECKOUT_SESSION_ID}',cancel_url:base,
    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:thread.price,product_data:{name:'One public comment on Aempy',description:badge?'Interest badge discussion':'Post: '+id}}}],
    payment_intent_data:{transfer_data:{destination:account.id,amount:Math.round(thread.price*config.share/100)}},
-   metadata:{product:'aempy-comment',thread:key,id,...(item.recipientProfileId?{recipientProfileId:item.recipientProfileId}:{}),creatorAmount:String(Math.round(thread.price*config.share/100)),name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price),...(consent?{searchConsent:'yes'}:{}),...(sponsorUrl?{sponsorUrl}:{})}
+   metadata:{product:'aempy-comment',paymentVersion:'2',payee,destination:account.id,thread:key,id,...(item.recipientProfileId?{recipientProfileId:item.recipientProfileId}:{}),creatorAmount:String(Math.round(thread.price*config.share/100)),name:profile.displayName,username:profile.username,profileId:profileIdFromUser(identity!.user.id),message:message.trim(),media,price:String(thread.price),...(consent?{searchConsent:'yes'}:{}),...(sponsorUrl?{sponsorUrl}:{})}
   }).catch(async error=>{
    if(upload)await del('comment-media/'+media)
    throw error

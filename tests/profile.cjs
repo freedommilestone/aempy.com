@@ -2,7 +2,7 @@ const ts=require('typescript'),assert=require('node:assert/strict'),fs=require('
 const mocks={}
 function load(path){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText
- const out={};new Function('require','exports',code)(id=>mocks[id]||require(id),out);return out
+ const out={};new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mocks[id]||require(id),out);return out
 }
 const model=load('lib/profile.ts')
 assert.deepEqual(model.parseIdentity({username:' @Game_Fan ',displayName:' Game Fan '}),{username:'game_fan',displayName:'Game Fan'})

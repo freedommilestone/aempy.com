@@ -1,7 +1,7 @@
 // Test the private follower endpoint using only synthetic accounts and graph records.
 const assert=require('node:assert/strict'),ts=require('typescript'),fs=require('fs')
 const mock={}
-function load(path){const out={};new Function('require','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(id=>mock[id]||require(id),out);return out}
+function load(path){const out={};new Function('require','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),out);return out}
 const id='a'.repeat(64),other='b'.repeat(64),known=Array.from({length:35},(_,i)=>(i+10).toString(16).padStart(64,'c'))
 const rows=[...known.map((from,i)=>({from,to:id,at:100-i})),{from:known[0],to:id,at:99},{from:other,to:known[0],at:100},{from:id,to:id,at:100}]
 let signed=true,adult=true,fail=false

@@ -1,3 +1,4 @@
+import {apiRateGuard} from '../../../lib/security-rate-limit'
 import {memberContext} from '../../../lib/member'
 import {audienceFromBirthdate} from '../../../lib/age'
 import {youtubeMetadata} from '../../../lib/youtube-metadata'
@@ -7,6 +8,7 @@ const reply=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Ca
 const schema={type:'object',properties:{title:{type:'string'},description:{type:'string'},tags:{type:'array',items:{type:'string'}}},required:['title','description','tags'],additionalProperties:false}
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'Invalid request.'},403)
+ const rate=await apiRateGuard(req,'suggestion-api');if(rate)return rate
  try{
   if(Number(req.headers.get('content-length'))>16000)return reply({error:'Draft too large.'},413)
   const raw=await req.text();if(raw.length>16000)return reply({error:'Draft too large.'},413)
@@ -14,6 +16,7 @@ export async function POST(req:Request){
   if(!draft||!['preview','suggest'].includes(input.action))return reply({error:'Add a valid video link or article draft first.'},400)
   const member=await memberContext(req)
   if(!member)return reply({error:'Sign in first.'},401)
+  const memberRate=await apiRateGuard(req,'suggestion-member',member.user.id);if(memberRate)return memberRate
   const {data:age,error}=await member.client.from('aempy_birthdays').select('birth_date').eq('user_id',member.user.id).maybeSingle()
   if(error||audienceFromBirthdate(age?.birth_date)!=='adult')return reply({error:'Publishing is available to eligible adults.'},403)
   const source=draft.videoId?await youtubeMetadata(draft.videoId):null

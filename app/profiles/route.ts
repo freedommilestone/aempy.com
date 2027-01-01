@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {memberContext} from '../../lib/member'
 import {parseIdentity,validDisplayName,validAvatar} from '../../lib/profile'
 import {avatarBytes} from '../../lib/avatar'
@@ -9,6 +10,7 @@ const columns='username,display_name'
 const profile=async(data:{username:string;display_name:string}|null,userId:string)=>data?(await getPublicProfile(profileIdFromUser(userId)))??parseIdentity({username:data.username,displayName:data.display_name}):null
 
 export async function GET(req:Request){
+ const rate=await apiRateGuard(req,'profile-api');if(rate)return rate
  try{
   const member=await memberContext(req)
   if(!member)return fail('Sign in first.',401)
@@ -19,11 +21,12 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return fail('Invalid request.',403)
+ const rate=await apiRateGuard(req,'profile-api');if(rate)return rate
  try{
   const member=await memberContext(req)
   if(!member)return fail('Sign in first.',401)
   if(Number(req.headers.get('content-length'))>90000)return fail('Image is too large.',413)
-  const body=await req.json().catch(()=>null)
+  const body=await readBoundedJson(req,90000);if(body instanceof Response)return body
   if(body?.action==='claim'){
    const value=parseIdentity(body)
    if(!value)return fail('Use a valid 3–20 character username and 1–40 character display name.')

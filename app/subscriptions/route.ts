@@ -1,3 +1,4 @@
+import {apiRateGuard,readBoundedJson} from '../../lib/security-rate-limit'
 import {postMemberOwner} from '../../lib/post-identity'
 import {getPublicProfile,profileIdFromUser,getProfilesByChannelKeys} from '../../lib/public-profile'
 import {changeProfileFollow} from '../../lib/profile-social'
@@ -30,13 +31,15 @@ async function identity(req:Request){
 }
 export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
- const input=await req.json().catch(()=>null)
+ const rate=await apiRateGuard(req,'subscription-api');if(rate)return rate
+ const input=await readBoundedJson(req,65536);if(input instanceof Response)return input
  if(!input||!['read','follow','followMany','visibility','manager','profile'].includes(input.action))return reply(null,400)
  const {action,name,value}=input
  const studio=await hasStudioSession()
  const user=await identity(req)
  const jar=await cookies()
  if(req.headers.has('authorization')&&!user)return reply(null,401)
+ if(user&&action!=='read'){const memberRate=await apiRateGuard(req,'social-member',user);if(memberRate)return memberRate}
  let selected:string[]=[]
  if(action==='followMany'){
   if(!user)return reply({error:'Sign in to follow creators.'},401)

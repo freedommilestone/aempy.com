@@ -130,7 +130,7 @@
    return {body,actions}
   }
   if(filter==='all'||filter==='paid')for(const row of paid){
-   const finished=row.remaining===0,entry=add(row.title,finished?'Delivered':row.delivered>0?'Paid · in progress':'Paid · delivery pending',locations[row.kind]||'Paid placement',fmt(row.delivered)+' / '+fmt(row.total)+' qualified impressions',finished?'delivered':'active')
+   const finished=row.remaining===0,entry=add(row.title,row.paymentHeld?'Payment under review · delivery paused':finished?'Delivered':row.delivered>0?'Paid · in progress':'Paid · delivery pending',locations[row.kind]||'Paid placement',fmt(row.delivered)+' / '+fmt(row.total)+' qualified impressions',row.paymentHeld?'pending':finished?'delivered':'active')
    const progress=el('progress');progress.max=row.total;progress.value=row.delivered;progress.setAttribute('aria-label','Qualified impression delivery');entry.body.append(progress)
    const metrics=el('div',undefined,'adsMetrics');metrics.append(el('span',row.paidCents===null?'Purchase amount unavailable':money(row.paidCents)+' confirmed purchase'),el('span',row.clicks===null?'Clicks not measured':fmt(row.clicks)+' tracked clicks'));entry.body.append(metrics)
    if(row.postHref){const link=postLink(row.postHref,'Open post ↗');if(link)entry.actions.append(link)}

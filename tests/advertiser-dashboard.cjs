@@ -6,7 +6,8 @@ const db={
 }
 const alice='a0000000-0000-4000-8000-000000000001',bob='b0000000-0000-4000-8000-000000000002'
 const mock={'@/lib/private-storage':db,'../../../lib/member':{memberContext:async req=>{const id=req.headers.get('authorization')?.slice(7);if(![alice,bob].includes(id))return null;return {user:{id},client:{from(){return this},select(){return this},eq(){return this},maybeSingle:async()=>({data:{birth_date:eligible},error:null})}}}}}
-function load(file){const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;const exp={};new Function('require','exports',code)(id=>mock[id]||require(id),exp);return exp}
+function load(file){const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;const exp={};new Function('require','exports',code)(id=>id.endsWith("/security-rate-limit")?require("./security-rate-limit-fixture.cjs"):mock[id]||require(id),exp);return exp}
+mock['./payment-integrity']=mock['../../../lib/payment-integrity']=load('lib/payment-integrity.ts')
 const boost=mock['./boosts']=load('lib/boosts.ts')
 mock['./sponsor-url']=load('lib/sponsor-url.ts')
 mock['../../../lib/age']=load('lib/age.ts')
