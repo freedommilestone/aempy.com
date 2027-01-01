@@ -43,7 +43,7 @@ with sync_playwright() as p:
   assert tile.evaluate('e=>{const s=getComputedStyle(e);return s.borderTopWidth==="0px"&&s.borderLeftWidth==="0px"&&s.borderRightWidth==="0px"&&s.borderBottomWidth==="1px"&&s.backgroundColor==="rgba(0, 0, 0, 0)"}'),width
   assert image['x']+image['width']<=details['x']+1,(width,image,details)
   assert details['y']>=image['y']-1 and details['y']<=image['y']+image['height'],(width,image,details)
-  assert tile.locator('.discoverGameText>strong').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)>=18'),width
+  assert tile.locator('.discoverGameText>strong').evaluate('e=>Math.abs(parseFloat(getComputedStyle(e).fontSize)-(innerWidth<=760?Math.min(18,Math.max(16,innerWidth*.045)):20))<.15'),width
   assert video['y']>=details['y']+details['height']-1,(width,video,details)
   if width<=760:assert video['x']<=image['x']+5 and video['width']>image['width']*1.8,(width,video,image)
 
