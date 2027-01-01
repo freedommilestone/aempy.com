@@ -50,3 +50,5 @@
  .settingsHub .hubProfileForm .hubPrimary{max-width:none;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.settingsHub .settingsGroup>summary>svg{transition:none}}
+.privateGenderSettings .hubProfileForm select{width:100%;min-width:0;min-height:44px;padding:10px 12px;background:#11191e;border:1px solid #45535c;border-radius:8px;color:#edf3f5;font:inherit;color-scheme:dark;box-sizing:border-box}
+.privateGenderSettings .hubProfileForm .hubPrimary{justify-self:start}

@@ -20,3 +20,5 @@
 .authPolicyLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;color:#a7b1bc;font-size:13px;padding:12px 0 22px}.authPolicyLinks a{color:inherit;text-decoration:underline}
 
 .authCard .authSessionStatus{display:grid;gap:16px;padding:clamp(20px,5vw,34px)}.authSessionStatus button{padding:12px;border:1px solid #48525f;border-radius:9px;color:#d5ff64}.authSessionStatus a{color:#aebbc7;font-size:14px}
+.authCard select{width:100%;min-width:0;min-height:48px;box-sizing:border-box;padding:12px;border:1px solid #48525f;border-radius:9px;color:inherit;background:#0e1216;font:inherit;font-size:16px;color-scheme:dark}
+.authCard label small.identityHint{font-weight:500;line-height:1.45}

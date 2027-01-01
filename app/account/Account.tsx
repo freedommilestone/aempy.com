@@ -6,6 +6,7 @@ import AccountHub, {AccountLoading} from './AccountHub'
 import Onboarding from './Onboarding'
 import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
+import {genderOptions,validGender,type Gender} from '../../lib/gender'
 import {memberStorageKey} from '../../lib/member-session-config'
 import {parseIdentity,type ProfileDetails} from '../../lib/profile'
 import {accountViewFromSearch,defaultAccountView,type AccountView} from '../../lib/account-view'
@@ -42,6 +43,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   const [sessionAttempt,retrySession]=useState(0)
   const [message, setMessage] = useState('')
   const [birthDate,setBirthDate]=useState('')
+  const [gender,setGender]=useState<Gender|''>('')
   const [ageScreen,setAgeScreen]=useState<'entry'|'passed'|'ineligible'>('entry')
   const [ageRecord,setAgeRecord]=useState<{userId:string;status:'required'|'teen'|'adult'|'ineligible'}|null>(null)
   const [ageError,setAgeError]=useState('')
@@ -173,6 +175,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
     setMode(next)
     setMessage(text)
     if(next==='signup'&&ageScreen!=='ineligible'){setAgeScreen('entry');setBirthDate('');setAgeError('')}
+    if(next!=='signup'||ageScreen!=='passed')setGender('')
   }
 
   // Restore the existing browser session before showing any account form.
@@ -330,9 +333,9 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         // Explicit first-signup journey, including the email confirmation
         // callback. Missing optional preferences alone never means signup.
         confirmation.searchParams.set('onboarding','1')
-        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: confirmation.href,data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate} } })
+        const { data, error } = await auth.signUp({ ...credentials, options: { emailRedirectTo: confirmation.href,data:{aempy_username:identity.username,aempy_display_name:identity.displayName,aempy_birth_date:birthDate,...(validGender(gender)?{aempy_gender:gender}:{})} } })
         if (error) throw Error(/database error saving new user/i.test(error.message)?'Could not register with that username. It may be taken; choose another and try again.':error.message)
-        setBirthDate('')
+        setBirthDate('');setGender('')
         setSignupJourney(true)
         const clean=new URL(location.href);clean.searchParams.set('onboarding','1');history.replaceState(null,'',clean.pathname+clean.search+clean.hash)
         if (data.session) {
@@ -424,8 +427,8 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   return <form key={mode} onSubmit={submit} method="post">
     <h1>{titles[mode]}</h1>
     <>
-      {mode === 'signup' && <><p className="identityHint">Date of birth recorded for age-appropriate content. It stays private.</p>{identityFields}</>}
-      {mode !== 'change' && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
+      {mode === 'signup' && <><p className="identityHint">Date of birth recorded for age-appropriate content. It stays private.</p>{identityFields}<label>Gender (optional)<select name="gender" autoComplete="off" value={gender} onChange={e=>setGender(validGender(e.target.value)?e.target.value:'')}><option value="">Prefer not to say</option>{genderOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select><small className="identityHint">Optional. Helps us understand our audience. Never shown on your public profile.</small></label></>}
+      {mode !== 'change'  && <label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>}
       {mode !== 'forgot' && <label>Password<input type="password" name="password" required minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '' : 'At least 8 characters'} /></label>}
     </>
     {message && <p role="status">{message}</p>}
