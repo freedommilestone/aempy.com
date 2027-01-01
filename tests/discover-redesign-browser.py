@@ -40,6 +40,7 @@ with sync_playwright() as p:
  expect(page.locator('#discoverInfo')).to_contain_text('not live')
  expect(page.locator('#discoverCount')).to_have_text(str(len(samples))+' games')
  expect(page.locator('.discoverTile').first.locator('.discoverSteam strong')).to_have_attribute('title',__import__('re').compile(str(f"{best['steamSample']['players']:,}")+' Steam players'))
+ expect(page.locator('.discoverTile').first.locator('.discoverSteam small')).to_have_text(__import__('re').compile(r'^Steam players · [A-Z][a-z]{2} \d{1,2}, \d{4}$'))
  assert not stats,'directory metrics should not open live chart data'
  page.locator('#discoverCollection').select_option('content')
  expect(page.locator('#discoverCount')).to_have_text(str(sum(1 for g in data['games'] if g['postCount'] and g['postCount']>0))+' games')
@@ -101,6 +102,7 @@ with sync_playwright() as p:
  nojs=browser.new_page(java_script_enabled=False);nojs.route('https://**/*',lambda route:route.abort())
  nojs.goto(BASE+'/discover',wait_until='domcontentloaded')
  expect(nojs.locator('#discoverCards .discoverTile')).to_have_count(355)
+ expect(nojs.locator('.discoverSteam small').first).to_have_text(__import__('re').compile(r'^Steam players · [A-Z][a-z]{2} \d{1,2}, \d{4}$'))
  expect(nojs.locator('link[rel=canonical]')).to_have_attribute('href','https://www.aempy.com/discover')
  expect(nojs.locator('#snapshot')).to_have_count(0)
  schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
