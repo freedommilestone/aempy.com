@@ -22,7 +22,7 @@ export function gameSocialActions(id:string|number,name:string,art:string|null|u
 export function gameHub(game:DiscoverGame,posts:PublicPost[],available:boolean){
  const facts=publicGame(game)
  const platforms=(game.platforms||[]).filter(Boolean)
- const metrics=discoverMetrics([game],posts,available)[0].decision.facts.filter(f=>f.kind==='steam'||f.kind==='review').map(f=>'<span class="gameQuickMetric"><strong'+(f.title?' title="'+e(f.title)+'"':'')+'>'+e(f.value)+'</strong> <small>'+e(f.kind==='steam'?'Steam players (sample)':f.label)+'</small></span>').join('')
+ const metrics=discoverMetrics([game],posts,available)[0].decision.facts.filter(f=>f.kind==='steam'||f.kind==='review').map(f=>'<span class="gameQuickMetric"><strong'+(f.title?' title="'+e(f.title)+'"':'')+'>'+e(f.value)+'</strong> <small>'+e(f.label)+'</small></span>').join('')
  const status=game.releaseStatus&&game.releaseStatus!=='Unknown'?game.releaseStatus:''
  const header='<section class="gameBanner gameHubHero compactGameHero" aria-labelledby="gameTitle">'+cover(game)+'<div class="gameIdentity"><h1 id="gameTitle">'+e(game.name)+'</h1>'+(metrics?'<div class="gameQuickMetrics">'+metrics+'</div>':'')+'</div></section><div class="gameRatingRow" id="gameCommunityRating" aria-label="Community rating" hidden><div class="gameRatingIntro"><h2>Recommend this game?</h2></div>'+ratingMarkup(String(game.id),game.name)+'<p id="gameRatingNotice" class="gameVoteSrOnly" role="status">One vote per signed-in member.</p></div>'+gameSocialActions(game.id,game.name,game.art)
  const price=game.priceNote||(game.free===null?'':game.free?'Free to start':'Paid listing')

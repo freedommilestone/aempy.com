@@ -106,6 +106,29 @@ with sync_playwright() as p:
  for width in [320,390,768,1366]:
   page.set_viewport_size({'width':width,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-game-rating-mobile.png')
+ # A title with its first vote transitions from question to full-width bar.
+ ratings[ID]={'up':0,'down':0};mine.clear()
+ page.route(BASE+'/games/ratings*',route_rating)
+ store(page,'account-one')
+ tile=page.locator('#gameCommunityRating')
+ prompt=tile.get_by_role('heading',name='Recommend this game?')
+ expect(prompt).to_be_visible()
+ up=tile.get_by_role('button',name='Recommend '+NAME,exact=True)
+ up.click()
+ expect(prompt).to_be_hidden()
+ expect(tile.locator('.gameRatingLabel')).to_have_text('100% positive · 1 vote')
+ expect(tile.locator('#gameRatingNotice')).to_have_class('gameVoteSrOnly')
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert tile.locator('.gameRatingBar').evaluate("e=>Math.abs(e.getBoundingClientRect().width-e.closest('.gameRatingRow').getBoundingClientRect().width)<=1"),width
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+ page.set_viewport_size({'width':390,'height':844})
+ page.screenshot(path='/tmp/aempy-game-rating-full-width.png')
+ up.click()
+ expect(prompt).to_be_visible()
+ expect(tile.locator('.gameRatingBar')).to_have_count(0)
+ expect(tile.locator('#gameRatingNotice')).to_have_class('gameVoteSrOnly')
+ expect(up).to_have_attribute('aria-pressed','false')
  assert not errors,errors
  browser.close()
 print('Game rating browser tests passed: public-only Discover, individual game voting, account isolation, switch/remove, reload, errors, unrated, mobile/grid.')

@@ -428,3 +428,14 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
  .gameHubPage:not(.mediaTitleDetail) .gameSocialIcon .activityEmblem{width:27px;height:30px}
  .gameHubPage:not(.mediaTitleDetail) .gameSocialText strong{font-size:12px}
 }
+
+/* Keep the question only while a title is unrated. Once votes exist,
+   the rating label and vote buttons share a row above a full-width bar. */
+.gameHubPage:not(.mediaTitleDetail) .gameRatingIntro[hidden]{display:none!important}
+.gameHubPage:not(.mediaTitleDetail) .gameRatingRow.gameRatingHasVotes{grid-template-columns:minmax(0,1fr)}
+.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRating{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingSummary{display:contents}
+.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingLabel{grid-column:1;grid-row:1;font:650 12px/1.35 M;color:#c5d1d8}
+.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingActions{grid-column:2;grid-row:1;justify-self:end}
+.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingBar{grid-column:1/-1;grid-row:2;width:100%;height:5px;margin:0 0 3px}
+.gameHubPage:not(.mediaTitleDetail) .gameClipByline .audience:before{background:none;width:auto;height:auto}
