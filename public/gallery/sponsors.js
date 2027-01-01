@@ -47,7 +47,7 @@
   card.append(artwork,shade,label,copy)
   const reportClick=e=>{if(!e.isTrusted)return;fetch('/boosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'click',...ticket}),keepalive:true}).catch(()=>{})}
   card.addEventListener('click',reportClick);card.addEventListener('auxclick',e=>{if(e.button===1)reportClick(e)})
-  if(!paid){paid=true;region.replaceChildren();disclosure.textContent='Includes paid placements';carousel.hidden=false}
+  if(!paid){paid=true;region.replaceChildren();disclosure.textContent='Includes paid placements';carousel.hidden=false;const section=carousel.closest('section');if(section)section.hidden=false}
   region.append(card);requestAnimationFrame(updateNav)
   if(typeof IntersectionObserver!=='function')return true
   let visible=false,timer

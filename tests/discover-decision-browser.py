@@ -30,7 +30,7 @@ with sync_playwright() as p:
  expect(page.locator('#gameSponsors a')).to_have_attribute('rel','sponsored nofollow noopener noreferrer')
  assert page.locator('.discoverSponsored').bounding_box()['y']<page.locator('.discoverListHeading').bounding_box()['y']
  expect(page.locator('#discoverSearchPanel')).to_be_hidden()
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  assert page.locator('#discoverCards').get_by_text('Fixture game',exact=True).count()==0
  page.wait_for_timeout(2500)
  assert len(impressions)==1 and impressions[0]['campaign']=='fixture-campaign',impressions
@@ -100,7 +100,7 @@ with sync_playwright() as p:
  expect(page.locator('header .search')).to_have_attribute('aria-expanded','false')
  page.evaluate("localStorage.setItem('aempy-watch','[730]')")
  page.goto(BASE+'/discover?collection=saved',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  expect(page.locator('[data-discover-save]')).to_have_count(0)
  assert page.evaluate("localStorage.getItem('aempy-watch')")=='[730]'
  assert len(impressions)==1

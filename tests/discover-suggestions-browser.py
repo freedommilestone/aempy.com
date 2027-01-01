@@ -31,7 +31,7 @@ with sync_playwright() as p:
  expect(page.locator('#discoverFilters')).to_be_hidden()
  expect(page.locator('#discoverFilterCount')).to_be_visible()
  page.locator('#resetDiscoverFilters').click()
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  expect(page.locator('#discoverFilterCount')).to_be_hidden()
  query.fill('GTA VI')
  expect(options).to_be_visible();expect(options.get_by_role('option').first).to_contain_text('Grand Theft Auto VI')

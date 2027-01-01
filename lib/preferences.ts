@@ -15,6 +15,7 @@ export const interestTopics=[
  {id:'console',label:'Console games',icon:'▱',platform:'console'},
  {id:'gameboy',label:'Retro & Game Boy',icon:'▣',platform:'gameboy'},
  {id:'tcg',label:'Trading card games',icon:'♠',genres:['Trading Card Game']},
+ {id:'board-games',label:'Board games',icon:'♟',genres:['Board Game']},
  {id:'pc',label:'PC games',icon:'▣',platform:'pc'},
  {id:'guides',label:'Guides & reviews',icon:'▤',categories:['Guides','Reviews','Articles']},
  {id:'highlights',label:'Gaming clips',icon:'▶',categories:['Highlights','Speedruns','Gameplay']},

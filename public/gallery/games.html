@@ -25,6 +25,7 @@
 <a data-discover-mode="console" href="/games/console" aria-label="Console games">Console</a>
 <a data-discover-mode="mobile" href="/games/mobile" aria-label="Mobile games">Mobile</a>
 <a data-discover-mode="gameboy" href="/games/gameboy" aria-label="Game Boy games">Game Boy</a>
+<a data-discover-mode="board-games" href="/games/board-games" aria-label="Board games">Board games</a>
 <a data-discover-mode="tcg" href="/games/tcg" aria-label="Trading card games">TCG</a>
 <a data-discover-mode="crypto" href="/games/crypto" aria-label="Crypto games">Crypto</a>
 </nav>
@@ -41,7 +42,7 @@
 <label>Price<select id="discoverPrice" aria-label="Filter game price"><option value="">Any price</option><option value="free">Free to start</option><option value="paid">Paid</option><option value="unknown">Not recorded</option></select></label>
 <label>Sort by<select id="discoverSort" aria-label="Sort games"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="posts">Most Aempy posts</option><option value="players">Steam players</option><option value="rating">Steam review rating</option></select></label>
 </div></div></div>
-<section class="discoverSponsored" aria-labelledby="sponsoredGamesTitle">
+<section class="discoverSponsored" aria-labelledby="sponsoredGamesTitle" <!--sponsored-section-hidden-->>
  <div class="discoverSponsoredHead"><div><h2 id="sponsoredGamesTitle">Featured games</h2><p id="sponsoredDisclosure"><!--sponsored-disclosure--></p></div><a href="/ads?new=game" class="discoverSponsorLink">Promote a game</a></div>
  <div class="discoverCarousel" id="sponsorCarousel" <!--sponsored-hidden-->><div id="gameSponsors" role="region" aria-label="Featured game carousel" tabindex="0"><!--sponsored-samples--></div><div class="discoverCarouselNav" id="sponsorNav" hidden><button type="button" id="sponsorPrev" aria-label="Previous sponsored game">‹</button><button type="button" id="sponsorNext" aria-label="Next sponsored game">›</button></div></div>
 </section>
@@ -52,7 +53,7 @@
 <div id="discoverEmpty" hidden><strong>No games match these filters.</strong><p>Try a different search or clear your filters.</p><button type="button" id="resetDiscoverEmpty">Clear filters</button><a href="/games/submit">Submit a missing game →</a></div>
 <button id="discoverMore" type="button" class="discoverMore" hidden>Show more games</button>
 <!--secondary-sponsor-start-->
-<section class="discoverSecondarySponsor" aria-labelledby="secondarySponsoredTitle">
+<section class="discoverSecondarySponsor" aria-labelledby="secondarySponsoredTitle" <!--secondary-sponsored-section-hidden-->>
  <div class="discoverSponsoredHead"><div><h2 id="secondarySponsoredTitle">More featured games</h2><p id="secondarySponsoredDisclosure"><!--secondary-sponsored-disclosure--></p></div><a href="/ads?new=game" class="discoverSponsorLink">Promote a game</a></div>
  <div class="discoverCarousel" id="secondarySponsorCarousel" <!--secondary-sponsored-hidden-->><div id="secondaryGameSponsors" role="region" aria-label="More featured games carousel" tabindex="0"><!--secondary-sponsored-samples--></div><div class="discoverCarouselNav" id="secondarySponsorNav" hidden><button type="button" id="secondarySponsorPrev" aria-label="Previous featured game">‹</button><button type="button" id="secondarySponsorNext" aria-label="Next featured game">›</button></div></div>
 </section>

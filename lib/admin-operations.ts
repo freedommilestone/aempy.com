@@ -43,7 +43,7 @@ export async function queueData(key:Queue,offset=0):Promise<QueueResult>{
   }else if(key==='communities'){
    for(const c of (await readCommunities()).state.communities){
     if(c.visibility!=='invite'&&!c.archived&&c.review==='pending')rows.push(item(c.slug,'Public listing review',href+'#case-'+encodeURIComponent(c.slug),c.created))
-    for(const r of c.reports)if(!r.resolved)rows.push(item(r.id,'Community report',href+'#case-'+encodeURIComponent(c.slug),r.created,/threat|sexual|unsafe|violence/i.test(r.reason)))
+    for(const r of c.reports)if(!r.resolved)rows.push(item(r.id,r.playDateId?'Play date report':'Community report',href+'#case-'+encodeURIComponent(c.slug),r.created,/threat|sexual|unsafe|violence/i.test(r.reason)))
    }
   }else if(key==='games')rows=(await readGameSubmissions()).rows.filter(r=>r.status==='pending').map(r=>item(r.id,'New game listing',href+'#case-'+encodeURIComponent(r.id),r.created))
   else if(key==='collections')rows=(await readSavedCollections()).state.collections.filter(c=>c.status==='pending').map(c=>item(c.id,'Public collection review',href+'#case-'+encodeURIComponent(c.id),c.updated))

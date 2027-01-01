@@ -7,7 +7,7 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  page.route('https://**/*',lambda r:r.abort())
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- for path,tab,panel,query,suggestions,example,count in [('/discover','What to play','#discoverSearchPanel','#discoverQuery','#discoverSuggestions','GTA VI',344),('/discover/watch','What to watch','#mediaSearchPanel','#mediaSearch','#mediaSuggestions','JJK',87)]:
+ for path,tab,panel,query,suggestions,example,count in [('/discover','What to play','#discoverSearchPanel','#discoverQuery','#discoverSuggestions','GTA VI',355),('/discover/watch','What to watch','#mediaSearchPanel','#mediaSearch','#mediaSuggestions','JJK',87)]:
   page.goto(BASE+path,wait_until='domcontentloaded')
   expect(page.locator('h1')).to_have_count(1)
   expect(page.locator('header h1')).to_have_text('Discover')
@@ -39,7 +39,7 @@ with sync_playwright() as p:
  assert not errors,errors
  nojs=b.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
  nojs.route('https://**/*',lambda r:r.abort())
- for path,selector,count in [('/discover','#discoverCards .discoverTile',344),('/discover/watch','#mediaCards [data-media-card]',87)]:
+ for path,selector,count in [('/discover','#discoverCards .discoverTile',355),('/discover/watch','#mediaCards [data-media-card]',87)]:
   nojs.goto(BASE+path,wait_until='domcontentloaded')
   expect(nojs.locator('h1')).to_have_text('Discover')
   expect(nojs.locator(selector)).to_have_count(count)

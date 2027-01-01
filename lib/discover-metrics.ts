@@ -1,6 +1,6 @@
 import catalog from '../app/games/catalog.json'
 import original from '../app/games/data.json'
-import {type DiscoverGame,consoleFamily,isMobileGame,isGameBoyGame,isTCG,isTabletopGame,normalizeGame} from './discover-catalog'
+import {type DiscoverGame,consoleFamily,isMobileGame,isGameBoyGame,isTCG,isBoardGame,isTabletopGame,normalizeGame} from './discover-catalog'
 import type {PublicPost} from './gallery-posts'
 
 export const steamSnapshot={asOf:catalog.asOf,games:catalog.games.map(g=>({...g,history:original.find(x=>x.id===g.id)?.history??g.history}))}
@@ -86,7 +86,7 @@ export function discoverMetrics(games:DiscoverGame[],posts:PublicPost[],availabl
   const reviews=typeof positive==='number'&&typeof negative==='number'&&Number.isFinite(positive)&&Number.isFinite(negative)&&positive>=0&&negative>=0?positive+negative:0
   const rating=typeof positive==='number'&&reviews>=100?Math.round(positive/reviews*1000)/10:null
   const postCount=available?count:count||null
-  return {id:g.id,name:g.name,genre:g.genre,genres:g.genres,aliases:g.aliases,art:g.art,portrait:g.portrait,dev:g.dev||null,decision:decisionInfo(g,s,sample,rating,reviews,postCount,!available),platforms:g.platforms||[],devices:deviceLabels(g),steam:g.steam,pc:g.steam||!!g.platforms?.some(p=>/^(?:Windows|macOS|Linux|PC)/i.test(p)),mobile:isMobileGame(g),gameBoy:isGameBoyGame(g),tcg:isTCG(g),tabletop:isTabletopGame(g),blockchain:g.blockchain===true,top:g.top,community:!!g.community,free:g.free,postCount,partialPosts:!available,steamSample:sample,steamRating:rating,steamReviewCount:reviews||null,tags:s?.tags||[]}
+  return {id:g.id,name:g.name,genre:g.genre,genres:g.genres,aliases:g.aliases,art:g.art,portrait:g.portrait,dev:g.dev||null,decision:decisionInfo(g,s,sample,rating,reviews,postCount,!available),platforms:g.platforms||[],devices:deviceLabels(g),steam:g.steam,pc:g.steam||!!g.platforms?.some(p=>/^(?:Windows|macOS|Linux|PC)/i.test(p)),mobile:isMobileGame(g),gameBoy:isGameBoyGame(g),tcg:isTCG(g),boardGame:isBoardGame(g),tabletop:isTabletopGame(g),blockchain:g.blockchain===true,top:g.top,community:!!g.community,free:g.free,postCount,partialPosts:!available,steamSample:sample,steamRating:rating,steamReviewCount:reviews||null,tags:s?.tags||[]}
  })
 }
 export type DirectoryEntry=ReturnType<typeof discoverMetrics>[number]

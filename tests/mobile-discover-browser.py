@@ -57,7 +57,7 @@ with sync_playwright() as p:
  page.locator('#discoverPlatformPicker summary').click()
  page.get_by_role('button',name='All games',exact=True).click()
  expect(page).to_have_url(BASE+'/discover')
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  assert not errors,errors
  browser.close()
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
@@ -71,7 +71,7 @@ with sync_playwright() as p:
  assert 'https://www.aempy.com/games/mobile</loc>' in sitemap
  assert 'https://www.aempy.com/game/brawl-stars</loc>' in sitemap
  cat=nojs.request.get(BASE+'/games/directory.json').json()
- assert cat['count']==344
+ assert cat['count']==355
  game=next(g for g in cat['games'] if g['id']=='brawl-stars')
  assert game['mobileStores']['appStore'].endswith('1229016807') and game['mobileStores']['googlePlay'].startswith('https://play.google.com/')
  assert '/games/mobile' in nojs.request.get(BASE+'/llms.txt').text()

@@ -9,6 +9,7 @@
   mobile:['Mobile games','Official mobile sources; US store links where verified.'],
   console:['Console games','Check official sources for compatible consoles and editions.'],
   gameboy:['Game Boy games','Original handheld editions and official references; availability varies.'],
+  'board-games':['Board games','Physical board games, strategy and family favorites. Find creator guides and other players.'],
   tcg:['Trading card games','Physical and digital card games; card prices and availability vary.'],
   crypto:['Crypto games','Informational listings, not investment recommendations. Aempy payments stay in USD.'],
   twitch:['Popular on Twitch','Selected game categories from the Dec 27, 2026 viewership snapshot. Not live rankings.'],
@@ -19,10 +20,10 @@
   free:['Free to play','Listed as free to start; optional purchases may apply.'],
   community:['Community listings','Games suggested and reviewed for the directory.']
  }
- const scopes=['all','pc','mobile','console','crypto','gameboy','tcg']
+ const scopes=['all','pc','mobile','console','crypto','gameboy','tcg','board-games']
  const consoleFamily=p=>p.startsWith('PlayStation')?'playstation':p.startsWith('Xbox')?'xbox':p==='Nintendo Switch 2'?'switch2':p.startsWith('Nintendo')?'switch':null
  const isConsole=g=>g.platforms?.some(consoleFamily)
- const categoryPage=['mobile','console','crypto','gameboy','tcg'].find(cat=>location.pathname==='/games/'+cat)
+ const categoryPage=['mobile','console','crypto','gameboy','tcg','board-games'].find(cat=>location.pathname==='/games/'+cat)
  const params=new URLSearchParams(location.search)
  let scope=categoryPage||'all',collection='all',limit=24,mobilePlatform='all',consolePlatform='all',gameBoyPlatform='all',tcgFormat='all',layout='grid'
  const previous=params.get('category')
@@ -40,7 +41,7 @@
  price.value=params.get('price')||'';if(!price.value)price.value=''
  sort.value=params.get('sort')||'featured';if(!sort.value)sort.value='featured'
  const picker=$('discoverPlatformPicker'),platformLabel=$('discoverPlatformLabel'),searchPanel=$('discoverSearchPanel'),headerSearch=document.querySelector('header .search')
- const platformNames={all:'All platforms',pc:'PC',mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'}
+ const platformNames={all:'All platforms',pc:'PC',mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG','board-games':'Board games'}
  const filterPanel=$('discoverFilters'),filterToggle=$('toggleDiscoverFilters')
  function setAdvanced(open){
   filterPanel.hidden=!open;filterToggle.setAttribute('aria-expanded',String(open))
@@ -104,7 +105,7 @@
   }
  }
  function scopeMatch(g){
-  return {all:true,pc:g.pc,mobile:g.mobile,console:isConsole(g),crypto:g.blockchain,gameboy:g.gameBoy,tcg:g.tcg}[scope]
+  return {all:true,pc:g.pc,mobile:g.mobile,console:isConsole(g),crypto:g.blockchain,gameboy:g.gameBoy,tcg:g.tcg,'board-games':g.boardGame}[scope]
  }
  function matchesFilters(g){
    if(!scopeMatch(g))return false
@@ -117,7 +118,7 @@
    return {all:true,twitch:g.top,steam:!!g.steamSample&&g.steamSample.players>0,content:g.postCount>0,mmorpg:g.genre==='MMORPG',indie:g.genres.includes('Indie'),free:g.free===true,community:g.community}[collection]
  }
  function matchesText(g,q,terms){
-   const hay=[g.name,g.dev||'',...g.genres,...g.aliases,...g.platforms,...g.devices,...g.tags,...(g.blockchain?['crypto','blockchain','web3','nft']:[]),...(g.gameBoy?['Gameboy','retro','handheld',...(g.platforms.includes('Game Boy Advance')?['GBA']:g.platforms.includes('Game Boy Color')?['GBC']:['GB'])]:[]),...(g.tcg?['TCG','trading card game','collectible cards']:[])].map(normalize)
+   const hay=[g.name,g.dev||'',...g.genres,...g.aliases,...g.platforms,...g.devices,...g.tags,...(g.blockchain?['crypto','blockchain','web3','nft']:[]),...(g.gameBoy?['Gameboy','retro','handheld',...(g.platforms.includes('Game Boy Advance')?['GBA']:g.platforms.includes('Game Boy Color')?['GBC']:['GB'])]:[]),...(g.tcg?['TCG','trading card game','collectible cards']:[]),...(g.boardGame?['board games','board game','tabletop board game','game night']:[])].map(normalize)
    return !q||hay.some(field=>field.includes(q))||terms.every(t=>hay.some(field=>field.includes(t)))
  }
  let suggestions=[],activeSuggestion=-1,pointerInFlight=false
@@ -164,8 +165,8 @@
    for(const [kind,values] of [['genre',[g.genre,...g.genres]],['studio',[g.dev]]]){
     for(const value of values){
      if(typeof value!=='string'||!value.trim()||kind==='genre'&&!genreValues.has(value))continue
-     const n=normalize(value);if(!n||!(n.startsWith(q)||q.length>=2&&n.includes(q)))continue
-     const key=kind+':'+n,score=n===q?100:n.startsWith(q)?80:60
+     const n=normalize(value),boardPlural=kind==='genre'&&value==='Board Game'&&['boardgames','tabletopboardgames'].includes(q);if(!n||!(boardPlural||n.startsWith(q)||q.length>=2&&n.includes(q)))continue
+     const key=kind+':'+n,score=n===q||boardPlural?100:n.startsWith(q)?80:60
      if(!facets.has(key))facets.set(key,{kind,label:value,score})
     }
    }

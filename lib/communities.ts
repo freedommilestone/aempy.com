@@ -8,8 +8,10 @@ type Role='owner'|'moderator'|'member'
 type Person={id:string;name:string;username:string}
 type Member=Person&{role:Role;joined:number}
 type Post={id:string;author:Person;title:string;body:string;created:number;hidden?:boolean;replyTo?:string}
-type Report={id:string;postId?:string;by:string;reason:string;created:number;resolved?:boolean}
-export type Community={titleKey?:string;visibility?:'public'|'invite';slug:string;name:string;description:string;rules:string;category:Category;mode:'free'|'paid';priceCents:number;owner:Person;created:number;updated:number;review:'pending'|'approved'|'hidden';archived:boolean;members:Member[];banned:string[];posts:Post[];reports:Report[];invites?:{target:string;by:string;at:number}[]}
+type ResponseChoice='going'|'maybe'|'declined'
+type PlayDate={id:string;name:string;start:number;duration:number;format:'online'|'in-person';organizer:string;created:number;updated:number;updatedBy:string;cancelled?:boolean;hidden?:boolean;rsvps:{id:string;choice:ResponseChoice}[]}
+type Report={id:string;postId?:string;playDateId?:string;by:string;reason:string;created:number;resolved?:boolean}
+export type Community={titleKey?:string;visibility?:'public'|'invite';slug:string;name:string;description:string;rules:string;category:Category;mode:'free'|'paid';priceCents:number;owner:Person;created:number;updated:number;review:'pending'|'approved'|'hidden';archived:boolean;members:Member[];banned:string[];posts:Post[];reports:Report[];playDates?:PlayDate[];invites?:{target:string;by:string;at:number}[]}
 type State={communities:Community[]}
 const PATH='community/creator-communities-v1.json'
 const reserved=new Set(['api','create','new','admin','studio','support','aempy','collections','communities','settings','login','account','official','help','search','mine','title'])
@@ -41,22 +43,48 @@ export function partyAccessible(c:Community,id:string,now=Date.now()){
 export function publicCommunity(c:Community){
  return {slug:c.slug,...(c.titleKey?{titleKey:c.titleKey}:{}),visibility:c.visibility||'public',name:c.name,description:c.description,rules:c.rules,category:c.category,mode:c.mode,priceCents:c.priceCents,owner:{id:c.owner.id,name:c.owner.name,username:c.owner.username},memberCount:c.members.length,created:c.created,review:c.review,archived:c.archived,checkoutAvailable:false}
 }
-export function communityDetail(c:Community,person:Person){
+const DAY=86400000
+const dateChoices=['going','maybe','declined'] as const
+const durations=[30,60,90,120,180,240,360,480]
+const endOf=(d:PlayDate)=>d.start+d.duration*60000
+function dateFields(x:Record<string,unknown>,now:number){
+ const name=line(x.name,3,80),start=x.start,duration=x.duration,format=x.format
+ if(!name||typeof start!=='number'||!Number.isSafeInteger(start)||start<now+60000||start>now+180*DAY||typeof duration!=='number'||!durations.includes(duration)||(format!=='online'&&format!=='in-person'))return null
+ return {name,start,duration,format:format as PlayDate['format']}
+}
+function nextPlayDate(c:Community,now:number){
+ if(!visibleCommunity(c))return null
+ const event=(c.playDates||[]).filter(d=>!d.cancelled&&!d.hidden&&d.start>now).sort((a,b)=>a.start-b.start)[0]
+ return event?{start:event.start,name:event.name}:null
+}
+function memberDates(c:Community,person:Person,manager:boolean,now:number){
+ const members=new Map(c.members.map(m=>[m.id,m]))
+ return (c.playDates||[]).filter(d=>!d.hidden&&(d.cancelled?d.updated>now-7*DAY:endOf(d)>now)).sort((a,b)=>Number(!!a.cancelled)-Number(!!b.cancelled)||a.start-b.start).map(d=>{
+  const rsvps=(d.rsvps||[]).filter(r=>members.has(r.id))
+  return {id:d.id,name:d.name,start:d.start,duration:d.duration,format:d.format,updated:d.updated,cancelled:!!d.cancelled,
+   organizer:members.get(d.organizer)?.name||'Former member',response:rsvps.find(r=>r.id===person.id)?.choice||null,
+   going:rsvps.filter(r=>r.choice==='going').length,maybe:rsvps.filter(r=>r.choice==='maybe').length,
+   attendees:rsvps.filter(r=>r.choice==='going').slice(0,8).map(r=>({id:r.id,name:members.get(r.id)!.name})),
+   canManage:!d.cancelled&&d.start>now&&(manager||d.organizer===person.id),canRespond:!d.cancelled&&d.start>now}
+ })
+}
+function removeDateResponses(c:Community,id:string){for(const d of c.playDates||[])d.rsvps=d.rsvps.filter(r=>r.id!==id)}
+export function communityDetail(c:Community,person:Person,now=Date.now()){
  const role=c.members.find(m=>m.id===person.id)?.role
  const active=visibleCommunity(c)
  const manage=active&&(role==='owner'||role==='moderator')
  const access=active&&!!role
- return {...publicCommunity(c),invited:partyInvitation(c,person.id),role:role||null,banned:c.banned.includes(person.id),posts:access?c.posts.filter(p=>!p.hidden&&(!p.replyTo||c.posts.some(q=>q.id===p.replyTo&&!q.hidden))).map(p=>({id:p.id,author:p.author,title:p.title,body:p.body,created:p.created,replyTo:p.replyTo,canRemove:manage||p.author.id===person.id})):[],members:manage||access&&!!c.titleKey?c.members.map(m=>({id:m.id,name:m.name,username:m.username,role:m.role})):[],reports:manage?c.reports.filter(r=>!r.resolved).map(r=>({id:r.id,postId:r.postId,reason:r.reason,created:r.created})):[]}
+ return {...publicCommunity(c),invited:partyInvitation(c,person.id),role:role||null,banned:c.banned.includes(person.id),posts:access?c.posts.filter(p=>!p.hidden&&(!p.replyTo||c.posts.some(q=>q.id===p.replyTo&&!q.hidden))).map(p=>({id:p.id,author:p.author,title:p.title,body:p.body,created:p.created,replyTo:p.replyTo,canRemove:manage||p.author.id===person.id})):[],members:manage||access&&!!c.titleKey?c.members.map(m=>({id:m.id,name:m.name,username:m.username,role:m.role})):[],reports:manage?c.reports.filter(r=>!r.resolved).map(r=>({id:r.id,postId:r.postId,playDateId:r.playDateId,reason:r.reason,created:r.created})):[],playDates:access?memberDates(c,person,manage,now):[]}
 }
 type Outcome={status:number;data:unknown;changed?:boolean}
 const fail=(status:number,error:string):Outcome=>({status,data:{error}})
 const done=(data:unknown,changed=false):Outcome=>({status:200,data,changed})
-const detail=(c:Community,p:Person,changed=false)=>done({community:communityDetail(c,p)},changed)
+const detail=(c:Community,p:Person,changed=false,now=Date.now())=>done({community:communityDetail(c,p,now)},changed)
 // All mutations act on a private, conditional-write store. No user-supplied role,
 // payment state, member ID or author identity may grant access.
 export function communityAction(state:State,p:Person,x:Record<string,unknown>,now=Date.now(),titleKeys:ReadonlySet<string>=new Set(),targetKeys:ReadonlySet<string>=new Set()):Outcome{
  const list=state.communities
- if(x.action==='mine')return done({communities:list.filter(c=>c.members.some(m=>m.id===p.id)&&(visibleCommunity(c)||c.owner.id===p.id)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)!.role})),invitations:list.filter(c=>visibleCommunity(c)&&!c.members.some(m=>m.id===p.id)&&partyInvitation(c,p.id,now)).map(publicCommunity)})
+ if(x.action==='mine')return done({communities:list.filter(c=>c.members.some(m=>m.id===p.id)&&(visibleCommunity(c)||c.owner.id===p.id)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)!.role,nextPlayDate:nextPlayDate(c,now)})),invitations:list.filter(c=>visibleCommunity(c)&&!c.members.some(m=>m.id===p.id)&&partyInvitation(c,p.id,now)).map(publicCommunity)})
  if(x.action==='titleParties')return done({parties:list.filter(c=>c.titleKey===x.titleKey&&visibleCommunity(c)&&partyAccessible(c,p.id,now)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)?.role||null,invited:partyInvitation(c,p.id,now)}))})
  if(x.action==='create'||x.action==='createParty'){
   const isParty=x.action==='createParty',visibility=x.visibility==='invite'?'invite':x.visibility==='public'?'public':null
@@ -109,16 +137,54 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
  if(x.action==='report'){
   const reason=communityReasons.find(r=>r===x.reason)
   const post=x.postId?c.posts.find(q=>q.id===x.postId&&!q.hidden):null
-  if(!reason||(x.postId&&(!member||!post)))return fail(400,'Select a valid report reason.')
-  const postId=post?.id
-  if(c.reports.some(r=>r.by===p.id&&r.postId===postId&&!r.resolved))return done({reported:true})
+  const playDate=x.playDateId?(c.playDates||[]).find(d=>d.id===x.playDateId&&!d.hidden):null
+  if(!reason||(x.postId&&(!member||!post))||(x.playDateId&&(!member||!playDate||x.postId)))return fail(400,'Select a valid report reason.')
+  const postId=post?.id,playDateId=playDate?.id
+  if(c.reports.some(r=>r.by===p.id&&r.postId===postId&&r.playDateId===playDateId&&!r.resolved))return done({reported:true})
   if(c.reports.length>=200||c.reports.filter(r=>r.by===p.id&&r.created>now-86400000).length>=10)return fail(429,'Report limit reached. Use Help & safety for urgent concerns.')
-  c.reports.push({id:randomUUID(),by:p.id,reason,postId,created:now});return done({reported:true},true)
+  c.reports.push({id:randomUUID(),by:p.id,reason,postId,playDateId,created:now});return done({reported:true},true)
  }
  if(!member)return fail(403,'Join the community to participate.')
+ // Member-only dates use the same private conditional-write document as
+ // the party. No public schedule, external invites or location information.
+ if(x.action==='schedulePlayDate'){
+  const values=dateFields(x,now)
+  if(!values)return fail(400,'Choose a name, a future date and time, a duration and a meeting type.')
+  const old=c.playDates||[]
+  const recent=old.filter(d=>endOf(d)>now-30*DAY||c.reports.some(r=>r.playDateId===d.id&&!r.resolved))
+  if(recent.length>=80||recent.filter(d=>!d.cancelled&&!d.hidden&&endOf(d)>now).length>=12||old.filter(d=>d.organizer===p.id&&d.created>now-DAY).length>=3)return fail(429,'Play date limit reached. Try again later.')
+  c.playDates=[...recent,{...values,id:randomUUID(),organizer:p.id,created:now,updated:now,updatedBy:p.id,rsvps:[{id:p.id,choice:'going'}]}]
+  return detail(c,p,true,now)
+ }
+ if(['editPlayDate','cancelPlayDate','respondPlayDate'].includes(String(x.action))){
+  const event=(c.playDates||[]).find(d=>d.id===x.playDateId&&!d.hidden)
+  if(!event||event.cancelled)return fail(404,'Play date unavailable.')
+  if(event.start<=now)return fail(409,'This play date has already started.')
+  if(x.updated!==event.updated)return fail(409,'Play date changed. Reload and review the new time.')
+  if(x.action==='respondPlayDate'){
+   const choice=dateChoices.find(r=>r===x.choice)
+   if(!choice&&x.choice!==null)return fail(400,'Choose your RSVP.')
+   event.rsvps=(event.rsvps||[]).filter(r=>r.id!==p.id)
+   if(choice)event.rsvps.push({id:p.id,choice})
+   return detail(c,p,true,now)
+  }
+  if(!manager&&event.organizer!==p.id)return fail(403,'Only the organizer or a party moderator can change this play date.')
+  if(x.action==='cancelPlayDate'){
+   if(x.confirm!==true)return fail(400,'Confirm cancellation.')
+   event.cancelled=true
+  }else{
+   const values=dateFields(x,now)
+   if(!values)return fail(400,'Choose a valid future date and time.')
+   // Stale RSVPs must not be carried over to a different time or meeting type.
+   if(values.start!==event.start||values.duration!==event.duration||values.format!==event.format)event.rsvps=[]
+   Object.assign(event,values)
+  }
+  event.updated=Math.max(now,event.updated+1);event.updatedBy=p.id
+  return detail(c,p,true,now)
+ }
  if(x.action==='leave'){
   if(owner)return fail(403,'Owners can archive their community instead.')
-  c.members=c.members.filter(m=>m.id!==p.id);return detail(c,p,true)
+  c.members=c.members.filter(m=>m.id!==p.id);removeDateResponses(c,p.id);return detail(c,p,true)
  }
  if(x.action==='post'){
   const parent=x.replyTo?c.posts.find(q=>q.id===x.replyTo&&!q.hidden&&!q.replyTo):null
@@ -142,7 +208,7 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
   if(x.action==='memberRole'){
    if(x.role!=='member'&&x.role!=='moderator')return fail(400,'Invalid member role.')
    target.role=x.role
-  }else{if(c.banned.length>=500)return fail(429,'Member removal limit reached. Contact support.');c.members=c.members.filter(m=>m!==target);c.banned.push(target.id)}
+  }else{if(c.banned.length>=500)return fail(429,'Member removal limit reached. Contact support.');c.members=c.members.filter(m=>m!==target);removeDateResponses(c,target.id);c.banned.push(target.id)}
   return detail(c,p,true)
  }
  if(x.action==='resolveReport'){
@@ -178,6 +244,11 @@ export async function moderateCommunity(slug:string,action:string,target:string,
   else if(action==='hidePost'){
    const row=c.posts.find(p=>p.id===target)
    if(!row)return fail(404,'Post missing.')
+   row.hidden=true
+  }else if(action==='hidePlayDate'){
+   const row=(c.playDates||[]).find(d=>d.id===target)
+   if(!row)return fail(404,'Play date missing.')
+   if(row.updated!==version)return fail(409,'Play date changed. Review the current version.')
    row.hidden=true
   }else if(action==='resolve'){
    const row=c.reports.find(r=>r.id===target)

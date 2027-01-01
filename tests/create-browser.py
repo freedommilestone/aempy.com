@@ -37,7 +37,7 @@ with sync_playwright() as p:
  expect(page.locator('#videoForm')).to_be_hidden()
  expect(page.locator('#aiGate')).to_be_visible()
  expect(page.locator('header .postCreate')).to_have_attribute('href','/create')
- assert page.locator('#createGames option').count()>=344
+ assert page.locator('#createGames option').count()>=355
  page.screenshot(path='/tmp/aempy-create-desktop.png',full_page=True)
  page.get_by_role('button',name='Article',exact=True).click()
  expect(page.locator('#articleGate')).to_be_visible()

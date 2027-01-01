@@ -1,0 +1,205 @@
+{
+  "checked": "2027-01-01",
+  "chess": {
+    "id": "chess",
+    "description": "Two opponents move pieces on a checkered board to outmaneuver each other and checkmate the opposing king.",
+    "sources": [
+      "https://handbook.fide.com/chapter/e012023"
+    ],
+    "checked": "2027-01-01"
+  },
+  "games": [
+    {
+      "id": "catan",
+      "name": "CATAN",
+      "developer": "CATAN Studio",
+      "description": "Trade resources, extend routes and develop settlements on a modular hexagonal island.",
+      "aliases": [
+        "The Settlers of Catan",
+        "Settlers of Catan"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://www.catan.com/catan",
+      "sources": [
+        "https://www.catan.com/catan",
+        "https://catanshop.com/catan-6th-edition-base-game"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "ticket-to-ride",
+      "name": "Ticket to Ride",
+      "developer": "Days of Wonder",
+      "description": "Collect matching train cards and connect cities across a map, working toward destination objectives.",
+      "aliases": [
+        "Ticket to Ride USA",
+        "Ticket to Ride board game"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://www.daysofwonder.com/game/ticket-to-ride/",
+      "sources": [
+        "https://www.daysofwonder.com/game/ticket-to-ride/"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "carcassonne",
+      "name": "Carcassonne",
+      "developer": "Z-MAN Games",
+      "description": "Build a shared countryside of roads, cities, monasteries and fields by placing tiles and followers.",
+      "aliases": [
+        "Carcassonne board game"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://www.zmangames.com/game/carcassonne/",
+      "sources": [
+        "https://www.zmangames.com/game/carcassonne/"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "pandemic",
+      "name": "Pandemic",
+      "developer": "Z-MAN Games",
+      "description": "Work cooperatively to contain infections, gather resources and discover cures before outbreaks overwhelm the team.",
+      "aliases": [
+        "Pandemic the board game"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://www.zmangames.com/game/pandemic/",
+      "sources": [
+        "https://www.zmangames.com/game/pandemic/"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "wingspan",
+      "name": "Wingspan",
+      "developer": "Stonemaier Games",
+      "description": "Create habitats, attract birds and combine their abilities into productive engines across successive rounds.",
+      "aliases": [
+        "Wingspan board game"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://store.stonemaiergames.com/products/wingspan",
+      "sources": [
+        "https://store.stonemaiergames.com/products/wingspan"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "scythe",
+      "name": "Scythe",
+      "developer": "Stonemaier Games",
+      "description": "Manage an asymmetric faction, expand territory and improve production in an alternate-history setting.",
+      "aliases": [
+        "Scythe board game"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://store.stonemaiergames.com/products/scythe",
+      "sources": [
+        "https://store.stonemaiergames.com/products/scythe"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "viticulture",
+      "name": "Viticulture Essential Edition",
+      "developer": "Stonemaier Games",
+      "description": "Place workers to develop a vineyard, process grapes and complete wine orders in a competitive strategy game.",
+      "aliases": [
+        "Viticulture"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://store.stonemaiergames.com/collections/all/products/viticulture-essential-edition",
+      "sources": [
+        "https://store.stonemaiergames.com/collections/all/products/viticulture-essential-edition"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "azul",
+      "name": "Azul",
+      "developer": "Next Move Games",
+      "description": "Choose decorative tiles from a shared supply and assemble patterns on a personal board for points.",
+      "aliases": [
+        "Azul board game"
+      ],
+      "genres": [
+        "Puzzle",
+        "Strategy"
+      ],
+      "official": "https://store.asmodee.com/collections/next-move-games/products/azul",
+      "sources": [
+        "https://store.asmodee.com/collections/next-move-games/products/azul"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "monopoly",
+      "name": "Monopoly",
+      "developer": "Hasbro",
+      "description": "Travel around a board buying and trading properties, collecting rent and competing to remain solvent.",
+      "aliases": [
+        "Classic Monopoly"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://instructions.hasbro.com/en-us/instruction/monopoly-board-game-for-ages-8-for-2-6-players-includes-8-tokens-tokens-may-vary",
+      "sources": [
+        "https://instructions.hasbro.com/en-us/instruction/monopoly-board-game-for-ages-8-for-2-6-players-includes-8-tokens-tokens-may-vary"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "clue",
+      "name": "Clue",
+      "developer": "Hasbro",
+      "description": "Investigate a mansion mystery by moving between rooms and using deduction to identify the hidden solution.",
+      "aliases": [
+        "Cluedo",
+        "Classic Clue"
+      ],
+      "genres": [
+        "Puzzle"
+      ],
+      "official": "https://instructions.hasbro.com/en-us/instruction/clue-game",
+      "sources": [
+        "https://instructions.hasbro.com/en-us/instruction/clue-game"
+      ],
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "7-wonders",
+      "name": "7 Wonders",
+      "developer": "Repos Production",
+      "description": "Draft cards to advance an ancient city, develop its economy and build a wonder over successive ages.",
+      "aliases": [
+        "Seven Wonders"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "official": "https://www.rprod.com/en/games/7-wonders/",
+      "sources": [
+        "https://www.rprod.com/en/games/7-wonders/"
+      ],
+      "checked": "2027-01-01"
+    }
+  ]
+}

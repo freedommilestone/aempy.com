@@ -9,7 +9,7 @@ assert.deepEqual(measureSteam([[now,120],[now-24*hour,100],[now+1,-2]]),{players
 assert.equal(measureSteam([[now-26*hour,100],[now,120]]).dayChange,null)
 const posts=[{id:'abc12345678',game:'GTA VI'},{id:'def12345678',game:'Grand Theft Auto VI'},{id:'ghi12345678',game:'OSRS'}]
 let entries=discoverMetrics(discoverGames,posts,true),gta=entries.find(g=>g.id==='grand-theft-auto-vi'),cs=entries.find(g=>g.id===730)
-assert.equal(entries.length,344);assert.equal(gta.postCount,2);assert.deepEqual(gta.devices,['PlayStation','Xbox']);assert.equal(gta.steamSample,null)
+assert.equal(entries.length,355);assert.equal(gta.postCount,2);assert.deepEqual(gta.devices,['PlayStation','Xbox']);assert.equal(gta.steamSample,null)
 assert.equal(entries.find(g=>String(g.id)==='1343370').postCount,1)
 const observed=steamSnapshot.games.find(x=>x.id===730).history.at(-1)
 assert.equal(cs.steamSample.players,observed[1]);assert.equal(cs.steamSample.at,observed[0])

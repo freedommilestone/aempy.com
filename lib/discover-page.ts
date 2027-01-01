@@ -1,4 +1,4 @@
-import {twitchSnapshot,isMobileGame,isConsoleGame,isBlockchainGame,isGameBoyGame,isTCG,isTabletopGame,consoleFamily} from "./discover-catalog"
+import {twitchSnapshot,isMobileGame,isConsoleGame,isBlockchainGame,isGameBoyGame,isTCG,isBoardGame,isTabletopGame,consoleFamily} from "./discover-catalog"
 import {discoverMetrics,steamSnapshot,type DirectoryEntry} from "./discover-metrics"
 import {seoHtml,canonical,publicPages,htmlEscape as e,jsonScript} from "./gallery-seo"
 import {readDirectory} from "./game-directory"
@@ -11,12 +11,13 @@ import {withGalleryFooter} from "./gallery-footer"
 import {readFile} from "node:fs/promises"
 import path from "node:path"
 
-type Category='all'|'mobile'|'console'|'crypto'|'gameboy'|'tcg'
+type Category='all'|'mobile'|'console'|'crypto'|'gameboy'|'tcg'|'board-games'
 const categoryInfo={
  all:{title:'Discover',subtitle:'Find your next game.',listTitle:'All games',listInfo:'Explore gameplay and community posts.'},
  mobile:{title:'Mobile games',subtitle:'Discover games for iOS and Android, official store links and gameplay.',listTitle:'Mobile games',listInfo:'Official mobile sources; US store links where verified.'},
  console:{title:'Console games',subtitle:'Find games for PlayStation, Xbox, Nintendo Switch and Switch 2.',listTitle:'Console games',listInfo:'Check official sources for compatible consoles and editions.'},
  gameboy:{title:'Game Boy games',subtitle:'Explore Game Boy, Game Boy Color and Game Boy Advance classics.',listTitle:'Game Boy games',listInfo:'Original handheld editions and official references; availability varies.'},
+ 'board-games':{title:'Board games',subtitle:'Discover tabletop board games and find friends for game night.',listTitle:'Board games',listInfo:'Physical board games, strategy and family favorites. Find creator guides and other players.'},
  tcg:{title:'Trading card games',subtitle:'Discover physical and digital card games, deck guides, openings and creator content.',listTitle:'Trading card games',listInfo:'Tabletop and digital games; physical card prices and availability vary.'},
  crypto:{title:'Crypto games',subtitle:'Browse blockchain and Web3 games, gameplay and creators.',listTitle:'Crypto games',listInfo:'Informational game listings, not investment recommendations. Aempy payments stay in USD.'}
 }
@@ -54,7 +55,7 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")
  const [home,page,directory,publicCatalog,engagement]=await Promise.all([read("index.html"),read("games.html"),readDirectory(),readPublicCatalog(),readDiscoverEngagement()])
  const all=directory.games
- const listing=category==='mobile'?all.filter(isMobileGame):category==='console'?all.filter(isConsoleGame):category==='crypto'?all.filter(isBlockchainGame):category==='gameboy'?all.filter(isGameBoyGame):category==='tcg'?all.filter(isTCG).sort((a,b)=>Number(isTabletopGame(b))-Number(isTabletopGame(a))):all
+ const listing=category==='mobile'?all.filter(isMobileGame):category==='console'?all.filter(isConsoleGame):category==='crypto'?all.filter(isBlockchainGame):category==='gameboy'?all.filter(isGameBoyGame):category==='board-games'?all.filter(isBoardGame):category==='tcg'?all.filter(isTCG).sort((a,b)=>Number(isTabletopGame(b))-Number(isTabletopGame(a))):all
  const eligible=publicCatalog.posts.filter(p=>contentAllowed(p,audience))
  const content=new Map(discoverContent(listing,eligible,audience,engagement.activity,engagement.views).map(c=>[c.id,c]))
  // Server and client share the same content-first default order. Preserve all
@@ -64,24 +65,24 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  const secondarySamples=sponsoredSamples(entries,secondarySampleAds)
  const pagePath=category==='all'?'/discover':'/games/'+category
  let header=home.slice(home.indexOf("<header>"),home.indexOf("</header>")+9).replace("location.reload()","location.href='/'").replace("browse('Search')","document.getElementById('discoverSearchPanel').hidden=false;document.getElementById('discoverQuery').focus()").replace(">Discover<",' aria-current="page">Discover<')
- if(category==='all')header=header.replace('<header>','<header class="discoverPageHeader">').replace('</button>','</button><h1 class="discoverPageTitle">Discover</h1>')
+ if(category==='all'||category==='board-games')header=header.replace('<header>','<header class="discoverPageHeader">').replace('</button>','</button><h1 class="discoverPageTitle">'+(category==='board-games'?'Board games':'Discover')+'</h1>')
  const rows=steamSnapshot.games.map((g,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/game/'+g.id+'">'+e(g.name)+'</a></td><td>'+e(g.dev)+'</td><td>'+e(g.genres.join(', '))+'</td></tr>').join('')
  const genres=[...new Set(entries.flatMap(g=>[g.genre,...g.genres]))].filter(x=>!['Free To Play','Early Access'].includes(x)).sort()
  const infoCopy=categoryInfo[category]
  let template=page.replace('<!--discover-heading-->',e(infoCopy.title)+'<span>.</span>').replace('<!--discover-subtitle-->',e(infoCopy.subtitle)).replace('<!--discover-total-->',e(entries.length+' games'))
- .replace('<!--sponsored-disclosure-->',samples?'Example placements · No paid sponsorship':'Includes paid placements').replace('<!--sponsored-hidden-->',samples?'':'hidden').replace('<!--sponsored-samples-->',()=>samples)
- .replace('<!--secondary-sponsored-disclosure-->',secondarySamples?'Example placements · No paid sponsorship':'Includes paid placements').replace('<!--secondary-sponsored-hidden-->',secondarySamples?'':'hidden').replace('<!--secondary-sponsored-samples-->',()=>secondarySamples)
+ .replace('<!--sponsored-disclosure-->',samples?'Example placements · No paid sponsorship':'').replace('<!--sponsored-section-hidden-->',samples?'':'hidden').replace('<!--sponsored-hidden-->',samples?'':'hidden').replace('<!--sponsored-samples-->',()=>samples)
+ .replace('<!--secondary-sponsored-disclosure-->',secondarySamples?'Example placements · No paid sponsorship':'').replace('<!--secondary-sponsored-section-hidden-->',secondarySamples?'':'hidden').replace('<!--secondary-sponsored-hidden-->',secondarySamples?'':'hidden').replace('<!--secondary-sponsored-samples-->',()=>secondarySamples)
  .replace('<!--discover-list-title-->',e(infoCopy.listTitle)).replace('<!--discover-list-info-->',e(infoCopy.listInfo))
  .replace('<!--discover-genres-->',()=>genres.map(g=>'<option value="'+e(g)+'">'+e(g)+'</option>').join(''))
- .replace('<!--discover-platform-label-->',e(category==='all'?'All platforms':({mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG'} as const)[category]))
+ .replace('<!--discover-platform-label-->',e(category==='all'?'All platforms':({mobile:'Mobile',console:'Console',crypto:'Crypto',gameboy:'Game Boy',tcg:'TCG','board-games':'Board games'} as const)[category]))
  .replace('<!--discover-cards-->',()=>entries.map(g=>card(g,sampleMode)).join(''))
  .replace('<!--discover-count-->',e(entries.length+' games'))
  .replace('<!--discover-post-notice-->',publicCatalog.available?'hidden':'').replace('<!--discover-post-notice-text-->',publicCatalog.available?'':'Posts are temporarily unavailable. Game information is still available.')
  .replace('<!--discover-data-->',()=>jsonScript({games:entries.map(g=>({...g,decision:{developer:g.decision.developer,facts:g.decision.facts.filter(f=>['review','steam'].includes(f.kind))}})),...twitchSnapshot,sampleMode,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
- if(category==='all')template=template.replace('<main class="discoverMain discoverDirectory">','<main class="discoverMain discoverDirectory discoverPageMain">').replace(/<div class="discoverHeading">[\s\S]*?<\/h1><p>[\s\S]*?<\/p><\/div><\/div>/,'')
+ if(category==='all'||category==='board-games')template=template.replace('<main class="discoverMain discoverDirectory">','<main class="discoverMain discoverDirectory discoverPageMain">').replace(/<div class="discoverHeading">[\s\S]*?<\/h1><p>[\s\S]*?<\/p><\/div><\/div>/,'')
  if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace(/<!--secondary-sponsor-start-->[\s\S]*?<!--secondary-sponsor-end-->/,'').replace(/<!--steam-chart-start-->[\s\S]*?<!--steam-chart-end-->/,'').replace('id="steamTools"','id="directorySources"').replace('Data sources &amp; Steam charts','Data sources')
  else template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>#</th><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
- const html=await withGalleryFooter(template.replace("<!--header-->",category==='all'?'<body class="cleanPost">'+header:header),audience)
+ const html=await withGalleryFooter(template.replace("<!--header-->",(category==='all'||category==='board-games')?'<body class="cleanPost">'+header:header),audience)
  const info=publicPages[pagePath]
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical(pagePath),mainEntity:{'@type':'ItemList',numberOfItems:listing.length,itemListElement:entries.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.name,url:canonical('/game/'+g.id)}))}}
  return new Response(seoHtml(html,{path:pagePath,...info,schema,noindex:sampleMode}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Vary':'Cookie, Authorization'}})

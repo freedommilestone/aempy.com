@@ -65,13 +65,13 @@ async function test(){
  r=await feed.galleryFeed({audience:'adult',kind:'game',id:'1245620'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'))
  const catalog=load('lib/discover-catalog.ts'),games=catalog.discoverGames
- assert.equal(games.length,344);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
+ assert.equal(games.length,355);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
  assert.equal(games.filter(g=>g.top).length,37);assert.equal(games.filter(g=>g.genre==='MMORPG').length,33)
  assert.equal(catalog.gameById('world-of-warcraft').tracked,false)
  assert.equal(games.filter(catalog.isMobileGame).length,67)
  assert.equal(games.filter(catalog.isGameBoyGame).length,51)
  assert.equal(games.filter(catalog.isTCG).length,24)
- assert.equal(games.filter(catalog.isTabletopGame).length,15)
+ assert.equal(games.filter(catalog.isTabletopGame).length,27);assert.equal(games.filter(catalog.isBoardGame).length,12)
  assert.equal(catalog.gameById('pokemon-tcg-pocket').id,'pokemon-tcg-pocket')
  assert.ok(catalog.isTCG(catalog.gameById('pokemon-tcg-pocket')))
  for(const g of games.filter(g=>catalog.isGameBoyGame(g)||catalog.isTabletopGame(g))){
@@ -80,6 +80,8 @@ async function test(){
  }
  r=await feed.galleryFeed({kind:'game',id:'one-piece-card-game'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('"@type":"Game"'));assert.ok(!html.includes('"@type":"VideoGame"'))
+ r=await feed.galleryFeed({kind:'game',id:'catan'});html=await r.text()
+ assert.equal(r.status,200);assert.ok(html.includes('"@type":"Game"'));assert.ok(!html.includes('"@type":"VideoGame"'));assert.ok(html.includes('CATAN Studio'))
  r=await feed.galleryFeed({kind:'game',id:'pokemon-emerald'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('"@type":"VideoGame"'))
 
@@ -98,7 +100,7 @@ async function test(){
  // appears in canonical discovery/navigation or sitemap links.
  assert.ok(html.includes(site+'/discover</loc>'))
  assert.ok(!html.includes(site+'/games</loc>'))
- for(const sub of ['mobile','console','crypto','gameboy','tcg'])assert.ok(html.includes(site+'/games/'+sub+'</loc>'))
+ for(const sub of ['mobile','console','crypto','gameboy','tcg','board-games'])assert.ok(html.includes(site+'/games/'+sub+'</loc>'))
  const legacy=load('app/games/route.ts')
  for(const query of ['', '?q=Elden%20Ring&category=all&view=charts', '?category=saved&tag=a%26b&tag=c']){
   const redirected=await legacy.GET(new Request(site+'/games'+query))

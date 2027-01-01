@@ -10,3 +10,9 @@
 - Tapping Played or Watched adds the badge and, for an eligible adult public badge, joins the title community automatically. Tapping again removes the badge and its derived membership, not any independently joined parties.
 - Existing private badges are never published implicitly. An explicit Share & join action publishes the same badge for an eligible adult; minors' badges remain private.
 - The current badge is read before the first write. A failed write leaves the visible state unchanged. A successful write refreshes community membership and related open tabs; joining the community does not require a second write. Older community join/leave API actions remain compatible, but the UI no longer uses them.
+
+## Party play dates
+- Current adult party members can schedule a play date, select online/in-person and a duration, and RSVP Going, Maybe, or Can't go. Times are entered in the viewer's local time and stored as UTC milliseconds. The schedule and RSVPs are private to existing party members; no address field, external invitations, billing or public indexability.
+- Organizers and moderators can edit or cancel future dates. Changing the time, duration or meeting type clears previous responses, so members can reconfirm. The schedule is bounded, version checked, conditional-write protected and backward compatible with existing parties. Removing a member clears their RSVP.
+- My groups shows the next play date. Members can download a calendar file and receive in-app notifications for new, changed and cancelled play dates according to their existing Communities preference. No messages or reminders are sent outside Aempy.
+- Members can report specific dates; Studio moderation can hide a reported date after verifying its version. Public listing approval and actual private event data are separate.

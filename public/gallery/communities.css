@@ -119,3 +119,37 @@
 .communityPage .titleCommunityMembership p{font-size:12px;flex:1;max-width:30ch;margin:0;line-height:1.45}
 .communityPage .titleCommunityMembership .titleBadgeShare{color:var(--lime);font-size:12px}
 @media(max-width:400px){.communityPage .titleCommunityMembership{gap:9px}.communityPage .titleCommunityMembership .titleBadgeAction{flex:0 0 54%}.communityPage .titleCommunityMembership .gameLogActivity{grid-template-columns:32px minmax(0,1fr);gap:7px;padding:7px 8px}.communityPage .titleCommunityMembership .gameSocialIcon{width:32px;height:37px}.communityPage .titleCommunityMembership .gameSocialArrow{display:none}.communityPage .titleCommunityMembership p{font-size:11px}}
+
+/* Private party calendar: show dates first; keep scheduling controls folded
+   until a member chooses Schedule, Edit, or another specific action. */
+.partyDates{margin:6px 0 22px}.partyDates .communitySectionHead{margin-top:8px}
+.partyDates .communitySectionHead h2{font-size:21px}
+.partyDates .communitySectionHead button{border-radius:999px;min-height:40px;padding:8px 13px;font-size:13px}
+.partyDateForm{margin:8px 0 14px;padding:14px;background:#151f26;border:1px solid #33454e;border-radius:12px;text-align:left}
+.partyDateForm h3{margin:0!important}.partyDateForm .communityActions{margin:0}.partyDateFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.partyDateForm input[type=datetime-local]{color-scheme:dark}
+.partyDateRow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:13px;padding:13px 0;border-bottom:1px solid #34444c}
+.partyDateRow.cancelled{opacity:.75}
+.partyDateTile{display:grid;align-content:center;justify-items:center;align-self:start;width:56px;height:64px;border-radius:9px;background:#24382f;color:#d5ff64;text-align:center;line-height:1}
+.partyDateTile small{font-size:11px;font-weight:750;color:#b3cead;text-transform:uppercase}
+.partyDateTile strong{font-size:28px;line-height:1.1;margin-top:3px}
+.partyDateInfo{min-width:0}.partyDateInfo h3{font-size:17px;margin:0!important}.partyDateInfo p{margin:3px 0;font-size:12px;line-height:1.45}
+.partyDateInfo .partyDateCancelled{color:#f0ac9e;font-weight:750}
+.partyRsvpRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.partyRsvpRow .partyRsvp{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border:1px solid #43545e;border-radius:999px;background:#17232a;color:#d8e3e9;padding:6px 11px;font-weight:700;font-size:12px;cursor:pointer}
+.partyRsvpRow .partyRsvp[aria-pressed=true]{background:#cfff68;color:#152012;border-color:#cfff68}
+.partyGoingNames{margin:7px 0!important;color:#b5c5ce}.partyGoingNames a{color:#d5ff64;font-weight:650}
+.partyDateMenu{margin-top:7px}.partyDateMenu summary{font-size:12px;color:#aebfc8;cursor:pointer;font-weight:650}
+.partyDateMenu .communityActions{margin:6px 0}.partyDateMenu .communityActions button{min-height:36px;padding:5px 10px;font-size:11px}
+.partyDateEmpty{padding:3px 0;color:#aebfc8;font-size:13px}.partyDateNext{color:#c7eb97!important;font-weight:700!important}
+@media(max-width:380px){.partyDateRow{grid-template-columns:47px minmax(0,1fr);gap:9px}.partyDateTile{width:47px;height:58px}.partyRsvpRow .partyRsvp{padding:5px 8px}.partyDateForm{padding:11px}.partyDateFields{gap:7px}}
+/* Avoid inheriting the full-width article button from the video gallery. */
+.partyDateRow .partyRsvpRow .partyRsvp,.partyDateRow .partyDateMenu .communityActions button{width:auto;flex:0 1 auto;text-align:center}
+.partyRules{margin:10px 0;padding:7px 0;color:#aebec9;cursor:pointer}
+.partyRules summary{font-weight:700;font-size:13px}.partyRules p{font-size:13px;line-height:1.55}
+.communityPage #communityMembership.membershipActive{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;background:none;border:0;margin:5px 0 15px}
+.communityPage #communityMembership.membershipActive h2{display:none}
+.communityPage #communityMembership.membershipActive p{font-size:13px;margin:0}
+.communityPage #communityMembership.membershipActive .communityActions{margin:0;flex-shrink:0}
+.communityPage #communityMembership.membershipActive .communityActions:empty{display:none}
+.communityPage #communityMembership.membershipActive .communityActions button{min-height:36px;font-size:12px}

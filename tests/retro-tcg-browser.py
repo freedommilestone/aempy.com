@@ -10,7 +10,7 @@ with sync_playwright() as p:
  for endpoint,val in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():
   page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(val))
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  if not page.locator('#discoverSearchPanel').is_visible():page.locator('header .search').click()
  page.locator('#discoverPlatformPicker summary').click()
  page.get_by_role('link',name='Game Boy games',exact=True).click()
@@ -73,8 +73,8 @@ with sync_playwright() as p:
   schema=json.loads(nojs.locator('script[type="application/ld+json"]').text_content())
   assert schema['mainEntity']['numberOfItems']==count and schema['url']=='https://www.aempy.com/games/'+slug
  catalog=nojs.request.get(BASE+'/games/directory.json').json()
- games=catalog['games'];assert catalog['count']==344 and len({g['id'] for g in games})==344
- assert sum(g['gameBoy'] for g in games)==51 and sum(g['tradingCardGame'] for g in games)==24 and sum(g['tabletop'] for g in games)==15
+ games=catalog['games'];assert catalog['count']==355 and len({g['id'] for g in games})==355
+ assert sum(g['gameBoy'] for g in games)==51 and sum(g['tradingCardGame'] for g in games)==24 and sum(g['tabletop'] for g in games)==27 and sum(g['boardGame'] for g in games)==12
  assert all(g['sources'] and g['description'] for g in games if g['gameBoy'] or g['tabletop'])
  sitemap=nojs.request.get(BASE+'/sitemap.xml').text()
  for path in ['/games/gameboy','/games/tcg','/game/pokemon-emerald','/game/one-piece-card-game']:

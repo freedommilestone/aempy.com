@@ -38,9 +38,9 @@ with sync_playwright() as p:
   elif route=='/discover':
    expect(page.locator('#rows a[href="/game/1245620"]')).to_be_attached()
    expect(page.locator('#discoverCards .discoverGameLink[href="/game/world-of-warcraft"]')).to_be_visible()
-   expect(page.locator('#discoverCards .discoverTile')).to_have_count(344)
+   expect(page.locator('#discoverCards .discoverTile')).to_have_count(355)
    data=json.loads(page.locator('script[type="application/ld+json"]').text_content())
-   assert data['mainEntity']['numberOfItems']==344
+   assert data['mainEntity']['numberOfItems']==355
    expect(page.locator('.discoverSubmitCard')).to_have_attribute('href','/games/submit')
  # HTTP response, not just DOM rendering.
  response=context.request.get(BASE+'/sitemap.xml')
@@ -53,7 +53,7 @@ with sync_playwright() as p:
  assert '/games/submit</loc>' not in response.text()
  assert SITE+'/discover</loc>' in response.text()
  assert SITE+'/games</loc>' not in response.text()
- for category in ('mobile','console','crypto','gameboy','tcg'):
+ for category in ('mobile','console','crypto','gameboy','tcg','board-games'):
   assert SITE+'/games/'+category+'</loc>' in response.text()
  query='?q=Elden%20Ring&category=all&view=charts'
  legacy=context.request.get(BASE+'/games'+query,max_redirects=0)
@@ -62,7 +62,7 @@ with sync_playwright() as p:
  assert target.path=='/discover' and parse_qs(target.query)==parse_qs(query[1:]),legacy.headers
  final=urlsplit(context.request.get(BASE+'/games'+query).url)
  assert final.path=='/discover' and parse_qs(final.query)==parse_qs(query[1:]),final
- assert context.request.get(BASE+'/games/directory.json').json()['count']==344
+ assert context.request.get(BASE+'/games/directory.json').json()['count']==355
  assert '/games/directory.json' in context.request.get(BASE+'/llms.txt').text()
  assert 'application/xml' in response.headers['content-type']
  assert 'Sitemap: '+SITE+'/sitemap.xml' in context.request.get(BASE+'/robots.txt').text()

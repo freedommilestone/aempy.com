@@ -6,9 +6,10 @@
  const $=id=>document.getElementById(id),page=document.body.dataset.communityPage,slug=document.body.dataset.communitySlug
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
  const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)
+ const calendarTime=start=>new Date(start).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
  const price=c=>c.mode==='free'?'Free to join':money(c.priceCents)+'/month · checkout not open'
  const token=()=>{try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null')?.access_token}catch{return null}}
- let statusTimer;const status=(msg)=>{clearTimeout(statusTimer);$('communityStatus').textContent=msg;if(/^(Joined the community|Badge is now private|Invitation sent|You have joined|You have left|Published to members|Changes saved|Report sent)/.test(msg))statusTimer=setTimeout(()=>{$('communityStatus').textContent=''},4000)}
+ let statusTimer;const status=(msg)=>{clearTimeout(statusTimer);$('communityStatus').textContent=msg;if(/^(Joined the community|Badge is now private|Invitation sent|You have joined|You have left|Published to members|Changes saved|Report sent|Play date scheduled|Play date updated|Play date cancelled|RSVP saved)/.test(msg))statusTimer=setTimeout(()=>{$('communityStatus').textContent=''},4000)}
  const api=async body=>{
   const t=token();if(!t)throw Error('Sign in to use communities.')
   const r=await fetch('/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),cache:'no-store'})
@@ -20,7 +21,7 @@
  window.setupPostNavigation?.()
  addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
  document.querySelector('a[href="/communities"]')?.setAttribute('aria-current','page')
- const card=(c,parent='')=>'<article class="communityCard"><a class="communityCardLink" href="/communities/'+esc(c.slug)+'"><div class="communityCardArt"><span aria-hidden="true">◎</span><span class="communityBadge">'+esc(c.category)+'</span></div><div class="communityCardText"><h2>'+esc(c.name)+'</h2>'+(parent?'<small class="partyTitleLabel">'+esc(parent)+'</small>':'')+'<p>'+esc(c.description)+'</p><div class="communityMeta"><span>'+esc(Number.isInteger(c.memberCount)?c.memberCount+' '+(c.memberCount===1?'member':'members'):c.role||'Party')+'</span><span>'+esc(price(c))+'</span>'+(c.role?'<span>'+esc(c.role)+'</span>':'')+(c.visibility==='invite'?'<span>Invite-only</span>':'')+(c.invited?'<span>Invited</span>':'')+(c.archived?'<span>Archived</span>':c.review==='hidden'?'<span>Restricted</span>':'')+'</div></div></a></article>'
+ const card=(c,parent='')=>'<article class="communityCard"><a class="communityCardLink" href="/communities/'+esc(c.slug)+'"><div class="communityCardArt"><span aria-hidden="true">◎</span><span class="communityBadge">'+esc(c.category)+'</span></div><div class="communityCardText"><h2>'+esc(c.name)+'</h2>'+(parent?'<small class="partyTitleLabel">'+esc(parent)+'</small>':'')+'<p>'+esc(c.description)+'</p>'+(c.nextPlayDate?'<small class="partyDateNext">Next: '+esc(calendarTime(c.nextPlayDate.start))+'</small>':'')+'<div class="communityMeta"><span>'+esc(Number.isInteger(c.memberCount)?c.memberCount+' '+(c.memberCount===1?'member':'members'):c.role||'Party')+'</span><span>'+esc(price(c))+'</span>'+(c.role?'<span>'+esc(c.role)+'</span>':'')+(c.visibility==='invite'?'<span>Invite-only</span>':'')+(c.invited?'<span>Invited</span>':'')+(c.archived?'<span>Archived</span>':c.review==='hidden'?'<span>Restricted</span>':'')+'</div></div></a></article>'
  const titleHref=key=>'/communities/title/'+encodeURIComponent(key)
  const validTitle=t=>t&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(t.key)&&typeof t.name==='string'
  const art=t=>{try{const u=new URL(t.art,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com','images.squarespace-cdn.com','www.ghibli.jp','lumiere-a.akamaihd.net','dw9to29mmj727.cloudfront.net','www.toei-animation.com'].includes(u.hostname)))return '<img src="'+esc(t.art)+'" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true">'}catch{}return ''}
@@ -147,7 +148,7 @@
  async function act(body,onSuccess){
   if(busy)return;busy=true
   const buttons=[...document.querySelectorAll('.communityMain button')].filter(b=>!b.disabled);buttons.forEach(b=>b.disabled=true)
-  try{const data=await api(body);if(onSuccess)onSuccess(data);else if(data.community)render(data.community);status(body.action==='report'?'Report sent to Aempy.':body.action==='join'?'You have joined.':body.action==='leave'?'You have left the community.':body.action==='post'?'Published to members.':body.action==='archive'?'Community visibility updated.':body.action==='read'?'':'Changes saved.')}
+  try{const data=await api(body);if(onSuccess)onSuccess(data);else if(data.community)render(data.community);status(body.action==='schedulePlayDate'?'Play date scheduled.':body.action==='editPlayDate'?'Play date updated.':body.action==='cancelPlayDate'?'Play date cancelled.':body.action==='respondPlayDate'?'RSVP saved.':body.action==='report'?'Report sent to Aempy.':body.action==='join'?'You have joined.':body.action==='leave'?'You have left the community.':body.action==='post'?'Published to members.':body.action==='archive'?'Community visibility updated.':body.action==='read'?'':'Changes saved.')}
   catch(e){status(e.message)}finally{busy=false;buttons.forEach(b=>b.disabled=false)}
  }
  if(page!=='detail'||!slug)return
@@ -156,13 +157,72 @@
  const author=p=>'<div class="communityAuthor"><a href="/profile/'+esc(p.author.id)+'"><strong>'+esc(p.author.name)+'</strong> · @'+esc(p.author.username)+'</a> · '+esc(new Date(p.created).toLocaleDateString())+'</div>'
  const postActions=(p,thread=false)=>'<div class="communityActions">'+(thread?'<button class="communitySecondary" data-reply="'+esc(p.id)+'">Reply</button>':'')+(p.canRemove?'<button class="communitySecondary" data-remove="'+esc(p.id)+'">Remove</button>':'')+'<button class="communitySecondary" data-report="'+esc(p.id)+'">Report</button></div>'
  const reportForm=id=>'<form class="communityActions" data-report-form="'+esc(id)+'" hidden><label>Reason<select name="reason">'+reasons.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><button class="communitySecondary">Send report</button></form>'
+ const dateForm=$('playDateForm'),dateList=$('playDateList'),dateButton=$('newPlayDate')
+ let editingDate=null
+ const dateLocal=value=>{
+  const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+ }
+ function openDate(d=null){
+  editingDate=d;dateForm.reset();dateForm.hidden=false;dateButton.setAttribute('aria-expanded','true')
+  $('playDateFormHeading').textContent=d?'Edit play date':'Schedule a play date'
+  $('savePlayDate').textContent=d?'Save changes':'Schedule play date'
+  $('playDateEditNote').hidden=!d
+  dateForm.elements.start.min=dateLocal(Date.now()+60000)
+  dateForm.elements.start.max=dateLocal(Date.now()+180*86400000)
+  const nextHour=Math.ceil((Date.now()+60000)/3600000)*3600000
+  dateForm.elements.name.value=d?.name||(info?.titleKey?.startsWith('show:')?'Watch party':'Game night')
+  dateForm.elements.start.value=dateLocal(d?.start||nextHour);dateForm.elements.duration.value=String(d?.duration||60);dateForm.elements.format.value=d?.format||'online'
+  $('playDateZone').textContent='Your local time · '+Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_',' ')
+  dateForm.elements.name.focus()
+ }
+ function closeDate(){editingDate=null;dateForm.hidden=true;dateButton.setAttribute('aria-expanded','false')}
+ function renderDates(c,member){
+  if(!member){closeDate();dateList.replaceChildren();return}
+  const dates=Array.isArray(c.playDates)?c.playDates:[]
+  dateList.innerHTML=dates.length?dates.map(d=>{
+   const start=new Date(d.start),month=start.toLocaleString(undefined,{month:'short'}),day=start.getDate()
+   const when=calendarTime(d.start),duration=d.duration<60?d.duration+' min':d.duration/60+' hr'
+   const rsvp=[['going','Going'],['maybe','Maybe'],['declined','Can’t go']].map(([value,label])=>'<button type="button" class="partyRsvp" data-date-rsvp="'+value+'" aria-pressed="'+String(d.response===value)+'">'+label+(value==='going'&&d.going?' · '+d.going:value==='maybe'&&d.maybe?' · '+d.maybe:'')+'</button>').join('')
+   const faces=d.attendees?.length?'<p class="partyGoingNames">Going: '+d.attendees.slice(0,3).map(p=>'<a href="/profile/'+esc(p.id)+'">'+esc(p.name)+'</a>').join(', ')+(d.going>d.attendees.slice(0,3).length?' +'+(d.going-d.attendees.slice(0,3).length)+' more':'')+'</p>':''
+   return '<article class="partyDateRow'+(d.cancelled?' cancelled':'')+'" data-play-date="'+esc(d.id)+'"><div class="partyDateTile" aria-hidden="true"><small>'+esc(month)+'</small><strong>'+esc(day)+'</strong></div><div class="partyDateInfo"><h3>'+esc(d.name)+'</h3><p>'+esc(when)+' · '+esc(duration)+' · '+(d.format==='in-person'?'In person':'Online')+'</p><small>Hosted by '+esc(d.organizer)+'</small>'+(d.cancelled?'<p class="partyDateCancelled">Cancelled</p>':(d.canRespond?'<div class="partyRsvpRow" role="group" aria-label="Your RSVP">'+rsvp+'</div>':'<small>In progress</small>')+faces)+'<details class="partyDateMenu"><summary>Options</summary><div class="communityActions">'+(!d.cancelled?'<button class="communitySecondary" type="button" data-date-calendar>Add to calendar</button>':'')+(d.canManage?'<button class="communitySecondary" type="button" data-date-edit>Edit</button><button class="communitySecondary" type="button" data-date-cancel>Cancel play date</button>':'')+'<button class="communitySecondary" type="button" data-date-report>Report</button></div><form class="communityForm partyDateReport" hidden><label>Report reason<select name="reason">'+reasons.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><button class="communitySecondary" type="submit">Send report</button></form></details></div></article>'
+  }).join(''):'<p class="partyDateEmpty">No upcoming play dates. Schedule one to get your party together.</p>'
+ }
+ function downloadDate(d){
+  const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')
+  const escape=v=>String(v).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m)
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aempy//Play dates//EN','BEGIN:VEVENT','UID:'+d.id+'@aempy.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(d.start),'DTEND:'+stamp(d.start+d.duration*60000),'SUMMARY:'+escape(d.name),'DESCRIPTION:'+escape('Aempy party play date. Open '+location.origin+'/communities/'+slug+' for updates.'),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+  const url=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a')
+  a.href=url;a.download='aempy-play-date.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+ }
+ dateButton.onclick=()=>dateForm.hidden?openDate():closeDate()
+ $('closePlayDate').onclick=closeDate
+ dateForm.onsubmit=ev=>{
+  ev.preventDefault()
+  const fields=dateForm.elements,d=editingDate,start=new Date(fields.start.value).getTime()
+  if(!Number.isFinite(start)||start<=Date.now()){status('Select a future date and time.');return}
+  act({action:d?'editPlayDate':'schedulePlayDate',slug,...(d?{playDateId:d.id,updated:d.updated}:{}),name:fields.name.value,start,duration:Number(fields.duration.value),format:fields.format.value},data=>{closeDate();render(data.community)})
+ }
+ dateList.addEventListener('click',ev=>{
+  const b=ev.target.closest('button'),row=b?.closest('[data-play-date]');if(!row||!info)return
+  const d=info.playDates?.find(x=>x.id===row.dataset.playDate);if(!d)return
+  if(b.hasAttribute('data-date-edit'))openDate(d)
+  else if(b.hasAttribute('data-date-cancel')){if(confirm('Cancel this play date for everyone in the party?'))act({action:'cancelPlayDate',slug,playDateId:d.id,updated:d.updated,confirm:true})}
+  else if(b.hasAttribute('data-date-calendar')&&!d.cancelled)downloadDate(d)
+  else if(b.hasAttribute('data-date-report')){const f=row.querySelector('.partyDateReport');f.hidden=!f.hidden}
+  else if(b.dataset.dateRsvp)act({action:'respondPlayDate',slug,playDateId:d.id,updated:d.updated,choice:d.response===b.dataset.dateRsvp?null:b.dataset.dateRsvp})
+ })
+ dateList.addEventListener('submit',ev=>{
+  const f=ev.target.closest('.partyDateReport'),row=f?.closest('[data-play-date]');if(!row)return
+  ev.preventDefault();act({action:'report',slug,playDateId:row.dataset.playDate,reason:f.elements.reason.value},()=>{f.hidden=true})
+ })
  function render(c){
   info=c
   const active=!c.archived&&c.review!=='hidden',member=active&&!!c.role,manager=member&&['owner','moderator'].includes(c.role),owner=c.role==='owner'
-  $('communityPublicInfo').innerHTML='<div class="communityDetailHero"><div class="communityDetailIcon" aria-hidden="true">◎</div><div><span class="communityEyebrow">'+esc(c.category)+' · Party</span><h1>'+esc(c.name)+'<span>.</span></h1><p class="communityMeta">'+esc(c.memberCount)+' '+(c.memberCount===1?'member':'members')+' · '+esc(price(c))+'</p><p>Created by <a href="/profile/'+esc(c.owner.id)+'">'+esc(c.owner.name)+' (@'+esc(c.owner.username)+')</a></p><p>'+esc(c.description)+'</p>'+(c.titleKey?'<a class="communityBack" href="'+titleHref(c.titleKey)+'">View title community →</a>':'')+'</div></div><div class="communityPanel"><h2>Party rules</h2><p class="communityText">'+esc(c.rules)+'</p></div>'
+  $('communityPublicInfo').innerHTML='<div class="communityDetailHero"><div class="communityDetailIcon" aria-hidden="true">◎</div><div><span class="communityEyebrow">'+esc(c.category)+' · Party</span><h1>'+esc(c.name)+'<span>.</span></h1><p class="communityMeta">'+esc(c.memberCount)+' '+(c.memberCount===1?'member':'members')+' · '+esc(price(c))+'</p><p>Created by <a href="/profile/'+esc(c.owner.id)+'">'+esc(c.owner.name)+' (@'+esc(c.owner.username)+')</a></p><p>'+esc(c.description)+'</p>'+(c.titleKey?'<a class="communityBack" href="'+titleHref(c.titleKey)+'">View title community →</a>':'')+'</div></div><details class="partyRules"><summary>Party rules</summary><p class="communityText">'+esc(c.rules)+'</p></details>'
   $('communityJoinMessage').textContent=!active?(c.archived?'This community is archived.':'This community is restricted by Aempy moderation.'):c.banned?'Membership is unavailable.':member?(owner?'You own this party.':c.role==='moderator'?'You are a moderator.':'You are a member.'):(c.mode==='paid'?'Paid memberships are not available yet. No charge can be made.':c.visibility==='invite'?'You have been invited. Members can see your public profile.':'Join this party for free. Members can see each other’s public profiles.')
+  $('communityMembership').classList.toggle('membershipActive',member)
   actions.innerHTML=!active||c.banned||owner?'':member?'<button class="communitySecondary" data-action="leave">Leave party</button>':c.mode==='free'?'<button class="communityPrimary" data-action="join">Join for free</button>':'<button class="communitySecondary" disabled>Paid memberships coming later</button>'
-  $('communityMemberArea').hidden=!member;if($('partyRoster')){$('partyRoster').hidden=!member||manager||!c.titleKey;$('partyRosterMembers').innerHTML=member&&!manager&&c.titleKey?c.members.map(m=>'<div class="communityMemberRow"><a href="/profile/'+esc(m.id)+'"><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></a></div>').join(''):''};$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
+  $('communityMemberArea').hidden=!member;renderDates(c,member);if($('partyRoster')){$('partyRoster').hidden=!member||manager||!c.titleKey;$('partyRosterMembers').innerHTML=member&&!manager&&c.titleKey?c.members.map(m=>'<div class="communityMemberRow"><a href="/profile/'+esc(m.id)+'"><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></a></div>').join(''):''};$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
   $('communityPosts').innerHTML=member?(c.posts.filter(p=>!p.replyTo).map(p=>'<article class="communityPostCard">'+author(p)+'<h3>'+esc(p.title)+'</h3><p class="communityText">'+esc(p.body)+'</p>'+postActions(p,true)+reportForm(p.id)+c.posts.filter(q=>q.replyTo===p.id).slice().reverse().map(q=>'<div class="communityReply">'+author(q)+'<p class="communityText">'+esc(q.body)+'</p>'+postActions(q)+reportForm(q.id)+'</div>').join('')+'<form data-reply-form="'+esc(p.id)+'" class="communityForm" hidden><label>Your reply<textarea name="body" required minlength="5" maxlength="2500" rows="2"></textarea></label><button class="communitySecondary">Post reply</button></form></article>').join('')||'<div class="communityEmpty"><h2>No discussions yet</h2><p>Start the conversation with your first post.</p></div>'):''
   $('communityReview').textContent=c.visibility==='invite'?'Invite-only · not publicly listed':c.review==='pending'?'Listing pending review':c.review==='approved'?'Public listing approved':'Restricted'
   if($('partyInviteLink'))$('partyInviteLink').innerHTML=manager&&c.titleKey?'<a class="communitySecondary" href="'+titleHref(c.titleKey)+'">Invite members from the community →</a>':''
@@ -173,7 +233,7 @@
    $('communityArchive').hidden=c.review==='hidden';$('communityArchive').textContent=c.archived?'Restore party':'Archive party'
   }
   $('communityMembers').innerHTML=manager?c.members.map(m=>'<div class="communityMemberRow"><div><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></div>'+(owner&&m.role!=='owner'?'<div class="communityActions"><button class="communitySecondary" data-role="'+esc(m.id)+'" data-next-role="'+(m.role==='member'?'moderator':'member')+'">'+(m.role==='member'?'Make moderator':'Remove moderator')+'</button><button class="communitySecondary" data-kick="'+esc(m.id)+'">Remove member</button></div>':'')+'</div>').join(''):''
-  $('communityReports').innerHTML=manager?(c.reports.map(r=>'<div class="communityMemberRow"><span>'+esc(r.reason)+' · '+(r.postId?'Discussion report':'Community report')+'</span>'+(r.postId&&c.posts.some(p=>p.id===r.postId&&p.canRemove)?'<button class="communitySecondary" data-remove="'+esc(r.postId)+'">Remove reported post</button>':'')+'</div>').join('')||'<p>No open reports.</p>'):''
+  $('communityReports').innerHTML=manager?(c.reports.map(r=>'<div class="communityMemberRow"><span>'+esc(r.reason)+' · '+(r.playDateId?'Play date report':r.postId?'Discussion report':'Community report')+'</span>'+(r.postId&&c.posts.some(p=>p.id===r.postId&&p.canRemove)?'<button class="communitySecondary" data-remove="'+esc(r.postId)+'">Remove reported post</button>':'')+'</div>').join('')||'<p>No open reports.</p>'):''
  }
  $('communityPost').onsubmit=ev=>{ev.preventDefault();const f=ev.target;act({action:'post',slug,title:f.elements.title.value,body:f.elements.body.value},data=>{render(data.community);f.reset()})}
  $('communityReport').onsubmit=ev=>{ev.preventDefault();act({action:'report',slug,reason:ev.target.elements.reason.value})}

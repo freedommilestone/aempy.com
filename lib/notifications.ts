@@ -82,6 +82,14 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
    if(!member)continue
    const manager=member.role==='owner'||member.role==='moderator',href='/communities/'+c.slug
    if(manager)for(const m of c.members)if(m.id!==profile&&m.joined>=member.joined)add(grouped('communities','community-join',c.slug,m.joined,c.name,'joined your community',href))
+   // Only current members receive date changes, subject to their existing
+   // Communities notification preference. No date title, RSVP or location
+   // information is copied into the notification.
+   for(const d of c.playDates||[]){
+    if(d.hidden||d.updatedBy===profile||d.updated<member.joined||!validTime(d.updated,now)||(!d.cancelled&&d.start+d.duration*60000<=now))continue
+    const type=d.cancelled?'play-date-cancelled':d.updated!==d.created?'play-date-updated':'play-date-scheduled'
+    add(grouped('communities',type,c.slug+':'+d.id+':'+d.updated,d.updated,c.name,'',href+'#partyPlayDates'))
+   }
    for(const post of c.posts){
     if(post.hidden||post.author.id===profile||post.created<member.joined||!validTime(post.created,now))continue
     if(post.replyTo){
@@ -114,6 +122,9 @@ function format(e:Event){
  else if(e.type==='profile-follow')message=countText(e.count,'person','people')+' followed your profile.'
  else if(e.type==='badge-comment')message=countText(e.count,'confirmed paid badge comment','confirmed paid badge comments')+' received.'
  else if(e.type==='comment')message=countText(e.count,'confirmed paid comment','confirmed paid comments')+' received.'
+ else if(e.type==='play-date-scheduled')message='A play date was scheduled. RSVP in your party.'
+ else if(e.type==='play-date-updated')message='A play date changed. Review the time and RSVP again if needed.'
+ else if(e.type==='play-date-cancelled')message='A play date was cancelled.'
  else if(e.type==='community-invite')message='You were invited to join this community. Review it before joining.'
  else if(e.type==='community-join')message=countText(e.count,'new member','new members')+' joined your community.'
  else if(e.type==='community-reply')message=countText(e.count,'new reply','new replies')+' in your community.'

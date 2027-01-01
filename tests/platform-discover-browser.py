@@ -9,7 +9,7 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda route:route.abort())
  for endpoint,val in {'videos':[],'timeline':{'me':'guest','following':[],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[]},'viewers':{},'boosts':{'active':[],'plans':{}},'comments':{'count':0,'price':0,'enabled':False,'top':None}}.items():page.route(BASE+'/'+endpoint+'*',(lambda v:lambda route:route.fulfill(json=v))(val))
  page.goto(BASE+'/discover',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  if not page.locator('#discoverSearchPanel').is_visible():page.locator('header .search').click()
  page.locator('#discoverPlatformPicker summary').click()
  page.get_by_role('link',name='Console games',exact=True).click()
@@ -67,7 +67,7 @@ with sync_playwright() as p:
  for path in ['/games/console','/games/crypto','/game/astro-bot','/game/axie-infinity-origins']:
   assert 'https://www.aempy.com'+path+'</loc>' in sitemap
  cat=nojs.request.get(BASE+'/games/directory.json').json()
- assert cat['count']==344 and len(set(g['id'] for g in cat['games']))==344
+ assert cat['count']==355 and len(set(g['id'] for g in cat['games']))==355
  assert len([g for g in cat['games'] if g['blockchain']])==14
  assert next(g for g in cat['games'] if g['id']=='413150')['platformSources'][0].endswith('stardew-valley-switch/')
  assert next(g for g in cat['games'] if g['id']=='halo-infinite')['priceNote']=='Free multiplayer; campaign sold separately'

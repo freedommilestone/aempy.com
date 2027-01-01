@@ -11,7 +11,7 @@ with sync_playwright() as p:
  page.on('request',lambda r:writes.append(r.url) if r.method=='POST' else None)
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/discover?sample=1',wait_until='domcontentloaded')
- expect(page.locator('#discoverCount')).to_have_text('344 games')
+ expect(page.locator('#discoverCount')).to_have_text('355 games')
  expect(page.locator('#discoverCards .discoverTile')).to_have_count(24)
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
@@ -83,4 +83,4 @@ with sync_playwright() as p:
  assert not any('/viewers' in url or '/comments' in url or '/boosts' in url or '/videos' in url for url in writes),writes
  assert not errors,errors
  browser.close()
-print('Discover and home sample UI passed: 344 entries, image rails, real safe storefront screenshots, responsive display, native silent samples, short, sample article and isolated engagement.')
+print('Discover and home sample UI passed: 355 entries, image rails, real safe storefront screenshots, responsive display, native silent samples, short, sample article and isolated engagement.')

@@ -117,10 +117,53 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal((await call('member',{action:'read',slug:party.slug})).data.community.invited,true)
  const joinedParty=await call('member',{action:'join',slug:party.slug});assert.equal(joinedParty.data.community.role,'member');assert.equal(joinedParty.data.community.members.length,2)
  assert.equal((await call('member',{action:'post',slug:party.slug,title:'Game tonight',body:'Meet at the usual time.'})).status,200)
+ // Party schedules are member-only, use server-derived actor and one RSVP
+ // per member, and survive old records without a separate table.
+ const when=Date.now()+3*86400000
+ const eventInput={action:'schedulePlayDate',slug:party.slug,name:'Private raid night',start:when,duration:90,format:'online'}
+ assert.equal((await call(null,eventInput)).status,401)
+ assert.equal((await call('teen',eventInput)).status,403)
+ assert.equal((await call('other',eventInput)).status,404)
+ assert.equal((await call('member',{...eventInput,start:Date.now()-1000})).status,400)
+ assert.equal((await call('member',{...eventInput,duration:12})).status,400)
+ assert.equal((await call('member',{...eventInput,format:'spoofed'})).status,400)
+ let event=(await call('member',eventInput)).data.community.playDates[0]
+ assert.equal(event.organizer,identity.member.name);assert.equal(event.going,1);assert.equal(event.response,'going')
+ assert.equal(event.start,when);assert.equal(event.duration,90)
+ assert.equal((await call('owner',{action:'mine'})).data.communities.find(c=>c.slug===party.slug).nextPlayDate.start,when)
+ assert.ok(!(await (await pages.communitiesPage('adult')).text()).includes(event.name))
+ assert.ok(!(await (await pages.titleCommunityPage(titleKey,'adult')).text()).includes(event.name))
+ assert.ok(!JSON.stringify((await call('other',{action:'title',titleKey})).data).includes(event.name))
+ const dateRef={slug:party.slug,playDateId:event.id,updated:event.updated}
+ let response=(await call('owner',{action:'respondPlayDate',...dateRef,choice:'maybe'})).data.community.playDates[0]
+ assert.equal(response.maybe,1);assert.equal(response.response,'maybe')
+ response=(await call('owner',{action:'respondPlayDate',...dateRef,choice:'going'})).data.community.playDates[0]
+ assert.equal(response.going,2);assert.equal(response.maybe,0);assert.equal(response.response,'going')
+ assert.equal((await call('owner',{action:'respondPlayDate',...dateRef,choice:null})).data.community.playDates[0].going,1)
+ assert.equal((await call('member',{action:'cancelPlayDate',...dateRef})).status,400)
+ event=(await call('owner',{...eventInput,action:'editPlayDate',...dateRef,start:when+3600000})).data.community.playDates[0]
+ assert.equal(event.going,0,'Reschedule resets previous RSVPs')
+ assert.equal((await call('owner',{action:'respondPlayDate',...dateRef,choice:'going'})).status,409)
+ assert.equal((await call('member',{action:'respondPlayDate',...dateRef,updated:event.updated,choice:'going'})).data.community.playDates[0].going,1)
+ assert.equal((await call('member',{action:'report',slug:party.slug,playDateId:event.id,reason:'Other policy concern'})).status,200)
+ assert.equal((await call('other',{action:'report',slug:party.slug,playDateId:event.id,reason:'Other policy concern'})).status,404)
+ let studioHtml=await(await admin.GET()).text()
+ assert.ok(studioHtml.includes('Private raid night'));assert.ok(studioHtml.includes('Hide reported play date'))
+ assert.equal((await model.moderateCommunity(party.slug,'hidePlayDate',event.id,event.updated-1)).status,409)
+ assert.equal((await model.moderateCommunity(party.slug,'hidePlayDate',event.id,event.updated)).status,200)
+ assert.equal((await call('owner',{action:'read',slug:party.slug})).data.community.playDates.length,0)
+ const cancelled=(await call('owner',{...eventInput,name:'Cancelled fixture'})).data.community.playDates[0]
+ assert.equal((await call('member',{action:'cancelPlayDate',slug:party.slug,playDateId:cancelled.id,updated:cancelled.updated,confirm:true})).status,403)
+ assert.equal((await call('owner',{action:'cancelPlayDate',slug:party.slug,playDateId:cancelled.id,updated:cancelled.updated,confirm:true})).data.community.playDates[0].cancelled,true)
+ assert.equal((await call('owner',{action:'mine'})).data.communities.find(c=>c.slug===party.slug).nextPlayDate,null)
+ const active=(await call('owner',{...eventInput,name:'Upcoming fixture'})).data.community.playDates.find(d=>!d.cancelled)
+ assert.equal((await call('member',{action:'respondPlayDate',slug:party.slug,playDateId:active.id,updated:active.updated,choice:'going'})).data.community.playDates.find(d=>d.id===active.id).going,2)
+
  assert.equal((await call('other',{action:'read',slug:party.slug})).status,404)
  d=await call('member',{action:'leaveTitle',titleKey,confirm:true});assert.equal(d.data.joined,false);assert.equal(d.data.hasPrivateBadge,true);assert.equal(d.data.memberCount,1)
  assert.equal((await call('member',{action:'read',slug:party.slug})).data.community.role,'member','Explicitly joined private party is independent of badge visibility')
  assert.equal((await call('member',{action:'leave',slug:party.slug})).status,200);assert.equal((await call('member',{action:'read',slug:party.slug})).status,404)
+ assert.equal((await call('owner',{action:'read',slug:party.slug})).data.community.playDates.find(d=>d.id===active.id).going,1)
  const pub={...party,slug:'test-public-party',name:'Public Test Party',visibility:'public'}
  assert.equal((await call('owner',pub)).status,200);assert.equal((await call('member',{action:'join',slug:pub.slug})).status,403)
  await library.editLibrary(member,'adult',{action:'visibility',key:titleKey,visible:true})
