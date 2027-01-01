@@ -9,7 +9,7 @@ const now=Date.now(),mock={
  './private-storage':{storageMode:()=> 'supabase-fresh',list:async()=>({blobs:[],hasMore:true})},'./gallery-posts':{readPublicCatalog:async()=>({available:true,moderationAvailable:true,posts:[]})},'./public-comments':{searchThreadKey:()=>null},
  './paid-comments':{},'./comment-search-policy':{},
  './supabase-private-storage':{storageClient:()=>{throw Error('outage')},documentTables:[]},'./boosts':{enabled:()=>false,gameEnabled:()=>false,adminDelivery:async()=>({campaigns:1,active:1,delivered:15,grossCents:200,partial:false})},
- './advertiser-campaigns':{readAdReviews:async()=>({rows:[]})}
+ './advertiser-campaigns':{readAdReviews:async()=>({rows:[]})},'./placement-auctions':{auctionWork:async()=>[{id:'practice-offer',label:'Auction creative review',timestamp:now,href:'/admin/auctions'}]}
 }
 function load(file){const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;const exp={};new Function('require','exports',code)(id=>mock[id]||require(id),exp);return exp}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -30,6 +30,7 @@ async function test(){
  assert.equal(result.work.find(x=>x.key==='posts').count,1)
  assert.equal(result.work.find(x=>x.key==='communities').count,1)
  assert.equal(result.work.find(x=>x.key==='collections').count,1)
+ assert.equal(result.work.find(x=>x.key==='auctions').count,1)
  assert.equal(result.work.find(x=>x.key==='comments').partial,true)
  assert.equal(result.platform.profiles,null)
  assert.equal(result.platform.advertising.grossCents,200)

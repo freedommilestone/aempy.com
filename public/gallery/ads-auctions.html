@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Placement auctions | Aempy</title><link rel="stylesheet" href="/gallery/style.css"><link rel="stylesheet" href="/gallery/post-navigation.css"><link rel="stylesheet" href="/gallery/ads-dashboard.css"><link rel="stylesheet" href="/gallery/ads-auctions.css"></head>
+<body class="cleanPost advertiserPage"><!--header-->
+<main class="adsMain auctionMain">
+ <div class="adsHeading"><div><a class="adsBack" href="/ads">‹ Ads dashboard</a><h1>Placement auctions<span>.</span></h1><p>Compete for weekly featured placements in Discover.</p></div></div>
+ <div class="adsNotice"><span class="adsDot"></span><div><strong>Nonbinding auction preview</strong><p>Submit and edit practice offers. Prices and results are provisional. No money is collected, ads are not activated, and impressions are not guaranteed.</p></div></div>
+ <p id="auctionStatus" class="adsStatus" role="status">Loading auctions…</p>
+ <div id="auctionGate" class="adsEmpty" hidden><h2>Sign in to submit an offer</h2><p>Auctions are available to eligible adult accounts.</p><a class="adsPrimary" href="/account?returnTo=%2Fads%2Fauctions">Sign in</a><a href="/account?signup=1&amp;returnTo=%2Fads%2Fauctions">Create an account</a></div>
+ <div id="auctionRestricted" class="adsEmpty" hidden><h2>Adult account required</h2><p>Confirm your birthday in your account.</p><a class="adsPrimary" href="/account?settings=1">Account settings</a></div>
+ <section id="auctionWorkspace" hidden>
+  <div class="auctionRoundHead"><div><span class="adsEyebrow">NEXT ROUND · UTC</span><h2 id="auctionDates"></h2><p id="auctionClose"></p></div><button type="button" id="auctionRefresh" class="adsIconButton" aria-label="Refresh auctions">↻</button></div>
+  <div id="auctionLots" class="opportunityCards"></div>
+  <div id="auctionEditor" class="auctionEditor" hidden>
+   <h2 id="auctionEditorTitle">Submit an offer</h2><p>One sealed maximum offer per advertiser per category. Editing resets creative review.</p>
+   <form id="auctionForm" class="auctionForm">
+    <label>Campaign title<input id="auctionTitle" maxlength="60" required placeholder="Your game or entertainment title"></label>
+    <label>Sponsor name<input id="auctionSponsor" maxlength="48" required placeholder="Studio or business name"></label>
+    <label>Destination website<input id="auctionUrl" type="url" maxlength="400" required><small id="auctionUrlHelp"></small></label>
+    <label>Advertisement text<textarea id="auctionPitch" maxlength="150" rows="3" required placeholder="Why should audiences explore your title?"></textarea></label>
+    <label id="auctionThemeField">Game card background<select id="auctionTheme"><option value="forest">Forest</option><option value="night">Night</option><option value="sunset">Sunset</option></select></label>
+    <label>Maximum offer (USD)<input id="auctionMax" type="number" inputmode="decimal" min="2" max="500" step="1" required><small>Weekly slot, not a purchase of a fixed number of impressions.</small></label>
+    <label class="auctionConsent"><input id="auctionConsent" type="checkbox" required><span>I agree this is a nonbinding preview offer, not a purchase or reservation. I have the rights to submit this creative for review.</span></label>
+    <div class="auctionActions"><button class="adsPrimary" id="auctionSave" type="submit">Submit for review</button><button type="button" id="auctionCancel" class="adsSecondary">Cancel</button></div>
+    <p class="adsStatus" id="auctionFormStatus" role="status"></p>
+   </form>
+  </div>
+  <section class="auctionHistory"><h2>Your offers and results</h2><p class="adsFine">Only you and authorized administrators can see your own offer amounts. Competitors' offers are sealed.</p><div id="auctionBids" class="adsList"></div></section>
+  <details class="adsHelp"><summary>How the weekly auction works</summary><p>Three provisional slots are modeled per category. The highest three reviewed maximum offers rank first; among equal offers, earlier submission wins. All provisional winners receive the same clearing-price estimate: the higher of the reserve or the next losing offer plus $1, capped at the lowest winning maximum. If fewer than four reviewed offers qualify, the estimate is the reserve. Review must finish before the deadline. After close, an administrator can lock provisional results. Actual billing, payments, refunds and confirmed timed placements are a separate future launch step; no automatic charge or ad delivery exists in this preview.</p></details>
+ </section>
+ <button type="button" id="auctionRetry" class="adsSecondary" hidden>Try again</button>
+</main><!--site-footer-->
+<script src="/gallery/post-navigation.js"></script><script>window.setupPostNavigation()</script><script src="/gallery/ads-auctions.js"></script></body></html>

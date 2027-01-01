@@ -19,6 +19,7 @@ export const queues = {
  games:{label:'Game submissions',description:'Verify new directory listings',href:'/studio/game-submissions'},
  collections:{label:'Public collections',description:'Review explicitly shared collections',href:'/studio/saved-collections'},
  adReviews:{label:'Advertiser reviews',description:'Review submitted campaign drafts',href:'/admin/ads'},
+ auctions:{label:'Placement auctions',description:'Review sealed offers and finalize closed auction previews',href:'/admin/auctions'},
  ageReview:{label:'Audience review',description:'Review content eligibility for younger viewers',href:'/studio/post-reports?view=age'},
  comments:{label:'Searchable comments',description:'Review opted-in paid comments',href:'/studio/comment-search'}
 } as const
@@ -46,6 +47,7 @@ export async function queueData(key:Queue,offset=0):Promise<QueueResult>{
    }
   }else if(key==='games')rows=(await readGameSubmissions()).rows.filter(r=>r.status==='pending').map(r=>item(r.id,'New game listing',href+'#case-'+encodeURIComponent(r.id),r.created))
   else if(key==='collections')rows=(await readSavedCollections()).state.collections.filter(c=>c.status==='pending').map(c=>item(c.id,'Public collection review',href+'#case-'+encodeURIComponent(c.id),c.updated))
+  else if(key==='auctions')rows=(await (await import('./placement-auctions')).auctionWork()).map(r=>({...r,priority:false}))
   else if(key==='adReviews')rows=(await readAdReviews()).rows.filter(r=>r.status==='pending').map(r=>item(r.id,'Campaign review',href+'?request='+encodeURIComponent(r.id),r.created))
   else if(key==='comments'){
    const [page,catalog]=await Promise.all([list({prefix:'comments/',limit:40}),readPublicCatalog()]);partial=page.hasMore

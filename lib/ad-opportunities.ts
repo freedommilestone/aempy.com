@@ -97,6 +97,7 @@ async function calculate(now=Date.now()){
  const live=process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true
  const options=Object.entries(plans).map(([quantity,priceCents])=>({quantity:Number(quantity),priceCents,cpmCents:Math.round(priceCents*1000/Number(quantity))})).sort((a,b)=>a.cpmCents-b.cpmCents||a.quantity-b.quantity)
  const placement=inventory().catch(()=>null)
+ const auctions=(await import('./placement-auctions').then(m=>m.auctionMarket(now)).catch(()=>null))
  const [catalog,timeline,views,active]=await Promise.all([readPublicCatalog().catch(()=>null),readJson<Timeline>('community/reposts.json',{}).catch(()=>undefined),readJson<ViewerStore>('community/viewers.json',{}).catch(()=>undefined),placement])
  // Paid placement discovery is deliberately conservative: actual member posts
  // eligible for guest viewing after audience review, excluding curated samples,
@@ -105,7 +106,7 @@ async function calculate(now=Date.now()){
  const comment=eligible?await comments(eligible,timeline,now).catch(()=>null):null
  const videos=eligible&&(timeline||views)?videoSignals(eligible,timeline,views,now):null
  return {asOf:new Date(now).toISOString(),windows:completeWindows(now),historyComplete,auction:false,
-  placements:[{kind:'game',label:'Discover game sponsorship',checkoutAvailable:live&&gameEnabled(),activeCampaigns:historyComplete?active?.activeGame??null:null},{kind:'boost',label:'Home feed post boost',checkoutAvailable:live&&enabled(),activeCampaigns:historyComplete?active?.activeBoost??null:null}],
+  auctions,placements:[{kind:'game',label:'Discover game sponsorship',checkoutAvailable:live&&gameEnabled(),activeCampaigns:historyComplete?active?.activeGame??null:null},{kind:'boost',label:'Home feed post boost',checkoutAvailable:live&&enabled(),activeCampaigns:historyComplete?active?.activeBoost??null:null}],
   packages:options,commentCheckoutConfigured:historyComplete&&process.env.AEMPY_STORAGE_BACKEND!=='vercel-readonly'&&live&&!!process.env.STRIPE_COMMENT_WEBHOOK_SECRET,
   videos,comments:comment?.rows??null,commentSample:comment?.sample??null,commentPartial:comment?.partial??false,eligiblePosts:eligible?.length??null}
 }

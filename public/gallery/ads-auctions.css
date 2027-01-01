@@ -1,0 +1,20 @@
+.auctionMain .auctionRoundHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:12px 0 16px}
+.auctionRoundHead h2{font-size:21px;margin:4px 0}
+.auctionRoundHead p{font-size:12px}
+.auctionMain .opportunityCard .opportunityMetric strong{font-size:26px}
+.auctionMain .auctionHistory{margin-top:25px}
+.auctionMain .auctionHistory h2{margin-bottom:5px}
+.auctionEditor{margin:20px 0;padding:16px;border:1px solid #34434c;border-radius:12px;background:#151d24}
+.auctionEditor h2{margin-bottom:5px}.auctionEditor p{font-size:13px}
+.auctionForm{display:grid;align-items:stretch;gap:14px;margin:17px 0 0}
+.auctionForm label{display:grid;gap:6px;color:#e1e9ed;font-size:13px;font-weight:700;min-width:0}
+.auctionForm label small{font-weight:500;font-size:11px;color:#adbcc8}
+.auctionForm :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;width:100%;min-width:0;min-height:44px;height:auto;background:#0f151b;border:1px solid #465661;border-radius:8px;font:550 16px/1.4 M,Arial,sans-serif;padding:10px;color:#eef3f6;letter-spacing:normal}
+.auctionForm textarea{resize:vertical}
+.auctionForm .auctionConsent{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-weight:550}
+.auctionForm .auctionConsent input{width:22px;height:22px;accent-color:#d5ff64;flex:none;margin:1px 0 0}
+.auctionForm .auctionConsent span{color:inherit}
+.auctionActions{display:flex;flex-wrap:wrap;gap:8px}
+.auctionMain .auctionRoundHead .adsIconButton{flex:none}
+.auctionHistory .adsRow .adsBadge{white-space:normal}
+.adsMain .auctionEntryLink{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 17px;padding:12px 13px;border-radius:9px;background:#1b2c21;border:1px solid #405b3f;color:#e9f0e7;text-decoration:none;font-size:14px;font-weight:800}.auctionEntryLink small{display:block;font-size:11px;font-weight:500;color:#b6c8b6;margin-top:3px}.auctionEntryLink>span:last-child{color:#d5ff64}

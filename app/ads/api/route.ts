@@ -17,6 +17,11 @@ export async function POST(req:Request){
   let input;try{input=JSON.parse(raw)}catch{return reply({error:'Invalid request.'},400)}
   if(!input||typeof input!=='object'||Array.isArray(input))return reply({error:'Invalid request.'},400)
   if(input.action==='read')return reply(await advertiserSnapshot(member.user.id))
+  if(input.action==='auction-read')return reply(await (await import('../../../lib/placement-auctions')).auctionSnapshot(member.user.id))
+  if(['auction-submit','auction-withdraw'].includes(input.action)){
+   const result=await (await import('../../../lib/placement-auctions')).submitAuctionBid(member.user.id,input)
+   return reply(result.error?{error:result.error}:{success:true},result.status)
+  }
   if(input.action==='opportunities')return reply(await (await import('../../../lib/ad-opportunities')).advertiserOpportunities())
   if(['request-review','withdraw-review'].includes(input.action)){const r=await requestAdReview(member.user.id,input);return reply(r.error?{error:r.error}:{success:true},r.status)}
   const result=await modifyDraft(member.user.id,input)

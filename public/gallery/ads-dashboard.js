@@ -13,7 +13,7 @@
  const status=(message='')=>{$('adsStatus').textContent=message}
  function reset(){
   controller?.abort();controller=null;model=null;draft=null;busy=false
-  opportunityRequest?.abort();opportunityRequest=null;opportunities=null;opportunityLoading=false;opportunityFailed=false;opportunityTab='placements';$('oppCards').replaceChildren();$('oppState').textContent=''
+  opportunityRequest?.abort();opportunityRequest=null;opportunities=null;opportunityLoading=false;opportunityFailed=false;opportunityTab='placements';$('auctionEntrySummary').textContent='Featured games and entertainment · nonbinding preview';$('oppCards').replaceChildren();$('oppState').textContent=''
   $('adsList').replaceChildren();$('adsWorkspace').hidden=true;$('adsEditor').hidden=true;$('adsGate').hidden=true;$('adsRestricted').hidden=true;$('adsRetry').hidden=true;$('newCampaign').hidden=true
   $('adsForm').reset();$('adFormStatus').textContent='';$('adSave').disabled=false
   for(const id of ['adsPaid','adsImpressions','adsClicks','adsSpend'])$(id).textContent='—'
@@ -47,6 +47,11 @@
   if(opportunityLoading){$('oppState').textContent='Checking current pricing and engagement…';return}
   if(!opportunities){$('oppState').textContent=opportunityFailed?'Recommendations temporarily unavailable. Your campaigns still work.':'Looking for opportunities…';return}
   const data=opportunities
+  const markets=data.auctions?.lots
+  if(Array.isArray(markets)&&markets.length===2&&markets.every(m=>Number.isSafeInteger(m.approved)&&Number.isSafeInteger(m.slots))){
+   const game=markets.find(m=>m.lot==='game'),ent=markets.find(m=>m.lot==='entertainment')
+   if(game&&ent)$('auctionEntrySummary').textContent=game.approved+'/'+game.slots+' reviewed game · '+ent.approved+'/'+ent.slots+' entertainment preview offers'
+  }else $('auctionEntrySummary').textContent='Featured games and entertainment · nonbinding preview'
   if(opportunityTab==='placements'){
    const packages=Array.isArray(data.packages)?data.packages:[]
    const best=packages[0],smallest=[...packages].sort((a,b)=>a.priceCents-b.priceCents)[0]
