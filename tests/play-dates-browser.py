@@ -81,7 +81,6 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Save changes').click()
     expect(row).to_contain_text('2 hr')
     page.goto(BASE+'/communities',wait_until='domcontentloaded')
-    page.get_by_role('button',name='My groups').click()
     expect(page.locator('.partyDateNext')).to_contain_text('Next:')
     page.locator('#partyMineCards').get_by_text('Indie Devs').click()
     expect(row).to_contain_text('Friday game night')

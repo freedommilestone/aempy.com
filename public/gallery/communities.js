@@ -25,56 +25,89 @@
  const titleHref=key=>'/communities/title/'+encodeURIComponent(key)
  const validTitle=t=>t&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(t.key)&&typeof t.name==='string'
  const art=t=>{try{const u=new URL(t.art,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||['static-cdn.jtvnw.net','cdn.cloudflare.steamstatic.com','shared.akamai.steamstatic.com','cdn.akamai.steamstatic.com','images.squarespace-cdn.com','www.ghibli.jp','lumiere-a.akamaihd.net','dw9to29mmj727.cloudfront.net','www.toei-animation.com'].includes(u.hostname)))return '<img src="'+esc(t.art)+'" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true">'}catch{}return ''}
- const titleCard=t=>'<article class="titleCommunityCard"><a href="'+titleHref(t.key)+'"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span><span class="titleCommunityText"><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+'</small></span><span aria-hidden="true">›</span></a></article>'
  if(page==='directory'){
-  let kind='all',limit=12,tab='discover',generation=0,reveal
-  const titleRows=[...document.querySelectorAll('[data-title-card]')]
-  const titleNames=new Map(titleRows.map(el=>[el.dataset.key,el.querySelector('strong')?.textContent||'']))
-  const filter=()=>{
-   const search=$('communitySearch').value.trim().toLowerCase()
-   let titles=0,n=0
-   for(const el of titleRows){
-    const on=(kind==='all'||el.dataset.kind===kind)&&(!search||el.textContent.toLowerCase().includes(search))
-    el.hidden=!on||titles>=limit;if(on)titles++
-   }
-   $('titleCommunityMore').hidden=titles<=limit
-   $('communityNoResults').hidden=titles>0
-   for(const el of document.querySelectorAll('[data-community-card]')){
-    const haystack=(el.textContent+' '+(titleNames.get(el.dataset.titleKey)||'')).toLowerCase()
-    const on=(kind==='all'||el.dataset.kind===kind)&&(!search||haystack.includes(search))
-    el.hidden=!on;if(on)n++
-   }
-   $('featuredParties').hidden=n===0
+  const panel=$('communitySearchPanel'),input=$('communitySearch'),suggestions=$('communitySuggestions'),results=$('communitySearchResults')
+  const groups=$('communityMineCards'),parties=$('partyMineCards'),invites=$('partyInvitations'),state=$('groupState')
+  const data=JSON.parse($('communityDirectoryData').textContent||'[]')
+  const validEntry=t=>t&&typeof t.name==='string'&&typeof t.key==='string'&&typeof t.label==='string'&&typeof t.href==='string'&&(t.kind==='community'&&/^\/communities\/title\/(game|show)%3A[a-z0-9][a-z0-9-]{0,99}$/i.test(t.href)||t.kind==='party'&&/^\/communities\/[a-z0-9][a-z0-9-]{2,39}$/.test(t.href))
+  const directory=data.filter(validEntry),parentNames=new Map(directory.filter(t=>t.kind==='community').map(t=>[t.key,t.name]))
+  const entry=t=>({key:t.key,name:t.name,kind:'community',label:t.label+' · Community',href:titleHref(t.key),art:t.art,search:t.name+' '+t.label})
+  const partyEntry=c=>({key:'party:'+c.slug,name:c.name,kind:'party',label:(parentNames.get(c.titleKey)||c.category||'Party')+' · Party',href:'/communities/'+c.slug,art:directory.find(t=>t.key===c.titleKey)?.art,search:c.name+' '+(parentNames.get(c.titleKey)||c.category||''),next:c.nextPlayDate&&Number.isFinite(c.nextPlayDate.start)?calendarTime(c.nextPlayDate.start):'',extra:[c.role,c.visibility==='invite'?'Invite-only':'',c.archived?'Archived':c.review==='hidden'?'Restricted':''].filter(Boolean).join(' · ')})
+  const row=t=>'<article class="titleCommunityCard"><a href="'+esc(t.href)+'"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span><span class="titleCommunityText"><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+(t.extra?' · '+esc(t.extra):'')+'</small>'+(t.next?'<small class="partyDateNext">Next: '+esc(t.next)+'</small>':'')+'</span><span aria-hidden="true">›</span></a></article>'
+  let personal=[],generation=0,searchRows=[],selected=-1,limit=24,allResults=false
+  const normalize=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+  function matched(){
+   const q=normalize(input.value);if(!q)return []
+   const tokens=q.split(' '),unique=new Map([...directory,...personal].filter(validEntry).map(t=>[t.key,t]))
+   return [...unique.values()].map(t=>{
+    const n=normalize(t.name),hay=normalize(t.search||t.name+' '+t.label),initials=n.split(' ').map(w=>w[0]).join('')
+    const score=n===q?0:n.startsWith(q)?1:(initials===q||q.length>=2&&initials.startsWith(q))?2:n.includes(q)?3:tokens.every(w=>hay.includes(w))?4:9
+    return {t,score}
+   }).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.t.name.localeCompare(b.t.name)).map(x=>x.t)
   }
-  $('communitySearch').addEventListener('input',()=>{limit=12;filter()})
-  document.querySelectorAll('[data-title-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.titleKind;limit=12;document.querySelectorAll('[data-title-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));filter()})
-  $('titleCommunityMore').onclick=()=>{limit+=12;filter()}
-  const switchTab=async(next,{focusParties=false}={})=>{
-   const at=++generation;tab=next
-   if(next!=='discover')reveal?.close(false)
-   $('communityBrowse').hidden=next!=='discover';$('communityMine').hidden=next==='discover'
-   $('browseCommunities').setAttribute('aria-pressed',String(next==='discover'));$('myCommunities').setAttribute('aria-pressed',String(next!=='discover'))
-   if(next==='discover'){filter();return}
-   const groups=$('communityMineCards'),parties=$('partyMineCards'),invites=$('partyInvitations')
-   groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true
-   $('partyMine').hidden=true;groups.parentElement.querySelectorAll('.communitySectionHead').forEach(el=>el.hidden=true)
-   $('groupState').textContent='Loading your groups…'
+  function activate(i){
+   const options=[...suggestions.querySelectorAll('[role=option]')]
+   selected=Math.max(-1,Math.min(options.length-1,i))
+   options.forEach((el,n)=>el.setAttribute('aria-selected',String(n===selected)))
+   if(selected<0)input.removeAttribute('aria-activedescendant')
+   else{input.setAttribute('aria-activedescendant',options[selected].id);options[selected].scrollIntoView({block:'nearest'})}
+  }
+  function renderSearch(){
+   const active=!panel.hidden&&!!input.value.trim()
+   $('communityBrowse').hidden=active;$('communityMine').hidden=active
+   $('communitySearchPrompt').hidden=active
+   searchRows=active?matched():[];selected=-1;input.removeAttribute('aria-activedescendant')
+   const showSuggestions=active&&!allResults&&searchRows.length>0
+   suggestions.hidden=!showSuggestions;input.setAttribute('aria-expanded',String(showSuggestions))
+   suggestions.innerHTML=showSuggestions?searchRows.slice(0,6).map((t,i)=>'<a href="'+esc(t.href)+'" role="option" aria-selected="false" id="communitySuggest'+i+'"><span>'+esc(t.name)+'</span><small>'+esc(t.label)+'</small></a>').join(''):''
+   $('communitySeeAll').hidden=!showSuggestions||searchRows.length<=6; $('communitySeeAll').textContent='See all '+searchRows.length+' results'
+   results.hidden=!active||(!allResults&&searchRows.length>0)
+   $('communityResultCount').textContent=searchRows.length+' '+(searchRows.length===1?'result':'results')
+   $('communityResultCards').innerHTML=active&&allResults?searchRows.slice(0,limit).map(row).join(''):''
+   $('communityNoResults').hidden=searchRows.length>0
+   $('communityMoreResults').hidden=searchRows.length<=limit
+  }
+  input.addEventListener('input',()=>{limit=24;allResults=false;renderSearch()})
+  input.addEventListener('keydown',ev=>{
+   if(['ArrowDown','ArrowUp'].includes(ev.key)&&!suggestions.hidden){ev.preventDefault();activate(ev.key==='ArrowDown'?selected+1:selected<0?searchRows.slice(0,6).length-1:selected-1)}
+   if(ev.key==='Enter'&&input.value.trim()){
+    ev.preventDefault()
+    if(selected>=0&&searchRows[selected])location.assign(searchRows[selected].href)
+    else{allResults=true;renderSearch()}
+   }
+  })
+  $('communitySeeAll').onclick=()=>{allResults=true;renderSearch()}
+  $('communityMoreResults').onclick=()=>{limit+=24;renderSearch()}
+  window.mountBrowseSearch?.(panel,{label:'Search communities and parties',heading:'Search communities and parties',input})
+  new MutationObserver(()=>{if(panel.hidden){input.value='';allResults=false}renderSearch()}).observe(panel,{attributes:true,attributeFilter:['hidden']})
+  for(const shelf of document.querySelectorAll('.communityFeatureShelf')){
+   const rail=shelf.querySelector('.communityFeatureRail'),nav=shelf.querySelector('.communityShelfNav'),buttons=[...nav.querySelectorAll('button')]
+   const sync=()=>{const max=rail.scrollWidth-rail.clientWidth;nav.hidden=max<4;buttons[0].disabled=rail.scrollLeft<4;buttons[1].disabled=rail.scrollLeft>=max-4}
+   buttons.forEach(btn=>btn.onclick=()=>rail.scrollBy({left:Number(btn.dataset.carouselDir)*(rail.querySelector('a').getBoundingClientRect().width+12),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))
+   rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync()
+  }
+  async function refreshMine(){
+   const at=++generation
+   groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()
+   if(!token()){state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>';renderSearch();return}
+   state.textContent='Loading your communities…'
    try{
-    const data=await api({action:'mine'});if(at!==generation||tab!==next)return
-    const joined=(data.titleCommunities||[]).filter(validTitle),owned=data.communities||[],pending=data.invitations||[]
-    $('groupState').textContent=''
-    $('partyMine').hidden=false;groups.parentElement.querySelectorAll('.communitySectionHead').forEach(el=>el.hidden=false)
-    groups.innerHTML=joined.length?joined.map(titleCard).join(''):'<div class="communityQuietEmpty"><p>No joined communities yet. Find a game or show and join its community.</p><a class="communityBack" href="/discover">Discover titles →</a></div>'
-    parties.innerHTML=owned.length?owned.map(c=>card(c,titleNames.get(c.titleKey)||'')).join(''):'<div class="communityQuietEmpty"><p>No parties yet.</p><a class="communityBack" href="/communities/create">Create a party →</a></div>'
+    const d=await api({action:'mine'});if(at!==generation)return
+    const joined=(d.titleCommunities||[]).filter(validTitle).map(entry).filter(validEntry),owned=(d.communities||[]).map(partyEntry).filter(validEntry),pending=(d.invitations||[]).map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
+    personal=[...joined,...owned,...pending]
+    state.innerHTML=joined.length?'':'<p>No communities joined yet. Explore a community above or search for one.</p>'
+    groups.innerHTML=joined.map(row).join('')
+    $('partyMine').hidden=false
+    parties.innerHTML=owned.length?owned.map(row).join(''):'<p>No parties yet.</p>'
     invites.hidden=!pending.length
-    invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(c=>card({...c,invited:true},titleNames.get(c.titleKey)||'')).join(''):''
-    if(focusParties)$('partyMine').scrollIntoView({block:'start'})
-   }catch(e){if(at===generation){$('groupState').innerHTML='<div class="communityQuietEmpty"><p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo='+encodeURIComponent('/communities?view=mine')+'">Open account →</a></div>'}}
+    invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(row).join(''):''
+    renderSearch()
+   }catch(e){if(at===generation){state.innerHTML='<p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>';renderSearch()}}
   }
-  $('browseCommunities').onclick=()=>switchTab('discover');$('myCommunities').onclick=()=>switchTab('mine')
-  reveal=window.mountBrowseSearch?.($('communitySearchPanel'),{label:'Search communities',heading:'Search communities',input:$('communitySearch'),beforeOpen:()=>{if(tab!=='discover')switchTab('discover')}})
-  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key)&&tab==='mine'&&token())switchTab('mine')})
-  const view=new URLSearchParams(location.search).get('view');if(view==='mine'||view==='parties')switchTab('mine',{focusParties:view==='parties'});else filter()
+  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key))refreshMine()})
+  window.addEventListener('aempy:membership-changed',refreshMine)
+  const view=new URLSearchParams(location.search).get('view')
+  refreshMine().then(()=>{if(view==='mine'||view==='parties')$(view==='parties'&&!$('partyMine').hidden?'partyMine':'communityMine').scrollIntoView({block:'start'})})
   return
  }
  if(page==='title'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(slug)){

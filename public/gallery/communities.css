@@ -156,3 +156,48 @@
 
 .communityPage .titleMembershipIcon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#b4c7cd}
 .communityPage .activityAdded .titleMembershipIcon svg{color:var(--lime)}
+
+/* Discover-style community landing: imagery, joined groups, contextual search. */
+.communityPage[data-community-page=directory] .communityMain{max-width:880px;padding-top:14px}
+.communityDirectoryTitle,.communitySearchLabel{position:absolute!important;clip-path:inset(50%);width:1px!important;height:1px;overflow:hidden;white-space:nowrap;margin:0!important;padding:0!important}
+.communityPage[data-community-page=directory] .communityFeatureShelf{margin:0 0 18px;padding:0;min-width:0}
+.communityShelfHead{display:grid;gap:3px;margin-bottom:9px}
+.communityMain .communityShelfHead h2{font-size:19px;font-weight:800}
+.communityMain .communityShelfHead small{font-size:11px;color:#9fb1bd}
+.communityFeatureRail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;min-width:0;padding-bottom:3px}
+.communityMain .communityFeatureCard{position:relative;display:block;isolation:isolate;flex:0 0 calc((100% - 12px)/2);height:198px;min-width:0;overflow:hidden;border:1px solid #354543;border-radius:12px;background:linear-gradient(135deg,#263e37,#151a23);scroll-snap-align:start;text-decoration:none}
+.communityFeatureArt{position:absolute;inset:0 0 0 28%;display:grid;place-items:center;z-index:-2;background:linear-gradient(125deg,#315d49,#1b2940);overflow:hidden}
+.communityFeatureArt>b{font-size:65px;letter-spacing:-.08em;color:#a7caa0;grid-area:1/1;opacity:.7}
+.communityFeatureArt img{width:100%;height:100%;object-fit:cover;grid-area:1/1;position:relative;z-index:1}
+.communityFeatureShade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1418ed,#0b14189c 48%,#0b14181a 100%),linear-gradient(0deg,#081016dc,transparent 70%);pointer-events:none}
+.communityMain .communityFeatureBadge{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);padding:4px 8px;background:#0a1017e9;border:1px solid #ffffff36;border-radius:5px;color:white;font-size:11px;font-weight:700}
+.communityFeatureCopy{display:grid;gap:4px;position:absolute;left:14px;bottom:14px;right:18%;min-width:0}
+.communityFeatureCopy strong{font-size:clamp(20px,3vw,26px);font-weight:850;line-height:1.13;color:white;letter-spacing:-.025em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.communityMain .communityFeatureCopy small{color:#d6e2e3;font-size:12px;overflow-wrap:anywhere}
+.communityFeatureCopy b{font-size:12px;color:var(--lime);font-weight:800}
+.communityShelfNav{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.communityMain .communityShelfNav button{width:42px;height:36px;border:1px solid #35464c;background:#141e23;color:#d8e6de;border-radius:7px;font-size:25px;line-height:1;cursor:pointer}
+.communityFeatureCard:focus-visible,.communityFeatureRail:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.communityPage[data-community-page=directory] #communityMine{scroll-margin-top:76px;border-top:1px solid #303c43;padding-top:6px}
+.communityPage[data-community-page=directory] #partyMine{scroll-margin-top:76px}
+.communityPage[data-community-page=directory] #partyMine .communitySectionHead a{margin:0;color:var(--lime)!important;font-size:12px}
+.communityPage[data-community-page=directory] #partyInvitations{display:block;margin:12px 0}
+.communityPage[data-community-page=directory] #groupState p,.communityPage[data-community-page=directory] #partyMineCards>p{font-size:13px;color:#aebec9}
+.communityPage[data-community-page=directory] #communitySearchPanel{display:grid;grid-template-columns:minmax(0,1fr)}
+.communityMain #communitySearch{font-size:16px;min-height:46px}
+#communitySuggestions{display:grid;gap:0;min-width:0}
+.communityMain #communitySuggestions a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:9px 8px;border-bottom:1px solid #33434a;font-weight:700;color:#eef3f5;text-decoration:none;overflow-wrap:anywhere}
+.communityMain #communitySuggestions a small{font-size:11px;text-align:right;max-width:40%;flex-shrink:0}
+.communityMain #communitySuggestions a[aria-selected=true],.communityMain #communitySuggestions a:hover{background:#293a31;border-radius:6px;color:var(--lime)}
+.communityMain .communitySeeAll{min-height:44px;border:0;background:transparent;color:var(--lime);font-weight:750;text-align:left;cursor:pointer}
+#communitySearchPrompt{font-size:12px;margin:0}
+#communityMoreResults{margin:12px 0}
+@media(max-width:600px){
+ .communityPage[data-community-page=directory] .communityMain{padding:11px 12px 85px}
+ .communityMain .communityFeatureCard{flex-basis:min(91%,360px);height:168px}
+ .communityMain .communityShelfHead h2{font-size:16px}
+ .communityFeatureCopy strong{font-size:21px}
+ .communityFeatureCopy{left:12px;bottom:11px}
+ .communityShelfNav button{height:40px;min-height:40px;width:44px}
+}
+@media(max-width:760px) and (pointer:coarse){.communityShelfNav{display:none!important}}
