@@ -186,7 +186,7 @@
  .hubSetting strong,.hubSetting small,.hubSetting code{max-width:100%;text-align:left}
  .accountHub .hubNameForm{justify-content:flex-start}
  .hubFooter{padding:20px 2px 0;gap:12px}
- .hubBottomNav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+ .hubBottomNav{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
  .hubBottomNav a{display:grid;justify-items:center;align-content:center;gap:4px;color:#b4c0ca;min-height:44px;font:650 11px Aempy,sans-serif;white-space:nowrap}
  .hubBottomNav a span{color:inherit}
  .hubBottomNav a[aria-current=page]{color:var(--hub-lime)}
@@ -427,3 +427,6 @@
 .myProfileBadgeTile strong{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .myProfileBadgeTile small{font-size:10px;color:#a6b7a8}
 .accountHub .myBadgeVisibility{margin-top:9px;min-height:36px;font-size:12px}
+
+.accountHub .hubHeaderAccount .mobileAccountAvatar{width:34px;height:34px;border:0}.accountHub .hubHeaderAccount .mobileAccountInitial{font-size:16px}
+@media(max-width:760px){.accountHub .hubHeaderAccount{order:-1;margin:0;width:44px;height:44px;background:none}.accountHub .hubBrand{position:absolute;left:50%;transform:translateX(-50%)}}

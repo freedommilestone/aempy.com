@@ -1,9 +1,9 @@
-/* A native modal keeps the right-side account menu above players and traps
+/* A native modal keeps the left-side account menu above players and traps
    focus while open. Shared by the gallery and signed-in account workspace. */
-dialog.mobileAccountDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(340px,88vw);height:100%;max-width:none;max-height:none;border:0;border-left:1px solid #34414a;border-radius:0;padding:0;background:#121a20;color:#edf3f6;box-sizing:border-box;overflow-y:auto;text-align:left;font:600 15px/1.4 M,Aempy,system-ui,sans-serif;letter-spacing:normal;box-shadow:-12px 0 36px #0007}
+dialog.mobileAccountDrawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,88vw);height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-right:1px solid #34414a;border-radius:0;padding:0;background:#121a20;color:#edf3f6;box-sizing:border-box;overflow-y:auto;text-align:left;font:600 15px/1.4 M,Aempy,system-ui,sans-serif;letter-spacing:normal;box-shadow:12px 0 36px #0007}
 dialog.mobileAccountDrawer::backdrop{background:#0009;backdrop-filter:none}
 .mobileAccountDrawer .mobileAccountPanel{padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));min-height:100%;box-sizing:border-box}
-.mobileAccountDrawer .mobileAccountHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 14px;border-bottom:1px solid #34414a}
+.mobileAccountDrawer .mobileAccountHead{display:flex;align-items:center;justify-content:space-between;gap:12px;align-items:flex-start;padding:0 0 10px}
 .mobileAccountDrawer .mobileAccountHead h2{font:800 24px/1.2 M,Aempy,system-ui,sans-serif;margin:0;color:#edf3f6;letter-spacing:-.04em;transform:none}
 .mobileAccountDrawer .mobileAccountClose{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#233039;color:#edf3f6;font:400 28px/1 system-ui,sans-serif;cursor:pointer}
 .mobileAccountDrawer nav{display:grid;gap:5px;padding:14px 0}
@@ -33,3 +33,36 @@ html:has(.mobileAccountDrawer[open]){overflow:hidden}
 .mobileAccountDrawer .accountCreditBadge+.mobileAccountArrow{margin-left:0}
 .mobileAccountDrawer nav a:has(.accountCreditBadge){gap:8px}
 @media(max-width:350px){.mobileAccountDrawer nav a:has(.accountCreditBadge){font-size:13px;padding-inline:6px}.accountCreditBadge strong{font-size:12px}}
+
+/* X-style profile drawer: a compact identity, then connection counts and links. */
+.mobileProfileTrigger{display:none}
+.mobileProfileTrigger>svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mobileProfileTrigger>svg[hidden]{display:none!important}
+.mobileProfileTrigger .mobileAccountAvatar{width:34px;height:34px}
+.mobileProfileTrigger .mobileAccountInitial{font-size:16px}
+.drawerIdentity{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.drawerAvatarSlot:empty{display:none}
+.drawerAvatarSlot .mobileAccountAvatar{width:56px;height:56px;border:0;margin-bottom:8px}
+.drawerAvatarSlot .mobileAccountInitial{font-size:26px}
+.mobileAccountDrawer .drawerIdentity h2{font-size:20px;line-height:1.25}
+.mobileAccountDrawer .drawerHandle{margin:0;font-size:14px;color:#aebcc6;font-weight:500}
+.drawerConnections{display:flex;flex-wrap:wrap;gap:8px 19px;padding:4px 0 15px;border-bottom:1px solid #34414a}
+.drawerConnections a{min-height:35px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#aebcc6;font-size:13px;font-weight:500}
+.drawerConnections a strong{font-size:14px;font-weight:800;color:#edf3f6;font-variant-numeric:tabular-nums}
+.drawerConnections a:hover{color:#d5ff64}
+.drawerSignIn{display:inline-flex;align-items:center;min-height:40px;color:#d5ff64;text-decoration:none;margin-bottom:8px;font-weight:800}
+.drawerConnections[hidden],.drawerHandle[hidden],.drawerSignIn[hidden]{display:none!important}
+.mobileAccountDrawer .mobileAccountClose{flex:none}
+.mobileAccountDrawer[open]{animation:drawerEnter .18s ease-out}
+@keyframes drawerEnter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.mobileAccountDrawer[open]{animation:none}}
+@media(max-width:760px){
+ .cleanPost:has(.mobileProfileTrigger) header .mobileProfileTrigger,.cleanHome:has(.mobileProfileTrigger) header .mobileProfileTrigger{display:grid;place-items:center;width:44px;height:44px;flex:none;color:#edf3f6;border-radius:50%;padding:0;order:-1}
+ .cleanPost:has(.mobileProfileTrigger) header .brand,.cleanHome:has(.mobileProfileTrigger) header .brand{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+ .cleanPost:has(.mobileProfileTrigger) .postBottomNav,.cleanHome:has(.mobileProfileTrigger) .homeBottomNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-aspect-ratio:6/5){
+ .cleanHome:has(.mobileProfileTrigger) header .mobileProfileTrigger{display:grid;place-items:center;width:44px;height:44px;flex:none;color:#edf3f6;border-radius:50%;padding:0;order:-1}
+ .cleanHome:has(.mobileProfileTrigger) header .brand{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+ .cleanHome:has(.mobileProfileTrigger) .homeBottomNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

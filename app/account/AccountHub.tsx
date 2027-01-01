@@ -80,7 +80,7 @@ export function AccountLoading({status,onRetry,onSignOut,followingPage=false,vie
     </div>
    </div>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/notifications"><Glyph name="bell"/><span>Notifications</span></a><a href="/account" aria-current="page"><Glyph name="account"/><span>Account</span></a></nav>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/notifications"><Glyph name="bell"/><span>Notifications</span></a></nav>
  </div>
 }
 
@@ -140,12 +140,11 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const settingsOnly=!followingPage&&tab==='settings'
  const unread=useNotificationUnread({userId:user.id,getToken})
  const accountDrawer=useRef<HTMLDialogElement>(null)
- const accountTrigger=useRef<HTMLAnchorElement>(null)
  const lastTrigger=useRef<HTMLElement|null>(null)
  const [drawerOpen,setDrawerOpen]=useState(false)
  const creditBalance=useCreditBalance(user.id,getToken,drawerOpen)
  const [version,refresh]=useState(0)
- const {social:profileSocial,pending:socialLoading}=useAccountSocial(user.id,audience,getToken,followingPage,version,!settingsOnly)
+ const {social:profileSocial,pending:socialLoading}=useAccountSocial(user.id,audience,getToken,followingPage,version,!settingsOnly||drawerOpen)
  const profilePeople=profileSocial?.people||[]
  function openAccountDrawer(e:React.MouseEvent<HTMLElement>){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!accountDrawer.current?.showModal)return
@@ -189,6 +188,21 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  useEffect(()=>{setDraftName(identity.displayName);setDraftHandle(identity.username)},[identity.displayName,identity.username])
 
  const [data,setData]=useState<Data>(emptyData)
+ const [settingsFollowing,setSettingsFollowing]=useState<string[]|null>(null)
+ useEffect(()=>{
+  setSettingsFollowing(null)
+  if(!settingsOnly||!drawerOpen)return
+  const controller=new AbortController()
+  async function load(){
+   try{
+    const token=await getToken();if(!token||controller.signal.aborted)return
+    const r=await fetch('/timeline',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'read'}),cache:'no-store',signal:controller.signal})
+    if(r.ok){const result=await r.json();if(!controller.signal.aborted&&Array.isArray(result.following))setSettingsFollowing(result.following)}
+   }catch{}
+  }
+  void load()
+  return()=>controller.abort()
+ },[user.id,settingsOnly,drawerOpen,version])
  const [history,setHistory]=useState<History>(emptyHistory)
  const [player,setPlayer]=useState('')
  const [loading,setLoading]=useState(true)
@@ -274,8 +288,9 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const primary=managed.find(c=>c.channel===player)
  const profileHref=identity.publicId?'/profile/'+identity.publicId:undefined
  const profileCount=profileSocial?.following??profilePeople.length
- const followingReady=!!data.channels&&!!data.timeline&&(audience!=='adult'||!!profileSocial)
- const totalFollowing=followingReady?fmt(distinctChannels.length+(data.timeline?.following.length||0)+profileCount):'—'
+ const followingCollections=settingsOnly?settingsFollowing:data.timeline?.following
+ const followingReady=!!data.channels&&!!followingCollections&&(audience!=='adult'||!!profileSocial)
+ const totalFollowing=followingReady?fmt(distinctChannels.length+(followingCollections?.length||0)+profileCount):'—'
  const followerCount=profileSocial?(profileSocial.followersLowerBound?'≥':'')+fmt(profileSocial.followers):'—'
  const list=library==='liked'?likes:library==='opened'?opened:watched
  const allCount=library==='liked'?(data.timeline&&data.posts?fmt(likes.length):'—'):library==='opened'?(data.posts?fmt(opened.length):'—'):(data.posts?fmt(watched.length):'—')
@@ -318,7 +333,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Post</a>
-    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Open account menu" aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}>{avatarNode(identity.avatarUrl,identity.displayName)}</button>
+    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Open account menu" aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}><span className="mobileAccountAvatar" aria-hidden="true"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||"A"}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}</span></button>
    </div>
   </header>
   <div className="hubFrame">
@@ -392,10 +407,11 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    </div>
    <footer className="hubFooter"><a href="/why-aempy">Why Aempy</a><a href="/how-it-works">How it works</a><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a><a href="/account" aria-current="page" ref={accountTrigger} aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}><span className="mobileAccountAvatar" aria-hidden="true"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||'A'}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={event=>{event.currentTarget.hidden=true}}/>}</span><span>Account</span></a></nav>
-  <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);(lastTrigger.current||accountTrigger.current)?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a></nav>
+  <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);lastTrigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
    <div className="mobileAccountPanel">
-    <div className="mobileAccountHead"><h2 id="mobileAccountTitle">Account</h2><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
+    <div className="mobileAccountHead"><div className="drawerIdentity">{drawerOpen?<><span className="drawerAvatarSlot" aria-hidden="true"><span className="mobileAccountAvatar"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||"A"}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}</span></span><h2 id="mobileAccountTitle">{identity.displayName}</h2><p className="drawerHandle">@{identity.username}</p></>:<h2 id="mobileAccountTitle">Account</h2>}</div><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
+    {drawerOpen&&<div className="drawerConnections"><a href="/following" aria-label="View following list"><strong>{totalFollowing}</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>{followerCount}</strong> Followers</a></div>}
     <nav aria-label="Account menu">
      <a href="/account" aria-current={!followingPage&&tab==='creator'?'page':undefined} onClick={e=>viewLink(e,'creator')}><Glyph name="wallet"/><span>Earnings dashboard</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/account?view=profile" aria-current={tab==='profile'?'page':undefined} onClick={e=>viewLink(e,'profile')}><Glyph name="account"/><span>My Profile</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>

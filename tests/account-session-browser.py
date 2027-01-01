@@ -46,7 +46,7 @@ with sync_playwright() as p:
  page.add_init_script("""window.sawLogin=false;new MutationObserver(()=>{if(document.querySelector('.authCard input[name=password]'))window.sawLogin=true}).observe(document,{subtree:true,childList:true});""")
  state['delay']=True
  page.goto(BASE+'/',wait_until='domcontentloaded')
- page.locator('.homeBottomNav a[href="/account"]').click()
+ page.locator('.mobileProfileTrigger').click()
  page.get_by_role('link',name='Earnings dashboard',exact=True).click()
  expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=20000)
  assert not page.evaluate('window.sawLogin')
@@ -74,7 +74,7 @@ with sync_playwright() as p:
  page.reload(wait_until='domcontentloaded')
  page.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)||'null')?.refresh_token==='rotated-refresh'",arg=KEY,timeout=20000)
  assert 'refresh' in calls and calls.count('password')==1
- expect(page.locator('.homeBottomNav a[href="/account"] .mobileAccountAvatar')).to_be_visible(timeout=15000)
+ expect(page.locator('.mobileProfileTrigger .mobileAccountAvatar')).to_be_visible(timeout=15000)
  page.goto(BASE+'/account')
  expect(page.get_by_role('heading',name='Game Explorer')).to_be_visible(timeout=20000)
  assert 'refresh' in calls and calls.count('password')==1

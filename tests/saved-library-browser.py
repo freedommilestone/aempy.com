@@ -36,8 +36,11 @@ def route(r):
   assert x['action']=='add' and t=='one' and target['id']=='c'*32 and x['key']==a['key']
   target['items'].append(a);return r.fulfill(json={'collection':target})
  if path=='/timeline':
+  if r.request.post_data_json['action']=='read':return r.fulfill(json={'following':[],'shares':[],'totals':{}})
   assert t=='one' and r.request.post_data_json['value'] is False
   saves[t]=[];state[t][0]['items']=[];return r.fulfill(json={'totals':{a['key']:{'mySave':False}}})
+ if path=='/profiles/social':return r.fulfill(json={'following':2,'followers':4,'people':[]})
+ if path=='/subscriptions':return r.fulfill(json={'channels':[]})
  if path=='/profiles':return r.fulfill(json={'profile':{'username':'fixture','displayName':'Fixture'}})
  if path=='/age':return r.fulfill(json={'status':'adult'})
  if path=='/notifications/api':return r.fulfill(json={'unread':0})
@@ -51,7 +54,7 @@ with sync_playwright() as p:
  expect(page.get_by_role('tab',name='Save history')).to_have_attribute('aria-selected','true')
  expect(page.locator('#historyGate')).to_be_visible();assert not calls
  session(page,'one')
- page.locator('.postBottomNav a[href="/account"]').click()
+ page.locator('.mobileProfileTrigger').click()
  expect(page.locator('#mobileAccountDrawer').get_by_role('link',name='Saved & Collections')).to_be_visible()
  expect(page.locator('#mobileAccountDrawer a[href="/collections/manage"]')).to_have_count(0)
  page.keyboard.press('Escape')

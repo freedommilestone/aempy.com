@@ -46,7 +46,7 @@ async def main():
   assert not await page.evaluate('window.flash')
   await expect(page.get_by_text('My saved video',exact=True)).to_be_visible(timeout=10000)
   assert 'views' not in finishes and 'channels' not in finishes,finishes
-  await page.locator('.hubBottomNav a[href="/account"]').click()
+  await page.locator('.hubHeaderAccount').click()
   await expect(page.get_by_role('link',name='Earnings dashboard')).to_be_visible()
   await page.screenshot(path='/tmp/aempy-account-loaded-mobile.png')
   await page.wait_for_timeout(3000)

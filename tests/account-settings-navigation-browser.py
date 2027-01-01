@@ -57,7 +57,9 @@ with sync_playwright() as p:
  page.goto(BASE+'/account?view=settings',wait_until='domcontentloaded');verify_settings()
  # Moving between account sections does not remount auth or show creator content.
  def menu(label):
-  page.locator('.hubBottomNav a[href="/account"]').click()
+  page.locator('.hubHeaderAccount').click()
+  expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('0')
+  expect(page.locator('.drawerConnections a[href="/following?view=followers"] strong')).to_have_text('0')
   page.locator('#mobileAccountDrawer').get_by_role('link',name=label,exact=True).click()
  menu('My Profile');expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
  menu('Account settings');verify_settings()
@@ -65,7 +67,7 @@ with sync_playwright() as p:
  page.go_forward();verify_settings()
  # Account drawer from a separate page takes the same direct route.
  page.goto(BASE+'/save-history',wait_until='domcontentloaded')
- page.locator('.postBottomNav a[href="/account"]').click()
+ page.locator('.mobileProfileTrigger').click()
  page.locator('#mobileAccountDrawer').get_by_role('link',name='Account settings',exact=True).click()
  expect(page).to_have_url(BASE+'/account?settings=1');verify_settings()
  # Normal earnings entry still works when actually selected.
