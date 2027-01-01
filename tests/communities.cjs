@@ -48,7 +48,26 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal((await call('member',{action:'join',slug:base.slug})).data.community.memberCount,2)
  const posted=await call('owner',{action:'post',slug:base.slug,title:'Member-only guide',body:'SECRET_PRIVATE_TEXT <script>alert(1)</script>'})
  const postId=posted.data.community.posts[0].id
+ assert.equal(posted.data.community.discussionCursor,null)
+ assert.equal((await call('member',{action:'read',slug:base.slug})).data.community.discussionCursor,postId)
+ assert.equal((await call('member',{action:'mine'})).data.communities[0].unreadDiscussions,1)
+ assert.equal((await call('owner',{action:'mine'})).data.communities[0].unreadDiscussions,0)
+ assert.equal((await call('other',{action:'read',slug:base.slug})).data.community.discussionCursor,undefined)
+ assert.equal((await call('other',{action:'readDiscussions',slug:base.slug,through:postId})).status,403)
+ assert.equal((await call('member',{action:'readDiscussions',slug:base.slug,through:'bogus'})).status,400)
+ assert.equal((await call('member',{action:'readDiscussions',slug:base.slug,through:postId})).data.unreadDiscussions,0)
+
  assert.equal((await call('member',{action:'post',slug:base.slug,replyTo:postId,body:'Secret member reply'})).data.community.posts.length,2)
+ const replyCursor=(await call('owner',{action:'read',slug:base.slug})).data.community.discussionCursor
+ assert.notEqual(replyCursor,postId)
+ assert.equal((await call('owner',{action:'mine'})).data.communities[0].unreadDiscussions,1)
+ // A delayed acknowledgement of an older page cannot clear a newer reply.
+ assert.equal((await call('owner',{action:'readDiscussions',slug:base.slug,through:postId})).data.unreadDiscussions,1)
+ assert.equal((await call('owner',{action:'readDiscussions',slug:base.slug,through:replyCursor})).data.unreadDiscussions,0)
+ const oldWrites=writes
+ assert.equal((await call('owner',{action:'readDiscussions',slug:base.slug,through:postId})).data.unreadDiscussions,0)
+ assert.equal(writes,oldWrites)
+
  assert.equal((await call('other',{action:'read',slug:base.slug})).data.community.posts.length,0)
  assert.equal((await call('member',{action:'read',slug:base.slug})).data.community.posts.length,2)
  assert.equal((await call('member',{action:'read',slug:base.slug})).data.community.members.length,0)

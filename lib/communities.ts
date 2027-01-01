@@ -6,7 +6,7 @@ export const communityCategories=['Gaming','Anime','Movies','AI entertainment','
 type Category=typeof communityCategories[number]
 type Role='owner'|'moderator'|'member'
 type Person={id:string;name:string;username:string}
-type Member=Person&{role:Role;joined:number}
+type Member=Person&{role:Role;joined:number;discussionSeen?:string}
 type Post={id:string;author:Person;title:string;body:string;created:number;hidden?:boolean;replyTo?:string}
 type ResponseChoice='going'|'maybe'|'declined'
 type PlayDate={id:string;name:string;start:number;duration:number;format:'online'|'in-person';organizer:string;created:number;updated:number;updatedBy:string;cancelled?:boolean;hidden?:boolean;rsvps:{id:string;choice:ResponseChoice}[]}
@@ -69,12 +69,23 @@ function memberDates(c:Community,person:Person,manager:boolean,now:number){
  })
 }
 function removeDateResponses(c:Community,id:string){for(const d of c.playDates||[])d.rsvps=d.rsvps.filter(r=>r.id!==id)}
+function visibleDiscussion(c:Community,p:Post){
+ return !p.hidden&&(!p.replyTo||c.posts.some(q=>q.id===p.replyTo&&!q.hidden))
+}
+// The private per-membership cursor is a post ID, not a client clock.
+// The array is newest first and retains removed posts, so a new discussion
+// arriving after an earlier snapshot cannot accidentally be marked read.
+function unreadDiscussions(c:Community,member:Member){
+ if(!visibleCommunity(c)||c.banned.includes(member.id))return 0
+ const seen=member.discussionSeen?c.posts.findIndex(p=>p.id===member.discussionSeen):-1
+ return c.posts.slice(0,seen<0?c.posts.length:seen).filter(p=>p.created>=member.joined&&p.author.id!==member.id&&visibleDiscussion(c,p)).length
+}
 export function communityDetail(c:Community,person:Person,now=Date.now()){
- const role=c.members.find(m=>m.id===person.id)?.role
+ const membership=c.members.find(m=>m.id===person.id),role=membership?.role
  const active=visibleCommunity(c)
  const manage=active&&(role==='owner'||role==='moderator')
- const access=active&&!!role
- return {...publicCommunity(c),invited:partyInvitation(c,person.id),role:role||null,banned:c.banned.includes(person.id),posts:access?c.posts.filter(p=>!p.hidden&&(!p.replyTo||c.posts.some(q=>q.id===p.replyTo&&!q.hidden))).map(p=>({id:p.id,author:p.author,title:p.title,body:p.body,created:p.created,replyTo:p.replyTo,canRemove:manage||p.author.id===person.id})):[],members:manage||access&&!!c.titleKey?c.members.map(m=>({id:m.id,name:m.name,username:m.username,role:m.role})):[],reports:manage?c.reports.filter(r=>!r.resolved).map(r=>({id:r.id,postId:r.postId,playDateId:r.playDateId,reason:r.reason,created:r.created})):[],playDates:access?memberDates(c,person,manage,now):[]}
+ const access=active&&!!role&&!c.banned.includes(person.id)
+ return {...publicCommunity(c),invited:partyInvitation(c,person.id),role:role||null,banned:c.banned.includes(person.id),...(access?{discussionCursor:membership&&unreadDiscussions(c,membership)>0?c.posts.find(p=>visibleDiscussion(c,p))?.id||null:null}:{}),posts:access?c.posts.filter(p=>visibleDiscussion(c,p)).map(p=>({id:p.id,author:p.author,title:p.title,body:p.body,created:p.created,replyTo:p.replyTo,canRemove:manage||p.author.id===person.id})):[],members:manage||access&&!!c.titleKey?c.members.map(m=>({id:m.id,name:m.name,username:m.username,role:m.role})):[],reports:manage?c.reports.filter(r=>!r.resolved).map(r=>({id:r.id,postId:r.postId,playDateId:r.playDateId,reason:r.reason,created:r.created})):[],playDates:access?memberDates(c,person,manage,now):[]}
 }
 type Outcome={status:number;data:unknown;changed?:boolean}
 const fail=(status:number,error:string):Outcome=>({status,data:{error}})
@@ -84,7 +95,7 @@ const detail=(c:Community,p:Person,changed=false,now=Date.now())=>done({communit
 // payment state, member ID or author identity may grant access.
 export function communityAction(state:State,p:Person,x:Record<string,unknown>,now=Date.now(),titleKeys:ReadonlySet<string>=new Set(),targetKeys:ReadonlySet<string>=new Set()):Outcome{
  const list=state.communities
- if(x.action==='mine')return done({communities:list.filter(c=>c.members.some(m=>m.id===p.id)&&(visibleCommunity(c)||c.owner.id===p.id)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)!.role,nextPlayDate:nextPlayDate(c,now)})),invitations:list.filter(c=>visibleCommunity(c)&&!c.members.some(m=>m.id===p.id)&&partyInvitation(c,p.id,now)).map(publicCommunity)})
+ if(x.action==='mine')return done({communities:list.filter(c=>c.members.some(m=>m.id===p.id)&&(visibleCommunity(c)||c.owner.id===p.id)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)!.role,unreadDiscussions:unreadDiscussions(c,c.members.find(m=>m.id===p.id)!),nextPlayDate:nextPlayDate(c,now)})),invitations:list.filter(c=>visibleCommunity(c)&&!c.members.some(m=>m.id===p.id)&&partyInvitation(c,p.id,now)).map(publicCommunity)})
  if(x.action==='titleParties')return done({parties:list.filter(c=>c.titleKey===x.titleKey&&visibleCommunity(c)&&partyAccessible(c,p.id,now)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)?.role||null,invited:partyInvitation(c,p.id,now)}))})
  if(x.action==='create'||x.action==='createParty'){
   const isParty=x.action==='createParty',visibility=x.visibility==='invite'?'invite':x.visibility==='public'?'public':null
@@ -132,7 +143,7 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
   if(c.visibility==='invite'&&!partyInvitation(c,p.id,now))return fail(404,'Party not found.')
   if(c.mode==='paid')return fail(409,'Paid memberships are not available yet. No charge has been made.')
   if(c.members.length>=500||list.filter(row=>row.members.some(m=>m.id===p.id)).length>=100)return fail(429,'Membership limit reached.')
-  c.members.push({...p,role:'member',joined:now});if(c.invites)c.invites=c.invites.filter(i=>i.target!==p.id);return detail(c,p,true)
+  c.members.push({...p,role:'member',joined:now,...(c.posts[0]?{discussionSeen:c.posts[0].id}:{})});if(c.invites)c.invites=c.invites.filter(i=>i.target!==p.id);return detail(c,p,true)
  }
  if(x.action==='report'){
   const reason=communityReasons.find(r=>r===x.reason)
@@ -145,6 +156,16 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
   c.reports.push({id:randomUUID(),by:p.id,reason,postId,playDateId,created:now});return done({reported:true},true)
  }
  if(!member)return fail(403,'Join the community to participate.')
+ if(x.action==='readDiscussions'){
+  if(c.banned.includes(p.id)||typeof x.through!=='string')return fail(403,'Discussion access unavailable.')
+  const at=c.posts.findIndex(post=>post.id===x.through)
+  if(at<0||!visibleDiscussion(c,c.posts[at]))return fail(400,'Discussion snapshot unavailable.')
+  const old=member.discussionSeen?c.posts.findIndex(post=>post.id===member.discussionSeen):-1
+  if(old>=0&&old<=at)return done({unreadDiscussions:unreadDiscussions(c,member)})
+  member.discussionSeen=c.posts[at].id
+  return done({unreadDiscussions:unreadDiscussions(c,member)},true)
+ }
+
  // Member-only dates use the same private conditional-write document as
  // the party. No public schedule, external invites or location information.
  if(x.action==='schedulePlayDate'){

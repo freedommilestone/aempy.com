@@ -1,0 +1,12 @@
+/* Private party activity badges and illustrated create-party banner. */
+.partyUnread{display:inline-flex!important;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--lime,#d4ff68);color:#17200e!important;font:800 12px/1 M,Arial,sans-serif!important;flex-shrink:0}
+.partyChevron{color:#8398a3;font-size:19px;flex-shrink:0}
+.partyCreateBanner{display:block;position:relative;isolation:isolate;overflow:hidden;min-height:138px;margin:18px 0 4px;border:1px solid #3a5047;border-radius:12px;background:#172923;color:#f3f8f5;text-decoration:none!important}
+.partyCreateBanner img{position:absolute;inset:0 0 0 auto;width:61%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.partyCreateBanner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#162b23 0%,#162b23ed 36%,#162b237d 70%,#162b230a 100%)}
+.partyCreateCopy{display:grid;align-content:center;gap:5px;min-height:138px;padding:14px 17px;max-width:65%;box-sizing:border-box}
+.partyCreateCopy strong{font:850 clamp(18px,3vw,23px)/1.15 M,Arial,sans-serif;letter-spacing:-.02em;color:#fff}
+.partyCreateCopy small{font:500 12px/1.4 M,Arial,sans-serif;color:#deebe1!important}
+.partyCreateCopy b{font:800 13px/1.4 M,Arial,sans-serif;color:var(--lime,#d4ff68);margin-top:3px}
+.partyCreateBanner:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:600px){.partyCreateBanner,.partyCreateCopy{min-height:121px}.partyCreateCopy{padding:11px 12px;max-width:72%}.partyCreateBanner img{width:62%}}

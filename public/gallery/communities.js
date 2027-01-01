@@ -6,6 +6,8 @@
  const $=id=>document.getElementById(id),page=document.body.dataset.communityPage,slug=document.body.dataset.communitySlug
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
  const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)
+ const notifyPartyChange=()=>{try{localStorage.setItem('aempy-party-refresh',String(Date.now()))}catch{}}
+ const unreadBadge=n=>Number.isInteger(n)&&n>0?'<span class="partyUnread" aria-label="'+n+' unread discussions">'+(n>99?'99+':n)+'</span>':''
  const calendarTime=start=>new Date(start).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
  const price=c=>c.mode==='free'?'Free to join':money(c.priceCents)+'/month · checkout not open'
  const token=()=>{try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null')?.access_token}catch{return null}}
@@ -15,7 +17,7 @@
   const r=await fetch('/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),cache:'no-store'})
   const data=await r.json().catch(()=>null)
   if(token()!==t)throw Error('Account changed. Refresh to continue.')
-  if(!r.ok||!data)throw Error(data?.error||'Could not connect to communities.')
+  if(!r.ok||!data)throw Object.assign(Error(data?.error||'Could not connect to communities.'),{status:r.status})
   return data
  }
  window.setupPostNavigation?.()
@@ -32,9 +34,9 @@
   const validEntry=t=>t&&typeof t.name==='string'&&typeof t.key==='string'&&typeof t.label==='string'&&typeof t.href==='string'&&(t.kind==='community'&&/^\/communities\/title\/(game|show)%3A[a-z0-9][a-z0-9-]{0,99}$/i.test(t.href)||t.kind==='party'&&/^\/communities\/[a-z0-9][a-z0-9-]{2,39}$/.test(t.href))
   const directory=data.filter(validEntry),parentNames=new Map(directory.filter(t=>t.kind==='community').map(t=>[t.key,t.name]))
   const entry=t=>({key:t.key,name:t.name,kind:'community',label:t.label+' · Community',href:titleHref(t.key),art:t.art,search:t.name+' '+t.label})
-  const partyEntry=c=>({key:'party:'+c.slug,name:c.name,kind:'party',label:(parentNames.get(c.titleKey)||c.category||'Party')+' · Party',href:'/communities/'+c.slug,art:directory.find(t=>t.key===c.titleKey)?.art,search:c.name+' '+(parentNames.get(c.titleKey)||c.category||''),next:c.nextPlayDate&&Number.isFinite(c.nextPlayDate.start)?calendarTime(c.nextPlayDate.start):'',extra:[c.role,c.visibility==='invite'?'Invite-only':'',c.archived?'Archived':c.review==='hidden'?'Restricted':''].filter(Boolean).join(' · ')})
-  const row=t=>'<article class="titleCommunityCard"><a href="'+esc(t.href)+'"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span><span class="titleCommunityText"><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+(t.extra?' · '+esc(t.extra):'')+'</small>'+(t.next?'<small class="partyDateNext">Next: '+esc(t.next)+'</small>':'')+'</span><span aria-hidden="true">›</span></a></article>'
-  let personal=[],generation=0,searchRows=[],selected=-1,limit=24,allResults=false
+  const partyEntry=c=>({key:'party:'+c.slug,name:c.name,kind:'party',label:(parentNames.get(c.titleKey)||c.category||'Party')+' · Party',href:'/communities/'+c.slug,art:directory.find(t=>t.key===c.titleKey)?.art,search:c.name+' '+(parentNames.get(c.titleKey)||c.category||''),unread:c.unreadDiscussions,next:c.nextPlayDate&&Number.isFinite(c.nextPlayDate.start)?calendarTime(c.nextPlayDate.start):'',extra:[c.role,c.visibility==='invite'?'Invite-only':'',c.archived?'Archived':c.review==='hidden'?'Restricted':''].filter(Boolean).join(' · ')})
+  const row=t=>'<article class="titleCommunityCard"><a href="'+esc(t.href)+'"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span><span class="titleCommunityText"><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+(t.extra?' · '+esc(t.extra):'')+'</small>'+(t.next?'<small class="partyDateNext">Next: '+esc(t.next)+'</small>':'')+'</span>'+unreadBadge(t.unread)+'<span class="partyChevron" aria-hidden="true">›</span></a></article>'
+  let personal=[],generation=0,mineReady=false,mineBusy=false,searchRows=[],selected=-1,limit=24,allResults=false
   const normalize=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
   function matched(){
    const q=normalize(input.value);if(!q)return []
@@ -87,24 +89,27 @@
    rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync()
   }
   async function refreshMine(){
-   const at=++generation
-   groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()
-   if(!token()){state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>';renderSearch();return}
-   state.textContent='Loading your communities…'
+   if(mineBusy||document.hidden)return
+   mineBusy=true;const at=++generation
+   if(!mineReady){groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()}
+   if(!token()){mineReady=false;mineBusy=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>';renderSearch();return}
+   if(!mineReady)state.textContent='Loading your communities…'
    try{
     const d=await api({action:'mine'});if(at!==generation)return
     const joined=(d.titleCommunities||[]).filter(validTitle).map(entry).filter(validEntry),owned=(d.communities||[]).map(partyEntry).filter(validEntry),pending=(d.invitations||[]).map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
-    personal=[...joined,...owned,...pending]
+    const changed=JSON.stringify(personal)!==JSON.stringify([...joined,...owned,...pending]);personal=[...joined,...owned,...pending];mineReady=true
     state.innerHTML=joined.length?'':'<p>No communities joined yet. Explore a community above or search for one.</p>'
     groups.innerHTML=joined.map(row).join('')
     $('partyMine').hidden=false
     parties.innerHTML=owned.length?owned.map(row).join(''):'<p>No parties yet.</p>'
     invites.hidden=!pending.length
     invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(row).join(''):''
-    renderSearch()
-   }catch(e){if(at===generation){state.innerHTML='<p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>';renderSearch()}}
+    if(changed||panel.hidden)renderSearch()
+   }catch(e){if(at===generation&&[401,403].includes(e.status)){mineReady=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[]}if(at===generation&&!mineReady){state.innerHTML='<p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>';renderSearch()}}finally{if(at===generation)mineBusy=false}
   }
-  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key))refreshMine()})
+  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh','aempy-party-refresh'].includes(event.key))refreshMine()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMine()})
+  setInterval(()=>{if(!document.hidden&&token())refreshMine()},60000)
   window.addEventListener('aempy:membership-changed',refreshMine)
   const view=new URLSearchParams(location.search).get('view')
   refreshMine().then(()=>{if(view==='mine'||view==='parties')$(view==='parties'&&!$('partyMine').hidden?'partyMine':'communityMine').scrollIntoView({block:'start'})})
@@ -181,11 +186,19 @@
  async function act(body,onSuccess){
   if(busy)return;busy=true
   const buttons=[...document.querySelectorAll('.communityMain button')].filter(b=>!b.disabled);buttons.forEach(b=>b.disabled=true)
-  try{const data=await api(body);if(onSuccess)onSuccess(data);else if(data.community)render(data.community);status(body.action==='schedulePlayDate'?'Play date scheduled.':body.action==='editPlayDate'?'Play date updated.':body.action==='cancelPlayDate'?'Play date cancelled.':body.action==='respondPlayDate'?'RSVP saved.':body.action==='report'?'Report sent to Aempy.':body.action==='join'?'You have joined.':body.action==='leave'?'You have left the community.':body.action==='post'?'Published to members.':body.action==='archive'?'Community visibility updated.':body.action==='read'?'':'Changes saved.')}
+  try{const data=await api(body);if(onSuccess)onSuccess(data);else if(data.community)render(data.community);if(['post','join','leave','archive','removePost','removeMember','settings','schedulePlayDate','editPlayDate','cancelPlayDate'].includes(body.action))notifyPartyChange();status(body.action==='schedulePlayDate'?'Play date scheduled.':body.action==='editPlayDate'?'Play date updated.':body.action==='cancelPlayDate'?'Play date cancelled.':body.action==='respondPlayDate'?'RSVP saved.':body.action==='report'?'Report sent to Aempy.':body.action==='join'?'You have joined.':body.action==='leave'?'You have left the community.':body.action==='post'?'Published to members.':body.action==='archive'?'Community visibility updated.':body.action==='read'?'':'Changes saved.')}
   catch(e){status(e.message)}finally{busy=false;buttons.forEach(b=>b.disabled=false)}
  }
  if(page!=='detail'||!slug)return
  const actions=$('communityJoinActions')
+ let markedDiscussion=null,marking=false
+ async function markDiscussions(){
+  const cursor=info?.discussionCursor
+  if(!info?.role||info.archived||info.review==='hidden'||typeof cursor!=='string'||cursor===markedDiscussion||marking||document.hidden)return
+  marking=true
+  try{await api({action:'readDiscussions',slug,through:cursor});markedDiscussion=cursor;notifyPartyChange()}catch{/* Do not clear unread state if acknowledgement fails. */}finally{marking=false;if(info?.discussionCursor!==cursor)markDiscussions()}
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)markDiscussions()})
  const reasons=['Spam or scam','Harassment or hate','Copyright concern','Sexual or unsafe content','Threat or violence','Other policy concern']
  const author=p=>'<div class="communityAuthor"><a href="/profile/'+esc(p.author.id)+'"><strong>'+esc(p.author.name)+'</strong> · @'+esc(p.author.username)+'</a> · '+esc(new Date(p.created).toLocaleDateString())+'</div>'
  const postActions=(p,thread=false)=>'<div class="communityActions">'+(thread?'<button class="communitySecondary" data-reply="'+esc(p.id)+'">Reply</button>':'')+(p.canRemove?'<button class="communitySecondary" data-remove="'+esc(p.id)+'">Remove</button>':'')+'<button class="communitySecondary" data-report="'+esc(p.id)+'">Report</button></div>'
@@ -257,6 +270,7 @@
   actions.innerHTML=!active||c.banned||owner?'':member?'<button class="communitySecondary" data-action="leave">Leave party</button>':c.mode==='free'?'<button class="communityPrimary" data-action="join">Join for free</button>':'<button class="communitySecondary" disabled>Paid memberships coming later</button>'
   $('communityMemberArea').hidden=!member;renderDates(c,member);if($('partyRoster')){$('partyRoster').hidden=!member||manager||!c.titleKey;$('partyRosterMembers').innerHTML=member&&!manager&&c.titleKey?c.members.map(m=>'<div class="communityMemberRow"><a href="/profile/'+esc(m.id)+'"><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></a></div>').join(''):''};$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
   $('communityPosts').innerHTML=member?(c.posts.filter(p=>!p.replyTo).map(p=>'<article class="communityPostCard">'+author(p)+'<h3>'+esc(p.title)+'</h3><p class="communityText">'+esc(p.body)+'</p>'+postActions(p,true)+reportForm(p.id)+c.posts.filter(q=>q.replyTo===p.id).slice().reverse().map(q=>'<div class="communityReply">'+author(q)+'<p class="communityText">'+esc(q.body)+'</p>'+postActions(q)+reportForm(q.id)+'</div>').join('')+'<form data-reply-form="'+esc(p.id)+'" class="communityForm" hidden><label>Your reply<textarea name="body" required minlength="5" maxlength="2500" rows="2"></textarea></label><button class="communitySecondary">Post reply</button></form></article>').join('')||'<div class="communityEmpty"><h2>No discussions yet</h2><p>Start the conversation with your first post.</p></div>'):''
+  if(member)markDiscussions()
   $('communityReview').textContent=c.visibility==='invite'?'Invite-only · not publicly listed':c.review==='pending'?'Listing pending review':c.review==='approved'?'Public listing approved':'Restricted'
   if($('partyInviteLink'))$('partyInviteLink').innerHTML=manager&&c.titleKey?'<a class="communitySecondary" href="'+titleHref(c.titleKey)+'">Invite members from the community →</a>':''
   if(owner){
