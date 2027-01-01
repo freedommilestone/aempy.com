@@ -40,6 +40,8 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal((await call('member',base)).status,409)
  let html=await(await pages.communitiesPage('guest')).text()
  assert.ok(!html.includes('Indie Devs'))
+ assert.ok(!html.includes('About communities &amp; parties'),'directory omits redundant help disclosure')
+ assert.ok(html.includes('partyCreateBanner'),'create party banner remains')
  html=await(await pages.communitiesPage('adult')).text();assert.ok(html.includes('Indie Devs'))
  assert.equal((await pages.communityPage('indie-devs','guest')).status,404)
  assert.equal((await pages.communityPage('indie-devs','adult')).headers.get('x-robots-tag'),'noindex, follow')
