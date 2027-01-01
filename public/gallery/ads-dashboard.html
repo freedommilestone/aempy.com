@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ads dashboard | Aempy</title>
+<link rel="stylesheet" href="/gallery/style.css">
+<link rel="stylesheet" href="/gallery/post-navigation.css">
+<link rel="stylesheet" href="/gallery/ads-dashboard.css">
+</head><body class="cleanPost advertiserPage">
+<!--header-->
+<main class="adsMain">
+ <div class="adsHeading"><div><a class="adsBack" href="/advertise">Advertising on Aempy ›</a><h1>Ads dashboard<span>.</span></h1><p>Plan campaigns and track paid delivery.</p></div><button id="newCampaign" class="adsPrimary" hidden>＋ New campaign</button></div>
+ <div id="adsStatus" role="status" class="adsStatus">Loading your campaigns…</div>
+ <div id="adsGate" class="adsEmpty" hidden><span class="adsEyebrow">ADVERTISER ACCESS</span><h2>Create your first campaign.</h2><p>Sign in with an eligible adult Aempy account to plan promotions and see your own campaign results.</p><a id="adsSignIn" class="adsPrimary" href="/account?returnTo=%2Fads">Sign in</a> <a id="adsSignUp" href="/account?signup=1&amp;returnTo=%2Fads">Create account</a></div>
+ <div id="adsRestricted" class="adsEmpty" hidden><h2>Advertising requires an adult account.</h2><p>Confirm your birthday in your account before using the dashboard.</p><a class="adsPrimary" href="/account?settings=1">Account settings</a></div>
+ <button id="adsRetry" class="adsSecondary" hidden>Try again</button>
+ <section id="adsWorkspace" hidden>
+  <div class="adsNotice"><span class="adsDot"></span><div><strong>Campaign planning is open.</strong><p>Checkout is not available in this dashboard yet. Drafts are private and do not run ads or collect payments.</p></div><a href="/advertise">How ads work ›</a></div>
+  <section class="adsOverview" aria-label="Live advertising results">
+   <div><small>Paid campaigns</small><strong id="adsPaid">—</strong><span>Confirmed live purchases</span></div>
+   <div><small>Delivered impressions</small><strong id="adsImpressions">—</strong><span>Qualified ad displays</span></div>
+   <div><small>Game ad clicks</small><strong id="adsClicks">—</strong><span>Tracked outbound clicks</span></div>
+   <div><small>Confirmed purchases</small><strong id="adsSpend">—</strong><span>Gross USD · not net billing</span></div>
+  </section>
+  <p id="adsHistoryNote" class="adsFine" hidden>Historical payments have not been reconciled. Results cover available confirmed live records only; missing values are not assumed to be zero.</p>
+  <div class="adsListHead"><h2>Your campaigns</h2><button type="button" id="adsRefresh" class="adsIconButton" aria-label="Refresh campaign results" title="Refresh results">↻</button></div>
+  <div class="adsTabs" aria-label="Campaign status" role="group"><button type="button" data-ad-filter="all" aria-pressed="true">All</button><button type="button" data-ad-filter="draft" aria-pressed="false">Drafts</button><button type="button" data-ad-filter="paid" aria-pressed="false">Paid</button><button type="button" data-ad-filter="archived" aria-pressed="false">Archived</button></div>
+  <div id="adsLegacy" class="adsLegacy" hidden><div><strong>Previous game ad draft</strong><p id="adsLegacyTitle"></p></div><button class="adsSecondary" id="adsImport">Copy to dashboard</button></div>
+  <div id="adsList" class="adsList"></div>
+  <div id="adsEmpty" class="adsEmpty" hidden><h3 id="adsEmptyTitle">No campaigns yet</h3><p id="adsEmptyCopy">Create a draft to preview your first ad.</p><button id="adsEmptyNew" class="adsPrimary">＋ New campaign</button></div>
+  <details class="adsHelp"><summary>How ad results are measured</summary><p>A qualified impression is at least half of the placement visible for two seconds, once per browser per campaign per UTC day. Game ad clicks are separately counted once per browser per campaign per day from verified placement tickets. Clicks may occur without a qualified impression; neither metric represents unique people or conversions. Older campaigns may have no click data. Test payments are excluded. Actual delivery depends on eligible adult traffic; results are not guaranteed.</p></details>
+ </section>
+ <section id="adsEditor" hidden>
+  <button type="button" id="adsBack" class="adsTextButton">← Your campaigns</button>
+  <h2 id="adsEditorTitle">New campaign</h2>
+  <div id="adsFormatChoices" class="adsFormatChoices" role="group" aria-label="Campaign format">
+   <button type="button" data-ad-kind="game" aria-pressed="true"><span class="adsFormatIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l2-3h12l2 3 1 8-3 2-4-4h-4l-4 4-3-2zM7 10v4m-2-2h4m5 0h.01m3 0h.01"/></svg></span><strong>Sponsor a game</strong><small>Discover · What to play</small></button>
+   <button type="button" data-ad-kind="boost" aria-pressed="false"><span class="adsFormatIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 12l4 4 7-10m-6 0h6v6"/></svg></span><strong>Boost a post</strong><small>Home · For you feed</small></button>
+   <button type="button" data-ad-kind="entertainment" aria-pressed="false"><span class="adsFormatIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 8l5 4-5 4z"/></svg></span><strong>Promote a title</strong><small>Discover · What to watch · Planned</small></button>
+   <button type="button" data-ad-kind="comment" aria-pressed="false"><span class="adsFormatIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10m-10 4h6"/></svg></span><strong>Paid comment</strong><small>Creator support · Planned</small></button>
+  </div>
+  <div class="adsEditorGrid"><form id="adsForm">
+   <h3>Campaign details</h3>
+   <label>Campaign title<input id="adTitle" name="title" maxlength="60" required placeholder="Name your campaign"></label>
+   <label id="adSponsorField">Public sponsor name<input id="adSponsor" name="sponsor" maxlength="48" placeholder="Your business or studio"></label>
+   <label><span id="adUrlLabel">Game store link</span><input id="adUrl" name="url" maxlength="400" required type="text" inputmode="url" placeholder="https://store.steampowered.com/app/…"><small id="adUrlHelp">Direct Steam or itch.io game link, without tracking parameters.</small></label>
+   <label id="adPitchField"><span id="adPitchLabel">Ad text</span><textarea id="adPitch" name="pitch" maxlength="150" rows="3" placeholder="Why should someone try it?"></textarea></label>
+   <label id="adThemeField">Background<select id="adTheme"><option value="forest">Forest</option><option value="night">Night</option><option value="sunset">Sunset</option></select></label>
+   <fieldset id="adPackageField"><legend>Choose an impression package</legend><div id="adPackages" class="adPackages"></div><small>Estimated package price only. Nothing is charged for a draft.</small></fieldset>
+   <p id="adPlanNote" class="adsFine" hidden></p>
+   <div class="adsEditorActions"><button type="submit" class="adsPrimary" id="adSave">Save draft</button><button type="button" class="adsSecondary" id="adCancel">Cancel</button></div>
+   <p id="adFormStatus" role="status" class="adsStatus"></p>
+  </form>
+  <aside class="adsPreview"><h3>Placement preview</h3><small class="adsFine">Illustrative only · not a live ad</small><div id="adPreview" class="adsPreviewCard forest"><span id="adPreviewLabel" class="adsDisclosure">Ad · Your sponsor</span><div><strong id="adPreviewTitle">Your campaign</strong><p id="adPreviewPitch">Tell your audience why this matters.</p><span id="adPreviewCta">View game ↗</span></div></div><p id="adPlacementExplain" class="adsFine"></p></aside></div>
+ </section>
+</main>
+<!--site-footer-->
+<script src="/gallery/post-navigation.js"></script>
+<script>window.setupPostNavigation();</script><script src="/gallery/ads-dashboard.js"></script>
+</body></html>

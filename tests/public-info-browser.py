@@ -14,7 +14,7 @@ with sync_playwright() as p:
  page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
  page.goto(BASE+'/',wait_until='domcontentloaded')
  footer=page.locator('footer.siteFooter')
- expected=['/why-aempy','/how-it-works','/advertise','/help','/community-guidelines','/privacy','/terms']
+ expected=['/why-aempy','/how-it-works','/advertise','/help','/developers','/community-guidelines','/privacy','/terms']
  assert footer.locator('nav a').evaluate_all('(links)=>links.map(a=>a.getAttribute("href"))')==expected
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
@@ -31,7 +31,7 @@ with sync_playwright() as p:
  expect(page.get_by_text('Up to three distinct paid games rotate across Discover’s Featured Games shelves for eligible adult viewers.')).to_be_visible()
  expect(page.locator('.pricePlan')).to_have_count(3)
  expect(page.locator('.pricePlan')).to_contain_text(['250 impressions$2','1,000 impressions$7','2,500 impressions$15'])
- expect(page.get_by_role('link',name='Open the game ad builder →')).to_have_attribute('href','/games/sponsor')
+ expect(page.get_by_role('link',name='Prepare a game campaign →')).to_have_attribute('href','/ads?new=game')
  expect(page.locator('.formatPreview')).to_have_count(3)
  expect(page.locator('.availability')).to_have_count(2)
  page.screenshot(path='/tmp/aempy-advertise-desktop.png',full_page=False)

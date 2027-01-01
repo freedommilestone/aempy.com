@@ -1,13 +1,14 @@
 'use client'
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {createClient} from '@supabase/supabase-js'
 import type {Creative} from '../../../lib/boosts'
+import {memberStorageKey} from '../../../lib/member-session-config'
 
 const initial={title:'',sponsor:'',pitch:'',url:'',theme:'forest'}
 type Delivery={title:string,total:number,remaining:number}
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL
 const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-const auth=typeof window!=='undefined'&&url&&key?createClient(url,key).auth:null
+const auth=typeof window!=='undefined'&&url&&key?createClient(url,key,{auth:{storageKey:memberStorageKey,flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}}).auth:null
 export default function Sponsor(){
  const [state,setState]=useState('loading')
  const [ad,setAd]=useState<Creative>(initial)
@@ -17,18 +18,35 @@ export default function Sponsor(){
  const [busy,setBusy]=useState(false)
  const [message,tell]=useState('')
  const [campaigns,list]=useState<Delivery[]>([])
+ const [returnTo,setReturnTo]=useState('/games/sponsor')
+ const owner=useRef<string|null>(null),generation=useRef(0)
  async function request(action:string){
+  const version=++generation.current
   setBusy(true)
   tell('')
   try{
-   const token=(await auth?.getSession())?.data.session?.access_token
-   if(!token){setState('signin');return}
+   const session=(await auth?.getSession())?.data.session,token=session?.access_token
+   if(version!==generation.current)return
+   if(!session||!token){owner.current=null;setState('signin');return}
+   if(action!=='read'&&owner.current!==session.user.id){setAd(initial);setState('loading');void request('read');return}
+   owner.current=session.user.id
    const response=await fetch('/game-ads',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action,ad,quantity,amount:plans[quantity]})})
+   if(version!==generation.current)return
    if(response.status===401){setState('signin');return}
    const data=await response.json()
+   if(version!==generation.current)return
    if(!response.ok)throw Error(data?.error||'Could not save ad.')
    if(action==='read'){
-    if(data.draft){setAd(data.draft.ad);choose(data.draft.quantity)}
+    const id=new URLSearchParams(location.search).get('draft')
+    if(id){
+     const selected=await fetch('/ads/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'read'}),cache:'no-store'})
+     if(!selected.ok)throw Error('Could not load the selected campaign draft.')
+     const snapshot=await selected.json()
+     if(version!==generation.current)return
+     const row=snapshot.drafts?.find((r:{id:string;kind:string;archived:boolean})=>r.id===id&&r.kind==='game'&&!r.archived)
+     if(!row)throw Error('This campaign draft is not available.')
+     setAd({title:row.title,sponsor:row.sponsor,pitch:row.pitch,url:row.url,theme:row.theme});choose(row.quantity)
+    }else if(data.draft){setAd(data.draft.ad);choose(data.draft.quantity)}
     setPlans(data.plans)
     enable(data.enabled)
     list(data.campaigns)
@@ -37,14 +55,24 @@ export default function Sponsor(){
    }else if(data.url)location.assign(data.url)
    else tell('Draft saved to your account.')
   }catch(e){
+   if(version!==generation.current)return
    if(action==='read')setState('error')
    tell(e instanceof Error?e.message:'Please try again.')
-  }finally{setBusy(false)}
+  }finally{if(version===generation.current)setBusy(false)}
  }
- useEffect(()=>{void request('read')},[])
+ useEffect(()=>{
+  setReturnTo(location.pathname+location.search);void request('read')
+  const listener=auth?.onAuthStateChange((event,session)=>{
+   if(event==='INITIAL_SESSION'||session?.user.id===owner.current)return
+   generation.current++;owner.current=null;setAd(initial);list([]);enable(false);tell('');setState('loading')
+   // Don't await another Supabase auth request inside the auth callback.
+   setTimeout(()=>{void request('read')},0)
+  })
+  return()=>{generation.current++;listener?.data.subscription.unsubscribe()}
+ },[])
  if(state==='loading')return <p>Loading your ads…</p>
  if(state==='error')return <div role="status"><p>{message||'Unable to load your ads.'}</p><button onClick={()=>request('read')}>Retry loading ads</button></div>
- if(state==='signin')return <div className="adLogin"><h2>Sign in to create an ad</h2><p>Eligible adult Aempy accounts can sponsor a game. Save a draft, preview your creative and track qualified impressions here.</p><a className="adPrimary" href="/account?next=sponsor">Sign in</a> <a href="/account?signup=1&next=sponsor">Create account</a></div>
+ if(state==='signin')return <div className="adLogin"><h2>Sign in to create an ad</h2><p>Eligible adult Aempy accounts can sponsor a game. Save a draft, preview your creative and track qualified impressions here.</p><a className="adPrimary" href={"/account?returnTo="+encodeURIComponent(returnTo)}>Sign in</a> <a href={"/account?signup=1&returnTo="+encodeURIComponent(returnTo)}>Create account</a></div>
  function field(name:keyof Creative){
   return {value:ad[name],required:true,onChange:(e:{target:{value:string}})=>setAd({...ad,[name]:e.target.value})}
  }

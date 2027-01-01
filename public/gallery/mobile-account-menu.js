@@ -73,6 +73,7 @@
    ['/account?settings=1','Account settings','M12 3v3m0 12v3M3 12h3m12 0h3M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
    ['/save-history','Saved &amp; Collections','M5 3h14v18l-7-5-7 5z'],
    ['/communities','Communities','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3'],
+   ['/ads','Ads dashboard','M4 5h16v12H4zM8 21h8m-4-4v4M8 14v-3m4 3V8m4 6v-4'],
    ['/credits','Aempy Credits','M4 5h15a2 2 0 0 1 2 2v12H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM21 10h-6v5h6'],
    ['/help','Help &amp; safety','M12 22a10 10 0 1 1 10-10 10 10 0 0 1-10 10zM9 9a3 3 0 1 1 4 2.8L12 14m0 3h.01']
   ].map(([href,label,path])=>'<a href="'+href+'"'+((location.pathname===href||href==='/save-history'&&location.pathname==='/collections/manage')?' aria-current="page"':'')+'>'+glyph(path)+'<span>'+label+'</span><span class="mobileAccountArrow" aria-hidden="true">›</span></a>').join('')+'</nav></div>'

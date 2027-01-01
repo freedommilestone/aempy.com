@@ -13,14 +13,14 @@ export function creative(input:Partial<Creative>):Creative|null{
  return {title,sponsor,pitch,url,theme}
 }
 export const gameEnabled=()=>process.env.AEMPY_STORAGE_BACKEND!=='vercel-readonly'&&(process.env.AEMPY_STORAGE_BACKEND!=='supabase-fresh'||process.env.AEMPY_PAYMENT_HISTORY_RECONCILED==='yes')&&!!(process.env.STUDIO_SESSION_SECRET&&process.env.STRIPE_SECRET_KEY&&process.env.STRIPE_COMMENT_WEBHOOK_SECRET&&process.env.GAME_AD_CHECKOUT==='enabled')
-type Campaign={ad?:Creative,owner?:string,key:string,total:number,remaining:number,receipt:string,day:string,seen:string[]}
+type Campaign={ad?:Creative,owner?:string,key:string,total:number,remaining:number,receipt:string,day:string,seen:string[],paidCents?:number,paidAt?:number,clicks?:{count:number,day:string,seen:string[]},title?:string}
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 const today=()=>new Date().toISOString().slice(0,10)
 function path(){
  return 'community/boosts-'+(process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')?'live':'test')+'.json'
 }
-async function load(){
- const blob=await get(path(),{access:'private',useCache:false})
+async function load(storagePath=path()){
+ const blob=await get(storagePath,{access:'private',useCache:false})
  const campaigns:Campaign[]=blob?.stream?await new Response(blob.stream).json():[]
  return {campaigns,etag:blob?.blob.etag}
 }
@@ -60,6 +60,32 @@ export async function sponsorStats(owner:string){
  const {campaigns}=await load()
  return campaigns.filter(c=>c.ad&&c.owner===owner).map(c=>({title:c.ad!.title,total:c.total,remaining:c.remaining}))
 }
+// Dashboard reports only confirmed LIVE receipts belonging to the authenticated
+// purchaser. Historical anonymous boosts cannot safely be attributed.
+export async function advertiserDelivery(owner:string){
+ const {campaigns}=await load('community/boosts-live.json')
+ return campaigns.filter(c=>c.owner===owner).map(c=>({
+  id:c.receipt,kind:c.ad?'game':'boost',title:c.ad?.title||c.title||'Post boost',
+  ...(c.ad?{}:{postHref:'/watch/'+c.key.slice(0,11)}),
+  total:c.total,delivered:c.total-c.remaining,remaining:c.remaining,
+  paidCents:Number.isSafeInteger(c.paidCents)&&c.paidCents!>=0?c.paidCents:null,
+  paidAt:c.paidAt||null,clicks:c.ad&&c.clicks?c.clicks.count:null
+ }))
+}
+// Clicks are separate from qualified impressions: a viewer can click quickly.
+// One click per campaign/browser/UTC day, no raw visitor identifiers retained.
+export async function recordAdClick(visitor:string,receipt:string,key:string){
+ return update(rows=>{
+  const c=rows.find(r=>r.receipt===receipt&&r.key===key&&!!r.ad)
+  if(!c)return false
+  const day=today(),clicks=c.clicks??={count:0,day,seen:[]}
+  if(clicks.day!==day){clicks.day=day;clicks.seen=[]}
+  const tag=hash('click:'+receipt+':'+day+':'+visitor)
+  if(clicks.seen.includes(tag)||clicks.seen.length>=2500||clicks.count>=Number.MAX_SAFE_INTEGER)return false
+  clicks.seen.push(tag);clicks.count++
+  return true
+ })
+}
 export async function activate(s:Stripe.Checkout.Session){
  const m=s.metadata
  if(!m)return
@@ -72,7 +98,7 @@ export async function activate(s:Stripe.Checkout.Session){
  await update(rows=>{
   if(rows.some(c=>c.receipt===receipt))return false
   const total=Number(m.quantity)
-  rows.push({...(ad?{ad,owner:m.owner}:{}),key:m.key,total,remaining:total,receipt,day:today(),seen:[]})
+  rows.push({...(ad?{ad,clicks:{count:0,day:today(),seen:[]}}:{}),...(m.owner?{owner:m.owner}:{}),...(m.title?{title:m.title.slice(0,100)}:{}),key:m.key,total,remaining:total,receipt,day:today(),seen:[],paidCents:s.amount_total!,paidAt:s.created? s.created*1000:Date.now()})
   return true
  })
 }
