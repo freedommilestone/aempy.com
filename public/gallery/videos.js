@@ -437,7 +437,7 @@ function saveSubscription(action,name,value){
  })
 }
 window.addEventListener('storage',e=>{if((e.key==='sb-fyiygeejsylbthfcddgi-auth-token'||e.key===null)&&session()?.user?.id!==member){location.reload()}})
-window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}saveSubscription('read');loadInterestPreferences();timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
+window.addEventListener('pageshow',e=>{if(e.persisted){if(session()?.user?.id!==member){location.reload();return}if(cleanHome){checkHomeUpdates(true);return}saveSubscription('read');loadInterestPreferences();timeline().then(()=>{if(!watchId)render()}).catch(()=>{})}})
 
 function profile(items){
  const box=$('profile')
@@ -899,12 +899,10 @@ function renderGameHub(){
 }
 function render(){
  if(cleanHome&&homeInitialising){
-  // Keep the server-rendered public feed in place while session and engagement
-  // initialize. Explicit switches show a small loading state, not another tab.
-  if($('sections').querySelector('[aria-pressed=true]')?.dataset.section!==source||$('videoSearch').value.trim()){
-   $('sections').querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===source)))
-   $('videos').innerHTML='<div class="homeMineEmpty" aria-busy="true"><h2>'+esc(labels[source])+'</h2><p>Loading posts…</p></div>'
-  }
+  // During first-load ranking, only update selected navigation. The neutral
+  // loading shell stays in place until every initial data source settles.
+  $('sections').querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===source)))
+  const loadingText=$('homeLoadingText');if(loadingText)loadingText.textContent='Loading '+(labels[source]||'feed')+'…'
   return
  }
  if(game){renderGameHub();return}
@@ -959,7 +957,12 @@ function render(){
  }
  const visible=cleanHome?filtered.slice(0,homeShown):filtered
  $('videos').innerHTML=visible.map(v=>item(v,paid?.key===videoKey(v))).join('')||(demoFeed?window.AEMPY_SAMPLE_FEED:'')||ownEmpty||(channel?'<div class="empty">'+(fetching&&!items.length?'Loading posts…':items.length?'No matching posts.':'No posts yet.')+(items.length?'<button class="secondary" data-reset-channel>Show all posts</button>':'<a href="/">Browse Home</a>')+'</div>':'<div class="empty">'+(source==='reposts'||player?'No matching reposts yet.':source==='following'&&!sets.following.size&&!social.following.length?'Follow a channel to see its videos here.':'No matching posts yet.')+'<button class="primary" data-section="all">Browse all videos</button></div>')
- if(cleanHome){homeEnd();updateHomeIndicator()}
+ if(cleanHome){
+  clearTimeout(window.aempyHomeLoadWatchdog)
+  delete document.documentElement.dataset.homeLoading
+  delete document.documentElement.dataset.homeLoadSlow
+  homeEnd();updateHomeIndicator()
+ }
  if(channel)channelSearch.update(filtered)
  measurePromotion(paid)
  window.mountThreads()

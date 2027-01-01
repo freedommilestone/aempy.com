@@ -22,14 +22,14 @@ function age(created:number){
  return 'Just now'
 }
 export function homeFirstCards(posts:PublicPost[]){
- return posts.slice(0,16).map((p,index)=>{
+ return posts.slice(0,16).map(p=>{
   const href=e(postPath(p)),creator=e(creatorPath(p)),label=p.username?'@'+p.username:p.channelLabel||p.channel
   const date=new Date(p.created).toISOString()
   const avatar=p.channelAvatar?'<span class="avatar"><img src="'+e(p.channelAvatar)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>':'<span class="avatar" style="--h:'+((p.channel.charCodeAt(0)*17+p.channel.length*53)%360||0)+'">'+e(label.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span>'
   const meta='<div class="homePostMeta"><div class="homeMetaGrid"><a class="homeAvatarLink" href="'+creator+'" aria-label="Open '+e(label)+' profile or source">'+avatar+'</a><a class="title homePostTitle" href="'+href+'">'+e(p.title)+'</a><div class="homeChannelIdentity"><a class="homeChannelLink" href="'+creator+'">'+e(label)+'</a>'+(p.ai?'<span class="aiBadge">'+e(aiUses[p.ai.aiUse])+'</span>':'')+'<div class="audience homePostFacts">'+(p.article?'':'<div data-viewers="'+e(p.id)+'"></div>')+'<time datetime="'+e(date)+'">'+e(age(p.created))+'</time></div></div><a class="homeActionMenu homeFirstMenu" href="'+href+'" aria-label="Open post actions">⋮</a></div></div>'
   const host=p.externalUrl?linkHost(p.externalUrl):''
   const story='<a class="storyCard'+(host?' linkStoryCard':'')+'" href="'+href+'"><strong>'+e(host?(host==='x.com'?'X POST':'LINK')+' · '+host:'ARTICLE · '+(p.minutes||1)+' MIN READ')+'</strong><span>'+e((p.description||'').slice(0,240))+'</span><b>'+(host?'View post &amp; discussion →':'Read article →')+'</b></a>'
-  const video='<div class="media'+(p.short?' portrait':'')+'" id="slot-'+e(p.id)+'"><a class="thumb" href="'+href+'" aria-label="Play '+e(p.title)+'"><img '+(index===0?'fetchpriority="high"':'loading="lazy"')+' src="'+e(p.art||thumb(p))+'" alt="">'+play+'<em>'+e(p.category)+'</em></a></div>'
+  const video='<div class="media'+(p.short?' portrait':'')+'" id="slot-'+e(p.id)+'"><a class="thumb" href="'+href+'" aria-label="Play '+e(p.title)+'"><img loading="lazy" src="'+e(p.art||thumb(p))+'" alt="">'+play+'<em>'+e(p.category)+'</em></a></div>'
   return '<div class="clip homeClip'+(p.article?' homeArticle':'')+'" data-home-first-card>'+ (p.article?meta+story:video+meta)+'<div class="homeCommentArea"><div class="discussion"><a class="threadToggle" href="'+href+'?comments='+e(p.id)+'">'+comment+'<span class="threadLabel">View comments</span><span class="threadArrow" aria-hidden="true">›</span></a></div></div></div>'
  }).join('')
 }
@@ -37,9 +37,13 @@ export function homeFirstShell(html:string,feed?:string){
  const selected=tabs.some(([key])=>key===feed)?feed:'all'
  const buttons=tabs.map(([key,label])=>'<button data-section="'+key+'" aria-pressed="'+(key===selected)+'">'+label+'</button>').join('')
  const search='<div class="lookup homeLookup" hidden><input id="videoSearch" type="search" placeholder="Search games, creators or posts" aria-label="Search posts, games or channels"></div>'
+ const loading='<div id="homeLoading" role="status" aria-live="polite"><span id="homeLoadingText" class="visuallyHidden">Loading feed…</span><div class="homeLoadingCards" aria-hidden="true">'+Array.from({length:2},()=>'<div class="homeLoadingCard"><div class="homeLoadingMedia"></div><div class="homeLoadingMeta"><div class="homeLoadingAvatar"></div><div class="homeLoadingLines"><i></i><i></i></div></div><div class="homeLoadingComment"></div></div>').join('')+'</div><div class="homeLoadingSlow"><p>Taking longer than expected.</p><a href="" class="homeLoadRetry">Retry feed</a></div></div>'
+ // Mark before first paint: a browser sees one ranked feed, never the public
+ // SEO/no-script fallback followed by a personalized replacement.
+ const boot='<script>document.documentElement.dataset.homeLoading="true";window.aempyHomeLoadWatchdog=setTimeout(function(){if(document.documentElement.dataset.homeLoading){document.documentElement.dataset.homeLoadSlow="true";var status=document.getElementById("homeLoadingText");if(status)status.textContent="Feed is taking longer than expected.";}},25000);</script>'
  const bar='<div class="homeFeedHeader"><h1 id="heading" class="visuallyHidden">Gaming videos and creators</h1><div class="homePrimary"><div id="sections" role="navigation" aria-label="Home feed">'+buttons+'</div><span id="homeScope" hidden></span></div><p id="homeFeedNote" role="status" hidden></p><div id="socialBar"></div>'+search+'</div>'
  const bottom='<nav class="homeBottomNav" aria-label="Main navigation"><a href="/" aria-current="page">'+home+'<span>Home</span></a><a href="/discover">'+discover+'<span>Discover</span></a><a href="/create" class="homeMobileCreate">'+post+'<span>Post</span></a><a href="/communities">'+people+'<span>Communities</span></a><a href="/notifications">'+bell+'<span>Notifications</span></a></nav>'
- return html.replace('<html lang="en">','<html lang="en" class="homeFeedPage"><head>')
+ return html.replace('<html lang="en">','<html lang="en" class="homeFeedPage"><head>'+boot)
   .replace('<header>','</head><body class="cleanHome"><header><a class="mobileProfileTrigger" href="/account" aria-label="Open account menu">'+profile+'</a>')
   .replace('<a class="memberLink"','<a class="homeCreate" href="/create">'+post+'<span>Post</span></a><a class="memberLink"')
   .replace('<button class="search"','<button id="homeRefresh" type="button" aria-label="Refresh feed" title="Refresh feed" disabled>'+glyph('M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7')+'</button><button class="search" aria-expanded="false"')
@@ -48,7 +52,7 @@ export function homeFirstShell(html:string,feed?:string){
   .replace('<div class="bar"><h1 id="heading">Gaming videos and creators</h1><div id="socialBar"></div><div id="layouts"></div></div>',()=>bar)
   .replace('<div id="categories"></div>','')
   .replace('<div class="lookup"><input id="videoSearch" type="search" placeholder="Search posts, games, channels" aria-label="Search posts, games or channels"></div>','')
-  .replace('<div id="videos">','<div id="videos" class="list">')
+  .replace('<div id="videos">',()=>loading+'<div id="videos" class="list">')
   .replace('</main>','</main>'+bottom+'<button id="homeNewPosts" type="button" aria-live="polite" hidden></button><div id="homePullStatus" role="status" hidden></div>')
   .replace('</html>','</body></html>')
 }
@@ -59,7 +63,7 @@ export function homeHeadStyles(html:string){
  html=html.replace(/<link rel="stylesheet" href="[^"]+">/g,link=>{styles.push(link);return ''})
  return html.replace('</head>',()=>styles.join('\n')+'\n</head>')
   // A freshly deployed shell and its mount code must be from the same release.
-  .replaceAll('/gallery/videos.css"','/gallery/videos.css?v=home-first-20270101"')
-  .replaceAll('/gallery/videos.js"','/gallery/videos.js?v=home-first-20270101"')
-  .replaceAll('/gallery/mobile-account-menu.js"','/gallery/mobile-account-menu.js?v=home-first-20270101"')
+  .replaceAll('/gallery/videos.css"','/gallery/videos.css?v=home-feed-ready-20270101"')
+  .replaceAll('/gallery/videos.js"','/gallery/videos.js?v=home-feed-ready-20270101"')
+  .replaceAll('/gallery/mobile-account-menu.js"','/gallery/mobile-account-menu.js?v=home-feed-ready-20270101"')
 }

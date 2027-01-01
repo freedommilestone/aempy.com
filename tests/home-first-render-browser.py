@@ -1,6 +1,6 @@
 """The first visible frame must already be the current Home design.
 Block JavaScript and slow data separately; no real engagement writes."""
-import os,json
+import os,json,time
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 
@@ -31,6 +31,7 @@ with sync_playwright() as p:
  bind(page)
  page.goto(BASE+'/',wait_until='load')
  verify_shell(page)
+ expect(page.locator('#homeLoading')).not_to_be_visible()
  expect(page.locator('#videos .homeClip').first).to_be_visible()
  media=page.locator('#videos .homeClip .media,#videos .homeClip .sampleHomeMedia').first.bounding_box()
  assert media['width']>=388,media
@@ -46,6 +47,7 @@ with sync_playwright() as p:
  # shell/card geometry throughout. Only local fixture requests are fulfilled.
  page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
  bind(page);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.add_init_script("""window.paintedProvisional=false;window.watchFirstFeed=()=>{const card=document.querySelector('[data-home-first-card]');if(card&&card.getClientRects().length)window.paintedProvisional=true;if(!document.querySelector('#videos [data-home-key]'))requestAnimationFrame(window.watchFirstFeed)};requestAnimationFrame(window.watchFirstFeed);""")
  held=[]
  def hold(route):
   if held:route.fulfill(json=[])
@@ -54,22 +56,44 @@ with sync_playwright() as p:
  page.goto(BASE+'/',wait_until='domcontentloaded')
  page.wait_for_function("()=>document.querySelector('#homeMore') !== null")
  verify_shell(page)
- expect(page.locator('#videos .homeClip').first).to_be_visible()
+ expect(page.locator('#homeLoading')).to_be_visible()
+ expect(page.locator('#videos')).not_to_be_visible()
+ assert not page.locator('#videos .homeClip').first.is_visible()
+ assert page.locator('#homeLoading .homeLoadingMedia').first.bounding_box()['width']>=388
  expect(page.locator('header .mobileProfileTrigger')).to_have_count(1)
  before=page.locator('.homeFeedHeader').bounding_box()
  for _ in range(30):
   if held:break
   page.wait_for_timeout(100)
  assert held,'initial videos request not made'
- held[0].fulfill(json=[])
+ page.get_by_role('button',name='Trending',exact=True).click()
+ expect(page.locator('#sections button[aria-pressed=true]')).to_have_text('Trending')
+ expect(page.locator('#videos')).not_to_be_visible()
+ page.get_by_role('button',name='For you',exact=True).click()
+ expect(page.locator('#sections button[aria-pressed=true]')).to_have_text('For you')
+ expect(page.locator('#homeLoading')).to_be_visible()
+ page.wait_for_timeout(600)
+ assert not page.evaluate('window.paintedProvisional')
+ # Deliberately use a different post set than the server's initial fallback.
+ fresh={'id':'NewRank0001','title':'Ranked feed result','channel':'Creator fixture','game':'Fixture','category':'Gameplay','created':int(time.time()*1000)}
+ held[0].fulfill(json=[fresh])
  page.wait_for_function("()=>!document.querySelector('[data-home-first-card]')")
+ expect(page.locator('#homeLoading')).not_to_be_visible()
+ expect(page.locator('#videos .homeClip').first).to_be_visible()
+ expect(page.locator('#videos .homePostTitle',has_text='Ranked feed result')).to_be_visible()
+ assert not page.evaluate('window.paintedProvisional')
  verify_shell(page)
  after=page.locator('.homeFeedHeader').bounding_box()
  assert abs(before['height']-after['height'])<2,(before,after)
+ # Returning via browser history must preserve the mounted ranked cards;
+ # background update checks can offer new posts without repainting the list.
+ page.evaluate("()=>{window.firstRankedCard=document.querySelector('#videos .homeClip');dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))}")
+ page.wait_for_timeout(350)
+ assert page.evaluate("()=>window.firstRankedCard===document.querySelector('#videos .homeClip')")
  page.get_by_role('button',name='Following',exact=True).click()
  expect(page.locator('#sections button[aria-pressed=true]')).to_have_text('Following')
  page.get_by_role('button',name='Your Posts',exact=True).click()
  expect(page.locator('.homeMineEmpty')).to_contain_text('Sign in')
  assert not errors,errors
  page.close();browser.close()
-print('Home first-render passed: current shell with JavaScript disabled and delayed API, full-width media, five nav links, selected tabs, no old layout or duplicate profile icon.')
+print('Home first-render passed: no-script public fallback; delayed API shows only skeleton until ranked results; no provisional cards painted; full-width layout and navigation.')
