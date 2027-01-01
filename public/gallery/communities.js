@@ -39,7 +39,7 @@
   const validPerson=p=>p&&typeof p.name==='string'&&typeof p.username==='string'&&/^[a-f0-9]{64}$/.test(p.id)
   const memberFace=p=>'<span class="communityMemberFace" aria-hidden="true">'+esc(p.name.slice(0,1).toUpperCase())+(typeof p.avatar==='string'&&p.avatar.startsWith('/profile-avatar/'+p.id+'?v=')&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" loading="lazy" alt="" onerror="this.hidden=true">':'')+'</span>'
   const joinedRow=t=>{
-   const people=(t.memberPreview?.people||[]).filter(validPerson).slice(0,4),n=t.memberPreview?.memberCount,count=Number.isInteger(n)&&n>0?n+' '+(n===1?'member':'members'):'View members'
+   const people=(t.memberPreview?.people||[]).filter(validPerson).slice(0,4),n=t.memberPreview?.memberCount,count=Number.isInteger(n)&&n>=0?(n===0?'No other members yet':n+' '+(n===1?'other member':'other members')):'View members'
    return '<article class="joinedCommunityRow" data-joined-key="'+esc(t.key)+'"><a class="joinedCommunityCover" href="'+esc(t.href)+'" aria-label="Open '+esc(t.name)+' community"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span></a><div class="joinedCommunityText"><a class="joinedCommunityTitle" href="'+esc(t.href)+'"><strong>'+esc(t.name)+'</strong><span aria-hidden="true">›</span></a><button type="button" class="communityMemberStack" data-community-members="'+esc(t.key)+'" aria-label="View members of '+esc(t.name)+'" aria-haspopup="dialog">'+(people.length?'<span class="communityMemberFaces">'+people.map(memberFace).join('')+'</span>':'')+'<small>'+esc(count)+'</small></button></div></article>'
   }
   const roster=$('communityMembersDialog'),rosterList=$('communityMembersList'),rosterMore=$('communityMembersMore'),rosterStatus=$('communityMembersStatus')
@@ -58,9 +58,9 @@
     const records=(d.people||[]).filter(validPerson).filter(p=>!rosterPeople.has(p.id))
     if(!append)rosterList.replaceChildren()
     for(const p of records){if(rosterPeople.has(p.id))continue;rosterPeople.add(p.id);rosterList.insertAdjacentHTML('beforeend','<a class="communityMemberListRow" href="/profile/'+esc(p.id)+'">'+memberFace(p)+'<span class="communityMemberListName"><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+'</small></span><span aria-hidden="true">›</span></a>')}
-    const n=d.memberCount;$('communityMembersCount').textContent=Number.isInteger(n)?n+' '+(n===1?'member':'members'):''
+    const n=d.memberCount;$('communityMembersCount').textContent=Number.isInteger(n)&&n>0?n+' '+(n===1?'other member':'other members'):''
     rosterCursor=typeof d.nextCursor==='string'&&/^[a-f0-9]{64}$/.test(d.nextCursor)?d.nextCursor:null
-    rosterMore.hidden=!rosterCursor;rosterMore.textContent='Show more members';rosterStatus.textContent=rosterPeople.size||rosterCursor?'':'No available member profiles.'
+    rosterMore.hidden=!rosterCursor;rosterMore.textContent='Show more members';rosterStatus.textContent=rosterPeople.size||rosterCursor?'':n===0?'No other members yet.':'No available member profiles.'
    }catch(e){
     if(at!==rosterGeneration||!roster.open)return
     if([401,403,404].includes(e.status)){rosterList.replaceChildren();rosterPeople.clear();$('communityMembersCount').textContent='';rosterMore.hidden=true}

@@ -12,10 +12,10 @@ def api(route):
  x=route.request.post_data_json;calls.append(x)
  if x['action']=='mine':
   assert x.get('withMemberPreviews') is True
-  return route.fulfill(json={'titleCommunities':[title,show],'communities':[],'invitations':[],'memberPreviews':{title['key']:{'memberCount':35,'people':members[:4]},show['key']:{'memberCount':1,'people':[members[0]]}}})
+  return route.fulfill(json={'titleCommunities':[title,show],'communities':[],'invitations':[],'memberPreviews':{title['key']:{'memberCount':35,'people':members[:4]},show['key']:{'memberCount':0,'people':[]}}})
  if x['action']=='roster':
   assert x['titleKey'] in (title['key'],show['key'])
-  if x['titleKey']==show['key']:return route.fulfill(json={'title':show,'memberCount':1,'people':[members[0]],'nextCursor':None})
+  if x['titleKey']==show['key']:return route.fulfill(json={'title':show,'memberCount':0,'people':[],'nextCursor':None})
   if x.get('after'):
    assert x['after']==members[29]['id']
    return route.fulfill(json={'title':title,'memberCount':35,'people':members[30:],'nextCursor':None})
@@ -47,16 +47,18 @@ with sync_playwright() as p:
  expect(row).not_to_contain_text('RPG · Community')
  expect(row.locator('.joinedCommunityTitle')).to_have_attribute('href','/communities/title/game%3Atest-game')
  button=row.get_by_role('button',name='View members of Test Game')
- expect(button).to_contain_text('35 members')
+ expect(button).to_contain_text('35 other members')
  expect(button.locator('.communityMemberFace img')).to_have_count(4)
  assert button.locator('.communityMemberFace').evaluate_all('els=>els[1].getBoundingClientRect().left<els[0].getBoundingClientRect().right')
+ expect(joined.nth(1)).to_contain_text('No other members yet')
+ expect(joined.nth(1).locator('.communityMemberFace')).to_have_count(0)
  page.locator('#communityMine').scroll_into_view_if_needed()
  page.screenshot(path='/tmp/aempy-community-member-stack.png')
  button.click()
  dialog=page.get_by_role('dialog',name='Test Game members')
  expect(dialog).to_be_visible()
  expect(dialog.locator('.communityMemberListRow')).to_have_count(30)
- expect(dialog.locator('#communityMembersCount')).to_have_text('35 members')
+ expect(dialog.locator('#communityMembersCount')).to_have_text('35 other members')
  dialog.get_by_role('button',name='Show more members').click()
  expect(dialog.locator('.communityMemberListRow')).to_have_count(35)
  expect(dialog.get_by_role('button',name='Show more members')).to_be_hidden()
@@ -69,7 +71,8 @@ with sync_playwright() as p:
  expect(dialog).to_be_hidden()
  expect(button).to_be_focused()
  joined.nth(1).get_by_role('button',name='View members of Test Show').click()
- expect(page.get_by_role('dialog',name='Test Show members').locator('.communityMemberListRow')).to_have_count(1)
+ expect(page.get_by_role('dialog',name='Test Show members').locator('#communityMembersStatus')).to_have_text('No other members yet.')
+ expect(page.get_by_role('dialog',name='Test Show members').locator('.communityMemberListRow')).to_have_count(0)
  page.get_by_role('button',name='Close members').click()
  button.click()
  expect(dialog.locator('.communityMemberListRow')).to_have_count(30)
