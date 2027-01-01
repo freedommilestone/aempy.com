@@ -78,7 +78,8 @@ with sync_playwright() as p:
  expect(page.locator('#gameRatingNotice')).to_contain_text('temporarily unavailable')
  expect(page.locator('.gameRatingBar')).to_have_count(0)
  expect(page.locator('.discoverDash')).to_have_count(0)
- expect(page.locator('.discoverSponsored').get_by_role('link',name='Promote a game')).to_be_visible()
+ expect(page.get_by_role('link',name='Promote a game',exact=True)).to_have_count(0)
+ expect(page.locator('.discoverSponsored,.discoverSecondarySponsor').locator('.discoverSponsorLink')).to_have_count(0)
  state['unavailable']=True
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
