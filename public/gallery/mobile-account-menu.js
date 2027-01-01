@@ -59,10 +59,11 @@
  }
  function init(){
   const bottom=document.querySelector('.homeBottomNav,.postBottomNav'),header=document.querySelector('header')
-  if(!bottom||!header||header.querySelector('.mobileProfileTrigger'))return
-  const trigger=document.createElement('a');trigger.className='mobileProfileTrigger';trigger.href='/account';trigger.setAttribute('aria-label','Open account menu')
-  trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2"/></svg>'
-  header.prepend(trigger);bottom.querySelector('a[href="/account"]')?.remove()
+  if(!bottom||!header||header.querySelector('.mobileProfileTrigger[data-mounted]'))return
+  const existing=header.querySelector('.mobileProfileTrigger')
+  const trigger=existing||document.createElement('a');trigger.className='mobileProfileTrigger';trigger.href='/account';trigger.setAttribute('aria-label','Open account menu');trigger.dataset.mounted='true'
+  if(!existing)trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2"/></svg>'
+  if(!existing)header.prepend(trigger);bottom.querySelector('a[href="/account"]')?.remove()
   if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function'){profileIcon(trigger);return}
   const drawer=document.createElement('dialog')
   drawer.id='mobileAccountDrawer';drawer.className='mobileAccountDrawer';drawer.setAttribute('aria-labelledby','mobileAccountTitle')

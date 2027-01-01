@@ -26,7 +26,8 @@ function refreshCounts(){
  })
 }
 let loaded=false
-const ready=fetch('/viewers').then(async r=>{
+const readTimeout=()=>typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined
+const ready=fetch('/viewers',{signal:readTimeout()}).then(async r=>{
  if(!r.ok)return
  for(const [id,n] of Object.entries(await r.json()))counts.set(id,n)
  loaded=true
@@ -110,7 +111,7 @@ if(member&&window.aempyInterestSignals)try{interestSignals=window.aempyInterestS
 async function loadInterestPreferences(){
  if(!cleanHome||!member||!window.aempyInterestSignals)return
  try{
-  const r=await fetch('/preferences',{headers:memberHeaders(),cache:'no-store'})
+  const r=await fetch('/preferences',{headers:memberHeaders(),cache:'no-store',signal:readTimeout()})
   if(!r.ok)return
   const data=await r.json()
   interestSignals=window.aempyInterestSignals(data.signals)
@@ -402,7 +403,7 @@ async function syncSubscriptions(action='read',name,value){
  try{
   if(!localStorage.getItem(storageKey('follow-migrated')))legacy=[...sets.following]
  }catch{}
- const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy,profileChannel:channel})})
+ const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy,profileChannel:channel}),...(action==='read'?{signal:readTimeout()}: {})})
  if(!r.ok)throw Error()
  const data=await r.json()
  studio=data.studio
@@ -485,7 +486,7 @@ function author(v){return ` <div class="author"><a href="${creatorUrl(v)}">${ava
 const videoKey=v=>v.art?v.id:v.id+'-'+v.created
 let boosts={active:[],plans:{},enabled:false}
 const rotation=Math.random()
-const boostReady=fetch('/boosts').then(async r=>{if(r.ok)boosts=await r.json()}).catch(()=>{})
+const boostReady=fetch('/boosts',{signal:readTimeout()}).then(async r=>{if(r.ok)boosts=await r.json()}).catch(()=>{})
 const boostRequest=async fields=>{
  const response=await fetch('/boosts',{method:'POST',headers:memberHeaders(),body:JSON.stringify(fields)})
  const result=await response.json()
@@ -629,7 +630,7 @@ function writeArticle(v){
  }
 }
 const HOME_BATCH=16,HOME_CHECK_MS=60000
-let homePageLimit=HOME_BATCH,homeOrder=[],homeShown=0,homePaid=null,homeFreshKeys=new Set(),pendingHomeUpdates=[],homeChecking=false,homeRefreshing=false,homeLastCheck=0,homeGeneration=0,homeReady=false
+let homeInitialising=cleanHome,homePageLimit=HOME_BATCH,homeOrder=[],homeShown=0,homePaid=null,homeFreshKeys=new Set(),pendingHomeUpdates=[],homeChecking=false,homeRefreshing=false,homeLastCheck=0,homeGeneration=0,homeReady=false
 const homeFilterMatches=row=>source==='mine'?!!member&&row.mine===true:source==='following'?sets.following.has(row.channel)||sets.following.has(row.sourceChannel)||social.profileFollowing?.includes(row.profileId)||byVideo.get(row.key)?.some(s=>social.following.includes(s.player)||s.profileId&&social.profileFollowing.includes(s.profileId)):source==='all'||source==='trending'
 function updateHomeIndicator(){
  if(!cleanHome)return
@@ -716,58 +717,19 @@ async function refreshHome(){
 }
 function setupCleanHome(){
  if(!cleanHome)return
- document.body.classList.add('cleanHome')
  const header=document.querySelector('header'),nav=header.querySelector('nav')
- nav.innerHTML='<a href="/" aria-current="page">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a><a href="/creator-spotlight" class="secondaryNav">Creator Spotlight</a><a href="/newsletter" class="secondaryNav">Newsletter</a>'
- const create=document.createElement('a')
- create.className='homeCreate'
- create.href='/create'
- create.innerHTML=icon('create')+'<span>Post</span>'
- header.insertBefore(create,header.querySelector('.memberLink'))
- const refresh=document.createElement('button');refresh.id='homeRefresh';refresh.type='button';refresh.setAttribute('aria-label','Refresh feed');refresh.title='Refresh feed'
- refresh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
- header.insertBefore(refresh,header.querySelector('.search'));refresh.onclick=refreshHome
- const newPosts=document.createElement('button');newPosts.id='homeNewPosts';newPosts.type='button';newPosts.hidden=true;newPosts.onclick=refreshHome;newPosts.setAttribute('aria-live','polite');document.body.append(newPosts)
- const feedback=document.createElement('div');feedback.id='homePullStatus';feedback.hidden=true;feedback.setAttribute('role','status');document.body.append(feedback)
- document.documentElement.classList.add('homeFeedPage')
+ $('homeRefresh').onclick=refreshHome
+ $('homeNewPosts').onclick=refreshHome
  $('videos').insertAdjacentHTML('afterend','<button id="homeMore" type="button" hidden>Load more posts</button><p id="homeEnd" hidden>You’re caught up.</p>')
  $('homeMore').onclick=appendHomePage
  if(typeof IntersectionObserver!=='undefined')new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendHomePage()},{rootMargin:'800px 0px'}).observe($('homeMore'))
-
- const search=header.querySelector('.search')
- search.removeAttribute('onclick')
- search.setAttribute('aria-expanded','false')
+ const search=header.querySelector('.search'),lookup=document.querySelector('.homeLookup')
  const menu=header.querySelector('.menu');menu.setAttribute('aria-expanded','false')
  menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))}
- const bar=document.querySelector('.stream .bar')
- const heading=$('heading'),socialBar=$('socialBar')
- const feed=document.createElement('div')
- feed.className='homeFeedHeader'
- bar.replaceWith(feed)
- const primary=document.createElement('div')
- primary.className='homePrimary'
- const sections=$('sections');sections.setAttribute('role','navigation');sections.setAttribute('aria-label','Home feed');primary.append(sections)
- const scope=document.createElement('span');scope.id='homeScope';scope.hidden=true
- primary.append(scope)
- feed.append(primary)
- const note=document.createElement('p');note.id='homeFeedNote';note.hidden=true;note.setAttribute('role','status');feed.append(note)
- heading.classList.add('visuallyHidden')
- feed.prepend(heading)
- $('categories').remove()
- feed.append(socialBar)
- const lookup=document.querySelector('#right .lookup')
- lookup.classList.add('homeLookup');lookup.hidden=true
- lookup.querySelector('input').placeholder='Search games, creators or posts'
- feed.append(lookup)
  search.onclick=()=>{lookup.hidden=!lookup.hidden;search.setAttribute('aria-expanded',String(!lookup.hidden));if(!lookup.hidden){lookup.scrollIntoView({block:'center'});$('videoSearch').focus()}else{$('videoSearch').value='';render()}}
- const mobile=document.createElement('nav')
- mobile.className='homeBottomNav'
- mobile.setAttribute('aria-label','Main navigation')
- mobile.innerHTML='<a href="/" aria-current="page">'+icon('all')+'<span>Home</span></a><a href="/discover">'+icon('discover')+'<span>Discover</span></a><a class="homeMobileCreate" href="/create">'+icon('create')+'<span>Post</span></a><a href="/communities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-3a5 5 0 0 1 10 0v3m0 0v-3a5 5 0 0 1 10 0v3"/></svg><span>Communities</span></a><a href="/notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></a>'
- document.body.append(mobile)
  window.dispatchEvent(new Event('aempy-mobile-nav'))
- document.querySelector('.composer').hidden=true
 }
+
 setupCleanHome()
 const aiKindLabels={anime:'Anime',show:'Shows',film:'Films',clip:'Clips'}
 const aiUseLabels={generated:'AI-generated',assisted:'AI-assisted'}
@@ -936,6 +898,15 @@ function renderGameHub(){
  window.mountThreads()
 }
 function render(){
+ if(cleanHome&&homeInitialising){
+  // Keep the server-rendered public feed in place while session and engagement
+  // initialize. Explicit switches show a small loading state, not another tab.
+  if($('sections').querySelector('[aria-pressed=true]')?.dataset.section!==source||$('videoSearch').value.trim()){
+   $('sections').querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===source)))
+   $('videos').innerHTML='<div class="homeMineEmpty" aria-busy="true"><h2>'+esc(labels[source])+'</h2><p>Loading posts…</p></div>'
+  }
+  return
+ }
  if(game){renderGameHub();return}
  const q=$('videoSearch').value.trim().toLowerCase()
  const items=videos().filter(v=>game?matchesGame(v):!channel||v.channel===channel||v.sourceChannel===channel)
@@ -1357,21 +1328,24 @@ function updatePeople(){
 $('games').innerHTML=popular.map(([id,name,genre])=>`<a href="/game/${id}" ${id===game?.[0]?'aria-current="page"':''}><img alt="" src="/gallery/games/${id}.jpg"><div>${name}<small>${genre}</small></div></a>`).join('')
 
 if(player)document.querySelector('.composer').hidden=true
-if(!watchId)render()
+if(!watchId&&!cleanHome)render()
 saveSubscription('read')
 async function init(){
  await window.aempyAgeReady
- const sync=timeline().catch(error=>{social.me='';if(!game&&member&&$('status'))$('status').textContent=error.message})
+ const sync=timeline('read',undefined,undefined,readTimeout()).catch(error=>{social.me='';if(!game&&member&&$('status'))$('status').textContent=error.message})
+ const preferences=loadInterestPreferences()
  try{
-  const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders()})
+  const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders(),signal:readTimeout()})
   if(!r.ok)throw Error()
   const incoming=await r.json()
   if(Array.isArray(incoming)){posts=incoming;postLoadState='ready';if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
  }catch{postLoadState='unavailable';if(game){gameLoadFailed=true;render()}else $('status').textContent='Live posts are temporarily unavailable.'}
- await Promise.all([sync,boostReady,loadInterestPreferences()])
+ await Promise.all([sync,boostReady,preferences,...(cleanHome?[queue,ready]:[])])
+ homeInitialising=false
  // Counts may arrive after initial posts; rerank once at data completion,
  // never jump the feed on each autoplay or individual reaction.
- ready.then(()=>{trendReady=true;if((game||cleanHome&&['all','trending'].includes(source))&&!document.querySelector('.threadBody,.postMore[open]'))render()})
+ if(cleanHome)trendReady=true
+ else ready.then(()=>{trendReady=true;if(game&&!document.querySelector('.threadBody,.postMore[open]'))render()})
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{
