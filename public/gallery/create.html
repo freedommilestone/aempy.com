@@ -6,18 +6,16 @@
 <meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="/gallery/style.css">
 <link rel="stylesheet" href="/gallery/post-navigation.css">
-<link rel="stylesheet" href="/gallery/create.css">
+<link rel="stylesheet" href="/gallery/create.css?v=post-composer-20270101">
 </head>
 <body class="createPage">
 <!--header-->
 <main class="createMain" id="createMain">
  <a class="backHome" href="/">← Back to Home</a>
- <div class="createHeading"><h1>Post</h1><a class="createSecondary" href="/account?view=profile">My Profile →</a></div><p class="createFieldHint agentPostLink">Post with an AI assistant? <a href="/agent-access">Connect an agent →</a></p>
+ <h1 class="createVisuallyHidden">Post</h1>
  <div class="createLayout" id="createLayout">
   <div class="createEditor">
    <div class="createCard createTypeCard">
-    <div class="createStep"><h2>What are you posting?</h2></div>
-    <div class="createTopics" role="group" aria-label="Content category"><button type="button" data-create-topic="gaming" aria-pressed="true">Games</button><button type="button" data-create-topic="entertainment" aria-pressed="false">Entertainment</button></div>
     <div class="createTypes" role="group" aria-label="Content format">
      <button type="button" data-create-type="video" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Video</strong></button>
      <button type="button" data-create-type="short" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><strong>Short</strong></button>
@@ -25,6 +23,10 @@
      <button type="button" data-create-type="link" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-5 7-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 0 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg><strong>Link</strong></button>
     </div>
    </div>
+   <a class="agentPostBanner" href="/agent-access">
+    <img src="/gallery/why/creator-studio.webp" alt="" width="960" height="640" decoding="async">
+    <span class="agentPostCopy"><strong>Post with an agent</strong><span>Share a link or draft. Your AI assistant can handle the posting.</span><span class="agentPostCta">Connect an agent <span aria-hidden="true">→</span></span></span>
+   </a>
    <div class="createCard createFormCard" id="videoEditor">
     <div class="createStep"><h2 id="videoTitle">Share a video</h2></div>
     <div class="createSignIn" id="aiGate" hidden><h3>Sign in to publish</h3><p>Sign in and confirm your age. Publishing is available to eligible adults; the original YouTube source channel will be credited.</p><div class="createActions"><a id="aiSignIn" class="createPrimary" href="/account">Sign in →</a><a id="aiSignUp" class="createSecondary" href="/account?signup=1">Create account</a></div></div>
@@ -33,6 +35,7 @@
      <input id="videoUrl" type="url" name="url" required maxlength="600" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" inputmode="url">
      <div id="videoLinkHint" class="createFieldHint" role="status">Paste a public YouTube link.</div>
      <div id="mobileLinkPreview" class="mobileLinkPreview" hidden><img id="mobileThumb" alt="YouTube thumbnail preview"><div><strong id="mobileSourceTitle">Video preview</strong><small id="mobileSourceChannel">Source is verified when you post.</small></div></div>
+     <div class="createTopicField"><label for="videoTopic">Topic</label><select id="videoTopic" data-create-topic-select><option value="gaming">Games</option><option value="entertainment">Entertainment</option></select></div>
      <div id="originalProductionRow" class="originalProductionRow" hidden><label class="createRights"><input id="originalProduction" type="checkbox" aria-controls="videoAIFields"><span>Original AI production</span></label></div>
      <div class="createFields" id="videoGameFields">
       <div id="videoGameInput"><label for="videoGame">Game <span class="required">Optional</span></label><input id="videoGame" name="game" maxlength="65" list="createGames" placeholder="Search or leave blank for General"></div>
@@ -59,9 +62,10 @@
     <form id="articleForm" method="post" hidden>
      <div id="linkSourceFields" hidden><label for="externalUrl">Content link <span class="required">Required</span></label><input id="externalUrl" name="externalUrl" type="url" maxlength="2048" placeholder="https://x.com/… or https://…" inputmode="url" disabled><small class="createFieldHint" id="linkHostHint" role="status">Share a public HTTPS link to a post or website. Aempy links to the original. New posts require audience review before appearing to guests.</small><label class="createRights"><input type="checkbox" name="linkRights" id="linkRights" disabled><span>I have the right to share this link and my commentary. The destination is safe and relevant.</span></label></div>
 
+     <label for="articleContent"><span id="articleContentLabel">Article</span> <span class="required">Required</span></label><textarea id="articleContent" name="description" required maxlength="20000" rows="10" placeholder="Share your guide, review, story or experience…"></textarea><small class="createFieldHint" id="articleCount">0 / 20,000 characters</small>
+     <div class="createTopicField"><label for="articleTopic">Topic</label><select id="articleTopic" data-create-topic-select><option value="gaming">Games</option><option value="entertainment">Entertainment</option></select></div>
      <div id="articleGameInput"><label for="articleGame">Game <span class="required" id="articleGameRequirement">Required</span></label><input id="articleGame" name="game" required maxlength="65" list="createGames" placeholder="Search or enter a game"></div>
      <div id="articleMediaInput" hidden><label for="articleMedia">Anime, movie or show <span class="required">Required</span></label><select id="articleMedia" name="mediaTitleId" disabled><option value="">Choose a listed title</option><!--article-media-options--></select><label class="createRights"><input id="articleMediaRights" name="mediaRights" type="checkbox" disabled><span>I confirm this is my original review, analysis or authorized work.</span></label></div>
-     <label for="articleContent"><span id="articleContentLabel">Article</span> <span class="required">Required</span></label><textarea id="articleContent" name="description" required maxlength="20000" rows="10" placeholder="Share your guide, review, story or experience…"></textarea><small class="createFieldHint" id="articleCount">0 / 20,000 characters</small>
      <div class="postAssist"><button type="button" class="createSecondary suggestButton" id="articleSuggest">✦ AI suggestions</button><small>Optional. Sends your draft to AI; never rewrites your text.</small><div id="articleSuggestions" class="postSuggestions" hidden></div><p id="articleSuggestStatus" class="createFieldHint" role="status"></p></div>
      <label for="articleTitle">Title <span class="required">Required</span></label><input id="articleTitle" name="title" required maxlength="150" placeholder="Give your article a clear title">
      <details class="createOptional postDetails" id="articleDetails"><summary>Short description &amp; tags <span>Optional</span></summary><label for="articleSummary">Short description (search preview)</label><textarea id="articleSummary" name="summary" maxlength="200" rows="2" placeholder="A short preview of your article"></textarea><label for="articleTags">Tags</label><input id="articleTags" name="tags" maxlength="600" placeholder="Indie games, review, guide"><div class="postTagChoices" id="articleTagChoices" aria-label="Suggested tags"></div><small class="createFieldHint">Up to 12 comma-separated tags.</small></details>
@@ -79,5 +83,5 @@
 <!--site-footer-->
 <script src="/gallery/post-navigation.js"></script>
 <script src="/gallery/comments.js"></script>
-<!--age-context--><script src="/gallery/create.js"></script>
+<!--age-context--><script src="/gallery/create.js?v=post-composer-20270101"></script>
 </body></html>

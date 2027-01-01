@@ -1,10 +1,9 @@
 .createPage{background:#0c1014;color:#edf2f7;font:550 15px/1.5 M,Arial,sans-serif}
 .createPage [hidden]{display:none!important}
 .createPage .createMain{position:static;overflow:visible;height:auto;min-height:65vh;width:min(100%,1080px);padding:14px 20px 48px;margin:auto}
-.createPage .createHeading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:8px 0 24px}
 .createPage .createEyebrow{font:750 10px/1.4 M;letter-spacing:.1em;color:var(--lime);margin-bottom:6px}
 .createPage h1{font:820 clamp(30px,4.5vw,44px)/1.15 M;letter-spacing:-.04em;transform:none;margin:0 0 6px}
-.createPage .createHeading p,.createPage .createHint,.createPage .createTips p,.createPage .createSignIn p,.createPage .createSuccess p{font:500 14px/1.5 M;color:#aebbc7;letter-spacing:normal;margin:0 0 12px}
+.createPage .createHint,.createPage .createTips p,.createPage .createSignIn p,.createPage .createSuccess p{font:500 14px/1.5 M;color:#aebbc7;letter-spacing:normal;margin:0 0 12px}
 .createLayout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start;gap:18px}
 .createEditor,.createAside{display:grid;gap:13px;min-width:0}
 .createAside{position:sticky;top:80px}
@@ -62,9 +61,6 @@
 .createSuccess h2{font:780 26px M;margin-bottom:8px}
 @media(max-width:760px){
  .createPage .createMain{padding:7px 12px 24px}
- .createPage .createHeading{align-items:flex-start;margin:6px 0 16px}
- .createPage .createHeading h1{font-size:31px}
- .createPage .createHeading>.createSecondary{display:none}
  .createLayout{grid-template-columns:1fr;gap:12px}
  .createAside{position:static;grid-template-columns:1fr;order:2}
  .createCard{padding:14px}
@@ -84,9 +80,6 @@
  .createAside .createPreview{display:none}
 }
 
-.createTopics{display:flex;gap:8px;margin:0 0 14px}
-.createTopics button{display:flex;flex:1;justify-content:center;align-items:center;min-height:44px;border:1px solid #40525e;border-radius:9px;background:#1c2932;color:#d6e2e9;font:700 13px M;padding:9px 12px}
-.createTopics button[aria-pressed=true]{border-color:var(--lime);background:#293727;color:var(--lime)}
 .createAIFields{display:grid;gap:12px;min-width:0}
 .createAIFields[hidden],.createFields[hidden],.createTypes button[hidden],#videoForm[hidden]{display:none!important}
 .createAIFields .createRights{display:flex;gap:10px;align-items:flex-start;line-height:1.5;color:#d7e1e7;font:600 13px/1.45 M;padding:12px;background:#18262b;border:1px solid #3b4a53;border-radius:9px}
@@ -95,18 +88,13 @@
 
 #successSeries[hidden]{display:none!important}
 
-@media(max-width:500px){.createTopics{gap:4px}.createTopics button{min-width:0;font-size:11px;padding:7px 4px;white-space:normal;text-align:center}}
 
 /* A post composer, not a multi-step wizard. */
-.createPage .createHeading{align-items:center;margin:5px 0 14px}
-.createPage .createHeading h1{font-size:clamp(28px,4vw,36px);margin:0}
 .createPage .createMain{width:min(100%,950px)}
 .createPage .createStep{margin-bottom:9px}
 .createPage .createTypeCard{padding:12px}
 .createPage .createTypes button{display:flex;justify-content:center;align-items:center;gap:7px;padding:10px 6px;min-height:42px;text-align:center}
 .createPage .createTypes button svg{width:18px;height:18px}
-.createPage .createTopics{margin-bottom:8px}
-.createPage .createTopics button{min-height:38px;padding:8px 6px;font-size:12px}
 .createPage .createCard{border-radius:12px}
 .createPage .createPublish{padding-top:11px}
 .createPage .createPublish .createPrimary{margin-top:8px}
@@ -129,21 +117,17 @@
 .createPage .createRights span{flex:1;min-width:0}
 @media(max-width:760px){
  .createPage .createMain{padding:6px 12px 24px}
- .createPage .createHeading{margin:6px 0 10px}
- .createPage .createHeading h1{font-size:28px}
  .createPage .createAside{display:none}
  .createPage .createFormCard{padding:12px}
  .createPage .createFields{grid-template-columns:1fr 1fr;gap:7px}
  .createPage .createFields select,.createPage .createFields input{padding:8px}
  .createPage .createTypes button{font-size:12px;min-height:40px}
- .createPage .createTopics button{font-size:11px}
  .mobileLinkPreview strong{overflow-wrap:anywhere}
 }
 .createPage .basicSuggestion{grid-column:1/-1;justify-self:start;font-size:12px;min-height:36px;padding:7px 10px}
 .createPage .postAssist>p:empty{display:none}
 @media(max-width:760px){
  .createPage .backHome{display:none}
- .createPage .createHeading{margin:6px 0 9px}
  .createPage .createFields{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
  .createPage #videoAIFields .createFields{grid-template-columns:1fr}
  .createPage .createMain{padding-bottom:18px}
@@ -156,13 +140,41 @@
 }
 
 
-/* Two content categories; original AI production is a single optional
-   disclosure inside entertainment videos. */
-.createPage .createTopics button{font-size:13px;min-height:40px}
+/* Original AI production is an optional disclosure inside entertainment videos. */
 .createPage .originalProductionRow{display:flex;align-items:center;gap:7px;padding:2px 0;margin:0}
 .createPage .originalProductionRow .createRights{display:flex;align-items:center;gap:8px;font:650 13px/1.4 M;color:#c7d6dd;margin:0;min-height:36px}
 .createPage .originalProductionRow input{appearance:auto;accent-color:var(--lime);width:18px;height:18px;min-height:18px;margin:0;padding:0;flex:none}
-.createPage .agentPostLink{margin:-12px 0 17px;font-size:12px}.createPage .agentPostLink a{color:var(--lime);text-decoration:none;font-weight:700}
 
 #createLayout #linkSourceFields[hidden]{display:none!important}
 @media(max-width:360px){.createPage .createTypes button{gap:3px}.createPage .createTypes button svg{width:15px;height:15px}}
+
+
+/* Format-first composer. Topics are metadata, not separate posting flows. */
+.createVisuallyHidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.createPage .createTypeCard{padding:0;border:0;background:transparent}
+.createPage .createTypes{gap:6px}
+.createPage .createTypes button{border:0;border-radius:9px;background:#161f25;min-height:46px}
+.createPage .createTypes button[aria-pressed=true]{background:#293b23;box-shadow:inset 0 -2px var(--lime)}
+.createPage .agentPostBanner{position:relative;display:flex;align-items:center;isolation:isolate;min-height:132px;border-radius:12px;overflow:hidden;background:#16241d;color:#f2f6ed;text-decoration:none}
+.agentPostBanner img{position:absolute;right:0;inset-block:0;width:65%;height:100%;object-fit:cover;object-position:63% 44%;z-index:-2}
+.agentPostBanner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#16241d 0%,#16241d 38%,rgba(22,36,29,.92) 51%,rgba(22,36,29,.25) 78%,transparent 100%);z-index:-1}
+.agentPostCopy{display:grid;gap:5px;padding:16px 18px;width:66%;min-width:0}
+.agentPostCopy strong{font:780 clamp(17px,3vw,23px)/1.2 M;letter-spacing:-.025em}
+.agentPostCopy>span:not(.agentPostCta){font:500 12px/1.4 M;color:#d4e2d7}
+.agentPostCta{font:750 12px/1.4 M;color:var(--lime);margin-top:3px}
+.agentPostBanner:hover .agentPostCta{text-decoration:underline}
+.agentPostBanner:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.createPage .createTopicField{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin-top:6px}
+.createPage .createTopicField select{min-height:40px;padding:8px 10px}
+.createPage .createTopicField label{margin:0;color:#aebbc7}
+.createPage .createFormCard{border:0;background:transparent;padding:5px 0 14px}
+.createPage .createMain{padding-top:12px}
+@media(max-width:760px){
+ .createPage .createMain{padding-top:10px}
+ .createPage .createTypes button{min-height:44px}
+ .createPage .agentPostBanner{min-height:128px}
+ .agentPostCopy{padding:13px 14px;width:75%}
+ .agentPostBanner img{width:57%;object-position:70% 47%}
+ .agentPostBanner:before{background:linear-gradient(90deg,#16241d 0%,#16241d 38%,rgba(22,36,29,.93) 55%,rgba(22,36,29,.35) 79%,transparent 100%)}
+ .createPage .createFormCard{padding:4px 1px 14px}
+}

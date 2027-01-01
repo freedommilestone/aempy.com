@@ -13,7 +13,7 @@
  for(const link of document.querySelectorAll('.postBottomNav .postMobileCreate,header .postCreate')){link.setAttribute('aria-current','page');link.addEventListener('click',e=>e.preventDefault())}
  if(token())document.querySelector('.memberLink').textContent='Account'
  const choices=[...document.querySelectorAll('[data-create-type]')]
- const topicChoices=[...document.querySelectorAll('[data-create-topic]')]
+ const topicChoices=[...document.querySelectorAll('[data-create-topic-select]')]
  const gamingFields=$('videoGameFields'),aiFields=$('videoAIFields')
  const img=$('previewThumb'),mini=$('mobileThumb')
  function videoLink(value){
@@ -45,7 +45,8 @@
  }
  function select(next){
   if(busy)return
-  if(!['video','short','article','link'].includes(next)||topic==='ai'&&textFormat(next))next='video'
+  if(!['video','short','article','link'].includes(next))next='video'
+  if(topic==='ai'&&textFormat(next))topic='entertainment'
   if(textFormat(next)&&!$('articleGame').value)$('articleGame').value=$('videoGame').value
   if(!textFormat(next)&&!$('videoGame').value)$('videoGame').value=$('articleGame').value
   if(topic==='entertainment'){const previous=mediaSelect(type).value;if(previous)mediaSelect(next).value=previous}
@@ -84,8 +85,7 @@
   const nextSignIn='/account?returnTo='+encodeURIComponent(returnPath(type))
   $('aiSignIn').href=nextSignIn;$('aiSignUp').href=nextSignIn+'&signup=1'
   $('videoOwnership').textContent='Only post content you own or have permission to share. The original YouTube source stays credited.'
-  choices.filter(b=>textFormat(b.dataset.createType)).forEach(b=>b.hidden=ai)
-  topicChoices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.createTopic===(ai?'entertainment':topic))))
+  topicChoices.forEach(b=>b.value=ai?'entertainment':topic)
   $('articleGate').hidden=eligible()
   articleForm.hidden=!eligible()
   if(window.AEMPY_AUDIENCE==='teen'){$('articleGate').querySelector('h3').textContent='Publishing is not available for this account';$('articleGate').querySelector('p').textContent='Browse content appropriate for your age. Publishing is available to eligible adults.'}
@@ -240,11 +240,10 @@
   publish(articleForm,{action:'article',title:values.title,...(topic==='entertainment'?{mediaTitleId:values.mediaTitleId,rightsConfirmed:true}:{game:values.game?.trim()||'General'}),...(link?{externalUrl:values.externalUrl.trim(),rightsConfirmed:true}:{}),...(values.relatedUrl?.trim()?{relatedUrl:values.relatedUrl.trim()}:{}),description:values.description,tags:values.tags,...(values.summary?.trim()?{summary:values.summary.trim()}:{})},{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},status)
  })
  choices.forEach(button=>button.addEventListener('click',()=>{if(type!==button.dataset.createType)invalidateSuggestions();select(button.dataset.createType)}))
- topicChoices.forEach(button=>button.addEventListener('click',()=>{
+ topicChoices.forEach(button=>button.addEventListener('change',()=>{
   if(busy)return
-  const next=button.dataset.createTopic
-  // An original production is part of Entertainment, not another tab.
-  // Re-selecting its tab keeps the creator's chosen disclosure and fields.
+  const next=button.value
+  // Preserve the chosen disclosure when the selected topic is still Entertainment.
   if(topic==='ai'&&next==='entertainment')return
   if(topic!==next)invalidateSuggestions()
   topic=next;select(type)
