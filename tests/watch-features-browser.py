@@ -36,11 +36,11 @@ with sync_playwright() as p:
  page.locator('#clearMediaSearch').click()
  expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(2)
  page.locator('#mediaFilterDone').click()
- expect(page.locator('[data-media-feature-shelf] .discoverSponsorLink').first).to_have_attribute('href','/advertise#entertainment-placements')
+ expect(page.locator('[data-media-feature-shelf] .discoverSponsorLink')).to_have_count(0)
+ expect(page.get_by_role('link',name='Promote a title',exact=True)).to_have_count(0)
  assert not events,events
- page.locator('[data-media-feature-shelf] .discoverSponsorLink').first.click()
- expect(page).to_have_url(BASE+'/advertise#entertainment-placements')
- expect(page.locator('#entertainment-placements')).to_contain_text('Entertainment sponsorship checkout is not open yet')
+ page.goto(BASE+'/advertise#entertainment-placements',wait_until='domcontentloaded')
+ expect(page.locator('#entertainment-placements')).to_contain_text('entertainment sponsorship checkout is not open yet')
  page.goto(BASE+'/entertainment/anime',wait_until='domcontentloaded')
  expect(page.locator('[data-media-feature-shelf]')).to_have_count(0)
  assert not errors,errors
@@ -48,6 +48,7 @@ with sync_playwright() as p:
  nojs.goto(BASE+'/discover/watch',wait_until='domcontentloaded')
  expect(nojs.locator('[data-media-card]')).to_have_count(87)
  expect(nojs.locator('[data-sample-placement]')).to_have_count(4)
+ expect(nojs.locator('[data-media-feature-shelf] .discoverSponsorLink')).to_have_count(0)
  assert json.loads(nojs.locator('script[type="application/ld+json"]').text_content())['mainEntity']['numberOfItems']==87
  b.close()
 print('Watch features passed: clearly disclosed sponsorship samples, editorial cards, scroll, title links, filtering, public SEO and no paid impression events.')
