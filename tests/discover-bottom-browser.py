@@ -18,8 +18,8 @@ with sync_playwright() as p:
  assert set(page.locator('#secondaryGameSponsors a').evaluate_all('els=>els.map(e=>e.href)')).isdisjoint(page.locator('#gameSponsors a').evaluate_all('els=>els.map(e=>e.href)'))
  expect(page.get_by_role('navigation',name='Discover content').get_by_role('link',name='What to watch')).to_be_visible()
  expect(page.get_by_text('Games made with AI tools',exact=True)).to_have_count(0)
- expect(page.locator('#steamTools')).not_to_have_attribute('open','')
- expect(page.locator('.discoverSources')).to_be_hidden()
+ expect(page.locator('#steamTools')).to_have_count(0)
+ expect(page.locator('.discoverSources')).to_have_count(0)
  assert not chart_requests
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
@@ -30,7 +30,7 @@ with sync_playwright() as p:
   feature=rail.locator('.featuredGame').first.bounding_box()
   assert abs(sponsored['height']-feature['height'])<=1
   assert abs(sponsored['width']-feature['width'])<=2,(width,sponsored,feature)
-  assert page.locator('.discoverSubmitCard').bounding_box()['y']>page.locator('#steamTools').bounding_box()['y']
+  assert page.locator('.discoverSubmitCard').bounding_box()['y']>page.locator('.discoverSecondarySponsor').bounding_box()['y']
  page.set_viewport_size({'width':390,'height':844})
  page.locator('.discoverSecondarySponsor').scroll_into_view_if_needed()
  page.locator('.discoverSecondarySponsor').screenshot(path='/tmp/discover-secondary-sponsor-rail.png')
@@ -39,13 +39,15 @@ with sync_playwright() as p:
  assert page.locator('#secondaryGameSponsors').evaluate('el=>el.scrollLeft')>0
  page.locator('#secondarySponsorPrev').click()
  expect(page.locator('#secondarySponsorPrev')).to_be_disabled()
- page.locator('#openCharts').click()
- expect(page.locator('.discoverSources')).to_be_visible()
+ assert not chart_requests
+ # Legacy direct chart bookmarks still work without adding clutter to Discover.
+ page.goto(BASE+'/discover?view=charts',wait_until='domcontentloaded')
+ expect(page.locator('#steamTools')).to_have_attribute('open','')
  expect(page.locator('#chartLoadStatus')).to_be_hidden(timeout=25000)
  assert chart_requests
  expect(page.locator('.discoverSources a[href="/games/directory.json"]')).to_be_visible()
- page.locator('#openCharts').click()
- expect(page.locator('.discoverSources')).to_be_hidden()
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ expect(page.locator('#steamTools')).to_have_count(0)
  page.locator('.discoverSubmitCard').scroll_into_view_if_needed()
  page.locator('.discoverSubmitCard').screenshot(path='/tmp/discover-submit-card.png')
  page.locator('.discoverSubmitCard').click()
@@ -83,4 +85,4 @@ with sync_playwright() as p:
  expect(page.locator('.discoverSources')).to_be_visible()
  assert not errors,errors
  browser.close()
-print('Discover bottom tests passed: matched carousel dimensions, four clearly labeled sample placements, working navigation, collapsed data, lazy charts, bottom submission and category pages.')
+print('Discover bottom tests passed: matched carousel dimensions, four clearly labeled sample placements, working navigation, no sources disclosure, legacy direct charts, bottom submission and category pages.')

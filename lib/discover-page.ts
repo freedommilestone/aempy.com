@@ -51,7 +51,7 @@ function sponsoredSamples(entries:DirectoryEntry[],ads=sampleAds){
   return ['<a class="gameAd sampleGameAd featuredGame '+e(sample.theme)+'" href="/game/'+e(g.id)+'" data-sample-placement="true"><span class="featureArtwork" aria-hidden="true">'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span><span class="featureShade" aria-hidden="true"></span><small class="featureDisclosure">Sample placement · Not paid</small><div class="featureCopy"><strong>'+e(g.name)+'</strong><span class="featurePitch">'+e(sample.pitch)+'</span><b>Explore game →</b></div></a>']
  }).join('')
 }
-export async function renderDiscover(category:Category='all',audience:Audience='guest',sampleMode=false){
+export async function renderDiscover(category:Category='all',audience:Audience='guest',sampleMode=false,showCharts=false){
  const read=(file:string)=>readFile(path.join(process.cwd(),"public/gallery",file),"utf8")
  const [home,page,directory,publicCatalog,engagement]=await Promise.all([read("index.html"),read("games.html"),readDirectory(),readPublicCatalog(),readDiscoverEngagement()])
  const all=directory.games
@@ -81,7 +81,8 @@ export async function renderDiscover(category:Category='all',audience:Audience='
  .replace('<!--discover-data-->',()=>jsonScript({games:entries.map(g=>({...g,decision:{developer:g.decision.developer,facts:g.decision.facts.filter(f=>['review','steam'].includes(f.kind))}})),...twitchSnapshot,sampleMode,postsAvailable:publicCatalog.available,steamAsOf:steamSnapshot.asOf}))
  if(category==='all'||category==='board-games')template=template.replace('<main class="discoverMain discoverDirectory">','<main class="discoverMain discoverDirectory discoverPageMain">').replace(/<div class="discoverHeading">[\s\S]*?<\/h1><p>[\s\S]*?<\/p><\/div><\/div>/,'')
  if(category!=='all')template=template.replace('data-discover-mode="all" aria-pressed="true"','data-discover-mode="all" aria-pressed="false"').replace('data-discover-mode="'+category+'" href="/games/'+category+'"','data-discover-mode="'+category+'" href="/games/'+category+'" aria-current="page"').replace(/<!--secondary-sponsor-start-->[\s\S]*?<!--secondary-sponsor-end-->/,'').replace(/<!--steam-chart-start-->[\s\S]*?<!--steam-chart-end-->/,'').replace('id="steamTools"','id="directorySources"').replace('Data sources &amp; Steam charts','Data sources')
- else template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>#</th><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
+ else if(showCharts)template=template.replace('<thead id="columns"></thead>','<thead id="columns"><tr><th>#</th><th>Game</th><th>Developer</th><th>Genre</th></tr></thead>').replace('<tbody id="rows"></tbody>',()=>'<tbody id="rows">'+rows+'</tbody>')
+ else template=template.replace(/<details id="steamTools"[\s\S]*?<\/details>/,'')
  const html=await withGalleryFooter(template.replace("<!--header-->",(category==='all'||category==='board-games')?'<body class="cleanPost">'+header:header),audience)
  const info=publicPages[pagePath]
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:info.title,description:info.description,url:canonical(pagePath),mainEntity:{'@type':'ItemList',numberOfItems:listing.length,itemListElement:entries.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.name,url:canonical('/game/'+g.id)}))}}
