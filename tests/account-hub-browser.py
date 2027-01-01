@@ -117,9 +117,12 @@ with sync_playwright() as p:
     page.set_viewport_size({"width":390,"height":844})
     expect(page.locator(".hubBottomNav")).to_be_visible()
     expect(page.locator(".hubHeaderAccount")).to_have_accessible_name("Open account menu")
-    expect(page.locator(".hubBottomNav a")).to_have_count(4)
+    expect(page.locator(".hubBottomNav a")).to_have_count(5)
     expect(page.locator('.hubBottomNav a').nth(2)).to_have_text('Post')
-    expect(page.locator('.hubBottomNav a').nth(3)).to_have_attribute('href','/notifications')
+    expect(page.locator('.hubBottomNav a').nth(3)).to_have_attribute('href','/communities')
+    expect(page.locator('.hubBottomNav a').nth(4)).to_have_attribute('href','/notifications')
+    assert page.locator('.hubBrand').evaluate('e=>getComputedStyle(e).fontSize')=='24px'
+    assert abs(page.locator('.hubBottomCreate').evaluate('e=>{const r=e.getBoundingClientRect();return r.x+r.width/2}')-195)<=1
     expect(page.locator('.hubBottomNav .mobileNoticeBadge')).to_have_text('3')
     expect(page.locator('.hubNoticeBell')).to_be_hidden()
     expect(page.locator('.hubHeaderAccount .mobileAccountInitial')).to_have_text('G')

@@ -17,7 +17,7 @@ html:has(.mobileAccountDrawer[open]){overflow:hidden}
 .mobileNoticeBadge{display:grid;place-items:center;position:absolute;top:0;right:calc(50% - 22px);min-width:16px;height:16px;padding:0 3px;border-radius:10px;background:#d5ff64;color:#111a0b!important;border:1px solid #10171b;font:800 10px/1 system-ui,sans-serif;letter-spacing:0}
 .mobileNoticeBadge[hidden]{display:none!important}
 .homeBottomNav a[href="/notifications"],.postBottomNav a[href="/notifications"],.hubBottomNav a[href="/notifications"]{position:relative}
-@media(max-width:350px){.cleanHome .homeBottomNav a,.cleanPost .postBottomNav a,.accountHub .hubBottomNav a{font-size:10px}}
+@media(max-width:760px){.cleanHome .homeBottomNav a,.cleanPost .postBottomNav a,.accountHub .hubBottomNav a{font-size:clamp(9px,2.55vw,11px);letter-spacing:-.035em}}
 
 /* The signed-in photo occupies the same visual slot as the guest icon. */
 .mobileAccountAvatar{position:relative;display:grid;place-items:center;box-sizing:border-box;width:25px;height:25px;border-radius:50%;overflow:hidden;border:1px solid #70828c;background:#27382b;color:#d5ff64;line-height:1}
@@ -59,10 +59,19 @@ html:has(.mobileAccountDrawer[open]){overflow:hidden}
 @media(max-width:760px){
  .cleanPost:has(.mobileProfileTrigger) header .mobileProfileTrigger,.cleanHome:has(.mobileProfileTrigger) header .mobileProfileTrigger{display:grid;place-items:center;width:44px;height:44px;flex:none;color:#edf3f6;border-radius:50%;padding:0;order:-1}
  .cleanPost:has(.mobileProfileTrigger) header .brand,.cleanHome:has(.mobileProfileTrigger) header .brand{position:absolute;left:50%;transform:translateX(-50%);margin:0}
- .cleanPost:has(.mobileProfileTrigger) .postBottomNav,.cleanHome:has(.mobileProfileTrigger) .homeBottomNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cleanPost:has(.mobileProfileTrigger) .postBottomNav,.cleanHome:has(.mobileProfileTrigger) .homeBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-aspect-ratio:6/5){
  .cleanHome:has(.mobileProfileTrigger) header .mobileProfileTrigger{display:grid;place-items:center;width:44px;height:44px;flex:none;color:#edf3f6;border-radius:50%;padding:0;order:-1}
  .cleanHome:has(.mobileProfileTrigger) header .brand{position:absolute;left:50%;transform:translateX(-50%);margin:0}
- .cleanHome:has(.mobileProfileTrigger) .homeBottomNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cleanHome:has(.mobileProfileTrigger) .homeBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* Three columns keep Discover's compact masthead centered after the profile
+   drawer mounts; the no-JS header retains its original logo/search layout. */
+@media(max-width:760px){
+ .cleanPost:has(.mobileProfileTrigger) .discoverPageHeader{grid-template-columns:44px minmax(0,1fr) 44px}
+ .cleanPost:has(.mobileProfileTrigger) .discoverPageHeader .mobileProfileTrigger{grid-column:1;grid-row:1;justify-self:start}
+ .cleanPost:has(.mobileProfileTrigger) .discoverPageHeader .brand{grid-column:2;grid-row:1;position:static;left:auto;transform:none;justify-self:center}
+ .cleanPost:has(.mobileProfileTrigger) .discoverPageHeader .search{grid-column:3;grid-row:1}
 }

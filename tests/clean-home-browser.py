@@ -116,7 +116,7 @@ with sync_playwright() as p:
  assert meta.locator('.homePostTitle').evaluate('(e)=>e.getBoundingClientRect().top < e.closest(".homeMetaGrid").querySelector(".homeChannelIdentity").getBoundingClientRect().top'),'title should come first'
  expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/discover')
  expect(page.locator('.mobileProfileTrigger')).to_have_attribute('href','/account')
- assert page.locator('.homeBottomNav a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['/','/discover','/create','/notifications']
+ assert page.locator('.homeBottomNav a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['/','/discover','/create','/communities','/notifications']
  page.locator('.mobileProfileTrigger').click()
  expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_be_visible()

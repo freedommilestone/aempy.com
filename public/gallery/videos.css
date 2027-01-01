@@ -304,7 +304,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 .cleanHome{font:550 15px M,Arial,sans-serif;background:#0c1014}
 .cleanHome .visuallyHidden{position:absolute!important;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0;padding:0}
 .cleanHome header{height:62px;gap:18px;padding:0 max(18px,calc((100% - 1080px)/2));background:#0c1014f7;border-color:#252e36;backdrop-filter:blur(12px);z-index:8}
-.cleanHome header .brand{font-size:30px;line-height:1;font-weight:900;border:0;margin:0;padding:0;flex:none}
+.cleanHome header .brand{font-size:var(--aempy-desktop-logo-size);line-height:1;font-weight:900;border:0;margin:0;padding:0;flex:none}
 .cleanHome header nav{display:flex;gap:19px;align-items:center;font-size:14px;flex:none}
 .cleanHome header nav .secondaryNav{display:none}
 .cleanHome header nav.open{display:grid;position:absolute;right:max(18px,calc((100% - 1080px)/2));top:calc(100% - 1px);background:#151d23;border:1px solid #333f47;border-radius:12px;padding:16px;gap:14px;z-index:12;font-size:14px;min-width:180px;box-shadow:0 10px 35px #0007}
@@ -374,7 +374,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
 @media(min-width:761px){.cleanHome header nav,.cleanHome header .memberLink{font-size:14px}}
 @media(max-width:760px),(max-aspect-ratio:6/5){
  .cleanHome header{height:60px;padding:0 14px;gap:10px}
- .cleanHome header .brand{font-size:29px}
+ .cleanHome header .brand{font-size:var(--aempy-mobile-logo-size)}
  .cleanHome header nav{display:none}
  .cleanHome header nav.open{display:grid;right:12px;min-width:180px}
  .cleanHome header .homeCreate,.cleanHome header .memberLink{display:none}
@@ -393,7 +393,7 @@ main:not(.channelPage,.watchPage) #rail{grid-row:1/4}
  .cleanHome .postActions .tools>button,.cleanHome .postActions .threadToggle,.cleanHome .postMore summary,.cleanHome .postMore summary small{font-size:11px;gap:4px}
  .cleanHome .postActions .tools svg,.cleanHome .postActions .threadToggle svg{width:17px;height:17px}
  .cleanHome .postActions .tools .actionCount{font-size:10px}
- .cleanHome .homeBottomNav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:8;gap:0;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom));height:auto}
+ .cleanHome .homeBottomNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;position:fixed;bottom:0;left:0;right:0;z-index:8;gap:0;background:#10161cf8;backdrop-filter:blur(12px);border-top:1px solid #34414a;padding:7px 5px calc(7px + env(safe-area-inset-bottom));height:auto}
  .cleanHome .homeBottomNav a,.cleanHome .homeBottomNav button{font:650 11px M;display:grid;justify-items:center;align-content:center;gap:4px;color:#b4c0ca;min-height:44px;letter-spacing:0;white-space:nowrap}
  .cleanHome .homeBottomNav a[aria-current=page],.cleanHome .homeBottomNav button:hover{color:var(--lime)}
  .cleanHome .homeBottomNav a span,.cleanHome .homeBottomNav button span{color:inherit}

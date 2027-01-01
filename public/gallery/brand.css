@@ -1,0 +1,4 @@
+/* Public Aempy wordmark: Discover is the reference at both breakpoints.
+   The same font asset is named M in the gallery and Aempy in account views. */
+:root{--aempy-desktop-logo-size:30px;--aempy-mobile-logo-size:24px;--aempy-logo-size:var(--aempy-desktop-logo-size);--aempy-logo-tracking:-.04em}
+@media(max-width:760px){:root{--aempy-logo-size:var(--aempy-mobile-logo-size)}}

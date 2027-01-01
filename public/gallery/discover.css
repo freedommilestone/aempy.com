@@ -777,7 +777,7 @@ body.cleanPost{background:#0c1014}
   display:grid;grid-template-columns:minmax(0,1fr) auto;
   height:54px;gap:8px;padding-inline:12px;border-bottom:0;
  }
- .cleanPost .discoverPageHeader .brand{grid-column:1;grid-row:1;justify-self:start;font-size:24px;line-height:1;min-height:44px}
+ .cleanPost .discoverPageHeader .brand{grid-column:1;grid-row:1;justify-self:start;font-size:var(--aempy-mobile-logo-size);line-height:1;min-height:44px}
  .cleanPost .discoverPageHeader nav,.cleanPost .discoverPageHeader .menu{display:none!important}
  .cleanPost .discoverPageHeader .search{grid-column:2;grid-row:1;justify-self:end;margin:0;width:44px;height:44px}
  .discoverDirectory.discoverPageMain{padding-top:0}

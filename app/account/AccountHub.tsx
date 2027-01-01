@@ -80,7 +80,7 @@ export function AccountLoading({status,onRetry,onSignOut,followingPage=false,vie
     </div>
    </div>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/notifications"><Glyph name="bell"/><span>Notifications</span></a></nav>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/communities"><Glyph name="communities"/><span>Communities</span></a><a href="/notifications"><Glyph name="bell"/><span>Notifications</span></a></nav>
  </div>
 }
 
@@ -407,7 +407,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    </div>
    <footer className="hubFooter"><a href="/why-aempy">Why Aempy</a><a href="/how-it-works">How it works</a><a href="/help">Help &amp; safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
   </div>
-  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a></nav>
+  <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/communities"><Glyph name="communities"/><span>Communities</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a></nav>
   <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);lastTrigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
    <div className="mobileAccountPanel">
     <div className="mobileAccountHead"><div className="drawerIdentity">{drawerOpen?<><span className="drawerAvatarSlot" aria-hidden="true"><span className="mobileAccountAvatar"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||"A"}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}</span></span><h2 id="mobileAccountTitle">{identity.displayName}</h2><p className="drawerHandle">@{identity.username}</p></>:<h2 id="mobileAccountTitle">Account</h2>}</div><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>

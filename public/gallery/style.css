@@ -1,3 +1,4 @@
+@import url('./brand.css');
 @font-face{font-family:M;src:url(font.woff2);font-weight:100 900}
 *{box-sizing:border-box}
 body{margin:0;background:#101417;color:#faf7f2;font:650 1.26vw M,Arial,sans-serif;--lime:#d5ff64;--height:max(100svh,59vw)}
@@ -7,7 +8,7 @@ button:hover,span,b{color:var(--lime)}
 header,footer,nav,form,.exhibit,#track{display:flex;align-items:center}
 header,footer{background:linear-gradient(125deg,#101416,#12171b,#0c1012);position:relative;z-index:2}
 header{height:3.85vw;border-bottom:1px solid #75797a;padding:0 2.3vw 0 3.1vw;gap:1.15vw}
-.brand{font-size:2.42vw;line-height:.86;font-weight:900;padding-right:2.45vw;border-right:1px solid #969a9e;margin-right:1.1vw;letter-spacing:-.04em}
+.brand{font-size:var(--aempy-logo-size);line-height:1;font-weight:900;padding-right:2.45vw;border-right:1px solid #969a9e;margin-right:1.1vw;letter-spacing:var(--aempy-logo-tracking)}
 nav{gap:3vw}
 .search{margin-left:auto;margin-right:.5vw}
 svg{width:1.6vw;fill:none;stroke:currentColor;stroke-width:2;display:block}
@@ -54,7 +55,7 @@ article p{font-size:17px;line-height:1.6}
 article form{display:grid;gap:10px}
 article button.fill{text-align:center;font-size:16px;height:44px}
 @media(max-aspect-ratio:6/5),(max-width:760px){
-header{height:60px;padding:0 5%;gap:14px}.brand{font-size:26px;border:none}nav{display:none}.menu{display:block;font-size:22px}nav.open{display:grid;position:absolute;top:100%;right:0;background:#11171b;padding:24px;font-size:18px;gap:18px}
+header{height:60px;padding:0 5%;gap:14px}.brand{font-size:var(--aempy-mobile-logo-size);border:none}nav{display:none}.menu{display:block;font-size:22px}nav.open{display:grid;position:absolute;top:100%;right:0;background:#11171b;padding:24px;font-size:18px;gap:18px}
 .search svg{width:22px}.fill,input,.exhibit,form button.fill{height:40px;font-size:14px;border-radius:7px;padding:0 12px}
 main{height:auto}section{position:relative;left:auto;padding:28px 6% 8px;background:linear-gradient(#12171b,#191b1e)}
 h1{font-size:min(7.9vw,46px)}p{font-size:17px;margin:12px 0}hr{height:3px;width:40px;margin:16px 0}input{width:55%}.exhibit{margin:14px 0 0;gap:10px}.exhibit svg{width:21px}
@@ -70,7 +71,7 @@ h1{transform:scaleX(.90)}
 .card:first-child small{top:94.3%}
 #track{padding:0 2.5%}
 @media(min-aspect-ratio:6/5) and (min-width:761px){
-.brand{font-size:2.29vw}
+.brand{font-size:var(--aempy-desktop-logo-size)}
 nav{gap:2.85vw}
 .exhibit{gap:.65vw}
 }

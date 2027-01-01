@@ -3,7 +3,7 @@
 .playerAuth:has(.onboardPage)>.authCard{width:100%;margin:0;background:none;border:none;border-radius:0;overflow:visible}
 .onboardPage{min-height:100svh;background:#0c1014;color:#eaf0f5;font:550 15px/1.5 Aempy,Arial,sans-serif;--onboard-lime:#d5ff64}
 .onboardTop{max-width:1000px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}
-.onboardPage .onboardBrand{font-size:30px;font-weight:900;letter-spacing:-1.7px;text-decoration:none;color:#f6f8fa}.onboardBrand span{color:var(--onboard-lime)}
+.onboardPage .onboardBrand{font-size:var(--aempy-logo-size);font-weight:900;letter-spacing:var(--aempy-logo-tracking);line-height:1;text-decoration:none;color:#f6f8fa}.onboardBrand span{color:var(--onboard-lime)}
 .onboardPage .onboardSkip,.onboardPage .onboardBack{background:none;color:#b9cbd5;border:1px solid #394750;padding:9px 15px;border-radius:9px;font:650 14px Aempy,Arial,sans-serif;width:auto;cursor:pointer}
 .onboardWrap{max-width:800px;margin:auto;padding:16px 24px 100px}
 .onboardProgress{display:flex;gap:6px;max-width:210px}.onboardStep{height:5px;border-radius:5px;flex:1;background:#34414a}.onboardStep.on{background:var(--onboard-lime)}

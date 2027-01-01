@@ -20,7 +20,7 @@ with sync_playwright() as p:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,w)
    if w<=430:
     a,t,s=[page.locator(x).bounding_box() for x in ('header .brand','header h1','header .search')]
-    assert a['x']+a['width']<s['x'] and a['x']<=16 and s['x']+s['width']>=w-16,(path,w,a,s)
+    assert a['x']+a['width']<s['x'] and abs(a['x']+a['width']/2-w/2)<=1 and s['x']+s['width']>=w-16,(path,w,a,s)
     assert t['width']<=1 and t['height']<=1 and page.locator('header h1').evaluate("e=>getComputedStyle(e).clipPath==='inset(50%)'"),(path,w,t)
     assert s['height']>=44 and s['width']>=44
     assert page.locator('header').bounding_box()['height']<=56
