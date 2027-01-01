@@ -5,6 +5,7 @@
  const descriptions={game:'A labeled game card in the featured Discover shelves. The final placement uses eligible artwork and verified paid inventory.',boost:'A labeled promoted video in the For you feed. Choose an existing Aempy video post; availability is checked before checkout.',entertainment:'A featured entertainment title card. This format is planned; no impression packages or checkout yet.',comment:'Plan a message for a relevant creator. Paid comments use the creator’s displayed price and are subject to moderation; this draft does not post a comment.'}
  const session=()=>window.aempyMemberSession?.()||null
  let model=null,member=null,token=null,controller=null,filter='all',draft=null,kind='game',busy=false
+ let opportunities=null,opportunityRequest=null,opportunityTab='placements',opportunityLoading=false,opportunityFailed=false
  const requested=new URLSearchParams(location.search).get('new')
  const initialKind=Object.hasOwn(kinds,requested)?requested:null
  let autoEdit=!!initialKind
@@ -12,6 +13,7 @@
  const status=(message='')=>{$('adsStatus').textContent=message}
  function reset(){
   controller?.abort();controller=null;model=null;draft=null;busy=false
+  opportunityRequest?.abort();opportunityRequest=null;opportunities=null;opportunityLoading=false;opportunityFailed=false;opportunityTab='placements';$('oppCards').replaceChildren();$('oppState').textContent=''
   $('adsList').replaceChildren();$('adsWorkspace').hidden=true;$('adsEditor').hidden=true;$('adsGate').hidden=true;$('adsRestricted').hidden=true;$('adsRetry').hidden=true;$('newCampaign').hidden=true
   $('adsForm').reset();$('adFormStatus').textContent='';$('adSave').disabled=false
   for(const id of ['adsPaid','adsImpressions','adsClicks','adsSpend'])$(id).textContent='—'
@@ -29,6 +31,68 @@
    return data
   }finally{clearTimeout(timeout);if(controller===request)controller=null}
  }
+
+ function opportunityCard(title,label,meta,lines,buttons){
+  const article=el('article',undefined,'opportunityCard'),top=el('div',undefined,'opportunityTop')
+  top.append(el('span',label,'opportunityLabel'));article.append(top,el('h3',title))
+  if(meta)article.append(el('p',meta,'opportunityMeta'))
+  for(const [value,caption] of lines){const metric=el('div',undefined,'opportunityMetric');metric.append(el('strong',value),el('small',caption));article.append(metric)}
+  const actions=el('div',undefined,'opportunityActions')
+  for(const b of buttons)if(b)actions.append(b)
+  article.append(actions);$('oppCards').append(article)
+ }
+ function renderOpportunities(){
+  for(const b of document.querySelectorAll('[data-opportunity]'))b.setAttribute('aria-pressed',String(b.dataset.opportunity===opportunityTab))
+  $('oppCards').replaceChildren();$('oppState').textContent=''
+  if(opportunityLoading){$('oppState').textContent='Checking current pricing and engagement…';return}
+  if(!opportunities){$('oppState').textContent=opportunityFailed?'Recommendations temporarily unavailable. Your campaigns still work.':'Looking for opportunities…';return}
+  const data=opportunities
+  if(opportunityTab==='placements'){
+   const packages=Array.isArray(data.packages)?data.packages:[]
+   const best=packages[0],smallest=[...packages].sort((a,b)=>a.priceCents-b.priceCents)[0]
+   if(!best||!smallest){$('oppState').textContent='Package prices are unavailable.';return}
+   $('oppState').textContent='Fixed-price opportunities · no bid auction or guaranteed delivery. '+(data.historyComplete?'Recorded active campaigns are a demand signal, not capacity.':'Prior payment history is unreconciled; competition is unknown.')
+   for(const row of data.placements||[]){
+    if(!['game','boost'].includes(row.kind))continue
+    const label=row.checkoutAvailable?'Plan a campaign':'Planning only'
+    const demand=Number.isSafeInteger(row.activeCampaigns)?fmt(row.activeCampaigns)+' recorded active campaigns':'Competition unverified'
+    const begin=action('Plan '+(row.kind==='game'?'sponsorship':'boost'),()=>openEditor(row.kind,{quantity:String(smallest.quantity)},true));begin.className='adsPrimary'
+    opportunityCard(row.label,'Lowest listed cost per 1,000',demand+' · '+label,[[money(best.cpmCents),fmt(best.quantity)+' impressions for '+money(best.priceCents)],[money(smallest.priceCents),'Smallest package · '+fmt(smallest.quantity)+' impressions']],[begin])
+   }
+   return
+  }
+  const rows=opportunityTab==='comments'?data.comments:data.videos
+  if(!Array.isArray(rows)){$('oppState').textContent='This opportunity data is temporarily unavailable.';return}
+  if(opportunityTab==='comments'){
+   const sample=Number.isSafeInteger(data.commentSample)?data.commentSample:0
+   $('oppState').textContent=rows.length?'Compared '+fmt(sample)+' eligible priced threads'+(data.commentPartial?' in a partial sample':'')+'. Creator payout eligibility is checked before payment.':'No qualifying lower-price threads yet. We need comparable asking prices and demonstrated engagement; no underbid claim is made from missing data.'
+  }else $('oppState').textContent=rows.length?'Growth across completed 7-day windows. Trends are observed, not predicted.':'No videos meet the growth threshold yet. New-browser view history is building; insufficient activity is not a trend.'
+  for(const row of rows.slice(0,6)){
+   const link=postLink(row.href,'View post ↗')
+   if(!link)continue
+   const isComment=opportunityTab==='comments',format=isComment?'comment':'boost'
+   const prepare=action(isComment?'Plan comment':'Plan boost',()=>openEditor(format,{title:row.title.slice(0,60),url:'https://www.aempy.com'+link.pathname,quantity:isComment?null:'250',theme:'night'},true));prepare.className='adsPrimary'
+   const lines=isComment?[[money(row.priceCents),'Creator asking price · '+money(row.peerMedianCents)+' peer median'],[fmt(row.recentPaidComments),'Confirmed visible paid comments · last 14 days']]:[['+'+fmt(row.growthPercent)+'%','Compared with preceding 7 days'],[fmt(row.recent)+' vs '+fmt(row.prior),row.signal==='Verified like growth'?'Current verified likes acquired in each window':'First-time recorded browsers in each window']]
+   opportunityCard(row.title,row.signal,row.creator+' · '+row.topic,lines,[prepare,link])
+  }
+ }
+ async function loadOpportunities(){
+  const s=session();if(!s||s.user.id!==member)return
+  opportunityRequest?.abort()
+  const request=new AbortController();opportunityRequest=request;opportunityLoading=true;opportunityFailed=false;renderOpportunities()
+  const timer=setTimeout(()=>request.abort(),15000)
+  try{
+   const r=await fetch('/ads/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({action:'opportunities'}),cache:'no-store',signal:request.signal})
+   const data=await r.json()
+   if(!same(s)||opportunityRequest!==request)return
+   if(!r.ok||!Array.isArray(data.placements))throw Error('Unavailable')
+   opportunities=data
+  }catch{if(same(s)&&opportunityRequest===request){opportunities=null;opportunityFailed=true}}
+  finally{clearTimeout(timer);if(opportunityRequest===request){opportunityRequest=null;opportunityLoading=false;if(same(s))renderOpportunities()}}
+ }
+ for(const b of document.querySelectorAll('[data-opportunity]'))b.onclick=()=>{opportunityTab=b.dataset.opportunity;renderOpportunities()}
+ $('oppRefresh').onclick=loadOpportunities
+
  function overview(){
   const rows=model.delivery
   const known=Array.isArray(rows)
@@ -103,7 +167,7 @@
    const data=await call({action:'read'})
    if(member!==expected||token!==expectedToken)return
    if(!Array.isArray(data.drafts)||!data.plans)throw Error('Campaign data unavailable.')
-   model=data;status('');busy=false
+   model=data;status('');busy=false;void loadOpportunities()
    if(!preserveEditor||$('adsEditor').hidden){workspace();if(autoEdit){autoEdit=false;openEditor(initialKind)}}
   }catch(e){
    if(member!==expected||token!==expectedToken)return
@@ -117,7 +181,7 @@
   if(next===member&&nextToken===token&&!force)return
   const changed=next!==member
   if(changed||!next){reset();member=next;token=nextToken}
-  else if(nextToken!==token){controller?.abort();controller=null;busy=false;$('adSave').disabled=false;token=nextToken}
+  else if(nextToken!==token){controller?.abort();controller=null;opportunityRequest?.abort();opportunityRequest=null;opportunities=null;opportunityLoading=false;busy=false;$('adSave').disabled=false;token=nextToken}
   const memberLink=document.querySelector('header .memberLink');if(memberLink)memberLink.textContent=next?'Account':'Sign in'
   if(!next){status('');$('adsGate').hidden=false;return}
   $('adsGate').hidden=true;$('adsRestricted').hidden=true

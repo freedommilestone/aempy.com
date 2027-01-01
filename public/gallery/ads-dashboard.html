@@ -7,13 +7,19 @@
 </head><body class="cleanPost advertiserPage">
 <!--header-->
 <main class="adsMain">
- <div class="adsHeading"><div><a class="adsBack" href="/advertise">Advertising on Aempy ›</a><h1>Ads dashboard<span>.</span></h1><p>Plan campaigns and track paid delivery.</p></div><button id="newCampaign" class="adsPrimary" hidden>＋ New campaign</button></div>
+ <div class="adsHeading"><div><a class="adsBack" href="/advertise">Advertising on Aempy ›</a><h1>Ads dashboard<span>.</span></h1><p>Find advertising opportunities, plan campaigns and track delivery.</p></div><button id="newCampaign" class="adsPrimary" hidden>＋ New campaign</button></div>
  <div id="adsStatus" role="status" class="adsStatus">Loading your campaigns…</div>
  <div id="adsGate" class="adsEmpty" hidden><span class="adsEyebrow">ADVERTISER ACCESS</span><h2>Create your first campaign.</h2><p>Sign in with an eligible adult Aempy account to plan promotions and see your own campaign results.</p><a id="adsSignIn" class="adsPrimary" href="/account?returnTo=%2Fads">Sign in</a> <a id="adsSignUp" href="/account?signup=1&amp;returnTo=%2Fads">Create account</a></div>
  <div id="adsRestricted" class="adsEmpty" hidden><h2>Advertising requires an adult account.</h2><p>Confirm your birthday in your account before using the dashboard.</p><a class="adsPrimary" href="/account?settings=1">Account settings</a></div>
  <button id="adsRetry" class="adsSecondary" hidden>Try again</button>
  <section id="adsWorkspace" hidden>
   <div class="adsNotice"><span class="adsDot"></span><div><strong>Campaign planning is open.</strong><p>Checkout is not available in this dashboard yet. Drafts are private and do not run ads or collect payments.</p></div><a href="/advertise">How ads work ›</a></div>
+  <section class="adsOpportunities" aria-labelledby="opportunityHeading">
+   <div class="opportunityHead"><div><span class="adsEyebrow">AD INTELLIGENCE</span><h2 id="opportunityHeading">Find your next placement</h2><p>Discover promising audiences and compare real asking prices.</p></div><button type="button" class="adsIconButton" id="oppRefresh" aria-label="Refresh opportunities" title="Refresh opportunities">↻</button></div>
+   <div class="adsTabs opportunityTabs" role="group" aria-label="Opportunity type"><button type="button" data-opportunity="placements" aria-pressed="true">Placements</button><button type="button" data-opportunity="comments" aria-pressed="false">Comments</button><button type="button" data-opportunity="videos" aria-pressed="false">Growth videos</button></div>
+   <p id="oppState" role="status" class="adsFine">Looking for opportunities…</p><div id="oppCards" class="opportunityCards"></div>
+   <details class="opportunityMethod"><summary>How opportunities are selected</summary><p>Placements use published fixed-price packages, not auctions. Comments compare creator asking prices within a bounded sample of comparable public posts with existing engagement. Video momentum compares two completed 7-day windows of recorded views or verified member likes; new-browser counts are not unique people, and paid promotion may affect activity. Insufficient history never becomes a zero bid or guaranteed bargain. Recommendations are planning signals, not forecasts, and ad approval, payout eligibility and checkout are separate.</p></details>
+  </section>
   <section class="adsOverview" aria-label="Live advertising results">
    <div><small>Paid campaigns</small><strong id="adsPaid">—</strong><span>Confirmed live purchases</span></div>
    <div><small>Delivered impressions</small><strong id="adsImpressions">—</strong><span>Qualified ad displays</span></div>

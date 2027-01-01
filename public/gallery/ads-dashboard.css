@@ -31,3 +31,21 @@
 .adsFormatIcon svg{width:25px;height:25px;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #adsEditorTitle{scroll-margin-top:76px}
 .adsMain label>span{color:inherit}
+
+/* Ad intelligence: short, distinct recommendations before campaign history. */
+.adsOpportunities{margin:8px 0 26px;border-bottom:1px solid #2e3940;padding-bottom:18px!important}
+.opportunityHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.opportunityHead h2{margin:4px 0 3px}.opportunityHead p{font-size:12px}
+.opportunityHead .adsIconButton{flex:none}
+.opportunityTabs{margin-bottom:7px}.opportunityTabs button{flex:0 0 auto;padding:10px 12px}
+#oppState{margin:8px 0 12px;min-height:18px}
+.opportunityCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opportunityCard{display:grid;gap:7px;min-width:0;padding:14px;background:#162029;border:1px solid #34414a;border-radius:10px;overflow-wrap:anywhere}
+.opportunityCard h3{font-size:16px;line-height:1.35}.opportunityLabel{display:inline-block;color:#d5ff64!important;font-size:11px;font-weight:750;letter-spacing:.02em}
+.opportunityCard .opportunityMeta{font-size:12px}
+.opportunityMetric{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0}
+.opportunityMetric strong{font-size:23px;font-weight:850;color:#d5ff64;font-variant-numeric:tabular-nums}
+.opportunityMetric small{font-size:11px;color:#b6c3cc}
+.opportunityActions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:4px}
+.opportunityMethod{margin-top:12px}.opportunityMethod summary{font-size:12px;font-weight:700;color:#b7c5ce;cursor:pointer;min-height:34px;display:flex;align-items:center}.opportunityMethod p{font-size:12px}
+@media(max-width:760px){.opportunityCards{grid-template-columns:1fr}.opportunityCard{padding:12px}.opportunityMetric strong{font-size:21px}.opportunityTabs button{padding:10px}.opportunityHead h2{font-size:20px}}

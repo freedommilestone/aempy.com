@@ -17,8 +17,9 @@ const ad={kind:'game',title:'Indie game',sponsor:'Studio',pitch:'Explore a beaut
 async function run(){
  const id=crypto.randomUUID()
  assert.equal((await post(null,{action:'read'})).status,401)
+ assert.equal((await post(null,{action:'opportunities'})).status,401)
  assert.equal((await post(alice,{action:'read'},'https://evil.example')).status,403)
- eligible='2016-01-01';assert.equal((await post(alice,{action:'read'})).status,403);eligible='1990-01-01'
+ eligible='2016-01-01';assert.equal((await post(alice,{action:'read'})).status,403);assert.equal((await post(alice,{action:'opportunities'})).status,403);eligible='1990-01-01'
  assert.equal((await post(alice,{action:'checkout',id,draft:ad})).status,400)
  for(const url of ['https://evil.example/app/730','javascript:alert(1)','https://abc.itch.io/game?x=1','https://store.steampowered.com.evil.org/app/730']){
   assert.equal((await post(alice,{action:'create',id,draft:{...ad,url}})).status,400)

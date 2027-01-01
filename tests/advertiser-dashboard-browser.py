@@ -13,6 +13,8 @@ def api(route):
  if token=='teen':return route.fulfill(status=403,json={'error':'Advertising requires an adult account.'})
  if token not in states:return route.fulfill(status=401,json={'error':'Sign in first.'})
  rows=states[token]
+ if act=='opportunities':
+  return route.fulfill(json={'asOf':'2027-01-01T00:00:00Z','historyComplete':False,'auction':False,'placements':[{'kind':'game','label':'Discover game sponsorship','checkoutAvailable':False,'activeCampaigns':None},{'kind':'boost','label':'Home feed post boost','checkoutAvailable':False,'activeCampaigns':None}],'packages':[{'quantity':2500,'priceCents':1500,'cpmCents':600},{'quantity':1000,'priceCents':700,'cpmCents':700},{'quantity':250,'priceCents':200,'cpmCents':800}],'comments':[],'videos':[],'commentSample':0,'commentPartial':False})
  if act=='read':
   return route.fulfill(json={'drafts':rows,'delivery':[{'id':'receipt','kind':'game','title':'Confirmed sample','total':250,'delivered':20,'remaining':230,'paidCents':200,'clicks':4}] if token=='one' else [],'plans':{'250':200,'1000':700,'2500':1500},'legacyDraft':legacy if token=='one' else None,'historyComplete':False,'gameCheckoutAvailable':False})
  assert act in ['create','edit','archive','restore'],act
@@ -94,6 +96,6 @@ with sync_playwright() as p:
  change(page,None);expect(page.locator('#adsGate')).to_be_visible();expect(page.locator('#adsWorkspace')).to_be_hidden()
  change(page,'teen');expect(page.locator('#adsRestricted')).to_be_visible();expect(page.locator('#adsWorkspace')).to_be_hidden()
  assert not errors,errors
- assert set(act for _,act in calls)<= {'read','create','edit','archive','restore'}
+ assert set(act for _,act in calls)<= {'read','opportunities','create','edit','archive','restore'}
  b.close()
 print('Ads dashboard browser: sign in return, creative preview, packages, delivery metric display, draft edit/archive/restore, legacy import, reload, responsive layouts, account isolation and age gate passed.')
