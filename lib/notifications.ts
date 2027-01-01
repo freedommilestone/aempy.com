@@ -2,21 +2,22 @@ import 'server-only'
 import {get,put} from '@/lib/private-storage'
 import {createHash} from 'node:crypto'
 import {readPublicCatalog,postPath,channelPath,type PublicPost} from './gallery-posts'
-import {profileIdFromUser} from './public-profile'
+import {getPublicProfile,profileIdFromUser} from './public-profile'
+import {validPublicId,type ProfileDetails} from './profile'
 import {contentAllowed,type Audience} from './age'
 import {readCommunities,visibleCommunity} from './communities'
 import {readCommentNotices} from './comment-notices'
 import {noticeWindow,noticeDay,type ActorNotices,type SaveNotice} from './notification-events'
 import {repostKey} from './repost-discovery'
-export const noticeKinds=['follows','engagement','comments','communities'] as const
+export const noticeKinds=['follows','engagement','comments','communities','mentions'] as const
 export type NoticeKind=typeof noticeKinds[number]
-type Event={id:string;kind:NoticeKind;type:string;at:number;title:string;text:string;href:string;count:number}
+type Event={id:string;kind:NoticeKind;type:string;at:number;title:string;text:string;href:string;count:number;direct?:boolean;actor?:{name:string;username:string;avatar?:string}}
 type Preferences=Record<NoticeKind,boolean>
 type ReadState={through:number;read:Record<string,number>;preferences:Preferences}
 type Timeline={reactions?:Record<string,{liked:string[];videos:string[];noticeLikes?:ActorNotices;noticeSaves?:SaveNotice[]}>,following?:Record<string,string[]>,followNotices?:Record<string,ActorNotices>,shares?:{player:string;id:string;key:string;time:number}[]}
 type Channel={members:string[];manager?:string;noticeFollows?:ActorNotices}
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
-const defaults=():Preferences=>({follows:true,engagement:true,comments:true,communities:true})
+const defaults=():Preferences=>({follows:true,engagement:true,comments:true,communities:true,mentions:true})
 const validTime=(t:unknown,now:number):t is number=>typeof t==='number'&&Number.isFinite(t)&&t>now-noticeWindow&&t<=now
 async function readBlob<T>(path:string,empty:T){const b=await get(path,{access:'private',useCache:false});return {data:b?.stream?await new Response(b.stream).json() as T:empty,etag:b?.blob.etag}}
 function grouped(kind:NoticeKind,type:string,key:string,at:number,title:string,text:string,href:string,count=1):Event{
@@ -26,7 +27,26 @@ function grouped(kind:NoticeKind,type:string,key:string,at:number,title:string,t
 }
 const countText=(n:number,singular:string,plural:string)=>n+' '+(n===1?singular:plural)
 const postTitle=(p:PublicPost)=>p.title.slice(0,160)
-export function deriveNotifications({uid,audience,posts,timeline,channels,communities,comments,profileFollows=[],now=Date.now()}:{uid:string;audience:Audience;posts:PublicPost[];timeline:Timeline;channels:[string,Channel][];communities:Awaited<ReturnType<typeof readCommunities>>['state']['communities'];comments:Awaited<ReturnType<typeof readCommentNotices>>['entries'];profileFollows?:{from:string;to:string;at:number}[];now?:number}){
+// Match only standalone handles in text, never in a URL or email. Binding to
+// the date the recipient acquired their current username prevents old posts
+// from notifying a new holder of the same handle.
+function mentionTarget(p:ProfileDetails|null|undefined){
+ if(!p||!(/^[a-z0-9_]{3,20}$/).test(p.username))return null
+ const dates=[p.createdAt,p.trackingSince,...(p.history?.username||[])].map(x=>Date.parse(x||'')).filter(Number.isFinite)
+ return dates.length?{username:p.username,since:Math.max(...dates)}:null
+}
+export function mentionsHandle(value:string|undefined,username:string){
+ if(typeof value!=='string')return false
+ const text=value.slice(0,20000).replace(/https?:\/\/\S+/gi,' ')
+ return [...text.matchAll(/(?:^|[^\p{L}\p{N}_@.\/-])@([a-z0-9_]{3,20})(?![\p{L}\p{N}_])/giu)].some(m=>m[1].toLowerCase()===username)
+}
+function publicActor(p:PublicPost):Event['actor']{
+ if(!p.profileId||!validPublicId(p.profileId)||!p.username||!(/^[a-z0-9_]{3,20}$/).test(p.username))return undefined
+ const avatar=typeof p.channelAvatar==='string'&&p.channelAvatar.match(/^\/profile-avatar\/([a-f0-9]{64})\?v=\d{1,8}$/)?.[1]===p.profileId?p.channelAvatar:undefined
+ return {name:(p.channelLabel||p.username).slice(0,40),username:p.username,...(avatar?{avatar}:{})}
+}
+
+export function deriveNotifications({uid,audience,posts,timeline,channels,communities,comments,profileFollows=[],recipient=null,now=Date.now()}:{uid:string;audience:Audience;posts:PublicPost[];timeline:Timeline;channels:[string,Channel][];communities:Awaited<ReturnType<typeof readCommunities>>['state']['communities'];comments:Awaited<ReturnType<typeof readCommentNotices>>['entries'];profileFollows?:{from:string;to:string;at:number}[];recipient?:ProfileDetails|null;now?:number}){
  const me=digest('aempy-player:user:'+uid).slice(0,20),profile=profileIdFromUser(uid)
  const managed=new Set(channels.filter(([,c])=>c.manager===uid).map(([name])=>name))
  const eligible=posts.filter(p=>contentAllowed(p,audience))
@@ -34,7 +54,7 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
  const mine=new Map(own.map(p=>[repostKey(p),p]))
  const ownedChannels=new Set(own.map(p=>p.channel))
  const groups=new Map<string,Event>()
- const add=(e:Event)=>{if(!validTime(e.at,now))return;const previous=groups.get(e.id);if(previous){previous.count+=e.count;previous.at=Math.max(previous.at,e.at)}else groups.set(e.id,e)}
+ const add=(e:Event)=>{if(!validTime(e.at,now))return;const previous=groups.get(e.id);if(previous){previous.count+=e.count;previous.at=Math.max(previous.at,e.at);previous.direct=previous.direct||e.direct}else groups.set(e.id,e)}
  function actorEvents(entry:ActorNotices|undefined,active:(actor:string)=>boolean,create:(at:number)=>Event){
   for(const [actor,at] of Object.entries(entry||{}))if(validTime(at,now)&&active(actor))add(create(at))
  }
@@ -62,6 +82,15 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
   actorEvents(row.noticeFollows,actor=>actor!==self&&row.members.includes(actor),at=>grouped('follows','channel-follow',name,at,own.find(p=>p.channel===name)?.channelLabel||name,'followed your profile or source',channelPath(name)))
  }
  if(audience==='adult'){
+  const target=mentionTarget(recipient)
+  // Only member-created, currently visible posts: no curated material,
+  // external content, private drafts, or removed posts.
+  if(target)for(const p of eligible){
+   if(!p.profileId||p.profileId===profile||!validPublicId(p.profileId)||!validTime(p.created,now)||p.created<target.since)continue
+   if(mentionsHandle(p.title,target.username)||mentionsHandle(p.description,target.username)){
+    add({...grouped('mentions','mention',repostKey(p)+':'+profile,p.created,postTitle(p),'',postPath(p)),direct:true,actor:publicActor(p)})
+   }
+  }
   for(const follow of profileFollows)if(follow.to===profile&&follow.from!==profile)add(grouped('follows','profile-follow',profile,follow.at,'Your Aempy profile','followed your profile','/profile/'+profile))
   const receipts=new Set<string>()
   for(const c of comments){
@@ -79,7 +108,7 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
     const invite=(c.invites||[]).find(i=>i.target===profile&&c.members.some(m=>m.id===i.by&&(m.role==='owner'||m.role==='moderator'))&&i.at>now-30*86400000&&validTime(i.at,now))
     if(invite)add(grouped('communities','community-invite',c.slug,invite.at,c.name,'invited you to join','/communities/'+c.slug))
    }
-   if(!member)continue
+   if(!member||c.banned?.includes(profile))continue
    const manager=member.role==='owner'||member.role==='moderator',href='/communities/'+c.slug
    if(manager)for(const m of c.members)if(m.id!==profile&&m.joined>=member.joined)add(grouped('communities','community-join',c.slug,m.joined,c.name,'joined your community',href))
    // Only current members receive date changes, subject to their existing
@@ -94,8 +123,13 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
     if(post.hidden||post.author.id===profile||post.created<member.joined||!validTime(post.created,now))continue
     if(post.replyTo){
      const root=c.posts.find(p=>p.id===post.replyTo&&!p.hidden)
-     if(root&&(manager||root.author.id===profile))add(grouped('communities','community-reply',c.slug,post.created,c.name,'new replies in your community',href))
-    }else add(grouped('communities','community-post',c.slug,post.created,c.name,'new discussions in your community',href))
+     if(root&&(manager||root.author.id===profile))add({...grouped('communities','community-reply',c.slug,post.created,c.name,'new replies in your community',href),direct:root.author.id===profile})
+     if(!root)continue
+     if(target&&root.author.id!==profile&&post.created>=target.since&&(mentionsHandle(post.title,target.username)||mentionsHandle(post.body,target.username)))add({...grouped('mentions','community-mention',c.slug+':'+post.id+':'+profile,post.created,c.name,'',href),direct:true})
+    }else{
+     add(grouped('communities','community-post',c.slug,post.created,c.name,'new discussions in your community',href))
+     if(target&&post.created>=target.since&&(mentionsHandle(post.title,target.username)||mentionsHandle(post.body,target.username)))add({...grouped('mentions','community-mention',c.slug+':'+post.id+':'+profile,post.created,c.name,'',href),direct:true})
+    }
    }
   }
  }
@@ -109,13 +143,15 @@ async function readSettings(uid:string){
  return {state:{through:Number.isFinite(data.through)?Number(data.through):0,read:data.read||{},preferences:prefs},etag}
 }
 async function sourceEvents(uid:string,audience:Audience,now:number){
- const [catalog,timeline,channels,communities,comments,profileFollows]=await Promise.all([readPublicCatalog(),readBlob<Timeline>('community/reposts.json',{}),readBlob<[string,Channel][]>('community/subscriptions.json',[]),audience==='adult'?readCommunities():Promise.resolve({state:{communities:[]}}),audience==='adult'?readCommentNotices():Promise.resolve({entries:[]}),audience==='adult'?(await import('./profile-social')).readProfileFollows().catch(()=>({rows:[]})):Promise.resolve({rows:[]})])
+ const [catalog,timeline,channels,communities,comments,profileFollows,recipient]=await Promise.all([readPublicCatalog(),readBlob<Timeline>('community/reposts.json',{}),readBlob<[string,Channel][]>('community/subscriptions.json',[]),audience==='adult'?readCommunities():Promise.resolve({state:{communities:[]}}),audience==='adult'?readCommentNotices():Promise.resolve({entries:[]}),audience==='adult'?(await import('./profile-social')).readProfileFollows().catch(()=>({rows:[]})):Promise.resolve({rows:[]}),audience==='adult'?getPublicProfile(profileIdFromUser(uid)).catch(()=>null):Promise.resolve(null)])
  if(!catalog.available||!Array.isArray(channels.data)||!Array.isArray(communities.state.communities))throw Error('Activity temporarily unavailable.')
- return deriveNotifications({uid,audience,posts:catalog.posts,timeline:timeline.data,channels:channels.data,communities:communities.state.communities,comments:comments.entries,profileFollows:profileFollows.rows,now})
+ return deriveNotifications({uid,audience,posts:catalog.posts,timeline:timeline.data,channels:channels.data,communities:communities.state.communities,comments:comments.entries,profileFollows:profileFollows.rows,recipient,now})
 }
 function format(e:Event){
  let message:string
- if(e.type==='save')message='Your post reached '+e.count+' total saves. Saver identities are private.'
+ if(e.type==='mention')message=e.actor?e.actor.name+' mentioned you in a post.':'You were mentioned in a post.'
+ else if(e.type==='community-mention')message='You were mentioned in a party discussion.'
+ else if(e.type==='save')message='Your post reached '+e.count+' total saves. Saver identities are private.'
  else if(e.type==='like')message=countText(e.count,'person','people')+' liked your post.'
  else if(e.type==='repost')message=countText(e.count,'person','people')+' reposted your post.'
  else if(e.type==='player-follow'||e.type==='channel-follow')message=countText(e.count,'new follower','new followers')+' followed '+(e.type==='player-follow'?'your player profile.':'your profile or source.')
@@ -129,7 +165,7 @@ function format(e:Event){
  else if(e.type==='community-join')message=countText(e.count,'new member','new members')+' joined your community.'
  else if(e.type==='community-reply')message=countText(e.count,'new reply','new replies')+' in your community.'
  else message=countText(e.count,'new discussion','new discussions')+' in your community.'
- return {id:e.id,kind:e.kind,type:e.type,title:e.title,message,href:e.href,at:e.at,count:e.count}
+ return {id:e.id,kind:e.kind,type:e.type,title:e.title,message,href:e.href,at:e.at,count:e.count,direct:!!e.direct||e.kind==='comments',...(e.actor?{actor:e.actor}:{})}
 }
 export async function notifications(uid:string,audience:Audience,action:Record<string,unknown>){
  const now=Date.now()
