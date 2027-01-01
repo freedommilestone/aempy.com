@@ -7,7 +7,7 @@ import {getPublicProfile,getPublicProfileCards} from './public-profile'
 import type {Audience} from './age'
 import coverData from '../app/entertainment/cover-art.json'
 import {activityArtwork,activityHue} from './activity-emblem'
-export type Entry={key:string;status:string;visible:boolean;version?:string}
+export type Entry={key:string;status:string;visible:boolean;version?:string;membershipOnly?:true}
 type Shelf={entries:Entry[];invites:boolean}
 type State=Record<string,Shelf>
 export type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string;hue?:number}
@@ -39,7 +39,7 @@ async function read(){
 }
 function shelf(data:State,id:string):Shelf{return Object.hasOwn(data,id)?data[id]:empty()}
 function safeRows(s:Shelf,catalog:Map<string,Title>,visibleOnly=false,id?:string){
- return s.entries.flatMap(row=>{const title=catalog.get(row.key);return title&&(!visibleOnly||row.visible)?[{...title,status:row.status,visible:row.visible,version:versionValid(row.version)?row.version:'legacy',...(id&&row.visible?{badgeHref:badgePath(id,row.key,versionValid(row.version)?row.version:'legacy')}:{})}]:[]})
+ return s.entries.flatMap(row=>{const title=catalog.get(row.key);return title&&(!visibleOnly||row.visible)?[{...title,status:row.status,visible:row.visible,version:versionValid(row.version)?row.version:'legacy',...(id&&row.visible&&!row.membershipOnly?{badgeHref:badgePath(id,row.key,versionValid(row.version)?row.version:'legacy')}:{})}]:[]})
 }
 export async function ownLibrary(id:string,audience:Audience){
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
@@ -116,7 +116,7 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
    if(x.action==='add'&&previous&&audience==='adult')return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:true,profile:id,addedKey:null}
    if(!previous)addedKey=title.key
    const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
-   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:audience==='adult'&&x.visible===true,version},...s.entries.filter(r=>r.key!==title.key)]
+   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:audience==='adult'&&x.visible===true,version,...(previous?.membershipOnly?{membershipOnly:true as const}:{})},...s.entries.filter(r=>r.key!==title.key)]
   }else if(x.action==='visibility'&&title){
    const previous=s.entries.find(r=>r.key===title.key)
    if(!previous)return {status:404,error:'Badge not found.'}
@@ -135,14 +135,46 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
 export async function sharedBadge(thread:string){
  const parsed=parseBadgeThread(thread);if(!parsed)return null
  const [{data},catalog,profile]=await Promise.all([read(),interestCatalog(),getPublicProfile(parsed.id)])
- const row=shelf(data,parsed.id).entries.find(r=>r.key===parsed.key&&r.visible&&(versionValid(r.version)?r.version:'legacy')===parsed.version),title=catalog.get(parsed.key)
+ const row=shelf(data,parsed.id).entries.find(r=>r.key===parsed.key&&r.visible&&!r.membershipOnly&&(versionValid(r.version)?r.version:'legacy')===parsed.version),title=catalog.get(parsed.key)
  return row&&title&&profile?{...parsed,title,status:row.status,owner:{id:parsed.id,name:profile.displayName,username:profile.username,avatar:profile.avatarUrl}}:null
 }
 
 
-// Official title communities are derived directly from explicitly shared
-// badges. No extra roster is written: hiding or removing a badge immediately
-// removes the title-community membership without exposing private activity.
+// The existing, versioned private shelf is the sole roster. Legacy public
+// activity is already a community membership; private activity stays private.
+// New memberships do not create a badge discussion or payment thread.
+export async function titleMembership(key:string,id:string){
+ const [{data},catalog]=await Promise.all([read(),interestCatalog()])
+ const title=catalog.get(key);if(!title)return null
+ const entry=shelf(data,id).entries.find(r=>r.key===key)
+ return {title,joined:entry?.visible===true&&statuses[title.kind].includes(entry.status)}
+}
+export async function setTitleMembership(id:string,key:string,joined:boolean){
+ const catalog=await interestCatalog(),title=catalog.get(key)
+ if(!profileKey(id)||!title)return {status:404,error:'Community unavailable.'}
+ for(let i=0;i<5;i++){
+  const {data,etag}=await read(),s=shelf(data,id),previous=s.entries.find(r=>r.key===key)
+  const active=previous?.visible===true&&statuses[title.kind].includes(previous.status)
+  if(active===joined)return {status:200}
+  if(joined){
+   if(s.entries.filter(r=>r.visible).length>=150)return {status:429,error:'You can join up to 150 title communities.'}
+   // An explicitly private old badge must not reappear as a paid badge just
+   // because its owner now chooses to join the community.
+   const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
+   s.entries=[{...previous,key,status:previous?.status&&statuses[title.kind].includes(previous.status)?previous.status:title.kind==='game'?'Playing':'Watching',visible:true,version,membershipOnly:true},...s.entries.filter(r=>r.key!==key)]
+  }else{
+   // Preserve historical activity and receipt identity, and do not leave
+   // independently joined parties when leaving their larger community.
+   s.entries=s.entries.map(r=>r.key===key?{...r,visible:false}:r)
+  }
+  if(!s.entries.some(r=>r.visible))s.invites=false
+  if(s.entries.length)data[id]=s;else delete data[id]
+  const json=JSON.stringify(data)
+  if(Buffer.byteLength(json)>3_000_000)return {status:503,error:'Community membership temporarily unavailable.'}
+  try{await put(PATH,json,{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:!!etag,ifMatch:etag});return {status:200}}catch(e){if(i===4)throw e}
+ }
+ throw Error('Community membership unavailable')
+}
 export const titleCommunityPath=(key:string)=>'/communities/title/'+encodeURIComponent(key)
 export async function sharedTitleKeys(id:string){
  if(!profileKey(id))return new Set<string>()

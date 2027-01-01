@@ -202,3 +202,14 @@
 #profileInterests .memberBadgeGroups.is-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #profileInterests .memberBadgeGroups.is-pair .memberBadgeGroupHeading{justify-content:center}
 #profileInterests .memberBadgeGroups.is-pair .memberBadgeGrid{grid-template-columns:minmax(0,1fr)}
+
+/* Compact membership links leading directly to the official communities. */
+.memberCommunityList,.featuredBadgeList{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.memberCommunityRow{min-width:0;border-bottom:1px solid #2b3840}
+.memberCommunityIdentity{display:flex;align-items:center;gap:10px;padding:9px 0;min-width:0;color:inherit;text-decoration:none}
+.memberCommunityArtwork{position:relative;display:grid;place-items:center;overflow:hidden;width:48px;height:48px;border-radius:8px;flex:none;background:#263b35;color:#d2e7cb;font-weight:800}
+.memberCommunityArtwork img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.memberCommunityText{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.memberCommunityText strong{font:720 14px/1.3 M,system-ui,sans-serif}
+.memberCommunityText small{font:500 11px/1.35 M,system-ui,sans-serif;color:#aebec7}
+.memberCommunityArrow{margin-left:auto;color:#a8bac4;font-size:20px}

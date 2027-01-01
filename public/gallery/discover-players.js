@@ -1,4 +1,4 @@
-// Adult-only social discovery from opt-in public activity badges. This surface
+// Adult-only social discovery from joined title communities. This surface
 // uses the existing authenticated API, and clears private responses on sign-out.
 ;(()=>{
  const selector='[data-game-players],[data-show-viewers]',root=document.getElementById('discoverCards')||document.getElementById('mediaCards')||document.querySelector('.gameHub,.mediaDirectory')
@@ -16,15 +16,15 @@
   if(!activeToken||session()?.access_token!==activeToken||window.AEMPY_AUDIENCE!=='adult'||document.hidden||!Array.isArray(players))return
   const people=players.filter(validPlayer).slice(0,3)
   if(!people.length)return
-  const faces=document.createElement('div');faces.className='discoverPlayerFaces';if(node.dataset.avatarOnly==='true'){faces.setAttribute('role','group');faces.setAttribute('aria-label','Members who shared activity for this '+(nodeKey(node).startsWith('show:')?'title':'game'))}
+  const faces=document.createElement('div');faces.className='discoverPlayerFaces';if(node.dataset.avatarOnly==='true'){faces.setAttribute('role','group');faces.setAttribute('aria-label','Members of this '+(nodeKey(node).startsWith('show:')?'title':'game'))}
   for(const p of people){
    const a=document.createElement('a');a.className='discoverPlayerAvatar';a.href='/profile/'+p.id
-   a.setAttribute('aria-label',p.name+' (@'+p.username+') · '+p.status);a.title=p.name+' · '+p.status
+   a.setAttribute('aria-label',p.name+' (@'+p.username+') · Community member');a.title=p.name+' · Community member'
    a.textContent=(p.name.trim()[0]||'?').toUpperCase()
    if(typeof p.avatar==='string'&&p.avatar.startsWith('/profile-avatar/'+p.id+'?v=')&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)){const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=p.avatar;img.onerror=()=>img.remove();a.append(img)}
    faces.append(a)
   }
-  const link=document.createElement('a');link.className='discoverPlayersLink';link.href='/interests?people='+encodeURIComponent(nodeKey(node));link.textContent=nodeKey(node).startsWith('show:')?'Viewers ›':'Players ›';link.setAttribute('aria-label','Find people who shared activity for this title')
+  const link=document.createElement('a');link.className='discoverPlayersLink';link.href='/communities/title/'+encodeURIComponent(nodeKey(node));link.textContent=nodeKey(node).startsWith('show:')?'Viewers ›':'Players ›';link.setAttribute('aria-label','View title community members')
   node.append(faces);if(node.dataset.avatarOnly!=='true')node.append(link);node.hidden=false
  }
  function refreshNodes(){
@@ -66,7 +66,8 @@
   activeToken=session().access_token;ready=true;refreshNodes()
  }
  new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(selector)||n.querySelector?.(selector)))))refreshNodes()}).observe(root,{childList:true,subtree:true})
- addEventListener('storage',e=>{if(e.key===key||e.key===null){clear();start()}})
+ addEventListener('storage',e=>{if(e.key===key||e.key===null||['aempy-membership-refresh','aempy-badge-refresh'].includes(e.key)){clear();start()}})
+ addEventListener('aempy:membership-changed',()=>{clear();start()})
  addEventListener('pagehide',clear)
  addEventListener('pageshow',e=>{if(e.persisted){clear();start()}})
  document.addEventListener('visibilitychange',()=>{clear();if(!document.hidden)start()})

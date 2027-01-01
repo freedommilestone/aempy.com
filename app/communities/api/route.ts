@@ -25,15 +25,13 @@ export async function POST(req:Request){
    if(!library.keyValid(x.titleKey))return reply({error:'Title unavailable.'},404)
    const key=x.titleKey as string
    if(x.action!=='title'){
-    if(x.confirm!==true)return reply({error:'Confirm the badge visibility change.'},400)
-    const own=await library.ownLibrary(person.id,'adult'),entry=own.entries.find(row=>row.key===key)
-    if(x.action==='joinTitle'&&!entry?.visible){
-     const changed=await library.editLibrary(person.id,'adult',entry?{action:'visibility',key,visible:true}:{action:'add',key,visible:true})
-     if(changed.status!==200)return reply({error:changed.error||'Could not join.'},changed.status)
-    }else if(x.action==='leaveTitle'&&entry?.visible){
-     const changed=await library.editLibrary(person.id,'adult',{action:'visibility',key,visible:false})
-     if(changed.status!==200)return reply({error:changed.error||'Could not leave.'},changed.status)
-    }
+    if(x.confirm!==true)return reply({error:'Confirm your community membership change.'},400)
+    const changed=await library.setTitleMembership(person.id,key,x.action==='joinTitle')
+    if(changed.status!==200)return reply({error:changed.error||'Could not update membership.'},changed.status)
+   }
+   if(x.summary===true){
+    const membership=await library.titleMembership(key,person.id)
+    return membership?reply(membership):reply({error:'Title unavailable.'},404)
    }
    const data=await library.titleCommunityPeople(key,person.id)
    if(!data)return reply({error:'Title unavailable.'},404)
@@ -48,14 +46,14 @@ export async function POST(req:Request){
   }
   let keys=new Set<string>(),targetKeys=new Set<string>()
   if(x.action==='createParty'||x.action==='join'){
-   // Only modern title parties require a currently shared badge. Read the
+   // Only modern title parties require current title membership. Read the
    // trusted catalog and private shelf server-side, never client claims.
    const {state}=await readCommunities(),party=state.communities.find(c=>c.slug===x.slug)
    if(x.action==='createParty'||party?.titleKey){
     const titles=await library.titleCommunities(person.id);keys=new Set(titles.map(t=>t.key))
     if(x.action==='createParty'){
      const title=titles.find(t=>t.key===x.titleKey)
-     if(!title||!library.keyValid(x.titleKey))return reply({error:'Join the title community with a public badge before creating a party.'},403)
+     if(!title||!library.keyValid(x.titleKey))return reply({error:'Join the title community before creating a party.'},403)
      x.category=title.kind==='game'?'Gaming':/anime/i.test(title.label)?'Anime':/movie/i.test(title.label)?'Movies':'Other'
     }
    }

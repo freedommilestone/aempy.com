@@ -9,7 +9,7 @@
  const calendarTime=start=>new Date(start).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
  const price=c=>c.mode==='free'?'Free to join':money(c.priceCents)+'/month · checkout not open'
  const token=()=>{try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null')?.access_token}catch{return null}}
- let statusTimer;const status=(msg)=>{clearTimeout(statusTimer);$('communityStatus').textContent=msg;if(/^(Joined the community|Badge is now private|Invitation sent|You have joined|You have left|Published to members|Changes saved|Report sent|Play date scheduled|Play date updated|Play date cancelled|RSVP saved)/.test(msg))statusTimer=setTimeout(()=>{$('communityStatus').textContent=''},4000)}
+ let statusTimer;const status=(msg)=>{clearTimeout(statusTimer);$('communityStatus').textContent=msg;if(/^(Joined the community|Invitation sent|You have joined|You have left|Published to members|Changes saved|Report sent|Play date scheduled|Play date updated|Play date cancelled|RSVP saved)/.test(msg))statusTimer=setTimeout(()=>{$('communityStatus').textContent=''},4000)}
  const api=async body=>{
   const t=token();if(!t)throw Error('Sign in to use communities.')
   const r=await fetch('/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),cache:'no-store'})
@@ -64,7 +64,7 @@
     const joined=(data.titleCommunities||[]).filter(validTitle),owned=data.communities||[],pending=data.invitations||[]
     $('groupState').textContent=''
     $('partyMine').hidden=false;groups.parentElement.querySelectorAll('.communitySectionHead').forEach(el=>el.hidden=false)
-    groups.innerHTML=joined.length?joined.map(titleCard).join(''):'<div class="communityQuietEmpty"><p>No joined communities yet. Share a Played or Watched badge to join.</p><a class="communityBack" href="/discover">Discover titles →</a></div>'
+    groups.innerHTML=joined.length?joined.map(titleCard).join(''):'<div class="communityQuietEmpty"><p>No joined communities yet. Find a game or show and join its community.</p><a class="communityBack" href="/discover">Discover titles →</a></div>'
     parties.innerHTML=owned.length?owned.map(c=>card(c,titleNames.get(c.titleKey)||'')).join(''):'<div class="communityQuietEmpty"><p>No parties yet.</p><a class="communityBack" href="/communities/create">Create a party →</a></div>'
     invites.hidden=!pending.length
     invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(c=>card({...c,invited:true},titleNames.get(c.titleKey)||'')).join(''):''
@@ -73,36 +73,36 @@
   }
   $('browseCommunities').onclick=()=>switchTab('discover');$('myCommunities').onclick=()=>switchTab('mine')
   reveal=window.mountBrowseSearch?.($('communitySearchPanel'),{label:'Search communities',heading:'Search communities',input:$('communitySearch'),beforeOpen:()=>{if(tab!=='discover')switchTab('discover')}})
-  window.addEventListener('storage',event=>{if(event.key==='aempy-badge-refresh'&&tab==='mine'&&token())switchTab('mine')})
+  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key)&&tab==='mine'&&token())switchTab('mine')})
   const view=new URLSearchParams(location.search).get('view');if(view==='mine'||view==='parties')switchTab('mine',{focusParties:view==='parties'});else filter()
   return
  }
  if(page==='title'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(slug)){
   let data=null,titleGeneration=0
-  function membershipCopy(joined,hasPrivateBadge){
-   $('titleMembershipText').textContent=joined?'You’re in this community.':hasPrivateBadge?'Your badge is private. Share it to join.':'Public badges join this community. Private badges stay private.'
+  function membershipCopy(joined){
+   $('titleMembershipText').textContent=joined?'You’re in this community.':'Join this community to meet members and create parties.'
    $('createTitleParty').hidden=!joined
   }
   function renderTitle(d){
    data=d;const partyList=d.parties||[],joined=d.joined===true
    $('titleMemberCount').textContent=d.memberCount+' '+(d.memberCount===1?'member':'members');$('titleMemberCount').hidden=!d.memberCount
-   membershipCopy(joined,d.hasPrivateBadge)
+   membershipCopy(joined)
    $('titleParties').innerHTML=partyList.map(c=>card(c)).join('');$('titlePartyEmpty').hidden=partyList.length>0
    const manageable=partyList.filter(c=>['owner','moderator'].includes(c.role)&&(c.review==='approved'||c.visibility==='invite')&&!c.archived)
    $('titlePeople').hidden=false
-   $('titlePeopleCards').innerHTML=(d.people||[]).map((p,i)=>'<article class="titlePersonCard"><a href="/profile/'+esc(p.id)+'"><span class="titlePersonAvatar">'+(typeof p.avatar==='string'&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" alt="" loading="lazy">':esc(p.name.slice(0,1).toUpperCase()))+'</span><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · '+esc(p.status)+'</small></span></a>'+(p.invites&&manageable.length?'<details class="partyInvite"><summary>Invite to party</summary><select aria-label="Select party" data-invite-select="'+i+'">'+manageable.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('')+'</select><button class="communitySecondary" data-title-invite="'+i+'">Send invite</button></details>':'')+'</article>').join('')||'<p>No other members have shared a badge for this title yet.</p>'
+   $('titlePeopleCards').innerHTML=(d.people||[]).map((p,i)=>'<article class="titlePersonCard"><a href="/profile/'+esc(p.id)+'"><span class="titlePersonAvatar">'+(typeof p.avatar==='string'&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" alt="" loading="lazy">':esc(p.name.slice(0,1).toUpperCase()))+'</span><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · Member'+'</small></span></a>'+(p.invites&&manageable.length?'<details class="partyInvite"><summary>Invite to party</summary><select aria-label="Select party" data-invite-select="'+i+'">'+manageable.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('')+'</select><button class="communitySecondary" data-title-invite="'+i+'">Send invite</button></details>':'')+'</article>').join('')||'<p>No other members have joined this community yet.</p>'
   }
   async function refreshTitle(){
    const at=++titleGeneration
    try{const d=await api({action:'title',titleKey:slug});if(at===titleGeneration)renderTitle(d)}
    catch(e){if(at===titleGeneration)status(e.message)}
   }
-  window.addEventListener('aempy:badge-changed',event=>{
+  window.addEventListener('aempy:membership-changed',event=>{
    if(event.detail?.key!==slug)return
-   membershipCopy(event.detail.joined,event.detail.privateBadge)
+   membershipCopy(event.detail.joined)
    refreshTitle()
   })
-  window.addEventListener('storage',event=>{if(event.key==='aempy-badge-refresh'&&token())refreshTitle()})
+  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key)&&token())refreshTitle()})
   $('titlePeopleCards').addEventListener('click',async ev=>{
    const b=ev.target.closest('[data-title-invite]');if(!b||b.disabled||!data)return
    const i=Number(b.dataset.titleInvite),p=data.people[i],select=$('titlePeopleCards').querySelector('[data-invite-select="'+i+'"]');if(!p||!select)return
@@ -128,7 +128,7 @@
     joinedTitles=(d.titleCommunities||[]).filter(validTitle)
     selector.replaceChildren(new Option('Choose a community',''),...joinedTitles.map(t=>new Option(t.name,t.key)))
     if(requested&&joinedTitles.some(t=>t.key===requested))selector.value=requested
-    if(!joinedTitles.length){hint.innerHTML='Join a title community with a public badge first. <a href="/discover">Discover titles →</a>'}
+    if(!joinedTitles.length){hint.innerHTML='Join a title community first. <a href="/discover">Discover titles →</a>'}
     else if(requested&&!joinedTitles.some(t=>t.key===requested)){hint.innerHTML='Join the selected community first. <a href="'+titleHref(requested)+'">View community →</a>'}
     syncCategory()
    }).catch(e=>{hint.textContent=e.message})

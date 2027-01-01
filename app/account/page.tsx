@@ -7,7 +7,7 @@ export async function generateMetadata({searchParams}:{searchParams:Promise<Reco
  const q=await searchParams
  const profile=q.view==='profile'||q.view==='posts'||q.view==='library'&&!q.library
  const settings=q.settings==='1'||q.view==='settings'||q.interests==='1'
- return {title:profile?'My Profile | Aempy':settings?'Account settings | Aempy':'Your account | Aempy',description:profile?'Manage your posts and activity badges.':settings?'Manage your Aempy account preferences and profile.':'Create or access your Aempy account.',robots:{index:false,follow:false}}
+ return {title:profile?'My Profile | Aempy':settings?'Account settings | Aempy':'Your account | Aempy',description:profile?'Manage your posts and joined communities.':settings?'Manage your Aempy account preferences and profile.':'Create or access your Aempy account.',robots:{index:false,follow:false}}
 }
 
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {

@@ -153,3 +153,6 @@
 .communityPage #communityMembership.membershipActive .communityActions{margin:0;flex-shrink:0}
 .communityPage #communityMembership.membershipActive .communityActions:empty{display:none}
 .communityPage #communityMembership.membershipActive .communityActions button{min-height:36px;font-size:12px}
+
+.communityPage .titleMembershipIcon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#b4c7cd}
+.communityPage .activityAdded .titleMembershipIcon svg{color:var(--lime)}

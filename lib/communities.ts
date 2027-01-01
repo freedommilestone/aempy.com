@@ -88,7 +88,7 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
  if(x.action==='titleParties')return done({parties:list.filter(c=>c.titleKey===x.titleKey&&visibleCommunity(c)&&partyAccessible(c,p.id,now)).map(c=>({...publicCommunity(c),role:c.members.find(m=>m.id===p.id)?.role||null,invited:partyInvitation(c,p.id,now)}))})
  if(x.action==='create'||x.action==='createParty'){
   const isParty=x.action==='createParty',visibility=x.visibility==='invite'?'invite':x.visibility==='public'?'public':null
-  if(isParty&&(typeof x.titleKey!=='string'||!titleKeys.has(x.titleKey)||!visibility))return fail(403,'Join the title community with a public badge before creating a party.')
+  if(isParty&&(typeof x.titleKey!=='string'||!titleKeys.has(x.titleKey)||!visibility))return fail(403,'Join the title community before creating a party.')
   const values=settings(x)
   if(!values||!validSlug(x.slug)||x.accept!==true)return fail(400,'Complete the community details and accept the rules.')
   if(list.some(c=>c.slug===x.slug))return fail(409,'That community URL is already taken.')
@@ -128,7 +128,7 @@ export function communityAction(state:State,p:Person,x:Record<string,unknown>,no
  if(x.action==='join'){
   if(member)return detail(c,p)
   if(c.banned.includes(p.id))return fail(403,'Membership is unavailable.')
-  if(c.titleKey&&!titleKeys.has(c.titleKey))return fail(403,'Join the title community with a public badge before joining a party.')
+  if(c.titleKey&&!titleKeys.has(c.titleKey))return fail(403,'Join the title community before joining a party.')
   if(c.visibility==='invite'&&!partyInvitation(c,p.id,now))return fail(404,'Party not found.')
   if(c.mode==='paid')return fail(409,'Paid memberships are not available yet. No charge has been made.')
   if(c.members.length>=500||list.filter(row=>row.members.some(m=>m.id===p.id)).length>=100)return fail(429,'Membership limit reached.')
