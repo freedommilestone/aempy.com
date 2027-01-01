@@ -14,7 +14,7 @@ def mock(route):
  body=route.request.post_data_json
  a=body['action'];sent.append(body)
  if a=='mine':
-  return route.fulfill(json={'titleCommunities':[title,show] if joined else [show],'communities':[party],'invitations':[]})
+  return route.fulfill(json={'titleCommunities':[title,show] if joined else [show],'communities':[party],'invitations':[dict(party,slug='invited-party',name='Private invitation',role=None,invited=True)]})
  if a=='leaveTitle':
   assert body['confirm'] is True;joined=False
  if a=='joinTitle':
@@ -41,12 +41,17 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Entertainment',exact=True).click()
  expect(page.locator('[data-title-card][data-kind=show]').first).to_be_visible()
  expect(page.locator('[data-title-card][data-kind=game]').first).to_be_hidden()
- page.get_by_role('button',name='My communities').click()
+ page.get_by_role('button',name='My groups').click()
  expect(page.locator('#communityMineCards')).to_contain_text('Test Game')
  expect(page.locator('#communityMineCards')).to_contain_text('Test Show')
- page.get_by_role('button',name='My parties').click()
  expect(page.locator('#partyMineCards')).to_contain_text('Friends raid party')
- page.get_by_role('button',name='My communities').click()
+ expect(page.locator('#partyInvitations')).to_contain_text('Private invitation')
+ expect(page.locator('#communityBrowse')).to_be_hidden()
+ page.get_by_role('button',name='Explore',exact=True).click()
+ expect(page.locator('#partyInvitations')).to_be_hidden()
+ page.get_by_role('button',name='My groups').click()
+ expect(page.locator('#partyInvitations')).to_be_visible()
+ expect(page.locator('#communityMineCards')).to_be_visible()
  page.locator('#communityMineCards').get_by_text('Test Game',exact=True).click()
  expect(page.locator('#titleMembershipText')).to_contain_text('You’re in this community')
  expect(page.locator('#titleMemberCount')).to_have_text('2 members with shared badges')

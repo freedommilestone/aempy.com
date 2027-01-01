@@ -42,9 +42,12 @@ with sync_playwright() as p:
  expect(page.locator('#mobileAccountDrawer a[href="/communities"]')).to_have_attribute('aria-current','page')
  page.get_by_role('button',name='Close account menu').click()
  expect(page.locator('#communitySearchPanel')).to_be_hidden()
+ expect(page.get_by_role('button',name='My groups')).to_be_visible()
+ expect(page.get_by_role('button',name='Explore',exact=True)).to_be_visible()
  page.locator('header .search').click()
  page.locator('#communitySearch').fill('unmatched')
- expect(page.get_by_role('heading',name='No parties yet')).to_be_visible()
+ expect(page.locator('#communityNoResults')).to_be_visible()
+ expect(page.locator('#featuredParties')).to_be_hidden()
  page.locator('#communitySearch').fill('Indie')
  expect(page.get_by_role('heading',name='Indie Devs')).to_be_visible()
  for width in [320,390,768,1366]:

@@ -56,3 +56,52 @@
 .communityCompactHero{display:block;padding:18px 0;background:none;border:0;border-radius:0;margin:0 0 10px}.communityCompactHero h1{font-size:clamp(30px,5vw,43px)}.communityTabs{gap:0}.communityTabs button{flex:1;padding:8px 4px;font-size:13px;text-align:center}.titleCommunityKinds{display:flex;gap:6px;margin:0 0 10px}.titleCommunityKinds button{min-height:38px;border:1px solid #3b4a50;border-radius:999px;color:#c7d3db;background:#161f26;padding:6px 13px}.titleCommunityKinds button[aria-pressed=true]{background:#293c2b;color:var(--lime);border-color:#758b56}
 .titleCommunityGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.titleCommunityCard{border-bottom:1px solid #303c43;min-width:0}.titleCommunityCard a{display:flex;min-height:81px;align-items:center;gap:12px;padding:9px 0;text-decoration:none!important}.titleCommunityArt{width:70px;height:91px;position:relative;flex-shrink:0;border-radius:9px;display:grid;place-items:center;background:#283c32;overflow:hidden;border:1px solid #374a46}.titleCommunityArt b{font-size:19px;color:var(--lime);grid-area:1/1}.titleCommunityArt img{grid-area:1/1;width:100%;height:100%;object-fit:cover;z-index:1}.titleCommunityCard .titleCommunityArt{width:55px;height:70px}.titleCommunityText{min-width:0;flex:1}.titleCommunityText strong{font-size:16px;line-height:1.2;color:#eef4f6;overflow-wrap:anywhere}.titleCommunityText small{margin-top:5px}.titleCommunityCard a>span:last-child{color:#94a7b0;font-size:20px}.titleCommunityCard a:hover .titleCommunityText strong{color:var(--lime)}#titleCommunityMore{margin:14px 0}.titleCommunityHero{display:flex;align-items:center;gap:15px;padding:7px 0 10px}.titleCommunityHero h1{font-size:clamp(26px,5vw,40px)}.titleCommunityHero>div{min-width:0}.titleCommunityHero .communityBack{margin:7px 0 0;color:var(--lime)!important}.titleCommunityMembership{background:#151f22;border:1px solid #354841;padding:13px}.titlePeopleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.titlePersonCard{padding:10px 0;border-bottom:1px solid #39444d;min-width:0}.titlePersonCard>a{display:flex;align-items:center;gap:10px}.titlePersonCard>a>span:last-child{min-width:0;overflow-wrap:anywhere}.titlePersonAvatar{width:42px;height:42px;border-radius:50%;background:#384b54;display:grid;place-items:center;overflow:hidden;flex-shrink:0;font-weight:800}.titlePersonAvatar img{width:100%;height:100%;object-fit:cover}.partyInvite{padding:6px 0 0 52px}.partyInvite summary{color:var(--lime);cursor:pointer;font-weight:700;font-size:12px}.partyInvite select{margin:7px 0}.partyInvite button{min-height:36px!important;font-size:12px!important}#partyMine>.communityPrimary{margin-top:15px}#partyInvitations:not(:empty){margin:12px 0}#partyInvitations h3{grid-column:1/-1}
 @media(max-width:540px){.titleCommunityGrid,.titlePeopleGrid{grid-template-columns:1fr}.titleCommunityCard a{min-height:75px}.communityCompactHero{padding:10px 0}.communityTabs button{font-size:12px}.titleCommunityHero .titleCommunityArt{width:65px;height:85px}.titleCommunityHero{gap:12px}.titleCommunityMembership{padding:12px}.titleCommunityMembership .communityActions button{width:100%}}
+
+/* Communities directory: content-first, no oversized introduction or filter wall. */
+.communityPage[data-community-page=directory] .communityMain{max-width:880px;padding-top:18px}
+.communityDirectoryHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px}
+.communityDirectoryHeading>div{min-width:0}.communityDirectoryHeading h1{font-size:clamp(26px,4vw,36px)}
+.communityDirectoryHeading p{margin:5px 0 0;font-size:13px;max-width:35ch}
+.communityDirectoryHeading .communityCreate{border-radius:999px;flex-shrink:0;padding:8px 13px;min-height:40px;font-size:13px;gap:4px}
+.communityDirectoryHeading .communityCreate span{font-size:17px;line-height:1}
+.communityPage[data-community-page=directory] .communityTabs{margin:0 0 15px}
+.communityPage[data-community-page=directory] .communityTabs button{font-size:14px;min-height:46px}
+.communityPage[data-community-page=directory] .communityFilters{grid-template-columns:1fr;margin:0 0 12px}
+.communityPage[data-community-page=directory] .titleCommunityKinds{gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.communityPage[data-community-page=directory] .titleCommunityKinds button{min-height:34px;background:transparent;border-color:transparent;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700}
+.communityPage[data-community-page=directory] .titleCommunityKinds button[aria-pressed=true]{background:#26362a;color:var(--lime);border-color:transparent}
+.communityPage[data-community-page=directory] .communitySectionHead{margin:18px 0 5px}
+.communityPage[data-community-page=directory] .communitySectionHead h2,.communityPage[data-community-page=directory] #partyInvitations h2{font-size:18px}
+.communityPage[data-community-page=directory] .titleCommunityCard a{min-height:83px;padding:9px 2px;gap:13px}
+.communityPage[data-community-page=directory] .titleCommunityCard .titleCommunityArt{width:66px;height:76px;border:0;border-radius:8px}
+.communityPage[data-community-page=directory] .titleCommunityText strong{font-size:16px;font-weight:750}
+.communityPage[data-community-page=directory] .titleCommunityText small{font-size:12px;margin-top:3px}
+.communityPage[data-community-page=directory] .titleCommunityCard a>span:last-child{font-size:21px;padding:0 4px;color:#93a5ac}
+.communityPage[data-community-page=directory] .communityGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.communityPage[data-community-page=directory] .communityCard{border:0;border-bottom:1px solid #303c43;border-radius:0;background:none}
+.communityPage[data-community-page=directory] .communityCardLink{display:flex;align-items:center;gap:12px;padding:12px 0}
+.communityPage[data-community-page=directory] .communityCardArt{flex:0 0 60px;height:60px;background:#24362e;border-radius:10px;padding:0;display:grid;place-items:center}
+.communityPage[data-community-page=directory] .communityCardArt>span:first-child{width:43px;height:43px;background-color:transparent}
+.communityPage[data-community-page=directory] .communityBadge{display:none}
+.communityPage[data-community-page=directory] .communityCardText{padding:0;min-width:0;flex:1}
+.communityPage[data-community-page=directory] .communityCardText h2{font-size:16px;font-weight:750}
+.communityPage[data-community-page=directory] .communityCardText p{-webkit-line-clamp:1;margin:4px 0;color:#aebbc4;font-size:12px}
+.communityPage[data-community-page=directory] .communityCardText .communityMeta{margin:4px 0 0;gap:5px;color:#aebbc4;font-size:11px}
+.communityPage[data-community-page=directory] .communityMeta span{background:none;padding:0}
+.communityPage[data-community-page=directory] .communityMeta span+span::before{content:'·';margin-right:5px}
+.communityPage[data-community-page=directory] #partyInvitations{margin:0 0 18px}
+.communityPage[data-community-page=directory] #partyInvitations h2,.communityQuietEmpty{grid-column:1/-1}
+.communityQuietEmpty{padding:15px 0 8px;border:0;border-bottom:1px solid #303c43}
+.communityQuietEmpty h2{font-size:17px}.communityQuietEmpty p{font-size:13px;max-width:54ch;margin:4px 0}
+.communityQuietEmpty .communityBack,.communityQuietLink{color:var(--lime)!important;font-size:13px;font-weight:700;margin:5px 0 0}
+.communityHelp{margin:22px 0 0;color:#a9bbc4;border:0;padding:5px 0;font-size:13px}
+.communityHelp summary{cursor:pointer;font-weight:650}.communityHelp p{font-size:12px;max-width:65ch}
+.communityPage[data-community-page=directory] #titleCommunityMore{display:flex;margin:16px auto 8px;border-radius:999px;border:1px solid #3a4a53;background:transparent;min-width:150px;min-height:40px;font-size:13px}
+@media(max-width:600px){
+ .communityPage[data-community-page=directory] .communityMain{padding:12px 16px 85px}
+ .communityPage[data-community-page=directory] .communityGrid,.communityPage[data-community-page=directory] .titleCommunityGrid{grid-template-columns:1fr}
+ .communityDirectoryHeading p{font-size:12px;line-height:1.45}
+ .communityDirectoryHeading .communityCreate{font-size:12px;padding:7px 10px}
+ .communityPage[data-community-page=directory] .titleCommunityCard .titleCommunityArt{width:62px;height:72px}
+}
+.communityPage[data-community-page=directory] .partyTitleLabel{font-size:11px;color:#a5c795;margin-top:2px;overflow-wrap:anywhere}
