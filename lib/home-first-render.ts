@@ -65,5 +65,4 @@ export function homeHeadStyles(html:string){
   // A freshly deployed shell and its mount code must be from the same release.
   .replaceAll('/gallery/videos.css"','/gallery/videos.css?v=home-feed-ready-20270101"')
   .replaceAll('/gallery/videos.js"','/gallery/videos.js?v=home-feed-ready-20270101"')
-  .replaceAll('/gallery/mobile-account-menu.js"','/gallery/mobile-account-menu.js?v=home-feed-ready-20270101"')
 }

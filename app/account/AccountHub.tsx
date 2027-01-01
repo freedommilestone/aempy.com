@@ -57,6 +57,17 @@ const glyphs={
 function Glyph({name}:{name:keyof typeof glyphs}){
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={glyphs[name]}/></svg>
 }
+// A profile photo is revealed only after the browser has loaded it. The
+// fallback is an actual initial for accounts without a usable photo, not a
+// temporary placeholder for accounts that have one.
+function HeaderAvatar({name,src}:{name:string;src?:string}){
+ const [state,setState]=useState<'pending'|'loaded'|'failed'>(src?'pending':'failed')
+ const initial=Array.from(name.trim())[0]?.toUpperCase()||'A'
+ return <span className="mobileAccountAvatar" data-photo-state={state} aria-hidden="true">
+  {state==='failed'&&<span className="mobileAccountInitial">{initial}</span>}
+  {src&&state!=='failed'&&<img src={src} alt="" decoding="async" ref={img=>{if(img?.complete)setState(img.naturalWidth>0?'loaded':'failed')}} onLoad={()=>setState('loaded')} onError={()=>setState('failed')}/>}
+ </span>
+}
 function SettingsSection({title,icon,initialOpen=false,children}:{title:string;icon:keyof typeof glyphs;initialOpen?:boolean;children:ReactNode}){
  return <details className="settingsGroup" open={initialOpen||undefined}><summary><h2><Glyph name={icon}/>{title}</h2><Glyph name="arrow"/></summary><div className="settingsGroupBody">{children}</div></details>
 }
@@ -350,7 +361,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Post</a>
-    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Open account menu" aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}><span className="mobileAccountAvatar" aria-hidden="true"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||"A"}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}</span></button>
+    <NotificationBell unread={unread}/><button className="hubHeaderAccount" type="button" aria-label="Open account menu" aria-haspopup="dialog" aria-controls="mobileAccountDrawer" aria-expanded={drawerOpen} onClick={openAccountDrawer}><HeaderAvatar key={user.id+":"+identity.avatarUrl} name={identity.displayName} src={identity.avatarUrl}/></button>
    </div>
   </header>
   <div className="hubFrame">
@@ -427,7 +438,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   <nav className="hubBottomNav" aria-label="Main navigation"><a href="/"><Glyph name="home"/><span>Home</span></a><a href="/discover"><Glyph name="discover"/><span>Discover</span></a><a className="hubBottomCreate" href="/create"><Glyph name="create"/><span>Post</span></a><a href="/communities"><Glyph name="communities"/><span>Communities</span></a><a href="/notifications" aria-label={unread?'Notifications, '+unread+' unread':'Notifications'}><Glyph name="bell"/><span>Notifications</span>{unread>0&&<span className="mobileNoticeBadge" aria-hidden="true">{unread>99?'99+':unread}</span>}</a></nav>
   <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);lastTrigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
    <div className="mobileAccountPanel">
-    <div className="mobileAccountHead"><div className="drawerIdentity">{drawerOpen?<><span className="drawerAvatarSlot" aria-hidden="true"><span className="mobileAccountAvatar"><span className="mobileAccountInitial">{Array.from(identity.displayName.trim())[0]?.toUpperCase()||"A"}</span>{identity.avatarUrl&&<img key={identity.avatarUrl} src={identity.avatarUrl} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}</span></span><h2 id="mobileAccountTitle">{identity.displayName}</h2><p className="drawerHandle">@{identity.username}</p></>:<h2 id="mobileAccountTitle">Account</h2>}</div><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
+    <div className="mobileAccountHead"><div className="drawerIdentity">{drawerOpen?<><span className="drawerAvatarSlot" aria-hidden="true"><HeaderAvatar key={user.id+":"+identity.avatarUrl} name={identity.displayName} src={identity.avatarUrl}/></span><h2 id="mobileAccountTitle">{identity.displayName}</h2><p className="drawerHandle">@{identity.username}</p></>:<h2 id="mobileAccountTitle">Account</h2>}</div><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
     {drawerOpen&&<div className="drawerConnections"><a href="/following" aria-label="View following list"><strong>{totalFollowing}</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>{followerCount}</strong> Followers</a></div>}
     <nav aria-label="Account menu">
      <a href="/account" aria-current={!followingPage&&tab==='creator'?'page':undefined} onClick={e=>viewLink(e,'creator')}><Glyph name="wallet"/><span>Earnings dashboard</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>

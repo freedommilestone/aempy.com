@@ -1,56 +1,89 @@
 /* Mobile Account opens a left-side navigation drawer; the link remains a
    usable account-page fallback if modal dialogs are unavailable. */
 ;(()=>{
- const authKey='sb-fyiygeejsylbthfcddgi-auth-token',revisionKey='aempy-profile-revision'
- function session(){
-  try{
-   const s=JSON.parse(localStorage.getItem(authKey)||'null')
-   if(typeof s?.access_token==='string'&&s.user?.id&&Number.isFinite(s.expires_at)&&s.expires_at>Date.now()/1000)return s
-  }catch{}
-  return null
+ const authKey=window.AEMPY_AUTH_CONFIG?.storageKey||'sb-fyiygeejsylbthfcddgi-auth-token',revisionKey='aempy-profile-revision'
+ function storedSession(){
+  try{return JSON.parse(localStorage.getItem(authKey)||'null')}catch{return null}
  }
- // Resolve only the current account using the existing private profiles API.
- // Keep no account identity or photo URL in browser storage.
+ function session(){
+  const s=storedSession()
+  return typeof s?.access_token==='string'&&s.user?.id&&Number.isFinite(s.expires_at)&&s.expires_at>Date.now()/1000?s:null
+ }
+ function sessionHint(){const s=storedSession();return !!(s?.user?.id&&(session()||typeof s.refresh_token==='string'&&s.refresh_token))}
+ // Only the verified private profiles response supplies identity. No account
+ // identity or photo URL is cached in browser storage.
  function profileIcon(trigger,onProfile=()=>{}){
   const icon=trigger.querySelector('svg')
   if(!icon)return
   const picture=document.createElement('span');picture.className='mobileAccountAvatar';picture.setAttribute('aria-hidden','true');picture.hidden=true
   trigger.insertBefore(picture,icon)
-  let token=null,last=0,request=null,expiry
-  function reset(){
-   picture.hidden=true;picture.replaceChildren();icon.removeAttribute('hidden');onProfile(null)
+  let token=null,userId=null,last=0,request=null,expiry,restoring=false
+  function reset(pending=false){
+   picture.hidden=true;picture.replaceChildren();icon.removeAttribute('hidden');trigger.dataset.avatarState=pending?'pending':'guest';onProfile(null,null,pending)
   }
-  function show(profile){
-   if(typeof profile?.displayName!=='string'||!profile.displayName.trim()){reset();return}
+  reset(sessionHint())
+  function loadPhoto(src,signal){
+   return new Promise(resolve=>{
+    const img=new Image();img.alt='';img.decoding='async'
+    let timer
+    const finish=ok=>{clearTimeout(timer);signal.removeEventListener('abort',abort);img.onload=null;img.onerror=null;resolve(ok?img:null)}
+    const abort=()=>finish(false)
+    img.onload=()=>finish(img.naturalWidth>0);img.onerror=abort
+    signal.addEventListener('abort',abort,{once:true})
+    timer=setTimeout(abort,6500);img.src=src
+    if(signal.aborted)abort()
+    else if(img.complete)finish(img.naturalWidth>0)
+   })
+  }
+  async function show(profile,controller,current,id){
+   if(typeof profile?.displayName!=='string'||!profile.displayName.trim()){reset(true);return}
    const initial=document.createElement('span');initial.className='mobileAccountInitial';initial.textContent=Array.from(profile.displayName.trim())[0].toUpperCase()
-   picture.replaceChildren(initial);picture.hidden=false;icon.setAttribute('hidden','')
-   // Only allow Aempy's own public avatar route for the verified profile.
    const match=typeof profile.avatarUrl==='string'?profile.avatarUrl.match(/^\/profile-avatar\/([a-f0-9]{64})\?v=\d{1,8}$/):null
+   let img=null
    if(match&&match[1]===profile.publicId){
-    const img=document.createElement('img');img.alt='';img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});img.src=profile.avatarUrl;picture.append(img)
+    const existing=picture.querySelector('img')
+    img=existing?.getAttribute('src')===profile.avatarUrl&&existing.complete&&existing.naturalWidth>0?existing:await loadPhoto(profile.avatarUrl,controller.signal)
    }
+   const active=session()
+   if(request!==controller||controller.signal.aborted||active?.access_token!==current||active?.user?.id!==id)return
+   // Commit the decoded photo and remove the placeholder in the same frame.
+   picture.replaceChildren(initial)
+   if(img){img.addEventListener('error',()=>img.remove(),{once:true});picture.append(img)}
+   picture.hidden=false;icon.setAttribute('hidden','');trigger.dataset.avatarState='member'
    onProfile(profile,picture)
   }
   async function refresh(force=false){
-   const s=session(),next=s?.access_token||null
-   if(next!==token){request?.abort();request=null;token=next;last=0;reset()}
+   let s=session()
+   if(!s&&sessionHint()&&!restoring){
+    restoring=true;reset(true)
+    try{await window.aempyRestoreMember?.()}catch{}finally{restoring=false}
+    s=session()
+   }
+   const next=s?.access_token||null,id=s?.user?.id||null
+   if(next!==token||id!==userId){
+    request?.abort();request=null;last=0
+    // Routine token renewal for the same account must not flash the guest
+    // icon or clear an already verified photo. A different ID clears it now.
+    if(id!==userId||!next)reset(!!s||sessionHint())
+    token=next;userId=id
+   }
    clearTimeout(expiry)
-   if(!s){reset();return}
+   if(!s){reset(sessionHint());return}
    expiry=setTimeout(()=>refresh(true),Math.min(2147483647,Math.max(0,s.expires_at*1000-Date.now()+50)))
    if(document.hidden||getComputedStyle(trigger).display==='none'||request||!force&&Date.now()-last<120000)return
    const controller=new AbortController();request=controller;last=Date.now()
-   const timeout=setTimeout(()=>controller.abort(),10000)
+   const timeout=setTimeout(()=>controller.abort(),15000)
    try{
     const r=await fetch('/profiles',{headers:{Authorization:'Bearer '+next},cache:'no-store',signal:controller.signal})
-    if(request!==controller||session()?.access_token!==next)return
-    if(!r.ok){reset();return}
+    if(request!==controller||session()?.access_token!==next||session()?.user?.id!==id)return
+    if(!r.ok){if(r.status===401||r.status===403)reset();return}
     const data=await r.json()
-    if(request===controller&&session()?.access_token===next)show(data.profile)
-   }catch{if(request===controller&&session()?.access_token===next)reset()}
+    if(request===controller&&session()?.access_token===next&&session()?.user?.id===id)await show(data.profile,controller,next,id)
+   }catch{/* A temporary outage must not replace a verified photo with a guest glyph. */}
    finally{clearTimeout(timeout);if(request===controller)request=null}
   }
   window.addEventListener('storage',e=>{if(e.key===revisionKey){request?.abort();request=null;last=0;refresh(true)}else if(e.key===authKey||e.key===null)refresh(true)})
-  window.addEventListener('pagehide',e=>{if(e.persisted){request?.abort();request=null;last=0;reset()}})
+  window.addEventListener('pagehide',e=>{if(e.persisted){request?.abort();request=null;last=0;reset(sessionHint())}})
   window.addEventListener('pageshow',e=>refresh(e.persisted===true))
   window.addEventListener('resize',()=>refresh())
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
@@ -108,8 +141,8 @@
     }
    }catch{}finally{clearTimeout(timer);if(countRequest===request)countRequest=null}
   }
-  const refreshProfile=profileIcon(trigger,(value,picture)=>{
-   profile=value;clearCounts();drawerAvatar.replaceChildren();drawerTitle.textContent=value?.displayName||'Account';drawerHandle.textContent=value?.username?'@'+value.username:'';drawerHandle.hidden=!value?.username;connections.hidden=!value;signIn.hidden=!!value
+  const refreshProfile=profileIcon(trigger,(value,picture,pending)=>{
+   profile=value;clearCounts();drawerAvatar.replaceChildren();drawerTitle.textContent=value?.displayName||'Account';drawerHandle.textContent=value?.username?'@'+value.username:'';drawerHandle.hidden=!value?.username;connections.hidden=!value;signIn.hidden=!!value||!!pending
    if(value&&picture){const copy=picture.cloneNode(true);copy.querySelector('img')?.addEventListener('error',e=>e.currentTarget.remove(),{once:true});drawerAvatar.append(copy)}
    if(drawer.open&&value)refreshCounts()
   })

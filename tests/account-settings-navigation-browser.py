@@ -1,5 +1,6 @@
 """Verify first paint and authenticated view for account deep links, no earnings flash or request."""
-import json,os,time
+import json,os,time,io
+from PIL import Image
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 KEY='sb-fyiygeejsylbthfcddgi-auth-token'
@@ -27,7 +28,7 @@ with sync_playwright() as p:
   if route.request.method=='OPTIONS':return route.fulfill(status=200,headers=cors,body='')
   time.sleep(.25);route.fulfill(json=USER,headers=cors)
  page.route('https://account-test.supabase.co/**',auth)
- for endpoint,body in {'age':{'status':'adult'},'profiles':{'profile':{'username':'example_user','displayName':'Example User'}},'preferences':{'preferences':{'topics':[],'games':[],'completed':True}},'videos?catalog=1':[],'timeline':{'me':'fixture','following':[],'shares':[],'totals':{}},'subscriptions':{'channels':[]},'viewers':{},'profiles/social':{'following':0,'followers':0,'people':[]},'interests/api':{'entries':[],'catalog':[],'canShare':True,'invites':False},'notifications/api':{'unread':0,'preferences':{}},'credits/balance':{'availableCredits':0,'mode':'demo_only','checkoutAvailable':False}}.items():
+ for endpoint,body in {'age':{'status':'adult'},'profiles':{'profile':{'username':'example_user','displayName':'Example User','publicId':'a'*64,'avatarUrl':'/profile-avatar/'+'a'*64+'?v=1'}},'preferences':{'preferences':{'topics':[],'games':[],'completed':True}},'videos?catalog=1':[],'timeline':{'me':'fixture','following':[],'shares':[],'totals':{}},'subscriptions':{'channels':[]},'viewers':{},'profiles/social':{'following':0,'followers':0,'people':[]},'interests/api':{'entries':[],'catalog':[],'canShare':True,'invites':False},'notifications/api':{'unread':0,'preferences':{}},'credits/balance':{'availableCredits':0,'mode':'demo_only','checkoutAvailable':False}}.items():
   page.route(BASE+'/'+endpoint,(lambda v:lambda r:r.fulfill(json=v))(body))
  page.route(BASE+'/preferences*',lambda r:r.fulfill(json={'preferences':{'topics':[],'games':[],'completed':True}}))
  page.route(BASE+'/account/earnings',lambda r:r.fulfill(json={'currency':'usd','periodDays':30,'gross':0,'estimated':0,'comments':0,'earningItems':0,'partial':False,'daily':[],'top':[]}))
@@ -52,7 +53,24 @@ with sync_playwright() as p:
   expect(page.locator('.earningsHero,.earningsHome')).to_have_count(0)
   assert page.evaluate('window.earningsFrames')==[],page.evaluate('window.earningsFrames')
   assert not earnings,earnings
- page.goto(BASE+'/account?settings=1',wait_until='domcontentloaded');verify_settings()
+ # Keep the real account header neutral until the verified profile photo loads.
+ avatar=io.BytesIO();Image.new('RGB',(96,96),'#527961').save(avatar,format='JPEG')
+ pending=[]
+ def delay_photo(route):pending.append(route)
+ page.route(BASE+'/profile-avatar/**',delay_photo)
+ page.goto(BASE+'/account?settings=1',wait_until='domcontentloaded')
+ expect(page.locator('.hubHeaderAccount .mobileAccountAvatar')).to_have_attribute('data-photo-state','pending',timeout=20000)
+ expect(page.locator('.hubHeaderAccount .mobileAccountInitial')).to_have_count(0)
+ expect(page.locator('.hubHeaderAccount img')).to_have_css('opacity','0')
+ for _ in range(50):
+  if pending:break
+  page.wait_for_timeout(100)
+ assert pending
+ for route in pending:route.fulfill(body=avatar.getvalue(),content_type='image/jpeg')
+ page.unroute(BASE+'/profile-avatar/**',delay_photo)
+ page.route(BASE+'/profile-avatar/**',lambda route:route.fulfill(body=avatar.getvalue(),content_type='image/jpeg'))
+ expect(page.locator('.hubHeaderAccount .mobileAccountAvatar')).to_have_attribute('data-photo-state','loaded')
+ verify_settings()
  assert not dashboard_requests,dashboard_requests
  page.screenshot(path='/tmp/aempy-account-settings-new.png',full_page=True)
  page.reload(wait_until='domcontentloaded');verify_settings()

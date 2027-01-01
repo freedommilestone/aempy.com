@@ -98,3 +98,15 @@ html:has(.mobileAccountDrawer[open]){overflow:hidden}
  .accountHub .hubHeader[data-context-navigation] .hubHeaderAccount{order:2;margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){header[data-scroll-header]{transition:none!important}}
+
+/* While a saved session resolves, keep an inert avatar-sized placeholder.
+   Don't render the guest glyph or a member initial before their photo loads. */
+.mobileProfileTrigger[data-avatar-state="pending"]>svg{visibility:hidden}
+.mobileProfileTrigger[data-avatar-state="pending"]::before,
+html[data-aempy-avatar-pending] .mobileProfileTrigger:not([data-avatar-state])::before{
+ content:"";width:34px;height:34px;grid-area:1/1;border-radius:50%;background:#263139;box-sizing:border-box;border:1px solid #35434d;pointer-events:none
+}
+.mobileProfileTrigger[data-avatar-state="pending"]>svg,
+html[data-aempy-avatar-pending] .mobileProfileTrigger:not([data-avatar-state])>svg{grid-area:1/1}
+.mobileAccountAvatar[data-photo-state="pending"]{background:#263139;border-color:#35434d}
+.mobileAccountAvatar[data-photo-state="pending"] img{opacity:0}

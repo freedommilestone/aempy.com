@@ -7,7 +7,10 @@ import {memberStorageKey} from './member-session-config'
 export async function withGalleryFooter(html:string,audience?:Audience){
  const footer=await readFile(path.join(process.cwd(),'public/gallery/footer.html'),'utf8')
  const config={url:process.env.NEXT_PUBLIC_SUPABASE_URL||'',key:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||'',storageKey:memberStorageKey}
- const bootstrap='<script>window.AEMPY_AUTH_CONFIG='+jsonScript(config)+';</script><script src="/gallery/member-session.js"></script>'+
+ // A saved session is only a loading hint, never identity or authorization.
+ // Set it before any header can paint. The verified profile still comes from
+ // /profiles; no profile fields are saved to localStorage.
+ const bootstrap='<script>window.AEMPY_AUTH_CONFIG='+jsonScript(config)+';try{var s=JSON.parse(localStorage.getItem(window.AEMPY_AUTH_CONFIG.storageKey)||"null");if(s&&s.user&&s.user.id&&((typeof s.access_token==="string"&&s.expires_at>Date.now()/1000)||typeof s.refresh_token==="string"&&s.refresh_token))document.documentElement.dataset.aempyAvatarPending="true"}catch{}</script><style>html[data-aempy-avatar-pending] .mobileProfileTrigger:not([data-avatar-state])>svg{visibility:hidden}</style><script src="/gallery/member-session.js"></script>'+
   (audience&&!html.includes('window.AEMPY_AUDIENCE=')?'<script>window.AEMPY_AUDIENCE='+jsonScript(audience)+';</script><script src="/gallery/age-client.js"></script>':'')
  // Older gallery templates use an implicit HTML head. Insert before their
  // first header (or main), so the shared bootstrap always precedes page JS.

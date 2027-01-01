@@ -48,6 +48,56 @@ with sync_playwright() as p:
  expect(link.locator('svg')).to_be_hidden()
  assert calls[-1]=='Bearer fake-one'
  page.wait_for_function("()=>{const e=document.querySelector('.mobileProfileTrigger .mobileAccountAvatar img');return e?.complete&&e.naturalWidth>0}")
+ # On a signed-in hard navigation, deliberately delay BOTH profile identity
+ # and image bytes. Neither guest silhouette nor initials may paint.
+ page.add_init_script("""window.wrongAvatarFrame=false;function avatarFrame(){const trigger=document.querySelector('.mobileProfileTrigger');const visible=e=>e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none';if(trigger&&visible(trigger)&&(visible(trigger.querySelector('svg'))||(visible(trigger.querySelector('.mobileAccountInitial'))&&!trigger.querySelector('img')?.naturalWidth)))window.wrongAvatarFrame=true;requestAnimationFrame(avatarFrame)}requestAnimationFrame(avatarFrame)""")
+ for path in ['/', '/discover']:
+  pending_profile=[];pending_photo=[]
+  def hold_profile(route):
+   if pending_profile:route.fulfill(json={'profile':profile})
+   else:pending_profile.append(route)
+  def hold_photo(route):
+   if pending_photo:route.fulfill(body=avatar.getvalue(),content_type='image/jpeg')
+   else:pending_photo.append(route)
+  page.route(BASE+'/profiles',hold_profile)
+  page.route(BASE+'/profile-avatar/**',hold_photo)
+  page.goto(BASE+path,wait_until='domcontentloaded')
+  expect(link).to_have_attribute('data-avatar-state','pending')
+  expect(link.locator('svg')).to_be_hidden()
+  expect(link.locator('.mobileAccountAvatar')).to_be_hidden()
+  for _ in range(40):
+   if pending_profile:break
+   page.wait_for_timeout(100)
+  assert pending_profile,path
+  pending_profile[0].fulfill(json={'profile':profile})
+  for _ in range(40):
+   if pending_photo:break
+   page.wait_for_timeout(100)
+  assert pending_photo,path
+  expect(link).to_have_attribute('data-avatar-state','pending')
+  expect(link.locator('.mobileAccountInitial')).to_have_count(0)
+  assert not page.evaluate('window.wrongAvatarFrame'),path
+  pending_photo[0].fulfill(body=avatar.getvalue(),content_type='image/jpeg')
+  expect(link).to_have_attribute('data-avatar-state','member')
+  expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
+  assert not page.evaluate('window.wrongAvatarFrame'),path
+  page.unroute(BASE+'/profiles',hold_profile);page.unroute(BASE+'/profile-avatar/**',hold_photo)
+ # Same-account token rotation must keep the previously verified photo.
+ held=[]
+ def hold_refresh(route):held.append(route)
+ page.route(BASE+'/profiles',hold_refresh)
+ store(page,{**session,'access_token':'fake-renewed'})
+ expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
+ expect(link.locator('svg')).to_be_hidden()
+ for _ in range(40):
+  if held:break
+  page.wait_for_timeout(100)
+ assert held
+ held[0].fulfill(json={'profile':profile})
+ page.unroute(BASE+'/profiles',hold_refresh)
+ # Return to Home before the detail navigation test below.
+ page.goto(BASE+'/',wait_until='domcontentloaded')
+ expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
  expect(link).to_have_accessible_name('Open account menu')
  link.click();expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.get_by_role('link',name='Saved & Collections')).to_be_visible()
