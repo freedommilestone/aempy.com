@@ -75,3 +75,26 @@ html:has(.mobileAccountDrawer[open]){overflow:hidden}
  .cleanPost:has(.mobileProfileTrigger) .discoverPageHeader .brand{grid-column:2;grid-row:1;position:static;left:auto;transform:none;justify-self:center}
  .cleanPost:has(.mobileProfileTrigger) .discoverPageHeader .search{grid-column:3;grid-row:1}
 }
+
+/* Contextual mobile navigation: the same top-left slot, without an extra row.
+   Desktop breadcrumbs and navigation stay intact; the bottom destinations
+   remain visible even when a detail header tucks away on downward scroll. */
+.mobileContextBack{display:none;text-decoration:none}
+@media(max-width:760px){
+ .cleanPost header[data-context-navigation] .mobileProfileTrigger{display:none!important}
+ .cleanPost header[data-context-navigation] .mobileContextBack,.accountHub .hubHeader[data-context-navigation] .mobileContextBack{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#edf3f6;order:-1}
+ .mobileContextBack svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .cleanPost header[data-context-navigation] .brand{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+ .cleanPost .discoverPageHeader[data-context-navigation]{grid-template-columns:44px minmax(0,1fr) 44px}
+ .cleanPost .discoverPageHeader[data-context-navigation] .mobileContextBack{grid-column:1;grid-row:1;justify-self:start}
+ .cleanPost .discoverPageHeader[data-context-navigation] .brand{grid-column:2;grid-row:1;position:static;left:auto;transform:none;justify-self:center}
+ .cleanPost .discoverPageHeader[data-context-navigation] .search{grid-column:3;grid-row:1}
+ .aempyContextPage [data-context-breadcrumb]{display:none!important}
+ .aempyContextPage .editorialTop:has([data-context-breadcrumb]){display:none!important}
+ header[data-scroll-header]{transition:transform .18s ease-out}
+ header[data-scroll-header].aempyHeaderHidden{transform:translateY(-105%);pointer-events:none}
+ header[data-scroll-header]:has(:focus-visible){transform:none;pointer-events:auto}
+ html.aempyHeaderCollapsed .memberTabs,html.aempyHeaderCollapsed .memberProfilePage .memberTabs,html.aempyHeaderCollapsed .gameHubPage .gameSectionNav{top:0}
+ .accountHub .hubHeader[data-context-navigation] .hubHeaderAccount{order:2;margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){header[data-scroll-header]{transition:none!important}}

@@ -15,7 +15,12 @@ with sync_playwright() as p:
   page.goto(BASE+path,wait_until='domcontentloaded')
   expect(page.locator('.homeBottomNav,.postBottomNav')).to_be_visible(timeout=15000)
   nav=page.locator('.homeBottomNav,.postBottomNav')
-  expect(page.locator('.mobileProfileTrigger')).to_be_visible()
+  if path in ['/discover','/discover/watch','/','/communities','/notifications','/ads','/save-history']:
+   expect(page.locator('.mobileProfileTrigger')).to_be_visible()
+   expect(page.locator('.mobileContextBack')).to_have_count(0)
+  else:
+   expect(page.locator('.mobileContextBack')).to_be_visible()
+   expect(page.locator('.mobileProfileTrigger')).to_be_hidden()
   for width in [320,390,430]:
    page.set_viewport_size({'width':width,'height':844})
    links=nav.locator('a')

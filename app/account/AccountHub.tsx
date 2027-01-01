@@ -16,7 +16,19 @@ import './my-profile.css'
 import ConnectionsPanel,{memberConnection,type Connection} from './ConnectionsPanel'
 import NotificationBell, {useNotificationUnread} from './NotificationBell'
 import '../../public/gallery/mobile-navigation.css'
+import '../../public/gallery/context-navigation.js'
 
+declare global {
+ interface Window {
+  aempyContextNavigation?:{goBack:(event:MouseEvent)=>void;mountScroll:(header:HTMLElement)=>()=>void}
+ }
+}
+function accountBackParent(view:AccountView,followingPage:boolean){
+ return followingPage?'/account?view=profile':view.tab!=='creator'?'/account':null
+}
+function ContextBack({href}:{href:string}){
+ return <a className="mobileContextBack" href={href} aria-label="Go back" title="Back to previous page" onClick={e=>window.aempyContextNavigation?.goBack(e.nativeEvent)}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+}
 type Timeline = { me:string; following:string[]; totals:Record<string,Reaction>; shares:{player:string;id:string;key:string;time:number}[] }
 type Data = { posts:Post[]|null; timeline:Timeline|null; channels:Channel[]|null; views:Record<string,number>|null }
 const emptyData:Data={posts:null,timeline:null,channels:null,views:null}
@@ -64,9 +76,10 @@ function Empty({title,description,href='/',cta='Explore Home'}:{title:string;des
 // cached identity, private history, or account counters are rendered here.
 export function AccountLoading({status,onRetry,onSignOut,followingPage=false,view=defaultAccountView}:{status:string;onRetry?:()=>void;onSignOut?:()=>void;followingPage?:boolean;view?:AccountView}){
  const isEarnings=!followingPage&&view.tab==='creator'
+ const backParent=accountBackParent(view,followingPage)
  const heading=followingPage?'Following & followers':view.tab==='profile'?'My Profile':sectionLabels[view.tab]
  return <div className={"accountHub hubLoading"+(!followingPage&&view.tab==='settings'?' settingsHub':'')} aria-busy={!onRetry}>
-  <header className="hubHeader"><div className="hubHeaderInner">
+  <header className="hubHeader" data-context-navigation={backParent?'true':undefined}><div className="hubHeaderInner">{backParent&&<ContextBack href={backParent}/>}
    <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
    <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
    <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Post</a>
@@ -139,6 +152,9 @@ function useAccountSocial(userId:string,audience:Audience,getToken:()=>Promise<s
 export default function AccountHub({user,identity,audience,onProfile,getToken,onSignOut,onPassword,sponsoring,view,onViewChange,followingPage=false}:{followingPage?:boolean;view:AccountView;onViewChange:(view:AccountView)=>void;user:User;identity:ProfileDetails;audience:Audience;onProfile:(fields:Record<string,string|null>)=>Promise<void>;getToken:()=>Promise<string|null>;onSignOut:()=>void;onPassword:()=>void;sponsoring:boolean}){
  const {tab,library}=view
  const settingsOnly=!followingPage&&tab==='settings'
+ const backParent=accountBackParent(view,followingPage)
+ const headerRef=useRef<HTMLElement>(null)
+ useEffect(()=>{if(backParent&&headerRef.current)return window.aempyContextNavigation?.mountScroll(headerRef.current)},[backParent])
  const unread=useNotificationUnread({userId:user.id,getToken})
  const accountDrawer=useRef<HTMLDialogElement>(null)
  const lastTrigger=useRef<HTMLElement|null>(null)
@@ -264,10 +280,10 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   onViewChange({tab:next,library:next==='viewer'?filter||'liked':'liked',...(next==='profile'?{profileSection:'posts'}:{})})
   if(next==='viewer')setLimit(8)
   const href=next==='creator'?'/account':next==='settings'?'/account?settings=1':next==='profile'?'/account?view=profile':'/account?library='+(filter||'liked')
-  if(location.pathname+location.search!==href)window.history.pushState(null,'',href)
+  if(location.pathname+location.search!==href)window.history.pushState({aempyInternalBack:true},'',href)
   closeAccountDrawer();window.scrollTo({top:0,behavior:'auto'})
  }
- function chooseLibrary(next:LibraryTab){onViewChange({tab:'viewer',library:next});setLimit(8);window.history.replaceState(null,'','/account?library='+next)}
+ function chooseLibrary(next:LibraryTab){onViewChange({tab:'viewer',library:next});setLimit(8);window.history.replaceState({aempyInternalBack:window.history.state?.aempyInternalBack===true},'','/account?library='+next)}
  function viewLink(e:React.MouseEvent<HTMLAnchorElement>,next:Tab,filter?:LibraryTab){if(followingPage||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();chooseTab(next,filter)}
  const posts=catalog(data.posts||[],[])
  const likes=selection(posts,data.timeline?.totals??null,history,'liked')
@@ -329,8 +345,8 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const libraryCounts:Record<LibraryTab,string>={liked:data.timeline&&data.posts?fmt(likes.length):'—',opened:data.posts?fmt(opened.length):'—',watched:data.posts?fmt(watched.length):'—'}
  const completed=complete.filter(step=>step.done).length
  return <div className={"accountHub"+(settingsOnly?" settingsHub":tab==='profile'&&!followingPage?" myProfilePage":"")} id="hubTop">
-  <header className="hubHeader">
-   <div className="hubHeaderInner">
+  <header className="hubHeader" ref={headerRef} data-context-navigation={backParent?'true':undefined}>
+   <div className="hubHeaderInner">{backParent&&<ContextBack href={backParent}/>}
     <a className="hubBrand" href="/" aria-label="Aempy home">aempy<span>.</span></a>
     <nav className="hubSiteNav" aria-label="Site navigation"><a href="/">Home</a><a href="/discover">Discover</a><a href="/communities">Communities</a></nav>
     <a className="hubHeaderCreate" href="/create"><Glyph name="create"/> Post</a>

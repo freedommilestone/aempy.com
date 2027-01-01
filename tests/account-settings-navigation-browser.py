@@ -33,6 +33,8 @@ with sync_playwright() as p:
  page.route(BASE+'/account/earnings',lambda r:r.fulfill(json={'currency':'usd','periodDays':30,'gross':0,'estimated':0,'comments':0,'earningItems':0,'partial':False,'daily':[],'top':[]}))
  def verify_settings():
   expect(page.get_by_role('heading',name='Account settings',exact=True)).to_be_visible()
+  expect(page.locator('.mobileContextBack')).to_be_visible()
+  expect(page.locator('.hubHeaderAccount')).to_be_visible()
   expect(page.get_by_role('heading',name='Sign-in & security')).to_be_visible(timeout=25000)
   expect(page.get_by_label('Username',exact=True)).to_have_value('example_user')
   expect(page.locator('.hubHero,.hubSocialStats')).to_have_count(0)
@@ -63,7 +65,7 @@ with sync_playwright() as p:
   page.locator('#mobileAccountDrawer').get_by_role('link',name=label,exact=True).click()
  menu('My Profile');expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
  menu('Account settings');verify_settings()
- page.go_back();expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
+ page.locator('.mobileContextBack').click();expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
  page.go_forward();verify_settings()
  # Account drawer from a separate page takes the same direct route.
  page.goto(BASE+'/save-history',wait_until='domcontentloaded')
