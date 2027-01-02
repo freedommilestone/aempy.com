@@ -1013,3 +1013,34 @@ html[data-home-load-slow="true"] .cleanHome .homeLoadingSlow{display:block}
 @media(min-width:761px) and (min-aspect-ratio:6/5){
  .cleanHome main{width:min(100%,1180px,max(760px,calc((100svh - 375px)*1.77778 + 36px)))}
 }
+
+/* A source-only author has a public source profile, not a fabricated member
+   account. Keep its header consistent with the member profile design. */
+.cleanChannel .channelProfileCard{border:0;border-radius:0;background:transparent;overflow:visible}
+.cleanChannel .channelAccent{height:clamp(112px,29vw,178px);border:0;background:radial-gradient(ellipse at 12% 12%,#527d6d6b,transparent 62%),linear-gradient(115deg,#243731,#101c23 72%,#24352d);position:relative;overflow:hidden}
+.cleanChannel .channelAccent:after{content:"";position:absolute;width:310px;height:310px;border:1px solid #b3e69423;border-radius:50%;right:10%;top:-175px;box-shadow:0 0 0 22px #b3e69410,0 0 0 50px #b3e6940a}
+.cleanChannel .identity{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:0 18px 14px;align-items:end;margin-top:-42px;position:relative}
+.cleanChannel .identity>.avatar{grid-column:1;grid-row:1;margin:0;width:100px;height:100px;border:4px solid #0d1117;font:800 32px M}
+.cleanChannel .channelActions{grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;width:auto;gap:8px;margin-bottom:5px}
+.cleanChannel .channelActions button{min-height:44px;border-radius:999px;padding:0 15px}
+.cleanChannel .channelActions .follow[aria-pressed=false]{background:#edf2ef;color:#111916;border-color:#edf2ef}
+.cleanChannel .channelName{grid-column:1/-1;grid-row:2;min-width:0}
+.cleanChannel .identity h1{font:800 26px/1.2 M;margin:3px 0 2px}
+.cleanChannel .channelEyebrow{display:block;letter-spacing:0;font:500 13px/1.4 M;color:#9daab4;margin:0 0 9px;text-transform:none}
+.cleanChannel .channelStats{font:500 13px/1.4 M}
+.cleanChannel .channelClipMeta>.channelPostCreator{display:flex;align-items:center;gap:7px;grid-column:1/-1;grid-row:1;min-width:0;color:#e4eae9;text-decoration:none;font:700 13px/1.3 M;margin-bottom:4px}
+.cleanChannel .channelPostCreator .avatar{width:28px;height:28px;flex:none;font:750 10px M}
+.cleanChannel .channelPostCreator small{color:#9faeb9;font:500 11px M;overflow-wrap:anywhere}
+.cleanChannel .channelClipMeta:has(.channelPostCreator){grid-template-rows:auto auto auto}
+.cleanChannel .channelClipMeta:has(.channelPostCreator)>.title{grid-row:2}
+.cleanChannel .channelClipMeta:has(.channelPostCreator)>.homeActionMenu{grid-row:2/4}
+.cleanChannel .channelClipMeta:has(.channelPostCreator)>.channelPostFacts{grid-row:3}
+.seoWatch .watchCreatorRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.seoWatch .watchAvatarLink{display:inline-block;flex:none}
+.seoWatch .watchAvatarLink .avatar{width:36px;height:36px;font:800 12px M}
+@media(max-width:760px){
+ .cleanChannel .identity{padding:0 14px 12px;margin-top:-35px}
+ .cleanChannel .identity>.avatar{width:82px;height:82px;font-size:27px}
+ .cleanChannel .identity h1{font-size:23px}
+ .cleanChannel .channelActions button{font-size:12px;padding:0 12px}
+}

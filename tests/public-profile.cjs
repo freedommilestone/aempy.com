@@ -39,6 +39,6 @@ function load(file){
  assert.equal(old.status,308);assert.equal(old.headers.get('location'),'/profile/'+id)
  assert.equal((await profile.GET(new Request('https://www.aempy.com/profile/not-real'),{params:Promise.resolve({id:'not-real'})})).status,404)
  const watch=await (await feed.galleryFeed({audience:'adult',kind:'article',id:post.id})).text()
- assert.ok(watch.includes('New Name'));assert.ok(watch.includes('/profile/'+id));assert.ok(!watch.includes(owner))
+ assert.ok(watch.includes('New Name'));assert.ok(watch.includes('/profile/'+id));assert.ok(watch.includes('class="watchAvatarLink" href="/profile/'+id+'"'));assert.ok(!watch.includes(owner))
  console.log('Public profile passed: stable channel link, current label, trustworthy public dates, no owner IDs, safe unavailable state.')
 })().catch(e=>{console.error(e);process.exitCode=1})

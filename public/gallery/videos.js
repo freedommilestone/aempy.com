@@ -180,6 +180,7 @@ if(!watchId&&legacy&&/^[\w-]{11}$/.test(legacy)){location.replace('/watch/'+lega
 const channel=location.pathname.startsWith('/channel/')?decodeURIComponent(location.pathname.split('/')[2]).slice(1):''
 const channelUrl=name=>'/channel/@'+encodeURIComponent(name)
 const creatorUrl=v=>v.profileId?'/profile/'+v.profileId:channelUrl(v.channel)
+const creatorLinkLabel=v=>'Open '+(v.channelLabel||channelLabel(v))+(v.profileId?' public profile':' YouTube source profile')
 const homePath=channel?channelUrl(channel):'/'
 let fetching=true,channelSearch
 if(channel){
@@ -487,8 +488,8 @@ function profile(items){
  const key=JSON.stringify([first.id,items.length,games.length,first.channelLabel,first.channelAvatar,first.profileId,channel])
  if(box.dataset.key===key){settings();return}
  box.dataset.key=key
- box.innerHTML=`<div class="channelProfileCard"><div class="channelAccent"></div>
- <div class="identity">${avatar(sourceIdentity)}<div class="channelName"><small class="channelEyebrow">YOUTUBE SOURCE</small><h1>${esc(channelLabel(sourceIdentity))}</h1>${!sourceOnly&&first.profileId?'<a class="publicIdentityLink" href="/profile/'+esc(first.profileId)+'">About this account →</a>':''}
+ box.innerHTML=`<div class="channelProfileCard"><div class="channelAccent" aria-hidden="true"></div>
+ <div class="identity">${avatar(sourceIdentity)}<div class="channelName"><h1>${esc(channelLabel(sourceIdentity))}</h1><small class="channelEyebrow">${!sourceOnly&&first.profileId?"Creator profile":"YouTube source profile"}</small>${!sourceOnly&&first.profileId?'<a class="publicIdentityLink" href="/profile/'+esc(first.profileId)+'">About this account →</a>':''}
  <div class="channelStats"><span id="channelCount" title="Subscribers on Aempy"></span><span>${items.length} post${items.length===1?'':'s'}</span><span>${games.length} game${games.length===1?'':'s'}</span></div></div>
  <div class="channelActions">${sourceOnly?'<button class="follow" data-follow-source="'+esc(channel)+'" aria-pressed="'+sets.following.has(channel)+'">'+(sets.following.has(channel)?'Following':'+ Follow')+'</button>':follow(first)}<button id="copyChannel">${icon('link')} Share</button></div></div>
  <details id="channelAboutDetails" ${matchMedia('(max-width:760px)').matches?'':'open'} hidden><summary>About this source</summary><div id="channelAbout"></div></details>
@@ -858,7 +859,8 @@ const aiUseLabels={generated:'AI-generated',assisted:'AI-assisted'}
 function aiDisclosure(v){return (v.ai?`<div class="aiPostDisclosure"><strong>${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')} · ${esc(aiKindLabels[v.ai.type]||'Entertainment')}</strong><span>Creator disclosed AI use · YouTube source: ${esc(v.ai.sourceChannel)}</span>${v.ai.seriesId?`<a href="/series/${esc(v.ai.seriesId)}">${esc(v.ai.seriesTitle)} · Episode ${esc(v.ai.episode)} →</a>`:''}</div>`:v.sourceChannel?'<p class="aiPostDisclosure">YouTube source: '+esc(v.sourceChannel)+'</p>':'')+(v.sourceTitle?'<p class="aiPostDisclosure">Original video title: '+esc(v.sourceTitle)+'</p>':'')}
 function aiBadge(v){return v.ai?`<span class="aiBadge">${esc(aiUseLabels[v.ai.aiUse]||'AI entertainment')}</span>`:''}
 function channelItem(v){
- const meta=`<div class="channelClipMeta"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
+ const identity=v.profileId?`<a class="channelPostCreator" href="${creatorUrl(v)}" aria-label="${esc(creatorLinkLabel(v))}">${avatar(v)}<span>${esc(v.channelLabel||channelLabel(v))}${v.username&&v.channelLabel?' <small>@'+esc(v.username)+'</small>':''}</span></a>`:''
+ const meta=`<div class="channelClipMeta">${identity}<a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
  ${actions(v,'support')}
  <div class="channelPostFacts">${aiBadge(v)}${v.short?'<span class="channelType">Short</span>':''}${audience(v,!!v.article,true)}</div></div>`
  return `<div class="clip channelClip${v.article?' channelArticle':''}">
@@ -869,7 +871,7 @@ function homeCreator(v){
  const href=creatorUrl(v),name=v.channelLabel||(v.username?'@'+v.username:v.channel)
  const showHandle=v.username&&name!=='@'+v.username
  return `<div class="homeCreatorHeader">${attribution(v)}<div class="homeCreatorRow">
- <a class="homeAvatarLink" href="${href}" aria-label="Open ${esc(name)} profile or source">${avatar({...v,channelLabel:name,username:undefined})}</a>
+ <a class="homeAvatarLink" href="${href}" aria-label="${esc(creatorLinkLabel(v))}">${avatar({...v,channelLabel:name,username:undefined})}</a>
  <div class="homeChannelIdentity"><a class="homeChannelLink" href="${href}" title="${esc(name)}">${esc(name)}</a>${showHandle?'<a class="homeCreatorHandle" href="'+href+'">@'+esc(v.username)+'</a>':''}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}</div>
  </div></div>`
 }
@@ -882,7 +884,7 @@ function homePostMeta(v){
 }
 function gameItem(v){
  const creator=creatorUrl(v)
- const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(channelLabel(v))} profile or source">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(channelLabel(v))}</a>${v.article?'<small>'+(v.externalUrl?'Link':'Article')+'</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
+ const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="${esc(creatorLinkLabel(v))}">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(channelLabel(v))}</a>${v.article?'<small>'+(v.externalUrl?'Link':'Article')+'</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}">${thumbnail(v)}</div>`
  return `<div class="clip gameClip${v.article?' gameArticle':''}">${media}${meta}${engagementThread(v)}</div>`
 }
@@ -1328,7 +1330,7 @@ function watch(v){
  <div class="watchMetaGrid">
  <h1>${esc(v.title)}</h1>
  <div class="watchMetaLine">${audience(v,v.article,true)}${v.mediaTitleId?`<a class="watchGame" href="/entertainment/title/${esc(v.mediaTitleId)}">${esc(v.game)}</a>`:`<span class="watchGame">${esc(v.game)}</span>`}</div>
- <div class="watchCreatorRow"><a class="watchAvatarLink" href="${channelHref}" aria-label="Open ${esc(channelLabel(v))} profile or source">${avatar(v)}</a><div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel,v.profileId)}${v.username&&v.channelLabel?'<span class="publicIdentityLink">'+esc(v.channelLabel)+'</span>':''}</div>${follow(v)}</div>
+ <div class="watchCreatorRow"><a class="watchAvatarLink" href="${channelHref}" aria-label="${esc(creatorLinkLabel(v))}">${avatar(v)}</a><div class="watchIdentity"><a class="watchChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel,v.profileId)}${v.username&&v.channelLabel?'<span class="publicIdentityLink">'+esc(v.channelLabel)+'</span>':''}</div>${follow(v)}</div>
  ${postActions}
  </div>
  <div class="watchTextArea">
@@ -1365,7 +1367,7 @@ function watch(v){
  function suggestions(){
   const q=$('videoSearch').value.toLowerCase().trim()
   const matches=more.filter(o=>[o.title,o.channel,o.game,o.externalUrl?'link':o.article?'article':o.short?'short':'video'].join(' ').toLowerCase().includes(q))
-  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">${o.externalUrl?'LINK POST':'ARTICLE<br><small>'+o.minutes+' min read</small>'}</a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${channelUrl(o.channel)}" aria-label="Open ${esc(channelLabel(o))} channel">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${channelUrl(o.channel)}">${esc(channelLabel(o))}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
+  $('nextVideos').innerHTML=matches.slice(0,limit).map(o=>`<div class="suggestion">${o.article?`<a class="relatedArticle" href="${postPath(o)}" aria-label="Read ${esc(o.title)}">${o.externalUrl?'LINK POST':'ARTICLE<br><small>'+o.minutes+' min read</small>'}</a>`:thumbnail(o)}<div class="suggestionMeta"><a class="suggestionAvatar" href="${creatorUrl(o)}" aria-label="${esc(creatorLinkLabel(o))}">${avatar(o)}</a><div class="suggestionText"><a href="${postPath(o)}"><strong>${esc(o.title)}</strong></a><a href="${creatorUrl(o)}">${esc(channelLabel(o))}</a>${audience(o,o.article)}</div></div></div>`).join('')||'<p class="relatedEmpty">No matching posts.</p>'
   showMore.hidden=matches.length<=limit
   searchPanel.update(matches)
  }
