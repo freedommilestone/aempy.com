@@ -3,8 +3,8 @@ const ts=require('typescript'),fs=require('fs'),path=require('path'),assert=requ
 const db=new Map(),mods=new Map(),identity={owner:{id:'owner-private-uuid',name:'Indie Creator',username:'indie_creator'},member:{id:'member-private-uuid',name:'First Member',username:'first_member'},other:{id:'other-private-uuid',name:'Other Person',username:'other_person'},teen:{id:'teen-private-uuid',name:'Young Person',username:'young_person'}}
 const hash=require('node:crypto').createHash
 const publicId=id=>hash('sha256').update(id).digest('hex')
-let studio=false,writes=0,failNext=false
-const blob={get:async k=>db.has(k)?{stream:db.get(k).data,blob:{etag:db.get(k).etag}}:null,put:async(k,data,opts)=>{assert.equal(opts.access,'private');if(failNext){failNext=false;throw Error('conflict')}assert.equal(opts.ifMatch,db.get(k)?.etag);db.set(k,{data,etag:'v'+(++writes)})}}
+let studio=false,writes=0,failNext=false,shelfReads=0,slowPreview=false
+const blob={get:async k=>{if(k==='community/interest-library-v1.json')shelfReads++;return db.has(k)?{stream:db.get(k).data,blob:{etag:db.get(k).etag}}:null},put:async(k,data,opts)=>{assert.equal(opts.access,'private');if(failNext){failNext=false;throw Error('conflict')}assert.equal(opts.ifMatch,db.get(k)?.etag);db.set(k,{data,etag:'v'+(++writes)})}}
 function load(file){
  file=path.resolve(file);if(mods.has(file))return mods.get(file)
  const out={};mods.set(file,out)
@@ -13,7 +13,7 @@ function load(file){
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
   if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
-  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>{assert.ok(ids.length<=30,'profile lookup batch bounded');return ids.map(id=>({id,name:'Member',username:'member',avatar:'/profile-avatar/'+id+'?v=1'}))}}
+  if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>{assert.ok(ids.length<=30,'profile lookup batch bounded');if(slowPreview)await new Promise(r=>setTimeout(r,1600));return ids.map(id=>({id,name:'Member',username:'member',avatar:'/profile-avatar/'+id+'?v=1'}))}}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'test-game',name:'Test Game',genre:'RPG'},{id:'other-game',name:'Other Game',genre:'Action'},{id:'grand-theft-auto-vi',name:'Grand Theft Auto VI',genre:'Action'}]})}
   if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'test-show',name:'Test Show'},{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
   if(name.endsWith('.json'))return require(path.resolve(path.dirname(file),name))
@@ -214,10 +214,16 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  // Hidden activity and unrelated title interests never enter previews/rosters.
  await library.editLibrary(other,'adult',{action:'add',key:titleKey,visible:false})
  for(let i=1;i<=33;i++)assert.equal((await library.setTitleMembership(i.toString(16).padStart(64,'0'),titleKey,true)).status,200)
+ const beforeMine=shelfReads
  const minePreview=await call('owner',{action:'mine',withMemberPreviews:true})
+ assert.equal(shelfReads-beforeMine,1,'membership list and previews share one shelf snapshot')
  const preview=minePreview.data.memberPreviews[titleKey]
  assert.equal(preview.memberCount,34);assert.equal(preview.people.length,4)
  assert.ok(preview.people.every(p=>p.id!==owner&&p.id!==other&&p.avatar.startsWith('/profile-avatar/')))
+ slowPreview=true
+ const slow=await call('owner',{action:'mine',withMemberPreviews:true})
+ slowPreview=false
+ assert.equal(slow.status,200);assert.ok(slow.data.titleCommunities.some(t=>t.key===titleKey));assert.equal(slow.data.memberPreviews,null,'optional avatar timeout must not hide communities')
  assert.equal((await call('owner',{action:'mine'})).data.memberPreviews,undefined)
  assert.equal((await call('other',{action:'mine',withMemberPreviews:true})).data.memberPreviews[titleKey],undefined)
  assert.equal((await call(null,{action:'roster',titleKey})).status,401)

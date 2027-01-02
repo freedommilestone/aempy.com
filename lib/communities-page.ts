@@ -33,8 +33,11 @@ const back='<a class="communityBack" href="/communities">← Communities</a>'
 const adultNote='<p class="communityHint">Adult members only. Public listings are reviewed; invitations and party discussions stay private.</p>'
 export async function communitiesPage(audience:Audience){
  let rows:Community[]=[],available=true,titles:Title[]=[]
- try{const {state}=await readCommunities();rows=state.communities.filter(c=>listedCommunity(c)&&(audience==='adult'||c.review==='approved')).sort((a,b)=>b.created-a.created)}catch{available=false}
- try{titles=[...(await interestCatalog()).values()]}catch{available=false}
+ const [groups,catalog]=await Promise.allSettled([readCommunities(),interestCatalog()])
+ if(groups.status==='fulfilled')rows=groups.value.state.communities.filter(c=>listedCommunity(c)&&(audience==='adult'||c.review==='approved')).sort((a,b)=>b.created-a.created)
+ else available=false
+ if(catalog.status==='fulfilled')titles=[...catalog.value.values()]
+ else available=false
  const published=rows.filter(c=>c.review==='approved'),titlesByKey=new Map(titles.map(t=>[t.key,t]))
  // Editorial picks from the real catalog. Only reviewed public parties
  // can be featured or illustrated as sample sponsored inventory.
@@ -56,11 +59,11 @@ export async function communitiesPage(audience:Audience){
  const content='<h1 class="communityDirectoryTitle">Communities &amp; parties</h1><div class="communityFilters browseSearchPanel" id="communitySearchPanel" hidden><label class="communitySearchLabel" for="communitySearch">Search communities and parties</label><input id="communitySearch" type="search" role="combobox" aria-autocomplete="list" aria-controls="communitySuggestions" aria-expanded="false" placeholder="Search communities or parties" maxlength="100" autocomplete="off"><div id="communitySuggestions" role="listbox" aria-label="Community and party suggestions" hidden></div><button type="button" id="communitySeeAll" class="communitySeeAll" hidden>See all results</button><p id="communitySearchPrompt">Find a community or party by name.</p></div>'+
  '<section id="communitySearchResults" hidden><div class="communitySectionHead"><h2>Search results</h2><small id="communityResultCount" aria-live="polite"></small></div><div id="communityResultCards" class="titleCommunityGrid"></div><p id="communityNoResults" hidden>No matching communities or parties.</p><button id="communityMoreResults" class="communitySecondary" type="button" hidden>Show more</button></section>'+
  '<div id="communityBrowse">'+directoryShelf('featuredGroups','Featured communities & parties',placements)+'</div>'+
- '<section id="communityMine"><div class="communitySectionHead"><h2>My communities</h2></div><div id="groupState" role="status"><p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a></div><div id="communityMineCards" class="titleCommunityGrid"></div><div id="partyMine" hidden><div class="communitySectionHead"><h2>My parties</h2></div><div id="partyMineCards" class="titleCommunityGrid"></div></div><div id="partyInvitations" class="communityGrid" hidden></div>'+createPartyBanner+'</section>'+
+ '<section id="communityMine"><div class="communitySectionHead"><h2>My communities</h2></div><div id="groupState" role="status" aria-live="polite"><p>Loading your communities…</p></div><div id="communityMineCards" class="titleCommunityGrid"></div><div id="partyMine" hidden><div class="communitySectionHead"><h2>My parties</h2></div><div id="partyMineCards" class="titleCommunityGrid"></div></div><div id="partyInvitations" class="communityGrid" hidden></div>'+createPartyBanner+'</section>'+
  '<dialog class="communityMembersDialog" id="communityMembersDialog" aria-labelledby="communityMembersHeading"><div class="communityMembersHead"><button type="button" class="communityMembersClose" id="communityMembersClose" aria-label="Close members"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h13"/></svg></button><div><h2 id="communityMembersHeading">Community members</h2><small id="communityMembersCount"></small></div></div><div id="communityMembersStatus" role="status" aria-live="polite"></div><div id="communityMembersList" class="communityMembersList"></div><button type="button" id="communityMembersMore" class="communitySecondary" hidden>Show more members</button></dialog>'+
  '<div id="communityEmpty" class="communityQuietEmpty" '+(available?'hidden':'')+'><p>Some community listings are temporarily unavailable. Please try again shortly.</p></div>'+
  '<script type="application/json" id="communityDirectoryData">'+jsonScript(directory)+'</script>'+
- '<noscript><p><a href="/discover">Browse games</a> · <a href="/discover/watch">Browse entertainment</a></p></noscript>'
+ '<noscript><p><a href="/account?returnTo=%2Fcommunities">Sign in to see your communities</a></p><p><a href="/discover">Browse games</a> · <a href="/discover/watch">Browse entertainment</a></p></noscript>'
  return shell(content,{path:'/communities',...publicPages['/communities'],schema:{'@context':'https://schema.org','@type':'CollectionPage',name:'Aempy Communities',url:canonical('/communities'),mainEntity:{'@type':'ItemList',numberOfItems:published.length,itemListElement:published.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.name,url:canonical(href(c))}))}},noindex:!available},audience,'directory',available?200:503)
 }
 export async function createCommunityPage(audience:Audience){

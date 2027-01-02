@@ -46,10 +46,9 @@ export async function POST(req:Request){
    return reply({title:roster.title,memberCount:roster.memberCount,people:roster.people,nextCursor:roster.nextCursor})
   }
   if(x.action==='mine'){
-   const {state}=await readCommunities(),result=communityAction(state,person,x)
-   const titleCommunities=await library.titleCommunities(person.id)
-   const memberPreviews=x.withMemberPreviews===true?await library.joinedCommunityMemberPreviews(person.id).catch(()=>null):undefined
-   return reply({...result.data as object,titleCommunities,...(x.withMemberPreviews===true?{memberPreviews}: {})},result.status)
+   const [{state},directory]=await Promise.all([readCommunities(),library.joinedCommunityDirectory(person.id,x.withMemberPreviews===true)])
+   const result=communityAction(state,person,x)
+   return reply({...result.data as object,...directory},result.status)
   }
   let keys=new Set<string>(),targetKeys=new Set<string>()
   if(x.action==='createParty'||x.action==='join'){

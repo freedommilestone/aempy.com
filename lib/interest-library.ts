@@ -182,7 +182,7 @@ export async function sharedTitleKeys(id:string){
  return new Set(shelf(data,id).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
 }
 export async function titleCommunities(id:string){
- const keys=await sharedTitleKeys(id),catalog=await interestCatalog()
+ const [keys,catalog]=await Promise.all([sharedTitleKeys(id),interestCatalog()])
  return [...keys].flatMap(key=>catalog.has(key)?[catalog.get(key)!]:[])
 }
 export async function titleCommunityPeople(key:string,viewer:string){
@@ -206,7 +206,9 @@ export async function titleCommunityPeople(key:string,viewer:string){
 // Only explicitly public memberships are eligible. The preview uses existing
 // public profile cards for other members, never the viewer or private activity.
 export async function joinedCommunityMemberPreviews(viewer:string){
- const {data}=await read()
+ return memberPreviews(viewer,(await read()).data)
+}
+async function memberPreviews(viewer:string,data:State){
  const keys=new Set(shelf(data,viewer).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
  const groups=new Map([...keys].map(key=>[key,{memberCount:0,ids:[] as string[]}]))
  const entries=Object.entries(data).sort(([a],[b])=>a.localeCompare(b))
@@ -225,6 +227,18 @@ export async function joinedCommunityMemberPreviews(viewer:string){
  const cards=new Map<string,Awaited<ReturnType<typeof getPublicProfileCards>>[number]>()
  for(let i=0;i<batches.length;i+=4)for(const batch of await Promise.all(batches.slice(i,i+4).map(getPublicProfileCards)))for(const card of batch)cards.set(card.id,card)
  return Object.fromEntries([...groups].map(([key,g])=>[key,{memberCount:g.memberCount,people:g.ids.flatMap(id=>cards.has(id)?[cards.get(id)!]:[])}]))
+}
+
+// Use one consistent shelf snapshot for memberships and avatar previews.
+export async function joinedCommunityDirectory(viewer:string,withPreviews:boolean){
+ const [{data},catalog]=await Promise.all([read(),interestCatalog()])
+ const keys=new Set(shelf(data,viewer).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
+ const titleCommunities=[...keys].flatMap(key=>catalog.has(key)?[catalog.get(key)!]:[])
+ if(!withPreviews)return {titleCommunities}
+ // An optional profile preview must never prevent the memberships from loading.
+ let timer:ReturnType<typeof setTimeout>|undefined
+ const memberPreviewsResult=await Promise.race([memberPreviews(viewer,data).catch(()=>null),new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),1200)})]).finally(()=>clearTimeout(timer))
+ return {titleCommunities,memberPreviews:memberPreviewsResult}
 }
 
 // Full roster is joined-community-only, paginated by stable public profile

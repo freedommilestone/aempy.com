@@ -1,7 +1,12 @@
 ;(async()=>{
- await window.aempyMemberReady
- const initialMember=window.aempyMemberSession?.()?.user?.id||null
- addEventListener('storage',e=>{if((e.key==='sb-fyiygeejsylbthfcddgi-auth-token'||e.key===null)&&(window.aempyMemberSession?.()?.user?.id||null)!==initialMember){document.documentElement.style.visibility='hidden';location.reload()}})
+ const authKey=window.AEMPY_AUTH_CONFIG?.storageKey||'sb-fyiygeejsylbthfcddgi-auth-token'
+ const savedSession=()=>{try{return JSON.parse(localStorage.getItem(authKey)||'null')}catch{return null}}
+ // Stored identity is only a loading/change hint; the API verifies every request.
+ const identity=()=>savedSession()?.user?.id||null
+ const initialMember=identity()
+ let switching=false
+ addEventListener('storage',e=>{if((e.key===authKey||e.key===null)&&identity()!==initialMember){switching=true;document.documentElement.style.visibility='hidden';location.reload()}})
+ await Promise.resolve(window.aempyMemberReady).catch(()=>{})
 
  const $=id=>document.getElementById(id),page=document.body.dataset.communityPage,slug=document.body.dataset.communitySlug
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
@@ -10,13 +15,20 @@
  const unreadBadge=n=>Number.isInteger(n)&&n>0?'<span class="partyUnread" aria-label="'+n+' unread discussions">'+(n>99?'99+':n)+'</span>':''
  const calendarTime=start=>new Date(start).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
  const price=c=>c.mode==='free'?'Free to join':money(c.priceCents)+'/month · checkout not open'
- const token=()=>{try{return JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null')?.access_token}catch{return null}}
+ const token=()=>{const session=savedSession();return session?.user?.id&&session?.expires_at>Date.now()/1000&&typeof session.access_token==='string'?session.access_token:null}
  let statusTimer;const status=(msg)=>{clearTimeout(statusTimer);$('communityStatus').textContent=msg;if(/^(Joined the community|Invitation sent|You have joined|You have left|Published to members|Changes saved|Report sent|Play date scheduled|Play date updated|Play date cancelled|RSVP saved)/.test(msg))statusTimer=setTimeout(()=>{$('communityStatus').textContent=''},4000)}
- const api=async body=>{
-  const t=token();if(!t)throw Error('Sign in to use communities.')
-  const r=await fetch('/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),cache:'no-store'})
+ const api=async(body,retry=true)=>{
+  const t=token(),user=identity();if(!t||switching)throw Object.assign(Error('Sign in to use communities.'),{status:401})
+  const r=await fetch('/communities/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined})
   const data=await r.json().catch(()=>null)
-  if(token()!==t)throw Error('Account changed. Refresh to continue.')
+  if(switching||identity()!==user)throw Object.assign(Error('Account changed. Refresh to continue.'),{status:401})
+  // A read for the same signed-in account can survive token renewal. Never
+  // automatically replay a membership mutation or accept a different user.
+  if(body.action==='mine'&&r.status===401&&retry){
+   await window.aempyRestoreMember?.().catch(()=>{})
+   if(!switching&&identity()===user&&token()&&token()!==t)return api(body,false)
+  }
+  if(body.action!=='mine'&&token()!==t)throw Error('Session renewed. Try again.')
   if(!r.ok||!data)throw Object.assign(Error(data?.error||'Could not connect to communities.'),{status:r.status})
   return data
  }
@@ -126,15 +138,34 @@
    buttons.forEach(btn=>btn.onclick=()=>rail.scrollBy({left:Number(btn.dataset.carouselDir)*(rail.querySelector('a').getBoundingClientRect().width+12),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))
    rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync()
   }
+  let queuedMine=false
+  function clearMine(){
+   if(roster.open)roster.close()
+   mineReady=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()
+  }
+  function retryState(message,account=false){
+   state.innerHTML='<p>'+esc(message)+'</p><button type="button" class="communitySecondary" data-retry-mine>Try again</button>'+(account?' <a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>':'')
+  }
+  state.addEventListener('click',e=>{if(e.target.closest('[data-retry-mine]'))refreshMine()})
   async function refreshMine(){
-   if(mineBusy||document.hidden)return
-   mineBusy=true;const at=++generation
-   if(!mineReady){groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()}
-   if(!token()){if(roster.open)roster.close();mineReady=false;mineBusy=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>';renderSearch();return}
+   if(switching||document.hidden)return
+   if(mineBusy){queuedMine=true;return}
+   mineBusy=true;const at=++generation,user=identity()
    if(!mineReady)state.textContent='Loading your communities…'
+   state.setAttribute('aria-busy','true')
    try{
-    const d=await api({action:'mine',withMemberPreviews:true});if(at!==generation)return
-    const joined=(d.titleCommunities||[]).filter(validTitle).map(t=>({...entry(t),memberPreview:d.memberPreviews?.[t.key]})).filter(validEntry),owned=(d.communities||[]).map(partyEntry).filter(validEntry),pending=(d.invitations||[]).map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
+    if(!token()&&savedSession()?.refresh_token)await window.aempyRestoreMember?.().catch(()=>{})
+    if(switching||identity()!==user||at!==generation)return
+    if(!token()){
+     clearMine()
+     if(savedSession()?.refresh_token)retryState('Still connecting to your account. Please try again.')
+     else state.innerHTML='<p>Sign in to see your communities and parties.</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Sign in →</a>'
+     return
+    }
+    const d=await api({action:'mine',withMemberPreviews:true})
+    if(at!==generation||switching||identity()!==user)return
+    if(!Array.isArray(d.titleCommunities)||!Array.isArray(d.communities)||!Array.isArray(d.invitations))throw Error('Community response unavailable.')
+    const joined=d.titleCommunities.filter(validTitle).map(t=>({...entry(t),memberPreview:d.memberPreviews?.[t.key]})).filter(validEntry),owned=d.communities.map(partyEntry).filter(validEntry),pending=d.invitations.map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
     const changed=JSON.stringify(personal)!==JSON.stringify([...joined,...owned,...pending]);personal=[...joined,...owned,...pending];mineReady=true
     state.innerHTML=joined.length?'':'<p>No communities joined yet. Explore a community above or search for one.</p>'
     if(roster.open&&!joined.some(t=>t.key===rosterKey))roster.close()
@@ -144,11 +175,18 @@
     invites.hidden=!pending.length
     invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(row).join(''):''
     if(changed||panel.hidden)renderSearch()
-   }catch(e){if(at===generation&&[401,403].includes(e.status)){if(roster.open)roster.close();mineReady=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[]}if(at===generation&&!mineReady){state.innerHTML='<p>'+esc(e.message)+'</p><a class="communityBack" href="/account?returnTo=%2Fcommunities">Open account →</a>';renderSearch()}}finally{if(at===generation)mineBusy=false}
+   }catch(e){
+    if(at!==generation||switching||identity()!==user)return
+    if([401,403].includes(e.status)){clearMine();retryState(e.message,true)}
+    else retryState(mineReady?'Could not refresh your communities. Showing your last loaded list.':'Could not load your communities. Please try again.')
+   }finally{
+    if(at===generation){mineBusy=false;state.removeAttribute('aria-busy');if(queuedMine&&!switching){queuedMine=false;setTimeout(refreshMine,0)}}
+   }
   }
-  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh','aempy-party-refresh'].includes(event.key))refreshMine()})
+  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh','aempy-party-refresh'].includes(event.key)||event.key===authKey||event.key===null)refreshMine()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMine()})
-  setInterval(()=>{if(!document.hidden&&token())refreshMine()},60000)
+  window.addEventListener('online',refreshMine)
+  setInterval(()=>{if(!document.hidden&&(token()||savedSession()?.refresh_token))refreshMine()},60000)
   window.addEventListener('aempy:membership-changed',refreshMine)
   const view=new URLSearchParams(location.search).get('view')
   refreshMine().then(()=>{if(view==='mine'||view==='parties')$(view==='parties'&&!$('partyMine').hidden?'partyMine':'communityMine').scrollIntoView({block:'start'})})
