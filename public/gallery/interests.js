@@ -20,8 +20,7 @@
   link.append(art(t),info,el('span','›','memberCommunityArrow'));tile.append(link);return tile
  }
  function ownerActions(self,resolved=true){
-  const primary=$('profilePrimaryAction'),earnings=$('profileEarnings'),visitor=$('profileVisitorActions')
-  if(earnings)earnings.hidden=!self
+  const primary=$('profilePrimaryAction'),visitor=$('profileVisitorActions')
   if(visitor){visitor.hidden=self||!resolved;if(visitor.hidden&&$('profileMore'))$('profileMore').open=false}
   if(self&&primary){primary.replaceChildren(anchor('Edit profile','/account?settings=1','memberEdit'))}
   for(const box of document.querySelectorAll('[data-owner-action]')){

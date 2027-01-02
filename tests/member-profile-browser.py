@@ -28,7 +28,7 @@ with sync_playwright() as p:
  expect(page.locator('#profilePosts')).to_be_visible()
  expect(page.locator('#profileInterests')).to_be_hidden()
  expect(page.locator('#profilePrimaryAction a')).to_have_text('Follow')
- expect(page.locator('#profileEarnings')).to_be_hidden()
+ expect(page.locator('#profileEarnings')).to_have_count(0)
  expect(page.locator('#profileVisitorActions')).to_be_visible()
  expect(page.locator('#profileLatestComments')).to_have_count(0)
  expect(page.locator('#profileMore summary')).to_be_visible()
@@ -51,7 +51,7 @@ with sync_playwright() as p:
  page.goto(URL,wait_until='domcontentloaded')
  expect(page.locator('#profilePosts .memberPost')).to_have_count(3)
  expect(page.locator('header .profileTopIdentity small')).to_have_text('3 posts')
- expect(page.locator('#profileEarnings')).to_be_hidden()
+ expect(page.locator('#profileEarnings')).to_have_count(0)
  expect(page.locator('#profileVisitorActions')).to_be_visible()
  expect(page.get_by_role('link',name='Comments on latest post')).to_have_attribute('href',re.compile(r'^/(watch|articles)/MockVideo0[123]\?comments=MockVideo0[123]$'))
  expect(page.locator('#profileMore summary')).to_be_visible()
@@ -123,10 +123,9 @@ with sync_playwright() as p:
  page.get_by_role('tab',name='Posts',exact=True).click();page.screenshot(path='/tmp/aempy-member-profile-desktop.png',full_page=False)
  state['owner']=True
  page.reload(wait_until='domcontentloaded');expect(page.get_by_role('link',name='Edit profile')).to_be_visible()
- expect(page.get_by_role('link',name='Earnings dashboard',exact=True)).to_have_attribute('href','/account')
- expect(page.locator('#profileEarnings')).to_be_visible()
+ expect(page.locator('#profileEarnings')).to_have_count(0)
  expect(page.locator('#profileVisitorActions')).to_be_hidden()
- assert page.locator('#profileEarnings').bounding_box()['x']<page.get_by_role('link',name='Edit profile').bounding_box()['x']
+ assert page.locator('.memberActions :is(a,button):visible').count()==1
  page.set_viewport_size({'width':390,'height':844});page.evaluate('window.scrollTo(0,0)');page.screenshot(path='/tmp/aempy-owner-profile-reference.png')
  expect(page.get_by_role('button',name='Follow',exact=True)).to_have_count(0)
  expect(page.get_by_role('link',name='View followers list')).to_have_attribute('href','/following?view=followers')

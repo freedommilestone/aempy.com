@@ -291,8 +291,6 @@
 .memberProfilePage .profileTopIcon:hover{background:#202a2e;color:var(--lime)}
 .memberProfilePage.profileReference header .search{margin-left:0}
 .memberProfilePage .memberActions .memberIconButton{display:grid;place-items:center;text-decoration:none;color:#f1f4f3}
-.memberProfilePage .memberActions #profileEarnings[hidden]{display:none!important}
-.memberProfilePage .memberActions #profileEarnings svg{width:23px;height:23px}
 .memberProfilePage .memberActions .memberEdit{font-weight:750}
 .memberProfilePage a.memberJoined{display:inline-flex;width:max-content;max-width:100%;color:#9eacb5;text-decoration:none}
 .memberProfilePage a.memberJoined:hover{color:#c7ed89}
