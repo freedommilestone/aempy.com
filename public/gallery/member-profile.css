@@ -367,3 +367,40 @@
  .memberProfilePage .memberPostMedia{border-radius:0}
  .memberProfilePage .memberPostInfo{padding:9px 14px 0}
 }
+
+/* The real public profile is the entry point for a focused X-style editor. */
+.memberCover #profileCoverImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.profileEditDialog{border:1px solid #33414a;border-radius:17px;background:#0d1117;color:#f1f5f4;width:min(100vw - 24px,580px);max-width:580px;max-height:calc(100dvh - 24px);padding:0;overflow:auto;overscroll-behavior:contain;margin:auto;font:500 14px/1.5 M,Arial,sans-serif;box-shadow:0 24px 90px #0009}
+.profileEditDialog::backdrop{background:#000a}
+.profileEditDialog .profileEditForm{display:block;padding:0;margin:0}
+.profileEditDialog .profileEditTop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:13px;padding:8px 16px;background:#0d1117;border-bottom:1px solid #2b353d;min-height:60px}
+.profileEditDialog .profileEditTop h2{min-width:0;flex:1;margin:0;font:750 19px M;color:#f4f6f5}
+.profileEditDialog .profileEditCancel{width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:#f3f5f5;font:400 28px/1 M;cursor:pointer}
+.profileEditDialog .profileEditSave{border:0;border-radius:99px;background:#edf2ef;color:#101619;padding:0 22px;height:40px;font:750 14px M;cursor:pointer}
+.profileEditDialog button:disabled{opacity:.48;cursor:default}
+.profileEditDialog .profileEditCover{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:2.5/1;background:radial-gradient(ellipse at 12% 12%,#527d6d6b,transparent 62%),linear-gradient(115deg,#243731,#101c23 72%,#24352d)}
+.profileEditDialog .profileEditCover img,.profileEditDialog .profileEditAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.profileEditDialog .profileEditCamera,.profileEditDialog .profileEditRemove{display:grid;place-items:center;position:relative;z-index:2;width:44px;height:44px;background:#131b23c9;color:#fff;border:0;border-radius:50%;cursor:pointer;overflow:hidden}
+.profileEditDialog .profileEditCamera svg{width:23px;height:23px}
+.profileEditDialog .profileEditCamera input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}
+.profileEditDialog .profileEditRemove{position:absolute;top:12px;right:12px;font:400 25px M}
+.profileEditDialog .profileEditAvatarRow{display:flex;align-items:flex-end;gap:14px;margin:-40px 16px 14px;position:relative;z-index:3}
+.profileEditDialog .profileEditAvatar{position:relative;display:grid;place-items:center;width:88px;height:88px;border:4px solid #0d1117;border-radius:50%;overflow:hidden;background:#293e36;color:#c7ed89;font:800 29px M;flex:none}
+.profileEditDialog .profileEditAvatar .profileEditCamera{position:absolute;bottom:4px;right:4px;width:37px;height:37px}
+.profileEditDialog .profileEditAvatar .profileEditCamera svg{width:18px;height:18px}
+.profileEditDialog .profileEditPhotoRemove{min-height:44px;background:none;border:0;color:#aebbc2;font:600 12px M;cursor:pointer}
+.profileEditDialog fieldset{border:0;display:grid;gap:12px;min-width:0;margin:0;padding:0 16px}
+.profileEditDialog .profileEditField{display:grid;gap:3px;padding:9px 12px;border:1px solid #45525b;border-radius:7px;color:#aab7c0;font:500 12px/1.4 M}
+.profileEditDialog .profileEditField:focus-within{border-color:#d5ff64}
+.profileEditDialog .profileEditField :is(input,textarea){border:0;outline:none;background:transparent;color:#edf2ef;width:100%;min-width:0;padding:3px 0;font:500 16px/1.4 M;resize:vertical}
+.profileEditDialog .profileEditBioFields{display:grid;gap:6px}
+.profileEditDialog .profileEditVisibility{display:flex;align-items:center;gap:7px;color:#a5b5bf;font:500 12px M;padding:3px 0 8px}
+.profileEditDialog .profileEditVisibility input{width:16px;height:16px;accent-color:#d5ff64}
+.profileEditDialog .profileEditStatus{color:#b9c9bb;margin:12px 16px 18px;font:550 13px M;min-height:17px;overflow-wrap:anywhere}
+.profileEditDialog .profileEditSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.profileEditDialog [hidden]{display:none!important}
+.profileEditDialog :focus-visible{outline:2px solid #d5ff64;outline-offset:2px}
+@media(max-width:760px){
+ .profileEditDialog{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+ .profileEditDialog .profileEditTop{padding-top:calc(8px + env(safe-area-inset-top))}
+}
