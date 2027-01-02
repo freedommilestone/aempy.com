@@ -19,9 +19,10 @@
   info.append(el('strong',t.name),el('small','Community member'))
   link.append(art(t),info,el('span','›','memberCommunityArrow'));tile.append(link);return tile
  }
- function ownerActions(self){
-  const primary=$('profilePrimaryAction'),earnings=$('profileEarnings')
+ function ownerActions(self,resolved=true){
+  const primary=$('profilePrimaryAction'),earnings=$('profileEarnings'),visitor=$('profileVisitorActions')
   if(earnings)earnings.hidden=!self
+  if(visitor){visitor.hidden=self||!resolved;if(visitor.hidden&&$('profileMore'))$('profileMore').open=false}
   if(self&&primary){primary.replaceChildren(anchor('Edit profile','/account?settings=1','memberEdit'))}
   for(const box of document.querySelectorAll('[data-owner-action]')){
    box.replaceChildren();box.hidden=!self
@@ -42,11 +43,11 @@
   ownerActions(d.self)
  }
  function clear(){
-  active=null;$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true;$('profileSocialCounts')?.replaceChildren();$('profilePrimaryAction')?.replaceChildren();$('profileFollowPreference')?.replaceChildren();$('profileBadgePreview')?.replaceChildren();if($('profileFeaturedBadges'))$('profileFeaturedBadges').hidden=true;if($('profileSocialStatus'))$('profileSocialStatus').textContent='';ownerActions(false)
+  active=null;$('interestPublic').replaceChildren();$('interestInvite').replaceChildren();$('interestInvite').hidden=true;$('profileSocialCounts')?.replaceChildren();$('profilePrimaryAction')?.replaceChildren();$('profileFollowPreference')?.replaceChildren();$('profileBadgePreview')?.replaceChildren();if($('profileFeaturedBadges'))$('profileFeaturedBadges').hidden=true;if($('profileSocialStatus'))$('profileSocialStatus').textContent='';ownerActions(false,false)
  }
  async function load(){
   const n=++serial,t=token();clear()
-  if(!t){status('Sign in to view joined communities.');const returnTo='/account?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);$('interestPublic').append(' ',anchor('Sign in →',returnTo));if($('profilePrimaryAction'))$('profilePrimaryAction').append(anchor('Follow',returnTo,'memberFollow'));return}
+  if(!t){ownerActions(false);status('Sign in to view joined communities.');const returnTo='/account?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);$('interestPublic').append(' ',anchor('Sign in →',returnTo));if($('profilePrimaryAction'))$('profilePrimaryAction').append(anchor('Follow',returnTo,'memberFollow'));return}
   active=t;status('Loading…')
   try{
    if(showcase){
@@ -60,7 +61,8 @@
      if(primary!==socialBox)primary.replaceChildren()
      if(pref!==socialBox)pref.replaceChildren()
      $('profileSocialStatus').textContent=''
-     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','memberFollow');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t));window.aempyConnectionsChanged?.()}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};primary.append(b)}
+     ownerActions(s.self)
+     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'Follow','memberFollow');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t));window.aempyConnectionsChanged?.()}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};primary.append(b)}
      if(s.self){
       ownerActions(true)
       if(!s.discoverable||s.enabled){

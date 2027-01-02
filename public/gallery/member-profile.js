@@ -34,10 +34,22 @@
   img.addEventListener('error',fallback,{once:true})
   if(img.complete&&!img.naturalWidth)fallback()
  }
- const share=document.getElementById('profileShare'),status=document.getElementById('profileShareStatus')
- share?.addEventListener('click',async()=>{
-  const url=location.origin+location.pathname
-  try{if(navigator.share){await navigator.share({title:document.title,url});status.textContent='';return}}catch(e){if(e?.name==='AbortError')return}
+ const share=document.getElementById('profileShare'),status=document.getElementById('profileShareStatus'),more=document.getElementById('profileMore')
+ const profileUrl=()=>location.origin+location.pathname
+ function closeMore(focus=false){if(more?.open){more.open=false;if(focus)more.querySelector('summary')?.focus()}}
+ async function copyLink(){
+  closeMore(true);const url=profileUrl()
   try{await navigator.clipboard.writeText(url);status.textContent='Profile link copied.'}catch{status.replaceChildren();const input=document.createElement('input');input.value=url;input.readOnly=true;input.setAttribute('aria-label','Profile link');status.append(input);input.select()}
- })
+ }
+ async function shareProfile(){
+  closeMore(true);const url=profileUrl()
+  try{if(navigator.share){await navigator.share({title:document.title,url});status.textContent='';return}}catch(e){if(e?.name==='AbortError')return}
+  await copyLink()
+ }
+ share?.addEventListener('click',shareProfile)
+ root.querySelector('[data-profile-share]')?.addEventListener('click',shareProfile)
+ document.getElementById('profileCopyLink')?.addEventListener('click',copyLink)
+ more?.querySelector('[data-profile-tab]')?.addEventListener('click',()=>closeMore(true))
+ document.addEventListener('click',e=>{if(more?.open&&!more.contains(e.target))closeMore()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more?.open){e.preventDefault();closeMore(true)}})
 })()

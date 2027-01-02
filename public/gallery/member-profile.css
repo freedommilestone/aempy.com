@@ -330,3 +330,33 @@
  .memberProfilePage.profileReference .memberStats{margin-top:12px;gap:18px}
  .memberProfilePage.profileReference .memberTabs a{flex:0 0 auto;min-width:72px;padding:0 11px;font-size:13px;min-height:47px}
 }
+
+/* Visitor actions use the same geometry as the owner's earnings/edit row.
+   Only actual Aempy interactions are shown: share, account details and
+   eligible post comments (not an unsupported private-message button). */
+.memberProfilePage .memberVisitorActions{display:flex;align-items:center;gap:8px;flex:none}
+.memberProfilePage .memberMore{position:relative;flex:none}
+.memberProfilePage .memberMore summary{list-style:none}
+.memberProfilePage .memberMore summary::-webkit-details-marker{display:none}
+.memberProfilePage .memberMoreMenu{position:absolute;right:0;top:calc(100% + 6px);width:190px;max-width:calc(100vw - 32px);z-index:12;background:#192229;border:1px solid #37464f;border-radius:12px;box-shadow:0 6px 20px #0008;padding:4px}
+.memberProfilePage .memberMoreMenu button,.memberProfilePage .memberMoreMenu a{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:9px 10px;color:#e8edf0;text-decoration:none;border:0;background:transparent;border-radius:7px;font:600 13px/1.35 M,Arial,sans-serif;cursor:pointer;text-align:left}
+.memberProfilePage .memberMoreMenu button:hover,.memberProfilePage .memberMoreMenu a:hover{background:#26343d}
+.memberProfilePage .memberMoreMenu svg{width:17px;height:17px;color:#b5c2ca}
+.memberProfilePage .memberActions .memberIconButton:focus-visible,.memberProfilePage .memberMoreMenu :focus-visible{outline:2px solid #c7ed89;outline-offset:2px}
+.memberProfilePage .memberMetadata{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:12px;color:#9eacb5;font:500 13px/1.5 M,Arial,sans-serif}
+.memberProfilePage .memberMetadata .memberLocation,.memberProfilePage .memberMetadata .memberWebsite,.memberProfilePage .memberMetadata .memberJoined{display:inline-flex;align-items:center;gap:5px;margin:0;max-width:100%;overflow-wrap:anywhere}
+.memberProfilePage .memberMetadata .memberWebsite{color:#bfe29e;text-decoration:none}
+.memberProfilePage .memberMetadata svg{width:15px;height:15px}
+.memberProfilePage .memberMetadata .memberWebsite:hover{text-decoration:underline}
+@media(max-width:760px){
+ .memberProfilePage.profileReference .memberActions{gap:7px}
+ .memberProfilePage .memberVisitorActions{gap:7px}
+ .memberProfilePage.profileReference .memberMetadata .memberJoined{margin:0}
+}
+@media(max-width:350px){
+ .memberProfilePage.profileReference .memberHead{padding-inline:12px}
+ .memberProfilePage.profileReference .memberAvatar{width:78px;height:78px}
+ .memberProfilePage.profileReference .memberActions,.memberProfilePage .memberVisitorActions{gap:5px}
+ .memberProfilePage .memberActions #profilePrimaryAction a,.memberProfilePage .memberActions #profilePrimaryAction button{padding-inline:11px}
+ .memberProfilePage .memberMoreMenu{right:auto;left:0}
+}
