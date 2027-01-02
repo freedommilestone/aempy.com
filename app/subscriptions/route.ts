@@ -6,7 +6,7 @@ import {recordActor,type ActorNotices} from '../../lib/notification-events'
 import {memberAudience} from '../../lib/age-session'
 import {contentAllowed} from '../../lib/age'
 import {readPublicCatalog} from '../../lib/gallery-posts'
-import {parseProfile,publicProfile,type ChannelProfile} from '../../lib/channel-profile'
+import {parseProfile,parsePublicMemberProfile,publicProfile,type ChannelProfile} from '../../lib/channel-profile'
 import { get, put } from '@/lib/private-storage'
 import { cookies } from 'next/headers'
 import { randomUUID, createHash } from 'node:crypto'
@@ -33,7 +33,7 @@ export async function POST(req:Request){
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')!=='application/json')return reply(null,403)
  const rate=await apiRateGuard(req,'subscription-api');if(rate)return rate
  const input=await readBoundedJson(req,65536);if(input instanceof Response)return input
- if(!input||!['read','follow','followMany','visibility','manager','profile'].includes(input.action))return reply(null,400)
+ if(!input||!['read','follow','followMany','visibility','manager','profile','public-profile'].includes(input.action))return reply(null,400)
  const {action,name,value}=input
  const studio=await hasStudioSession()
  const user=await identity(req)
@@ -99,9 +99,10 @@ export async function POST(req:Request){
   if(action==='followMany'){for(const channel of selected)follow(channel,true)}
   else if(action!=='read'){
    const row=rows.get(name)||{members:[],visible:false}
-   if(action==='profile'){
+   if(action==='profile'||action==='public-profile'){
+    if(action==='public-profile'&&(!user||name!==selfChannel||!manages(row,name)))return reply(null,403)
     if(!manages(row,name)&&!(studio&&!row.manager))return reply(null,403)
-    const profile=parseProfile(value)
+    const profile=action==='public-profile'?parsePublicMemberProfile(value,row.profile):parseProfile(value)
     if(!profile)return reply(null,400)
     if(name===selfChannel&&!row.manager)row.manager=user
     row.profile=profile

@@ -6,7 +6,7 @@
  if(cover){cover.addEventListener('load',showCover);cover.addEventListener('error',showCover);showCover()}
  const camera='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>'
  const dialog=document.createElement('dialog');dialog.className='profileEditDialog';dialog.setAttribute('aria-labelledby','profileEditTitle')
- dialog.innerHTML=`<form class="profileEditForm"><div class="profileEditTop"><button type="button" class="profileEditCancel" aria-label="Cancel editing">×</button><h2 id="profileEditTitle">Edit profile</h2><button class="profileEditSave" type="submit" disabled>Save</button></div><div class="profileEditBody"><div class="profileEditCover"><img alt="" hidden><label class="profileEditCamera" title="Change cover photo">${camera}<span class="profileEditSr">Change cover photo</span><input type="file" name="coverPhoto" accept="image/jpeg,image/png,image/webp" aria-label="Cover photo"></label><button type="button" class="profileEditRemove" data-remove="cover" aria-label="Remove cover photo" hidden>×</button></div><div class="profileEditAvatarRow"><div class="profileEditAvatar"><span></span><img alt="" hidden><label class="profileEditCamera" title="Change profile picture">${camera}<span class="profileEditSr">Change profile picture</span><input type="file" name="avatarPhoto" accept="image/jpeg,image/png,image/webp" aria-label="Profile picture"></label></div><button type="button" class="profileEditPhotoRemove" data-remove="avatar" hidden>Remove photo</button></div><fieldset disabled><label class="profileEditField">Name<input name="displayName" maxlength="40" autocomplete="nickname" required></label><label class="profileEditField">Username<input name="username" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><div class="profileEditBioFields"><label class="profileEditField">Bio<textarea name="bio" maxlength="500" rows="3"></textarea></label><label class="profileEditVisibility"><input type="checkbox" name="showBio"> Show bio publicly</label><label class="profileEditField">Location<input name="location" maxlength="100" autocomplete="off"></label><label class="profileEditVisibility"><input type="checkbox" name="showLocation"> Show location publicly</label><label class="profileEditField">Website links<textarea name="links" rows="2" placeholder="https://example.com (one per line)"></textarea></label><label class="profileEditVisibility"><input type="checkbox" name="showLinks"> Show links publicly</label></div></fieldset><p class="profileEditStatus" role="status" aria-live="polite"></p></div></form>`
+ dialog.innerHTML=`<form class="profileEditForm"><div class="profileEditTop"><button type="button" class="profileEditCancel" aria-label="Cancel editing">×</button><h2 id="profileEditTitle">Edit profile</h2><button class="profileEditSave" type="submit" disabled>Save</button></div><div class="profileEditBody"><div class="profileEditCover"><img alt="" hidden><label class="profileEditCamera" title="Change cover photo">${camera}<span class="profileEditSr">Change cover photo</span><input type="file" name="coverPhoto" accept="image/jpeg,image/png,image/webp" aria-label="Cover photo"></label><button type="button" class="profileEditRemove" data-remove="cover" aria-label="Remove cover photo" hidden>×</button></div><div class="profileEditAvatarRow"><div class="profileEditAvatar"><span></span><img alt="" hidden><label class="profileEditCamera" title="Change profile picture">${camera}<span class="profileEditSr">Change profile picture</span><input type="file" name="avatarPhoto" accept="image/jpeg,image/png,image/webp" aria-label="Profile picture"></label></div><button type="button" class="profileEditPhotoRemove" data-remove="avatar" hidden>Remove photo</button></div><fieldset disabled><label class="profileEditField">Name<input name="displayName" maxlength="40" autocomplete="nickname" required></label><label class="profileEditField">Username<input name="username" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><div class="profileEditBioFields"><label class="profileEditField">Bio<textarea name="bio" maxlength="500" rows="3"></textarea></label><label class="profileEditField">Location<input name="location" maxlength="100" autocomplete="off"></label><label class="profileEditField">Website<input name="website" type="url" maxlength="500" placeholder="https://example.com" autocomplete="url" autocapitalize="none" spellcheck="false"></label><p class="profileEditPublicNote">These details appear publicly on your profile.</p></div></fieldset><p class="profileEditStatus" role="status" aria-live="polite"></p></div></form>`
  document.body.append(dialog)
  const form=dialog.querySelector('form'),fields=form.elements,save=form.querySelector('.profileEditSave'),fieldset=form.querySelector('fieldset'),status=form.querySelector('.profileEditStatus'),coverImg=form.querySelector('.profileEditCover img'),avatarImg=form.querySelector('.profileEditAvatar img'),initial=form.querySelector('.profileEditAvatar span'),bioFields=form.querySelector('.profileEditBioFields'),removeCover=form.querySelector('[data-remove=cover]'),removeAvatar=form.querySelector('[data-remove=avatar]')
  let identity=null,draft=null,owner=null,avatar,coverChange,serial=0,preparing=0,saving=false,loaded=false,canBio=false,persisted=false
@@ -44,16 +44,24 @@
    if(n!==serial||!same())return
    const row=info?.channels?.find(c=>c.channel===p.channelKey)
    if(row?.managedByMe||row?.editable){
-    const d=row.draft||{bio:'',location:'',links:[],showBio:false,showLocation:false,showLinks:false}
-    draft={bio:d.bio||'',location:d.location||'',links:Array.isArray(d.links)?d.links:[],showBio:!!d.showBio,showLocation:!!d.showLocation,showLinks:!!d.showLinks}
-    fields.bio.value=draft.bio;fields.location.value=draft.location;fields.links.value=draft.links.join('\n')
-    for(const key of ['showBio','showLocation','showLinks'])fields[key].checked=draft[key]
+    const d=row.profile||{}
+    draft={bio:d.bio||'',location:d.location||'',website:Array.isArray(d.links)?d.links[0]||'':''}
+    fields.bio.value=draft.bio;fields.location.value=draft.location;fields.website.value=draft.website
     canBio=true;bioFields.hidden=false
    }
    loaded=true;setStatus(canBio?'':'Bio and links are not available for this account yet.');busy()
   }catch(e){if(n===serial){setStatus(e.message);busy()}}
  }
  root.addEventListener('click',e=>{const a=e.target.closest('#profilePrimaryAction .memberEdit');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();open()}})
+ // The settings shortcut enters the same editor only after owner controls are
+ // verified. Visitors using ?edit=1 never receive an editor or private draft.
+ if(new URLSearchParams(location.search).get('edit')==='1'){
+  const action=root.querySelector('#profilePrimaryAction')
+  const check=()=>{if(!action?.querySelector('.memberEdit'))return;observer.disconnect();const url=new URL(location.href);url.searchParams.delete('edit');history.replaceState(history.state,'',url.pathname+url.search+url.hash);open()}
+  const observer=new MutationObserver(check)
+  if(action){observer.observe(action,{childList:true,subtree:true});check()}
+ }
+
  window.addEventListener('storage',e=>{if(dialog.open&&(e.key===null||e.key===window.AEMPY_AUTH_CONFIG?.storageKey)&&!same())close()})
  window.addEventListener('pagehide',()=>{if(dialog.open)close()})
  async function image(file,w,h,limit){
@@ -88,8 +96,8 @@
   e.preventDefault();if(!loaded||saving||preparing||!same())return
   const n=serial,username=fields.username.value.trim().toLowerCase(),displayName=fields.displayName.value.trim()
   if(!/^[a-z0-9_]{3,20}$/.test(username)||!displayName||Array.from(displayName).length>40){setStatus('Enter a valid name and username.');return}
-  const value={bio:fields.bio.value.trim(),location:fields.location.value.trim(),links:fields.links.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),showBio:fields.showBio.checked,showLocation:fields.showLocation.checked,showLinks:fields.showLinks.checked}
-  if(canBio&&(value.links.length>5||value.links.some(x=>{try{const u=new URL(x);return !/^https?:$/.test(u.protocol)||u.username||u.password||u.href.length>500}catch{return true}}))){setStatus('Enter up to five valid website links starting with https:// or http://.');return}
+  const value={bio:fields.bio.value.trim(),location:fields.location.value.trim(),website:fields.website.value.trim()}
+  if(canBio&&value.website){try{const u=new URL(value.website);if(/\s/.test(value.website)||!/^https?:$/.test(u.protocol)||u.username||u.password||u.href.length>500)throw Error()}catch{setStatus('Enter one valid website link starting with https:// or http://.');return}}
   saving=true;busy();setStatus('Saving…');
   try{
    if(username!==identity.username||displayName!==identity.displayName||avatar!==undefined){
@@ -100,7 +108,7 @@
     try{localStorage.setItem('aempy-profile-revision',String(Date.now()))}catch{}
    }
    if(canBio&&JSON.stringify(value)!==JSON.stringify(draft)){
-    await api('/subscriptions',{action:'profile',name:identity.channelKey,value,profileChannel:identity.channelKey})
+    await api('/subscriptions',{action:'public-profile',name:identity.channelKey,value,profileChannel:identity.channelKey})
     if(n!==serial||!same())return
     draft=value;persisted=true
    }

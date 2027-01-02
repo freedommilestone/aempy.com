@@ -185,7 +185,6 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const [avatar,setAvatar]=useState<string|null|undefined>(undefined)
  const [nameBusy,setNameBusy]=useState(false)
  const [nameStatus,setNameStatus]=useState('')
- const [bioStatus,setBioStatus]=useState('')
  const [pictureBusy,setPictureBusy]=useState(false)
  async function choosePicture(file:File|undefined){
   if(!file)return
@@ -337,17 +336,6 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
    refresh(n=>n+1)
   }catch(e){setStatus(e instanceof Error?e.message:'Could not link this post.')}
  }
- async function saveBio(e:React.FormEvent<HTMLFormElement>){
-  e.preventDefault();if(!primary||!player)return
-  const form=new FormData(e.currentTarget)
-  const value={bio:String(form.get('bio')||''),location:String(form.get('location')||''),links:String(form.get('links')||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),showBio:form.has('showBio'),showLocation:form.has('showLocation'),showLinks:form.has('showLinks')}
-  setBioStatus('Saving…')
-  try{const token=await getToken();if(!token)throw Error('Sign in first.')
-   const r=await fetch('/subscriptions',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'profile',name:player,value,profileChannel:player})})
-   if(!r.ok)throw Error('Could not save your profile details.')
-   const d=await r.json();setData(old=>({...old,channels:d.channels}));setBioStatus('Profile details saved.')
-  }catch(e){setBioStatus(e instanceof Error?e.message:'Could not save.')}
- }
  function clearHistory(){
   if(!window.confirm('Clear your recently opened posts and playback history on this device? Likes and saves will be kept.'))return
   try{localStorage.removeItem('aempy-'+user.id+'-opened');localStorage.removeItem('aempy-'+user.id+'-watched')}catch{}
@@ -367,7 +355,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   <div className="hubFrame">
    {!followingPage&&!settingsOnly&&<section className={"hubHero "+(tab==='profile'?'myProfileIdentity':'earningsAccountIdentity')} aria-label="Your account profile">
     <div className="hubIdentity"><span className="hubAvatar" aria-hidden="true">{avatarNode(identity.avatarUrl,identity.displayName)}</span><div><p className="hubEyebrow">{tab==='profile'?'MY PROFILE':'YOUR ACCOUNT'}</p><h1>{identity.displayName}</h1><p className="hubHandle">@{identity.username}</p>{identity.publicId&&<a className="hubTextButton" href={"/profile/"+identity.publicId}>View public profile →</a>}</div></div>
-    {tab==='profile'&&<div className="hubHeroLinks"><a className="hubSecondary" href="/account?settings=1" onClick={e=>viewLink(e,'settings')}>Edit profile</a></div>}
+    {tab==='profile'&&<div className="hubHeroLinks"><a className="hubSecondary" href={profileHref?profileHref+'?edit=1':'/account?settings=1'}>Edit profile</a></div>}
     <div className="hubSocialStats" aria-label="Profile relationships">
      <a href="/following" aria-label="View following list"><strong>{totalFollowing}</strong><span>Following</span></a>
      <a href="/following?view=followers" aria-label="View followers list"><strong>{followerCount}</strong><span>Followers</span></a>
@@ -418,12 +406,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
         <button className="hubPrimary" type="submit" disabled={nameBusy||pictureBusy}>{pictureBusy?'Preparing image…':nameBusy?'Saving…':'Save profile'}</button>
         {nameStatus&&<p role="status">{nameStatus}</p>}
        </form>
-       {primary&&<details className="hubAdvanced"><summary>Profile bio &amp; links</summary><form className="hubProfileForm" onSubmit={saveBio} key={primary.channel}>
-        <label>Bio<textarea name="bio" maxLength={500} defaultValue={primary.draft?.bio||primary.profile?.bio||''}/></label><label><input type="checkbox" name="showBio" defaultChecked={primary.draft?.showBio??!!primary.profile?.bio}/> Show bio publicly</label>
-        <label>Location <input name="location" maxLength={100} defaultValue={primary.draft?.location||primary.profile?.location||''}/></label><label><input type="checkbox" name="showLocation" defaultChecked={primary.draft?.showLocation??!!primary.profile?.location}/> Show location publicly</label>
-        <label>Website links (one per line)<textarea name="links" defaultValue={(primary.draft?.links||primary.profile?.links||[]).join('\n')}/></label><label><input type="checkbox" name="showLinks" defaultChecked={primary.draft?.showLinks??!!primary.profile?.links?.length}/> Show links publicly</label>
-        <button type="submit" className="hubPrimary">Save bio &amp; links</button>{bioStatus&&<p role="status">{bioStatus}</p>}
-       </form></details>}
+       {profileHref&&<a className="hubSecondary" href={profileHref+'?edit=1'}>Edit public bio, cover &amp; website →</a>}
        <details className="hubAdvanced hubProfileHistory"><summary>Public change history</summary><p>{identity.trackingSince?'Recorded since '+new Date(identity.trackingSince).toLocaleDateString('en-US',{timeZone:'UTC'}):'Change history will appear once tracking is available.'}</p>{identity.history&&Object.entries({username:'Username',displayName:'Display name',avatar:'Profile picture'}).map(([key,label])=>{const dates=identity.history![key as keyof NonNullable<ProfileDetails['history']>];return <div className="hubSetting" key={key}><span>{label}</span><strong>{dates.length} {dates.length===1?'change':'changes'}{dates.length?' · '+new Date(dates.at(-1)!).toLocaleDateString('en-US',{timeZone:'UTC'}):''}</strong></div>})}{identity.publicId&&<a className="hubSecondary" href={"/profile/"+identity.publicId}>View public profile →</a>}</details>
       </SettingsSection>
       <SettingsSection title="Sign-in & security" icon="settings"><p>These details are private.</p><div className="hubSetting"><span>Content preferences</span><strong>{audience==='adult'?'Standard content':'Teen-appropriate content'}</strong></div><div className="hubSetting"><span>Date of birth</span><strong>Confirmed privately</strong></div><GenderSettings key={user.id} userId={user.id} getToken={getToken}/><div className="hubSetting"><span>Email</span><strong>{user.email}</strong></div><div className="hubSetting"><span>Password</span><button className="hubSecondary" type="button" onClick={onPassword}>Change password</button></div><details className="hubAdvanced"><summary>Account ID &amp; legacy source access</summary><div className="hubSetting"><span>Account ID</span><code>{user.id}</code></div><p>Share your account ID with Aempy Studio only if requesting management of an external source.</p></details></SettingsSection>

@@ -59,8 +59,19 @@ async function test(){
  assert.equal(own.profile.bio,'Gaming creator')
  assert.equal(own.profile.location,undefined)
  assert.equal(own.draft.location,'Austin')
+ const publicFields={bio:'New public bio',location:'',website:'https://creator.example'}
+ own=await send('public-profile',publicFields,[],name,{profileChannel:name})
+ assert.equal(own.profile.bio,'New public bio')
+ assert.equal(own.profile.location,undefined)
+ assert.equal(own.draft.location,'Austin')
+ assert.deepEqual(own.profile.links,['https://creator.example/'])
+ assert.equal(await send('public-profile',{...publicFields,website:'https://a.example\nhttps://b.example'},[],name,{profileChannel:name}),400)
+ own=await send('public-profile',{...publicFields,location:'Public city'},[],name,{profileChannel:name})
+ assert.equal(own.profile.location,'Public city')
+ assert.equal(await send('public-profile',publicFields,[],'Xbox',{profileChannel:'Xbox'}),403)
  user='another-account'
  assert.equal(await send('profile',profile,[],name),403)
+ assert.equal(await send('public-profile',publicFields,[],name),403)
  assert.equal((await send('read',null,[],name,{profileChannel:name})).managedByMe,false)
  assert.equal((await send('read',null,[],name,{profileChannel:name})).draft,undefined)
  // A similarly named external video must not grant implicit ownership.
