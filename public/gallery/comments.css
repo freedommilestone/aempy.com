@@ -115,3 +115,27 @@
 .cleanWatch .postComments .threadPreview{padding:8px 10px;margin:0;background:#213027;border-radius:7px}
 .cleanWatch .postComments .threadPreview:has(.watchCommentHint){padding:0;background:none}
 .cleanWatch .postComments .threadPreview .watchCommentHint{font:500 12px/1.4 M;color:#b0c1c5;margin:0}
+
+/* Consistent comment / like / repost / save strip. Keep comment previews
+   beneath the strip and keep the menu anchored in the creator metadata. */
+.engagementSrOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.postEngagementRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:4px;width:100%;min-width:0}
+body .clip .homeCommentArea .discussion .postEngagementRow>button,
+body .watchActionRow>button.engagementAction{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;min-height:44px;max-width:100%;padding:6px 4px;margin:0;border:0;background:transparent;border-radius:8px;color:#acbac5;font:650 12px/1 M,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+body .clip .homeCommentArea .discussion .postEngagementRow>button svg,
+body .watchActionRow>button.engagementAction svg{height:20px;width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body .clip .homeCommentArea .discussion .postEngagementRow>button:is(:hover,[aria-pressed=true],[aria-expanded=true],[data-payable=true]),
+body .watchActionRow>button.engagementAction:is(:hover,[aria-pressed=true],[aria-expanded=true],[data-payable=true]){color:var(--lime);background:transparent}
+body .clip .homeCommentArea .discussion .postEngagementRow>button[data-toggle=liked][aria-pressed=true] svg,
+body .watchActionRow>button[data-toggle=liked][aria-pressed=true] svg{fill:currentColor}
+body .clip .homeCommentArea .discussion .postEngagementRow>button[data-toggle=videos][aria-pressed=true] svg,
+body .watchActionRow>button[data-toggle=videos][aria-pressed=true] svg{fill:currentColor}
+body .postEngagementRow>button:disabled,body .watchActionRow>button.engagementAction:disabled{opacity:.5;cursor:default}
+body .postEngagementRow>button:focus-visible,body .watchActionRow>button.engagementAction:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+.postEngagementRow .threadMetric,.watchActionRow .threadMetric,.postEngagementRow .actionCount,.watchActionRow .actionCount{font:650 11px/1 M,Arial,sans-serif;color:inherit;margin:0}
+.threadMetric[hidden]{display:none!important}
+.postEngagementRow+.threadPreview{margin:4px 0 6px}
+body.cleanWatch .watchActionRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 40px;align-items:center;gap:5px;max-width:100%;justify-content:initial}
+body.cleanWatch .watchActionRow .homeActionMenu{justify-self:end}
+.postMoreMenu .reportPostLink{gap:7px}
+.postMoreMenu .reportPostLink svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

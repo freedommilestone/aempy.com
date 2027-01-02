@@ -30,6 +30,18 @@
  let previewBusy=0
  const isFeedPreview=box=>box.dataset.preview==='true'
  const isWatchPreview=box=>box.dataset.preview==='watch'
+ const iconRow=box=>box.dataset.engagement==='true'
+ const fmt=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1})
+ function updateAction(box,data){
+  const button=iconRow(box)?box.querySelector('.threadToggle'):isWatchPreview(box)?document.querySelector('.watchCommentAction'):null
+  if(!button)return
+  const open=box.querySelector('.threadToggle')?.getAttribute('aria-expanded')==='true',metric=button.querySelector('.threadMetric')
+  const count=Number.isInteger(data?.count)?data.count:null,paid=data?.enabled===true&&Number.isInteger(data.price)&&data.price>=100
+  const label=(open?'Hide comments':'View comments')+(count===null?'':' · '+count.toLocaleString()+' comment'+(count===1?'':'s'))+(paid?' · Support creator':'')
+  button.setAttribute('aria-label',label);button.title=label;button.setAttribute('aria-expanded',String(open))
+  if(metric&&count!==null){metric.hidden=count===0;metric.textContent=count?fmt.format(count):''}
+  if(data)button.dataset.payable=String(paid)
+ }
  const canRead=box=>window.AEMPY_AUDIENCE==='adult'||box.dataset.thread?.startsWith('badge:')&&!!window.memberToken()
  const hasFeatured=box=>isFeedPreview(box)||isWatchPreview(box)||box.dataset.preview==='detail'
  function summarize(entries,price,enabled){
@@ -51,6 +63,7 @@
    cta.textContent=open?'Close':paid?'Comment · '+money(data.price):'View'
   }else label.textContent=open?'Hide comments':paid&&data.count===0?'Be the first to support · '+money(data.price):
    (data.count?'View '+data.count+' comment'+(data.count===1?'':'s'):'View comments')+(paid?' · Support creator':'')
+  updateAction(box,data)
   preview.replaceChildren()
   preview.hidden=open&&(isFeedPreview(box)||isWatchPreview(box))||(!top&&!isWatchPreview(box))
   if(!top){
@@ -378,14 +391,16 @@
   finally{delete box.dataset.busy}
  }
  function mount(box){
-  if(box.firstChild)return
+  const extra=box.querySelector(':scope > template[data-engagement-controls]')
+  if(box.firstChild&&!extra)return
   const feed=isFeedPreview(box),watch=isWatchPreview(box),featured=hasFeatured(box)
-  box.innerHTML=watch?'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
+  box.innerHTML=extra?'<div class="postEngagementRow" role="group" aria-label="Post engagement"><button type="button" class="threadToggle engagementAction" aria-expanded="false" aria-label="View comments" title="View comments">'+icon+'<span class="threadLabel engagementSrOnly">View comments</span><span class="threadMetric" hidden></span></button>'+extra.innerHTML+'</div><div class="threadPreview" hidden></div>':watch?'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
   const button=box.querySelector('.threadToggle')
   button.onclick=()=>{
    if(box.dataset.busy)return
    const body=box.querySelector('.threadBody')
    button.setAttribute('aria-expanded',String(!body))
+   updateAction(box,previewCache.get(box.dataset.thread)?.data)
    if(body){body.remove();if(featured&&!cachedPreview(box)){button.querySelector('.threadLabel').textContent=watch?'Comments':'View comments';if(watch)button.querySelector('.threadCta').textContent='View'}return}
    if(featured){if(feed||watch)box.querySelector('.threadPreview').hidden=true;if(!watch)button.querySelector('.threadLabel').textContent='Hide comments';else button.querySelector('.threadCta').textContent='Close'}
    box.insertAdjacentHTML('beforeend','<div class="threadBody"><div role="status"></div></div>')
@@ -417,6 +432,6 @@
   window.openReturnedThread()
   if(window.AEMPY_AUDIENCE==='adult')document.querySelector('.threadToggle[aria-expanded=false]')?.onclick()
  }else{
-  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild)mount(box);else if(canRead(box)&&(isFeedPreview(box)||isWatchPreview(box))&&!cachedPreview(box))previewObserver?.observe(box)})}
+  window.mountThreads=()=>{previewObserver?.disconnect();document.querySelectorAll('[data-thread]').forEach(box=>{if(!box.firstChild||box.querySelector(':scope > template[data-engagement-controls]'))mount(box);else if(canRead(box)&&(isFeedPreview(box)||isWatchPreview(box))&&!cachedPreview(box))previewObserver?.observe(box)})}
  }
 })()

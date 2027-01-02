@@ -76,6 +76,8 @@ const paths={
  discover:'M3 9l2-3h14l2 3 1 9-3 2-4-4H9l-4 4-3-2 1-9zM7 10v4M5 12h4m5 0h1m2 0h1',
  create:'M12 5v14M5 12h14',
  account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 8-6 8 8 0 0 1 8 6v2',
+ comment:'M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z',
+ report:'M5 21V4m0 1c5-4 9 3 14-1v10c-5 4-9-3-14 1',
  boost:'M13 2L4 14h7l-1 8 10-13h-8z',
  reposts:'M3 10V7a2 2 0 0 1 2-2h14l-3-3m3 3-3 3M21 14v3a2 2 0 0 1-2 2H5l3-3m-3 3 3 3',
  all:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
@@ -217,10 +219,9 @@ function attribution(v){
  return `<div class="via repostAttribution"><div class="repostCredit">${icon('reposts')}<div class="repostBy">${self?'You reposted':`Reposted by ${share.profileId?'<a href="/profile/'+esc(share.profileId)+'">'+esc(share.username?'@'+share.username:'Member profile')+'</a>':playerLink(share.player)}`}${rows.length>1?` <span class="repostOthers" title="${rows.length} total reposts">+ ${rows.length-1} more</span>`:''}</div></div></div>`
 }
 function repostButton(v){
- if(!social.me&&window.memberToken())return ''
- if(v.mine)return sharesFor(v).length?`<span title="Reposts">${icon('reposts')}${counter(sharesFor(v).length)}</span>`:''
- const on=!!mine(v)
- return `<button aria-label="${on?'Undo repost':'Repost'}" title="${on?'Undo repost':'Repost publicly and organize in your collections'}" data-repost="${v.id}" aria-pressed="${on}">${icon('reposts')}${on?'Reposted':'Repost'}${counter(sharesFor(v).length)}</button>`
+ const on=!!mine(v),n=sharesFor(v).length,disabled=!!v.mine||!social.me&&!!window.memberToken()
+ const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost'
+ return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}"${disabled?' disabled':''}>${icon('reposts')}${counter(n)}</button>`
 }
 async function timeline(action='read',id,value,signal){
  const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
@@ -559,22 +560,23 @@ function promote(items){
 
 function reactionButton(v,name){
  const like=name==='liked',on=sets[name].has(v.id)
- const text=like?'Like':'Save'
+ const text=like?'Like':'Save',label=on?(like?'Unlike':'Remove from saves'):text
  const row=social.totals?.[videoKey(v)]
  const count=social.totals?counter(row?.[name]??0):''
- return `<button data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" title="${text}" ${social.me||!window.memberToken()?'':'disabled'}>${icon(like?'liked':'saved')}${text}${on?'d':''}${count}</button>`
+ return `<button type="button" class="engagementAction" data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" aria-label="${label}" title="${label}" ${social.me||!window.memberToken()?'':'disabled'}>${icon(like?'liked':'saved')}${count}</button>`
+}
+function engagementReactions(v){return reactionButton(v,'liked')+repostButton(v)+reactionButton(v,'videos')}
+function engagementThread(v){
+ return `<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true" data-engagement="true"><template data-engagement-controls>${engagementReactions(v)}</template></div></div>`
 }
 function actions(v,compact=false){
- const buttons=['liked','videos'].map(name=>reactionButton(v,name)).join('')
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
- const report=`<a class="reportPostLink" href="/report/${v.id}">Report post</a>`
+ const report=`<a class="reportPostLink" href="/report/${v.id}">${icon('report')}Report post</a>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
  const collection=`<a class="addCollectionLink" rel="nofollow" href="/collections/manage?post=${encodeURIComponent(v.id)}&amp;key=${encodeURIComponent(videoKey(v))}">Add to collection</a>`
- const menu=items=>`<details class="postMore"><summary aria-label="More post actions"><span>•••</span><small>More</small></summary><div class="postMoreMenu">${items}</div></details>`
- if(compact==='watch')return `<div class="watchActionRow">${reactionButton(v,'liked')}${share}${reactionButton(v,'videos')}<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${repostButton(v)}${collection}${boost}${report}</div></details></div>`
- if(compact==='home'||compact==='support')return `<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${compact==='home'||channel?'':follow(v)}${reactionButton(v,'liked')}${compact==='home'?'':repostButton(v)}${reactionButton(v,'videos')}${compact==='home'?'':collection}${share}${boost}${report}</div></details>`
- if(compact)return `${buttons}${share}${menu(repostButton(v)+collection+boost+report)}`
- return `${buttons}${repostButton(v)}${collection}${boost}${share}${report}`
+ const menu=items=>`<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${items}</div></details>`
+ if(compact==='watch')return `<div class="watchActionRow"><button type="button" class="engagementAction watchCommentAction" data-open-comments="${v.id}" aria-label="View comments" title="View comments" aria-expanded="false" aria-controls="postComments">${icon('comment')}<span class="threadMetric" hidden></span></button>${engagementReactions(v)}${menu(collection+share+boost+report)}</div>`
+ return menu((compact==='home'||channel?'':follow(v))+(compact==='home'?'':collection)+share+boost+report)
 }
 function postPath(v){return (v.article?'/articles/':'/watch/')+v.id}
 function externalLinkUrl(value){
@@ -777,7 +779,7 @@ function channelItem(v){
  <div class="channelPostFacts">${aiBadge(v)}${v.short?'<span class="channelType">Short</span>':''}${audience(v,!!v.article,true)}</div></div>`
  return `<div class="clip channelClip${v.article?' channelArticle':''}">
  ${v.article?meta+articlePreview(v):`<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>`+meta}
- <div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
+ ${engagementThread(v)}</div>`
 }
 function homePostMeta(v){
  const date=new Date(v.created)
@@ -795,7 +797,7 @@ function gameItem(v){
  const creator=creatorUrl(v)
  const meta=`<div class="gameClipMeta"><a href="${creator}" aria-label="Open ${esc(channelLabel(v))} profile or source">${avatar(v)}</a><div class="gameClipText"><a class="title" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a><div class="gameClipByline"><a href="${creator}">${esc(channelLabel(v))}</a>${v.article?'<small>'+(v.externalUrl?'Link':'Article')+'</small>':v.short?'<small>Short</small>':''}${audience(v,!!v.article,true)}</div></div>${actions(v,'support')}</div>`
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}">${thumbnail(v)}</div>`
- return `<div class="clip gameClip${v.article?' gameArticle':''}">${media}${meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
+ return `<div class="clip gameClip${v.article?' gameArticle':''}">${media}${meta}${engagementThread(v)}</div>`
 }
 function item(v,paid){
  if(channel)return channelItem(v)
@@ -803,12 +805,12 @@ function item(v,paid){
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`
  if(cleanHome){
   const meta=homePostMeta(v)
-  return `<div data-home-key="${esc(videoKey(v))}" class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true"></div></div></div>`
+  return `<div data-home-key="${esc(videoKey(v))}" class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}${engagementThread(v)}</div>`
  }
  return `<div class="clip" ${paid?'data-sponsored':''}>${sponsored}${attribution(v)}
  ${author(v)}<a class="title" href="${postPath(v)}">${esc(v.title)}</a>
  ${audience(v,v.article||!channel&&!game)}${media}
- <div class="tools">${v.article||channel||game?"":viewCount(v)}${actions(v)}${game?`<a href="${postPath(v)}" aria-label="Post details and options">•••</a>`:""}</div><div class="discussion" data-thread="${v.id}"></div></div>`
+ <div class="tools legacyPostTools">${v.article||channel||game?"":viewCount(v)}${actions(v)}</div>${engagementThread(v)}</div>`
 }
 function setupFeedPlayback(){
  if(location.pathname!=='/'||player)return ()=>{}
@@ -1311,6 +1313,7 @@ document.addEventListener('click',async e=>{
  if((cleanHome||watchId||channel||game)&&btn.closest('.postMore'))btn.closest('.postMore').open=false
  if((d.repost||d.toggle==='liked'||d.toggle==='videos')&&!window.memberToken())return window.signInToParticipate()
  if(btn.classList.contains('share')){share()}
+ if(d.openComments){const box=document.getElementById('postComments');const toggle=box?.querySelector('.threadToggle');if(toggle){toggle.click();box.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
  if(d.boost){sponsorPost(find(d.boost));return}
  if(d.repost||d.player){
   const isRepost=!!d.repost
@@ -1319,9 +1322,8 @@ document.addEventListener('click',async e=>{
   btn.disabled=true
   try{
    await timeline(isRepost?'repost':'follow',d.repost||d.player,!on)
-   if(watchId){
-    if(isRepost){const v=find(d.repost);btn.outerHTML=repostButton(v);if($('watchRepostDiscovery'))$('watchRepostDiscovery').innerHTML=watchRepostBadge(v)}
-   }else render()
+   if(isRepost&&!player&&source!=='reposts'){const v=find(d.repost);btn.outerHTML=repostButton(v);if($('watchRepostDiscovery'))$('watchRepostDiscovery').innerHTML=watchRepostBadge(v)}
+   else if(!watchId)render()
   }catch(error){alert(error.message)}
   finally{btn.disabled=false}
   return
@@ -1395,9 +1397,9 @@ async function init(){
  else ready.then(()=>{trendReady=true;if(game&&!document.querySelector('.threadBody,.postMore[open]'))render()})
  if(watchId){watch(find(watchId));return}
  if(!document.querySelector('.threadBody'))render()
- else document.querySelectorAll(".clip .tools [data-toggle=liked]").forEach(btn=>{
+ else document.querySelectorAll(".clip .postEngagementRow [data-toggle=liked]").forEach(btn=>{
   const v=find(btn.dataset.id);if(!v)return
-  const tools=btn.closest('.tools')
+  const tools=btn.closest('.postEngagementRow')
   const saved=tools.querySelector('[data-toggle=videos]')
   if(saved)saved.outerHTML=reactionButton(v,"videos")
   const repost=tools.querySelector('[data-repost]')

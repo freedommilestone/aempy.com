@@ -1,0 +1,93 @@
+"""Check ordering and confirmed interactions across videos, shorts, articles and links."""
+import json,os,time
+from playwright.sync_api import sync_playwright,expect
+from age_browser_helper import set_audience
+BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3105')
+created=int(time.time()*1000)
+v={'id':'Video000001','title':'Game walkthrough','channel':'Test creator','game':'Counter-Strike 2','category':'Guides','created':created}
+short=dict(v,id='Short000001',title='A short clip',short=True)
+article=dict(v,id='Article0001',title='An article',article=True,description='A guide for this test game.',minutes=1,category='Articles')
+link=dict(article,id='Link0000001',title='Link post',externalUrl='https://example.test/post')
+own=dict(v,id='Owner000001',title='My post',mine=True)
+posts=[v,short,article,link,own]
+key=lambda post:post['id']+'-'+str(created)
+totals={key(p):{'liked':0,'videos':0,'myLike':False,'mySave':False} for p in posts}
+shares=[];writes=[]
+def timeline(r):
+ x=r.request.post_data_json
+ if x['action'] in ('liked','videos','repost'):
+  writes.append(x);p=next(p for p in posts if p['id']==x['id'])
+  if x['action']=='repost':
+   shares[:]=[dict(id=p['id'],key=key(p),player='testplayer',time=created)] if x['value'] else []
+  else:
+   t=totals[key(p)];t[x['action']]=int(x['value']);t['myLike' if x['action']=='liked' else 'mySave']=x['value']
+ return r.fulfill(json={'me':'testplayer','following':[],'profileFollowing':[],'shares':shares,'totals':totals})
+def comment(r):
+ body=r.request.post_data_json
+ if body['action']=='preview':
+  return r.fulfill(json={'count':1,'price':100,'enabled':True,'top':{'name':'Supporter','message':'Great guide','amount':500}})
+ return r.fulfill(json={'price':100,'enabled':True,'owner':False,'studio':False,'entries':[{'name':'Supporter','message':'Great guide','amount':500,'created':created,'ref':'fixture'}],'share':70})
+def mock(v):return lambda r:r.fulfill(json=v)
+with sync_playwright() as p:
+ b=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
+ page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('https://**/*',lambda r:r.abort())
+ session={'user':{'id':'engagement-fixture'},'access_token':'mock-token','expires_at':int(time.time())+3600}
+ page.add_init_script("try{if(location.hostname==='127.0.0.1'||location.hostname==='localhost')localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")}catch{}")
+ set_audience(page,BASE,'adult')
+ for endpoint,value in {'age':{'status':'adult'},'videos':posts,'viewers':{},'subscriptions':{'studio':False,'channels':[]},'boosts':{'active':[],'enabled':False},'preferences':{'preferences':{'completed':True},'signals':{}},'notifications/api':{'unread':0}}.items():
+  page.route(BASE+'/'+endpoint+'*',mock(value))
+ page.route(BASE+'/timeline',timeline);page.route(BASE+'/comments',comment)
+ def checkrow(row,watch=False):
+  expect(row).to_be_visible()
+  assert row.locator(':scope > button').evaluate_all("els=>els.map(e=>e.dataset.toggle||('repost'in e.dataset?'repost':'comment'))")==['comment','liked','repost','videos']
+  assert row.locator(':scope > button').evaluate_all("els=>els.every((e,i)=>!i||e.getBoundingClientRect().x>els[i-1].getBoundingClientRect().x)")
+  for button in row.locator(':scope > button').all():
+   expect(button.locator('svg')).to_be_visible()
+   assert button.evaluate('e=>e.getBoundingClientRect().height>=44')
+ page.goto(BASE+'/',wait_until='domcontentloaded')
+ for post in posts:
+  card=page.locator('.homeClip').filter(has=page.locator('.homePostTitle',has_text=post['title']))
+  checkrow(card.locator('.postEngagementRow'))
+  expect(card.locator('.homeMetaGrid .homeActionMenu')).to_be_visible()
+  expect(card.locator('.postMoreMenu [data-toggle=liked],.postMoreMenu [data-repost],.postMoreMenu [data-toggle=videos]')).to_have_count(0)
+ card=page.locator('.homeClip').filter(has=page.locator('.homePostTitle',has_text=v['title']))
+ row=card.locator('.postEngagementRow')
+ expect(page.locator('.homeClip').filter(has_text='My post').locator('[data-repost]')).to_be_disabled()
+ row.locator('.threadToggle').click()
+ expect(card.locator('.threadBody')).to_contain_text('Great guide')
+ for selector,action in (('[data-toggle=liked]','liked'),('[data-repost]','repost'),('[data-toggle=videos]','videos')):
+  btn=row.locator(selector)
+  if action=='repost':page.once('dialog',lambda d:d.accept())
+  btn.click();expect(btn).to_have_attribute('aria-pressed','true')
+  expect(card.locator('.threadBody')).to_be_visible()
+  assert writes[-1]['action']==action and writes[-1]['id']==v['id']
+  btn.click();expect(btn).to_have_attribute('aria-pressed','false')
+  assert writes[-1]['value'] is False
+ row.locator('.threadToggle').click()
+ expect(card.locator('.threadBody')).to_have_count(0)
+ expect(card.locator('.threadPreview')).to_contain_text('Great guide')
+ card.locator('.homeActionMenu summary').click()
+ report=card.locator('.postMore[open] .reportPostLink')
+ expect(report).to_have_attribute('href','/report/'+v['id'])
+ expect(report.locator('svg')).to_be_visible()
+ card.locator('.homeActionMenu summary').click()
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  checkrow(row)
+ page.set_viewport_size({'width':390,'height':844});row.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-post-engagement.png')
+ page.goto(BASE+'/watch/'+v['id'],wait_until='domcontentloaded')
+ checkrow(page.locator('.watchActionRow'),True)
+ page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_contain_text('Great guide');expect(page.locator('.watchCommentAction')).to_have_attribute('aria-expanded','true')
+ page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_have_count(0)
+ page.locator('.watchActionRow .postMore summary').click();expect(page.locator('.postMore[open] .reportPostLink svg')).to_be_visible()
+ page.goto(BASE+'/channel/@Test%20creator',wait_until='domcontentloaded')
+ checkrow(page.locator('.channelClip .postEngagementRow').first)
+ expect(page.locator('.channelClip .channelClipMeta .homeActionMenu').first).to_be_visible()
+ page.goto(BASE+'/game/730',wait_until='domcontentloaded')
+ checkrow(page.locator('.gameClip .postEngagementRow').first)
+ assert not errors,errors
+ b.close()
+print('Post engagement passed: all four content formats, icon order and sizes, direct reactions, private saves, repost confirmation, report menu, watch comment shortcut, mobile widths and game feed.')

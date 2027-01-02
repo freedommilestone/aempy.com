@@ -62,11 +62,11 @@ with sync_playwright() as p:
  assert clip.locator('.threadToggle').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
  expect(clip.locator('.threadPreview')).not_to_contain_text('Latest message')
  assert len(set(previews))<12,'previews must be lazy, not requested for every feed post'
- expect(clip.locator('[data-repost]')).not_to_be_visible()
+ expect(clip.locator('.postEngagementRow [data-repost]')).to_be_visible()
  expect(clip.locator('[data-link]')).not_to_be_visible()
  expect(clip.locator('[data-toggle=following]')).not_to_be_visible()
  clip.locator('.homeActionMenu summary').click()
- expect(clip.locator('[data-repost]')).to_have_count(0)
+ expect(clip.locator('.postMoreMenu [data-repost]')).to_have_count(0)
  expect(clip.locator('[data-link]')).to_be_visible()
  expect(clip.locator('[data-toggle=following],.addCollectionLink')).to_have_count(0)
  expect(clip.locator('[data-toggle=liked]')).to_be_visible()
@@ -137,7 +137,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/',wait_until='domcontentloaded')
  clip=page.locator('.homeClip').filter(has=page.locator('[data-viewers="Video000001"]'))
  expect(clip.locator('.threadToggle')).to_have_attribute('data-payable','false')
- expect(clip.locator('.threadToggle')).to_have_text('View comments›')
+ expect(clip.locator('.threadToggle')).to_have_text('View comments')
  expect(clip.locator('.threadPreview')).not_to_be_visible()
  state['enabled']=True
  page.reload(wait_until='domcontentloaded')

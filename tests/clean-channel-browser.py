@@ -1,5 +1,5 @@
 """Standalone channel routes with mocked data/actions; no real follows or profile mutations."""
-import os
+import os,re
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 CHANNEL='Example channel'
@@ -41,9 +41,9 @@ with sync_playwright() as p:
  page.route('https://www.youtube-nocookie.com/**',lambda route:route.abort())
  page.route('https://i.ytimg.com/**',lambda route:route.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#29443c"/><circle cx="320" cy="180" r="42" fill="#abc16a"/></svg>',content_type='image/svg+xml'))
  page.goto(BASE+'/channel/@Example%20channel',wait_until='domcontentloaded')
- expect(page.locator('body')).to_have_class('cleanPost cleanChannel')
+ expect(page.locator('body')).to_have_class(re.compile(r'\bcleanPost cleanChannel\b'))
  expect(page.get_by_role('heading',name=CHANNEL)).to_be_visible(timeout=15000)
- expect(page.locator('#channelCount')).to_have_text('11 Aempy subscribers')
+ expect(page.locator('#channelCount')).to_have_text('11 Aempy followers')
  expect(page.locator('.channelStats')).to_contain_text('3 posts')
  expect(page.locator('#channelAbout')).to_contain_text(state['bio'])
  expect(page.locator('#channelAbout a')).to_have_attribute('href','https://example.test')
@@ -57,17 +57,17 @@ with sync_playwright() as p:
  expect(first.locator('.featuredAmount')).to_have_text('$5.00')
  expect(first.locator('.featuredMessage')).to_have_text('Thanks for the guide!')
  expect(first.locator('.threadToggle')).to_contain_text('View 1 comment · Support creator')
- expect(first.locator('[data-repost]')).not_to_be_visible()
+ expect(first.locator('.postEngagementRow [data-repost]')).to_be_visible()
  expect(first.locator('.homeActionMenu button[data-toggle=following]')).to_have_count(0)
  expect(page.get_by_text('Other content')).to_have_count(0)
  expect(page.locator('.postBottomNav')).not_to_be_visible()
  expect(page.locator('#profile .follow')).to_have_text('+ Follow')
  page.locator('#profile .follow').click()
  expect(page.locator('#profile .follow')).to_have_text('Following')
- expect(page.locator('#channelCount')).to_have_text('12 Aempy subscribers')
+ expect(page.locator('#channelCount')).to_have_text('12 Aempy followers')
  assert requests[-1]['action']=='follow' and requests[-1]['name']==CHANNEL
  page.locator('#profile .follow').click()
- expect(page.locator('#channelCount')).to_have_text('11 Aempy subscribers')
+ expect(page.locator('#channelCount')).to_have_text('11 Aempy followers')
  page.screenshot(path='/tmp/aempy-channel-desktop.png',full_page=False)
  for label,title in [('Videos','Gaming walkthrough'),('Shorts','Quick gaming clip'),('Articles','Indie creator guide')]:
   page.locator('#categories').get_by_role('button',name=label,exact=True).click()
@@ -101,7 +101,7 @@ with sync_playwright() as p:
  expect(page.locator('.threadBody')).to_have_count(0)
  page.locator('.postMore summary').first.click()
  expect(page.locator('.postMore[open] button[data-boost]')).to_be_visible()
- expect(page.locator('.postMore[open] button[data-repost]')).to_be_visible()
+ expect(page.locator('.postEngagementRow button[data-repost]').first).to_be_visible()
  expect(page.locator('.postMore[open] button[data-link]')).to_be_visible()
  page.locator('.postMore summary').first.click()
  page.set_viewport_size({'width':390,'height':844})

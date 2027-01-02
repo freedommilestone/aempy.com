@@ -97,8 +97,8 @@ with sync_playwright() as p:
  page.locator('.postMore summary').first.click()
  expect(page.locator('.postMore[open] button[data-boost]')).to_be_visible()
  expect(page.locator('.postMore[open] button[data-toggle=following],.postMore[open] button[data-repost],.postMore[open] .addCollectionLink')).to_have_count(0)
- expect(page.locator('.postMore[open] .postMoreMenu > *')).to_have_count(5)
- for selector in ('[data-toggle=liked]','[data-toggle=videos]','[data-link]','[data-boost]','.reportPostLink'):
+ expect(page.locator('.postMore[open] .postMoreMenu > *')).to_have_count(3)
+ for selector in ('[data-link]','[data-boost]','.reportPostLink'):
   expect(page.locator('.postMore[open] '+selector)).to_be_visible()
  page.locator('.postMore summary').first.click()
  page.set_viewport_size({'width':390,'height':844})
@@ -135,7 +135,7 @@ with sync_playwright() as p:
  assert first_mark.evaluate('e=>{const r=e.getBoundingClientRect(), t=e.closest(".thumb").getBoundingClientRect();return Math.abs(r.x+r.width/2-(t.x+t.width/2))<1 && Math.abs(r.y+r.height/2-(t.y+t.height/2))<1}')
  page.screenshot(path='/tmp/aempy-clean-home-mobile.png',full_page=False)
  page.locator('.homeActionMenu summary').first.click()
- expect(page.locator('.postMore[open] .postMoreMenu > *')).to_have_count(5)
+ expect(page.locator('.postMore[open] .postMoreMenu > *')).to_have_count(3)
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  page.screenshot(path='/tmp/aempy-home-menu-mobile.png',full_page=False)
  page.locator('.homeActionMenu summary').first.click()
@@ -148,7 +148,7 @@ with sync_playwright() as p:
  expect(page.locator('.watchGame')).to_contain_text('Elden Ring')
  expect(page.locator('.watchCreatorRow [data-toggle=following]')).to_be_visible()
  page.locator('.watchActionRow .homeActionMenu summary').click()
- expect(page.locator('.watchActionRow .postMore[open] [data-repost]')).to_be_visible()
+ expect(page.locator('.watchActionRow > [data-repost]')).to_be_visible()
  expect(page.locator('.watchActionRow .postMore[open] .addCollectionLink')).to_be_visible()
  expect(page.locator('.postBottomNav')).to_be_visible()
  expect(page.locator('header .menu')).to_be_hidden()

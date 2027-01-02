@@ -188,7 +188,7 @@ with sync_playwright() as p:
  expect(card.locator('.featuredAmount')).to_have_text('$5.00')
  expect(card.locator('.threadToggle')).to_have_attribute('data-payable','true')
  expect(card.locator('.threadToggle')).to_contain_text('Support creator')
- assert card.locator('.threadToggle').evaluate('e=>getComputedStyle(e).backgroundColor')!='rgba(0, 0, 0, 0)'
+ assert card.locator('.threadToggle').evaluate("e=>{const t=document.createElement('span');t.style.color='var(--lime)';e.append(t);const same=getComputedStyle(t).color===getComputedStyle(e).color;t.remove();return same}")
  page.evaluate('scrollTo(0,0)')
  page.screenshot(path='/tmp/aempy-game-hub-posts-mobile.png',full_page=False)
  expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
@@ -202,7 +202,7 @@ with sync_playwright() as p:
  assert card.locator('.media').evaluate('e=>Math.abs(e.getBoundingClientRect().width-innerWidth)<=1')
  card.locator('.threadToggle').scroll_into_view_if_needed()
  expect(card.locator('.threadToggle')).to_have_attribute('data-payable','false')
- expect(card.locator('.threadToggle')).to_have_text('View comments›')
+ expect(card.locator('.threadToggle')).to_have_text('View comments')
  expect(card.locator('.threadPreview')).to_be_hidden()
  expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
  expect(page.locator('#gameSimilar')).to_have_count(0)

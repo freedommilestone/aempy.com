@@ -43,7 +43,6 @@ with sync_playwright() as p:
  initial=order()
  card=page.locator('.homeClip').filter(has=page.locator(f'.homePostTitle[href="/watch/{seed["id"]}"]'))
  def like(value):
-  card.locator('.homeActionMenu summary').click()
   card.locator('[data-toggle=liked]').click()
   expect(card.locator('[data-toggle=liked]')).to_have_attribute('aria-pressed',str(value).lower())
  like(True);assert actions==[True]
