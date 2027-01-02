@@ -118,6 +118,15 @@ with sync_playwright() as p:
  expect(page.locator('#mobileAccountTitle')).to_have_text(profile['displayName'])
  expect(page.locator('.drawerHandle')).to_have_text('@player')
  expect(page.get_by_role('link',name='View your public profile')).to_have_attribute('href','/profile/'+'a'*64)
+ expect(page.locator('.mobileAccountClose')).to_be_focused()
+ assert page.locator('.drawerIdentity').evaluate('e=>getComputedStyle(e).outlineStyle')=='none'
+ page.keyboard.press('Shift+Tab')
+ expect(page.locator('.drawerIdentity')).to_be_focused()
+ assert page.locator('.drawerIdentity').evaluate('e=>getComputedStyle(e).outlineStyle')=='none'
+ assert 'underline' in page.locator('#mobileAccountTitle').evaluate('e=>getComputedStyle(e).textDecorationLine')
+ page.keyboard.press('Tab')
+ expect(page.locator('.mobileAccountClose')).to_be_focused()
+
  expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('5')
  expect(page.locator('.drawerConnections a[href="/following?view=followers"] strong')).to_have_text('7')
  page.wait_for_function('()=>Math.abs(document.querySelector("#mobileAccountDrawer").getBoundingClientRect().left)<1')

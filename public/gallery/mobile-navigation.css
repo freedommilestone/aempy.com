@@ -114,4 +114,8 @@ html[data-aempy-avatar-pending] .mobileProfileTrigger:not([data-avatar-state])>s
 .mobileAccountDrawer .drawerIdentity{text-decoration:none;color:inherit;border-radius:6px}
 .mobileAccountDrawer .drawerIdentity[href]{cursor:pointer}
 .mobileAccountDrawer .drawerIdentity[href]:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.mobileAccountDrawer .drawerIdentity[href]:focus-visible{outline:2px solid #d5ff64;outline-offset:4px}
+/* Keyboard focus remains visible on the name, without boxing in the identity. */
+.mobileAccountDrawer .drawerIdentity[href]:focus-visible{outline:none}
+.mobileAccountDrawer .drawerIdentity[href]:focus-visible h2{text-decoration:underline;text-decoration-color:#d5ff64;text-decoration-thickness:2px;text-underline-offset:4px}
+/* Highlight the close control itself instead of drawing a second frame. */
+.mobileAccountDrawer .mobileAccountClose:focus-visible{outline:none;background:#435262;color:#d5ff64}

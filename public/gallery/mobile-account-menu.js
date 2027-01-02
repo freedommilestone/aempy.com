@@ -103,7 +103,7 @@
   const drawer=document.createElement('dialog')
   drawer.id='mobileAccountDrawer';drawer.className='mobileAccountDrawer';drawer.setAttribute('aria-labelledby','mobileAccountTitle')
   const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
-  drawer.innerHTML='<div class="mobileAccountPanel"><div class="mobileAccountHead"><a class="drawerIdentity"><span class="drawerAvatarSlot" aria-hidden="true"></span><h2 id="mobileAccountTitle">Account</h2><p class="drawerHandle" hidden></p></a><button type="button" class="mobileAccountClose" aria-label="Close account menu">×</button></div><div class="drawerConnections" hidden><a href="/following" aria-label="View following list"><strong>—</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>—</strong> Followers</a></div><a class="drawerSignIn" href="/account">Sign in</a><nav aria-label="Account menu">'+[
+  drawer.innerHTML='<div class="mobileAccountPanel"><div class="mobileAccountHead"><a class="drawerIdentity"><span class="drawerAvatarSlot" aria-hidden="true"></span><h2 id="mobileAccountTitle">Account</h2><p class="drawerHandle" hidden></p></a><button type="button" class="mobileAccountClose" aria-label="Close account menu" autofocus>×</button></div><div class="drawerConnections" hidden><a href="/following" aria-label="View following list"><strong>—</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>—</strong> Followers</a></div><a class="drawerSignIn" href="/account">Sign in</a><nav aria-label="Account menu">'+[
    ['/account','Earnings dashboard','M4 20h16M6 16v-4m6 4V5m6 11V9'],
    ['/account?view=profile','My Profile','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 16 0v2'],
    ['/account?settings=1','Account settings','M12 3v3m0 12v3M3 12h3m12 0h3M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
@@ -225,7 +225,7 @@
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',drawer.id);trigger.setAttribute('aria-expanded','false')
   trigger.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-   e.preventDefault();syncCountOwner();renderCounts();drawer.showModal();refreshCounts();Promise.resolve(window.aempyRestoreMember?.()).then(()=>{refreshCredit();refreshProfile?.();refreshCounts()});trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
+   e.preventDefault();syncCountOwner();renderCounts();drawer.showModal();drawer.querySelector('.mobileAccountClose').focus({preventScroll:true});refreshCounts();Promise.resolve(window.aempyRestoreMember?.()).then(()=>{refreshCredit();refreshProfile?.();refreshCounts()});trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
   })
   drawer.querySelector('.mobileAccountClose').onclick=()=>drawer.close()
   drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()})

@@ -97,6 +97,8 @@ with sync_playwright() as p:
  page.route(BASE+'/profile/'+'a'*64,lambda r:r.fulfill(content_type='text/html',body='<h1>Example User public profile</h1>'))
  page.locator('.hubHeaderAccount').click()
  expect(page.get_by_role('link',name='View your public profile')).to_have_attribute('href','/profile/'+'a'*64)
+ expect(page.locator('.mobileAccountClose')).to_be_focused()
+ assert page.locator('.drawerIdentity').evaluate('e=>getComputedStyle(e).outlineStyle')=='none'
  page.locator('.drawerHandle').click()
  expect(page).to_have_url(BASE+'/profile/'+'a'*64)
  assert not errors,errors

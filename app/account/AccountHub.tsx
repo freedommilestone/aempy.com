@@ -176,7 +176,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
  const profilePeople=profileSocial?.people||[]
  function openAccountDrawer(e:React.MouseEvent<HTMLElement>){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!accountDrawer.current?.showModal)return
-  e.preventDefault();lastTrigger.current=e.currentTarget;accountDrawer.current.showModal();setDrawerOpen(true)
+  e.preventDefault();lastTrigger.current=e.currentTarget;accountDrawer.current.showModal();accountDrawer.current.querySelector<HTMLButtonElement>('.mobileAccountClose')?.focus({preventScroll:true});setDrawerOpen(true)
  }
  function closeAccountDrawer(){accountDrawer.current?.close()}
 
