@@ -29,13 +29,17 @@ export const postDescription=(p:PublicPost)=>summary((p.article?p.summary?.trim(
 export const postTitle=(p:PublicPost)=>p.article?p.title+' | Aempy':p.title+(p.title.toLowerCase().includes(p.game.toLowerCase())?'':' — '+p.game)+' | '+(p.channelLabel||p.channel)+' | Aempy'
 
 export async function readPublicCatalog(){
- let moderation:Awaited<ReturnType<typeof readVisibility>>
- try{moderation=await readVisibility()}catch{return {posts:[],community:[],available:false,moderationAvailable:false}}
+ // Read the two independent documents concurrently. Moderation still fails
+ // closed; the post payload is never exposed without successful decisions.
+ const [visibility,records]=await Promise.allSettled([readVisibility(),get('community/videos.json',{access:'private',useCache:false})])
+ if(visibility.status!=='fulfilled')return {posts:[],community:[],available:false,moderationAvailable:false}
+ const moderation=visibility.value
  let posts:PublicPost[]=[]
  let available=true
  try{
   // Only public fields are copied. Owner identifiers, report lists, and payment data never enter HTML or sitemaps.
-  const result=await get('community/videos.json',{access:'private',useCache:false})
+  if(records.status!=='fulfilled')throw records.reason
+  const result=records.value
   const stored:StoredPost[]=result?.stream?await new Response(result.stream).json():[]
   posts=stored.filter(p=>Array.isArray(p.reports)&&!hiddenPost(p.id,p.reports.length,moderation)&&/^[\w-]{11}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string'&&typeof p.game==='string'&&typeof p.category==='string'&&Number.isFinite(p.created)).map(p=>({
    id:p.id,...publicPostLinks(p),title:p.title,channel:p.channel,ageSuitable:ageSuitable(p,moderation),...(profileIdFromPost(p)?{profileId:profileIdFromPost(p)}:{}),game:p.game,category:p.category,created:p.created,...(sourceName(p.sourceChannel)?{sourceChannel:sourceName(p.sourceChannel)}:{}),article:p.article===true,short:p.short===true,

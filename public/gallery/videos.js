@@ -127,7 +127,7 @@ async function loadInterestPreferences(){
   const data=await r.json()
   interestSignals=window.aempyInterestSignals(data.signals)
   try{localStorage.setItem(storageKey('preferences'),JSON.stringify(data.signals||{}))}catch{}
-  if(cleanHome&&source==='all'&&!document.querySelector('.threadBody'))render()
+  // Preferences affect the next explicit ranking, never the mounted viewport.
  }catch{}
 }
 let posts=window.AEMPY_INITIAL_POSTS||[],selected='All',source='all',layout='list',postLoadState='loading'
@@ -209,6 +209,30 @@ let social={me:'',following:[],profileFollowing:[],shares:[]},trendReady=false
 const target=new URLSearchParams(location.search).get('player')
 const player=location.pathname==='/'&&/^[a-f0-9]{20}$/.test(target||'')?target:''
 const cleanHome=location.pathname==='/'&&!player
+// Ranking hints from the last successful timeline response allow returning
+// readers to keep their personalization without blocking the first paint.
+// Account-scoped, short-lived, exact-version hints are never rendered as counts
+// or used to authorize a mutation; controls use the fresh timeline only.
+const rankHintKey=storageKey('feed-rank-hints-v1')
+const validRankKey=k=>/^[-\w]{11}(?:-\d{1,16})?$/.test(k)
+const rankNumber=n=>Number.isSafeInteger(n)&&n>=0?n:0
+function readRankHints(){
+ try{
+  const value=JSON.parse(localStorage.getItem(rankHintKey)||'null'),age=Date.now()-value?.at
+  if(!Number.isFinite(age)||age<0||age>15*60000||!Array.isArray(value.rows)||value.rows.length>500)return undefined
+  return Object.fromEntries(value.rows.filter(row=>Array.isArray(row)&&validRankKey(row[0])&&row[1]&&typeof row[1]==='object').map(([key,row])=>[key,{liked:rankNumber(row.liked),recentLikes:rankNumber(row.recentLikes),videos:rankNumber(row.videos),myLike:row.myLike===true}]))
+ }catch{return undefined}
+}
+const initialRankHints=cleanHome?readRankHints():undefined
+function rememberRankHints(){
+ if(!cleanHome||!social.totals||session()?.user?.id!==member)return
+ try{
+  const rows=Object.entries(social.totals).filter(([k,row])=>validRankKey(k)&&row&&typeof row==='object').sort((a,b)=>Number(b[1].myLike===true)-Number(a[1].myLike===true)).slice(0,500).map(([key,row])=>[key,{liked:rankNumber(row.liked),recentLikes:rankNumber(row.recentLikes),videos:rankNumber(row.videos),myLike:row.myLike===true}])
+  localStorage.setItem(rankHintKey,JSON.stringify({at:Date.now(),rows}))
+ }catch{}
+}
+const rankTotals=()=>social.totals||(homeFastPaint&&homeBootstrapping?initialRankHints:undefined)
+
 const handle=id=>'Player '+id.slice(0,7)
 const byVideo=new Map()
 const sharesFor=v=>byVideo.get(v.art?v.id:v.id+'-'+v.created)||[]
@@ -240,7 +264,7 @@ function displayedEngagement(v,name){
  return pending?{on:pending.desired,count:Math.max(0,state.count+Number(pending.desired)-Number(state.on)),pending:true}:state
 }
 function repostButton(v){
- const {on,count:n,pending}=displayedEngagement(v,'repost'),disabled=!!v.mine||!social.me&&!!window.memberToken()
+ const {on,count:n,pending}=displayedEngagement(v,'repost'),disabled=!!v.mine||!!window.memberToken()&&(!social.me||cleanHome&&postLoadState!=='ready')
  const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost publicly'
  return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':window.AEMPY_AUDIENCE==='adult'?'Repost publicly to your profile':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}" aria-busy="${!!pending}"${disabled?' disabled':''}>${engagementIcon('reposts')}${counter(n)}</button>`
 }
@@ -276,6 +300,7 @@ async function timelineRequest(action,id,value,signal){
   if(!byVideo.has(share.key))byVideo.set(share.key,[])
   byVideo.get(share.key).push(share)
  }
+ rememberRankHints()
  return true
 }
 function remember(key,value){
@@ -286,7 +311,7 @@ function remember(key,value){
  try{localStorage.setItem(storageKey(key),JSON.stringify([...values]))}catch{}
 }
 function rank(items){
- const now=Date.now(),likeAffinity=cleanHome&&member&&window.aempyLikeAffinity?window.aempyLikeAffinity(videos(),social.totals):()=>0
+ const now=Date.now(),likeAffinity=cleanHome&&member&&window.aempyLikeAffinity?window.aempyLikeAffinity(videos(),rankTotals()):()=>0
  const gameScores=new Map(),typeScores=new Map()
  const add=(map,key,n)=>map.set(key,(map.get(key)||0)+n)
  const norm=v=>v.game.toLowerCase().trim()
@@ -298,7 +323,7 @@ function rank(items){
  const score=v=>{
   const shares=sharesFor(v)
   const recent=shares[0]?.time||0
-  const totals=social.totals?.[videoKey(v)]
+  const totals=rankTotals()?.[videoKey(v)]
   const likes=cleanHome&&window.aempyLikeQuality?window.aempyLikeQuality(totals,loaded?counts.get(v.id):undefined,v.article):null
   const age=Math.max(0,(now-v.created)/86400000)
   const engagement=likes?Math.min(14,(likes.lifetime+2*Math.log2(1+3*shares.length+0.5*(totals?.videos||0)))/(1+age/14)+likes.recent)+2/(1+age/7):Math.min(8,2*Math.log2(1+(totals?.liked||0)+3*shares.length+0.5*(totals?.videos||0)))
@@ -464,7 +489,7 @@ async function syncSubscriptions(action='read',name,value){
  })
  settings()
  if(!watchId){
-  if(source==='following'||action==='read'&&source==='all'&&!channel&&!game&&!document.querySelector('.threadBody'))render()
+  if((!cleanHome||!homeBootstrapping)&&(source==='following'||!cleanHome&&action==='read'&&source==='all'&&!channel&&!game&&!document.querySelector('.threadBody')))render()
   else if(!cleanHome)updatePeople()
  }
 }
@@ -634,7 +659,7 @@ function engagementNotice(message){
  clearTimeout(engagementNoticeTimer);engagementNoticeTimer=setTimeout(()=>{note.hidden=true},3500)
 }
 async function toggleEngagement(v,name){
- if(!v||!social.me||name==='repost'&&v.mine)return
+ if(!v||!social.me||name==='repost'&&(v.mine||cleanHome&&member&&postLoadState!=='ready'))return
  const key=engagementKey(v,name)
  const existing=pendingEngagement.get(key)
  if(existing){existing.desired=!existing.desired;paintEngagement(v,name);return}
@@ -727,7 +752,7 @@ function writeArticle(v){
  }
 }
 const HOME_BATCH=16,HOME_CHECK_MS=60000
-let homeInitialising=cleanHome,homePageLimit=HOME_BATCH,homeOrder=[],homeShown=0,homePaid=null,homeFreshKeys=new Set(),pendingHomeUpdates=[],homeChecking=false,homeRefreshing=false,homeLastCheck=0,homeGeneration=0,homeReady=false
+let homeInitialising=cleanHome,homeBootstrapping=cleanHome,homeFastPaint=false,homePageLimit=HOME_BATCH,homeOrder=[],homeShown=0,homePaid=null,homeFreshKeys=new Set(),pendingHomeUpdates=[],homeChecking=false,homeRefreshing=false,homeLastCheck=0,homeGeneration=0,homeReady=false
 const homeFilterMatches=row=>source==='mine'?!!member&&row.mine===true:source==='following'?sets.following.has(row.channel)||sets.following.has(row.sourceChannel)||social.profileFollowing?.includes(row.profileId)||byVideo.get(row.key)?.some(s=>social.following.includes(s.player)||s.profileId&&social.profileFollowing.includes(s.profileId)):source==='all'||source==='trending'
 function updateHomeIndicator(){
  if(!cleanHome)return
@@ -1070,7 +1095,7 @@ function render(){
  }else if(channel)filtered.sort((a,b)=>b.created-a.created)
  else if(!game&&!channel&&source==='all'){
   rank(filtered)
-  if(cleanHome&&!q&&window.aempyExploreFeed){const explored=window.aempyExploreFeed(filtered,{totals:social.totals,counts,viewsAvailable:loaded});filtered.splice(0,filtered.length,...explored)}
+  if(cleanHome&&!q&&window.aempyExploreFeed){const explored=window.aempyExploreFeed(filtered,{totals:rankTotals(),counts,viewsAvailable:loaded});filtered.splice(0,filtered.length,...explored)}
  }
  else if(cleanHome&&source==='mine')filtered.sort((a,b)=>b.created-a.created)
  let trend=null
@@ -1113,9 +1138,10 @@ function render(){
  refreshPlayback()
 }
 function reset(next='all'){
+ if(cleanHome&&homeBootstrapping&&homeFastPaint&&next===source)return
  $('videoSearch').value=''
  source=next
- if(cleanHome){homePageLimit=HOME_BATCH;if(next==='mine'&&homeReady)checkHomeUpdates(true)}
+ if(cleanHome){homePageLimit=HOME_BATCH;if(homeBootstrapping&&homeFastPaint){homeFastPaint=false;homeInitialising=true;document.documentElement.dataset.homeLoading='true'}if(next==='mine'&&homeReady)checkHomeUpdates(true)}
  if(cleanHome){const url=new URL(location.href);if(next==='all')url.searchParams.delete('feed');else url.searchParams.set('feed',next);history.replaceState({},'',url.pathname+url.search+url.hash)}
  selected='All'
  render()
@@ -1467,24 +1493,57 @@ $('games').innerHTML=popular.map(([id,name,genre])=>`<a href="/game/${id}" ${id=
 if(player)document.querySelector('.composer').hidden=true
 if(!watchId&&!cleanHome)render()
 saveSubscription('read')
+// Keep the first, server-validated feed order stable while live results and
+// aggregate reactions arrive. Remove any now-ineligible community entries;
+// new entries join the tail, not the viewport that the reader is using.
+function reconcileHomeSeed(){
+ const byKey=new Map(videos().map(v=>[videoKey(v),v]))
+ const previous=new Set(homeOrder.map(videoKey))
+ homeOrder=[...homeOrder.flatMap(v=>byKey.has(videoKey(v))?[byKey.get(videoKey(v))]:[]),...[...byKey.values()].filter(v=>!previous.has(videoKey(v)))]
+ for(const card of $('videos').querySelectorAll('[data-home-key]')){
+  if(!byKey.has(card.dataset.homeKey)){if(card.hasAttribute('data-sponsored'))stopMeasuring();card.remove()}
+ }
+ homeShown=$('videos').querySelectorAll('[data-home-key]').length
+ // If moderation removed the entire first page, show only eligible results.
+ if(!homeShown)render()
+ homePageLimit=Math.max(HOME_BATCH,homeShown)
+ homeEnd();refreshPlayback()
+}
+function paintHomeReactions(){
+ for(const card of $('videos').querySelectorAll('[data-home-key]')){
+  const v=homeOrder.find(row=>videoKey(row)===card.dataset.homeKey)
+  if(v)for(const name of ['liked','repost','videos'])paintEngagement(v,name)
+ }
+}
 async function init(){
  await window.aempyAgeReady
- const sync=timeline('read',undefined,undefined,readTimeout()).catch(error=>{social.me='';if(!game&&member&&$('status'))$('status').textContent=error.message})
+ const sync=timeline('read',undefined,undefined,readTimeout()).then(()=>{if(cleanHome&&homeFastPaint)paintHomeReactions()}).catch(error=>{social.me='';if(!game&&member&&$('status'))$('status').textContent=error.message})
  const preferences=loadInterestPreferences()
+ // The HTML contains fresh, moderated, audience-filtered post data from this
+ // very request. Do not wait for a second catalog fetch, counts or ad data to
+ // show For you. Following, Trending and Your Posts still need their specific
+ // authoritative results before opening. A failed/empty seed never skips them.
+ const fast=cleanHome&&source==='all'&&window.AEMPY_HOME_SEED_READY===true&&videos().length>0&&!window.AEMPY_SAMPLE_MODE
+ if(fast){homeFastPaint=true;homeInitialising=false;render();window.aempyHomeSearch?.openFromUrl()}
  try{
   const r=await fetch('/videos'+(watchId?'?article='+encodeURIComponent(watchId):''),{headers:memberHeaders(),signal:readTimeout()})
   if(!r.ok)throw Error()
   const incoming=await r.json()
-  if(Array.isArray(incoming)){posts=incoming;postLoadState='ready';if(game){gameFresh=true;gameLoadFailed=false};if(!watchId)render()}else throw Error()
+  if(Array.isArray(incoming)){
+   posts=incoming;postLoadState='ready';if(game){gameFresh=true;gameLoadFailed=false}
+   if(homeFastPaint){reconcileHomeSeed();paintHomeReactions();if(window.aempyHomeSearch?.isOpen())renderHomeSearch()}
+   else if(!watchId)render()
+  }else throw Error()
  }catch{postLoadState='unavailable';if(game){gameLoadFailed=true;render()}else $('status').textContent='Live posts are temporarily unavailable.'}
  await Promise.all([sync,boostReady,preferences,...(cleanHome?[queue,ready]:[])])
- homeInitialising=false
- // Counts may arrive after initial posts; rerank once at data completion,
- // never jump the feed on each autoplay or individual reaction.
+ homeInitialising=false;homeBootstrapping=false
+ // When a valid initial snapshot was already shown, hydrate the controls
+ // instead of replacing DOM nodes, interrupting playback or moving posts.
  if(cleanHome)trendReady=true
  else ready.then(()=>{trendReady=true;if(game&&!document.querySelector('.threadBody,.postMore[open]'))render()})
  if(watchId){watch(find(watchId));return}
- if(!document.querySelector('.threadBody'))render()
+ if(cleanHome&&homeFastPaint){paintHomeReactions();refreshCounts()}
+ else if(!document.querySelector('.threadBody'))render()
  else document.querySelectorAll(".clip .postEngagementRow [data-toggle=liked]").forEach(btn=>{
   const v=find(btn.dataset.id);if(!v)return
   const tools=btn.closest('.postEngagementRow')
@@ -1498,6 +1557,7 @@ async function init(){
  fetching=false
  if(cleanHome){
   homeReady=true;homeEnd();updateHomeIndicator()
+  if(homeFastPaint)requestAnimationFrame(()=>{const more=$('homeMore');if(!more.hidden&&more.getBoundingClientRect().top<innerHeight+800)appendHomePage()})
   homeLastCheck=Date.now()
   setInterval(()=>checkHomeUpdates(),HOME_CHECK_MS)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkHomeUpdates()})
