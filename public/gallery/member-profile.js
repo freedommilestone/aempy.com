@@ -8,6 +8,13 @@
   for(const panel of panels){panel.hidden=panel.id!==id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',panel.id+'Tab')}
   tabs.forEach(a=>{const on=a.dataset.profileTab===id;a.id=a.dataset.profileTab+'Tab';a.setAttribute('role','tab');a.setAttribute('aria-controls',a.dataset.profileTab);a.setAttribute('aria-selected',String(on));a.tabIndex=on?0:-1;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
   if(update&&location.hash!=='#'+id)history.replaceState(null,'',location.pathname+location.search+'#'+id)
+  {
+   const current=tabs.find(a=>a.dataset.profileTab===id),strip=root.querySelector('.memberTabs')
+   if(current&&strip){
+    const a=current.getBoundingClientRect(),b=strip.getBoundingClientRect()
+    if(a.left<b.left||a.right>b.right)strip.scrollLeft+=a.left<b.left?a.left-b.left:a.right-b.right
+   }
+  }
  }
  root.querySelector('.memberTabs').setAttribute('role','tablist')
  root.addEventListener('click',e=>{const a=e.target.closest('[data-profile-tab]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();select(a.dataset.profileTab,true)}})

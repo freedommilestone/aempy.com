@@ -28,6 +28,11 @@ with sync_playwright() as p:
  expect(page.locator('#profilePosts')).to_be_visible()
  expect(page.locator('#profileInterests')).to_be_hidden()
  expect(page.locator('#profilePrimaryAction a')).to_have_text('Follow')
+ expect(page.locator('#profileEarnings')).to_be_hidden()
+ expect(page.locator('header .profileTopIdentity strong')).to_have_text('New Name')
+ expect(page.locator('header .profileTopIdentity small')).to_have_text('0 posts')
+ expect(page.locator('header #profileShare')).to_be_visible()
+ expect(page.locator('header .mobileContextBack')).to_be_visible()
  expect(page.locator('#profileSocialCounts')).to_be_empty()
  expect(page.get_by_text('No posts to show')).to_be_visible()
  page.get_by_role('tab',name='Communities').click()
@@ -37,7 +42,16 @@ with sync_playwright() as p:
  state['signed']=True
  page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({user:{id:'test'},access_token:'mock-token',expires_at:Date.now()/1000+3600}))")
  page.goto(URL,wait_until='domcontentloaded')
- expect(page.locator('.memberPost')).to_have_count(3)
+ expect(page.locator('#profilePosts .memberPost')).to_have_count(3)
+ expect(page.locator('header .profileTopIdentity small')).to_have_text('3 posts')
+ expect(page.locator('#profileEarnings')).to_be_hidden()
+ page.get_by_role('tab',name='Media').click()
+ expect(page.locator('#profileMedia .memberPost')).to_have_count(2)
+ expect(page.locator('#profileMedia')).to_be_visible()
+ page.get_by_role('tab',name='Reposts').click()
+ expect(page.locator('#profileReposts .memberPost')).to_have_count(1)
+ expect(page.locator('#profileReposts .memberRepostCredit')).to_contain_text('Xbox')
+ page.get_by_role('tab',name='Posts',exact=True).click()
  assert page.locator('.profileTimelineHeading h2').evaluate('e=>getComputedStyle(e).clipPath')!='none'
  expect(page.locator('#profilePostsSearchPanel')).to_be_hidden()
  page.locator('header .search').click()
@@ -51,9 +65,9 @@ with sync_playwright() as p:
  expect(page.locator('.memberHandle')).to_have_text('@test_creator')
  assert page.locator('.memberAvatar').bounding_box()['y'] < page.locator('.memberCover').bounding_box()['y']+page.locator('.memberCover').bounding_box()['height']
  assert page.locator('.memberIdentityText').bounding_box()['y']>=page.locator('.memberAvatar').bounding_box()['y']+page.locator('.memberAvatar').bounding_box()['height']
- expect(page.locator('.memberPostComments')).to_have_count(3)
- assert all('?comments=' in u for u in page.locator('.memberPostComments').evaluate_all('els=>els.map(e=>e.href)'))
- assert page.locator('.memberPostGrid').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
+ expect(page.locator('#profilePosts .memberPostComments')).to_have_count(3)
+ assert all('?comments=' in u for u in page.locator('#profilePosts .memberPostComments').evaluate_all('els=>els.map(e=>e.href)'))
+ assert page.locator('#profilePosts .memberPostGrid').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
  expect(page.locator('#profileSocialCounts')).to_contain_text('4')
  expect(page.get_by_role('button',name='+ Follow')).to_be_visible()
  page.get_by_role('button',name='+ Follow').click()
@@ -81,7 +95,7 @@ with sync_playwright() as p:
  page.get_by_role('tab',name='Communities').press('ArrowRight')
  expect(page.locator('#profileCollections')).to_be_visible()
  expect(page.get_by_role('link',name='Adventure favorites',exact=False)).to_be_visible()
- page.get_by_role('tab',name='About').click()
+ page.locator('.memberJoined').click()
  expect(page.locator('#profileAbout')).to_be_visible()
  page.locator('.identityHistoryRow').filter(has_text='Username').locator('summary').click()
  expect(page.locator('.identityHistoryRow time')).to_have_count(1)
@@ -89,9 +103,13 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':1280,'height':900})
- page.get_by_role('tab',name='Posts').click();page.screenshot(path='/tmp/aempy-member-profile-desktop.png',full_page=False)
+ page.get_by_role('tab',name='Posts',exact=True).click();page.screenshot(path='/tmp/aempy-member-profile-desktop.png',full_page=False)
  state['owner']=True
  page.reload(wait_until='domcontentloaded');expect(page.get_by_role('link',name='Edit profile')).to_be_visible()
+ expect(page.get_by_role('link',name='Earnings dashboard',exact=True)).to_have_attribute('href','/account')
+ expect(page.locator('#profileEarnings')).to_be_visible()
+ assert page.locator('#profileEarnings').bounding_box()['x']<page.get_by_role('link',name='Edit profile').bounding_box()['x']
+ page.set_viewport_size({'width':390,'height':844});page.evaluate('window.scrollTo(0,0)');page.screenshot(path='/tmp/aempy-owner-profile-reference.png')
  expect(page.get_by_role('button',name='+ Follow')).to_have_count(0)
  expect(page.get_by_role('link',name='View followers list')).to_have_attribute('href','/following?view=followers')
  expect(page.get_by_role('link',name='View following list')).to_have_attribute('href','/following?view=following')

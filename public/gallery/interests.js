@@ -20,7 +20,8 @@
   link.append(art(t),info,el('span','›','memberCommunityArrow'));tile.append(link);return tile
  }
  function ownerActions(self){
-  const primary=$('profilePrimaryAction')
+  const primary=$('profilePrimaryAction'),earnings=$('profileEarnings')
+  if(earnings)earnings.hidden=!self
   if(self&&primary){primary.replaceChildren(anchor('Edit profile','/account?settings=1','memberEdit'))}
   for(const box of document.querySelectorAll('[data-owner-action]')){
    box.replaceChildren();box.hidden=!self

@@ -282,3 +282,51 @@
 
 .memberProfilePage .memberPostInfo small{display:block}
 .memberProfilePage .profileTimelineHeading .visuallyHidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Match the reference's mobile profile hierarchy without borrowing its
+   branding or adding unsupported verified/AI controls. */
+.memberProfilePage .profileTopIdentity{display:none}
+.memberProfilePage .profileTopIcon{display:grid;place-items:center;flex:none;width:40px;height:40px;background:transparent;border:0;border-radius:50%;color:#edf3f6;cursor:pointer;padding:8px;margin-left:auto}
+.memberProfilePage .profileTopIcon svg{width:23px;height:23px}
+.memberProfilePage .profileTopIcon:hover{background:#202a2e;color:var(--lime)}
+.memberProfilePage.profileReference header .search{margin-left:0}
+.memberProfilePage .memberActions .memberIconButton{display:grid;place-items:center;text-decoration:none;color:#f1f4f3}
+.memberProfilePage .memberActions #profileEarnings[hidden]{display:none!important}
+.memberProfilePage .memberActions #profileEarnings svg{width:23px;height:23px}
+.memberProfilePage .memberActions .memberEdit{font-weight:750}
+.memberProfilePage a.memberJoined{display:inline-flex;width:max-content;max-width:100%;color:#9eacb5;text-decoration:none}
+.memberProfilePage a.memberJoined:hover{color:#c7ed89}
+.memberProfilePage a.memberJoined svg:last-child{width:12px;height:12px}
+.memberProfilePage .memberStats{gap:20px}
+.memberProfilePage .memberStats:has(#profileSocialCounts:empty){display:none}
+.memberProfilePage .memberTabs{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+.memberProfilePage .memberTabs a{flex:1 0 auto;min-width:0;padding-inline:13px;font-size:14px}
+.memberProfilePage .memberTabs a[aria-selected=true],.memberProfilePage .memberTabs a[aria-current=page]{border-bottom-color:#d5ff64}
+.memberProfilePage .memberTimelinePanel{padding:0 0 20px}
+.memberProfilePage .memberTimelinePanel .visuallyHidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.memberProfilePage .memberRepostCredit{display:flex;align-items:center;gap:6px;color:#a9b7bf;font:550 12px/1.4 M,Arial,sans-serif;padding:13px 16px 0;overflow-wrap:anywhere}
+.memberProfilePage .memberRepostCredit svg{width:16px;height:16px}
+.memberProfilePage .memberRepostCredit a{color:inherit;font-weight:700}
+.memberProfilePage .memberRepostedPost .memberPost{padding-top:7px}
+@media(max-width:760px){
+ .cleanPost.memberProfilePage.profileReference header{height:60px;padding:0 10px;gap:7px}
+ .cleanPost.memberProfilePage.profileReference header .brand{display:none!important}
+ .cleanPost.memberProfilePage.profileReference header .profileTopIdentity{display:grid;gap:1px;min-width:0;flex:1;letter-spacing:0;overflow:hidden}
+ .cleanPost.memberProfilePage.profileReference header .profileTopIdentity strong{font:750 16px/1.2 M,Arial,sans-serif;color:#f3f5f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .cleanPost.memberProfilePage.profileReference header .profileTopIdentity small{font:500 12px/1.3 M,Arial,sans-serif;color:#9eacb5}
+ .cleanPost.memberProfilePage.profileReference header .mobileContextBack{width:44px;flex:0 0 44px;order:-1}
+ .cleanPost.memberProfilePage.profileReference header .profileTopIcon{width:44px;height:44px;margin:0}
+ .cleanPost.memberProfilePage.profileReference header .search{width:44px;height:44px;margin:0}
+ .memberProfilePage.profileReference .memberCover{height:auto;aspect-ratio:2.5/1;min-height:0}
+ .memberProfilePage.profileReference .memberHead{padding:0 16px 16px}
+ .memberProfilePage.profileReference .memberIdentityRow{margin-top:-40px;min-height:82px;gap:10px}
+ .memberProfilePage.profileReference .memberAvatar{width:88px;height:88px;border-width:4px}
+ .memberProfilePage.profileReference .memberActions{margin-bottom:2px}
+ .memberProfilePage.profileReference .memberIdentityText{margin-top:12px}
+ .memberProfilePage.profileReference .memberHead h1{font-size:23px}
+ .memberProfilePage.profileReference .memberHandle{font-size:14px}
+ .memberProfilePage.profileReference .memberBio{margin-top:12px}
+ .memberProfilePage.profileReference .memberJoined{margin-top:12px}
+ .memberProfilePage.profileReference .memberStats{margin-top:12px;gap:18px}
+ .memberProfilePage.profileReference .memberTabs a{flex:0 0 auto;min-width:72px;padding:0 11px;font-size:13px;min-height:47px}
+}
