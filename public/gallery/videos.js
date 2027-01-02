@@ -655,7 +655,7 @@ function engagementThread(v){
 }
 function actions(v,compact=false){
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
- const report=`<a class="reportPostLink" href="/report/${v.id}">${icon('report')}Report post</a>`
+ const report=`<a class="reportPostLink" href="/report/${v.id}">${icon('report')}Report</a>`
  const share=`<button data-link="${v.id}" aria-label="Share post">${icon('link')}Share</button>`
  const collection=`<a class="addCollectionLink" rel="nofollow" href="/collections/manage?post=${encodeURIComponent(v.id)}&amp;key=${encodeURIComponent(videoKey(v))}">Add to collection</a>`
  const menu=items=>`<details class="postMore homeActionMenu"><summary aria-label="More post actions"><span aria-hidden="true">⋮</span></summary><div class="postMoreMenu">${items}</div></details>`
