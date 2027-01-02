@@ -3,7 +3,7 @@ import {memberContext} from '../../../../lib/member'
 import {audienceFromBirthdate} from '../../../../lib/age'
 import {profileIdFromUser,getPublicProfileCards} from '../../../../lib/public-profile'
 import {validPublicId} from '../../../../lib/profile'
-import {readProfileFollows} from '../../../../lib/profile-social'
+import {readProfileFollows,effectiveProfileFollowing} from '../../../../lib/profile-social'
 export const dynamic='force-dynamic'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Authorization','X-Robots-Tag':'noindex, nofollow'}})
 export async function GET(req:Request){
@@ -19,7 +19,8 @@ export async function GET(req:Request){
   if(query.has('profile')||!/^\d{1,5}$/.test(raw)||offset>30000)return reply({error:'Invalid request.'},400)
   const id=profileIdFromUser(m.user.id),{rows}=await readProfileFollows()
   const ids=[...new Set(rows.filter(r=>r.to===id&&r.from!==id&&validPublicId(r.from)).sort((a,b)=>b.at-a.at).map(r=>r.from))]
-  const people=await getPublicProfileCards(ids.slice(offset,offset+30))
+  const [cards,following]=await Promise.all([getPublicProfileCards(ids.slice(offset,offset+30)),effectiveProfileFollowing(m.user.id,id)])
+  const followed=new Set(following),people=cards.map(p=>({...p,followed:followed.has(p.id)}))
   return reply({people,linkedCount:ids.length,nextOffset:offset+30<ids.length?offset+30:null})
  }catch{return reply({error:'Followers temporarily unavailable.'},503)}
 }

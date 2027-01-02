@@ -9,7 +9,7 @@ SESSION={'access_token':'mock-access-token','refresh_token':'mock-refresh-token'
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  raw=browser.new_page(java_script_enabled=False,viewport={'width':390,'height':844})
- for href,heading in [('/account?settings=1','Account settings'),('/account?view=settings','Account settings'),('/account?view=posts','My Profile'),('/account?view=profile&section=interests','My Profile'),('/account?library=liked','Viewing activity'),('/following','Following & followers')]:
+ for href,heading in [('/account?settings=1','Account settings'),('/account?view=settings','Account settings'),('/account?view=posts','My Profile'),('/account?view=profile&section=interests','My Profile'),('/account?library=liked','Viewing activity'),('/following','Following')]:
   raw.goto(BASE+href,wait_until='domcontentloaded')
   expect(raw.get_by_role('heading',name=heading,exact=True)).to_be_visible()
   expect(raw.locator('.earningsHero,.earningsHome')).to_have_count(0)
@@ -79,7 +79,7 @@ with sync_playwright() as p:
  def menu(label):
   page.locator('.hubHeaderAccount').click()
   expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('0')
-  expect(page.locator('.drawerConnections a[href="/following?view=followers"] strong')).to_have_text('0')
+  expect(page.locator('.drawerConnections a[href="/followers"] strong')).to_have_text('0')
   page.locator('#mobileAccountDrawer').get_by_role('link',name=label,exact=True).click()
  menu('My Profile');expect(page.get_by_role('heading',name='My Profile').first).to_be_visible()
  menu('Account settings');verify_settings()

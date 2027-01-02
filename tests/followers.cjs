@@ -9,12 +9,12 @@ mock['../../../../lib/member']={memberContext:async()=>signed?{user:{id:'synthet
 mock['../../../../lib/age']=load('lib/age.ts')
 mock['../../../../lib/profile']=load('lib/profile.ts')
 mock['../../../../lib/public-profile']={profileIdFromUser:()=>id,getPublicProfileCards:async ids=>ids.map((id,i)=>({id,name:'Follower '+i,username:'follower_'+i}))}
-mock['../../../../lib/profile-social']={readProfileFollows:async()=>{if(fail)throw Error();return {rows}}}
+mock['../../../../lib/profile-social']={readProfileFollows:async()=>{if(fail)throw Error();return {rows}},effectiveProfileFollowing:async()=>[known[0]]}
 const route=load('app/profiles/social/followers/route.ts')
 const request=q=>route.GET(new Request('https://example.test/profiles/social/followers'+(q||'')))
 ;(async()=>{
  let response=await request();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store')
- let d=await response.json();assert.equal(d.people.length,30);assert.equal(d.linkedCount,35);assert.equal(d.nextOffset,30);assert.equal(d.people[0].id,known[0]);assert(!d.people.some(p=>p.id===id||p.id===other))
+ let d=await response.json();assert.equal(d.people.length,30);assert.equal(d.linkedCount,35);assert.equal(d.nextOffset,30);assert.equal(d.people[0].id,known[0]);assert.equal(d.people[0].followed,true);assert.equal(d.people[1].followed,false);assert(!d.people.some(p=>p.id===id||p.id===other))
  d=await (await request('?offset=30')).json();assert.equal(d.people.length,5);assert.equal(d.nextOffset,null)
  assert.equal((await request('?profile='+other)).status,400);assert.equal((await request('?offset=-1')).status,400)
  adult=false;assert.equal((await request()).status,403);signed=false;assert.equal((await request()).status,401)

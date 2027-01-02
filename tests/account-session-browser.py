@@ -53,10 +53,10 @@ with sync_playwright() as p:
  assert calls.count('password')==1
  # Direct URL, saved history, and reload must preserve the same session.
  page.goto(BASE+'/following')
- expect(page.get_by_role('heading',name='Following & followers')).to_be_visible(timeout=20000)
+ expect(page.get_by_role('heading',name='Following')).to_be_visible(timeout=20000)
  assert not page.evaluate('window.sawLogin')
  page.reload()
- expect(page.get_by_role('heading',name='Following & followers')).to_be_visible(timeout=20000)
+ expect(page.get_by_role('heading',name='Following')).to_be_visible(timeout=20000)
  assert not page.evaluate('window.sawLogin')
  # Transient verification failure is a retry screen rather than a sign-in.
  state['delay']=False;state['fail']=True

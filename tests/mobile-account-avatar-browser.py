@@ -128,7 +128,7 @@ with sync_playwright() as p:
  expect(page.locator('.mobileAccountClose')).to_be_focused()
 
  expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('5')
- expect(page.locator('.drawerConnections a[href="/following?view=followers"] strong')).to_have_text('7')
+ expect(page.locator('.drawerConnections a[href="/followers"] strong')).to_have_text('7')
  page.wait_for_function('()=>Math.abs(document.querySelector("#mobileAccountDrawer").getBoundingClientRect().left)<1')
  assert link.evaluate('e=>e.getBoundingClientRect().left<30')
  page.screenshot(path='/tmp/aempy-profile-drawer-mobile.png')

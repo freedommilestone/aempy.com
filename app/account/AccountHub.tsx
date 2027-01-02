@@ -358,7 +358,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
     {tab==='profile'&&<div className="hubHeroLinks"><a className="hubSecondary" href={profileHref?profileHref+'?edit=1':'/account?settings=1'}>Edit profile</a></div>}
     <div className="hubSocialStats" aria-label="Profile relationships">
      <a href="/following" aria-label="View following list"><strong>{totalFollowing}</strong><span>Following</span></a>
-     <a href="/following?view=followers" aria-label="View followers list"><strong>{followerCount}</strong><span>Followers</span></a>
+     <a href="/followers" aria-label="View followers list"><strong>{followerCount}</strong><span>Followers</span></a>
     </div>
    </section>}
    <div className="hubWorkspace earningsWorkspace">
@@ -422,7 +422,7 @@ export default function AccountHub({user,identity,audience,onProfile,getToken,on
   <dialog ref={accountDrawer} id="mobileAccountDrawer" className="mobileAccountDrawer" aria-labelledby="mobileAccountTitle" onClose={()=>{setDrawerOpen(false);lastTrigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeAccountDrawer()}}>
    <div className="mobileAccountPanel">
     <div className="mobileAccountHead"><a className="drawerIdentity" href={drawerOpen&&identity.publicId&&/^[a-f0-9]{64}$/.test(identity.publicId)?profileHref:undefined} aria-label={drawerOpen&&identity.publicId&&/^[a-f0-9]{64}$/.test(identity.publicId)?'View your public profile':undefined} onClick={e=>{if(e.currentTarget.hasAttribute('href')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();const href=e.currentTarget.href;closeAccountDrawer();location.assign(href)}}}>{drawerOpen?<><span className="drawerAvatarSlot" aria-hidden="true"><HeaderAvatar key={user.id+":"+identity.avatarUrl} name={identity.displayName} src={identity.avatarUrl}/></span><h2 id="mobileAccountTitle">{identity.displayName}</h2><p className="drawerHandle">@{identity.username}</p></>:<h2 id="mobileAccountTitle">Account</h2>}</a><button type="button" className="mobileAccountClose" aria-label="Close account menu" onClick={closeAccountDrawer}>×</button></div>
-    {drawerOpen&&<div className="drawerConnections"><a href="/following" aria-label="View following list"><strong>{totalFollowing}</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>{followerCount}</strong> Followers</a></div>}
+    {drawerOpen&&<div className="drawerConnections"><a href="/following" aria-label="View following list"><strong>{totalFollowing}</strong> Following</a><a href="/followers" aria-label="View followers list"><strong>{followerCount}</strong> Followers</a></div>}
     <nav aria-label="Account menu">
      <a href="/account" aria-current={!followingPage&&tab==='creator'?'page':undefined} onClick={e=>viewLink(e,'creator')}><Glyph name="wallet"/><span>Earnings dashboard</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>
      <a href="/account?view=profile" aria-current={tab==='profile'?'page':undefined} onClick={e=>viewLink(e,'profile')}><Glyph name="account"/><span>My Profile</span><span className="mobileAccountArrow" aria-hidden="true">›</span></a>

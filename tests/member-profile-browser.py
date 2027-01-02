@@ -150,8 +150,8 @@ with sync_playwright() as p:
  page.get_by_label('More actions for A quick game clip').click()
  page.get_by_role('button',name='Unpin from profile',exact=True).click()
  expect(page.locator('.memberPinnedLabel')).to_have_count(0)
- expect(page.get_by_role('link',name='View followers list')).to_have_attribute('href','/following?view=followers')
- expect(page.get_by_role('link',name='View following list')).to_have_attribute('href','/following?view=following')
+ expect(page.get_by_role('link',name='View followers list')).to_have_attribute('href','/followers')
+ expect(page.get_by_role('link',name='View following list')).to_have_attribute('href','/following')
  page.get_by_role('tab',name='Communities').click();expect(page.get_by_role('link',name='Manage communities →')).to_be_visible()
  assert not errors,errors
  browser.close()

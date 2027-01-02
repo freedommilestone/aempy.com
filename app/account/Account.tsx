@@ -3,6 +3,7 @@
 import { createClient, isAuthSessionMissingError, type AuthError, type User } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
 import AccountHub, {AccountLoading} from './AccountHub'
+import ConnectionsScreen,{ConnectionsLoading,type ConnectionView} from './ConnectionsScreen'
 import Onboarding from './Onboarding'
 import type {Preferences} from '../../lib/preferences'
 import {ageAt,type Audience} from '../../lib/age'
@@ -28,7 +29,7 @@ const titles = {
 type Mode = keyof typeof titles
 let exchange: {code:string;promise:ReturnType<NonNullable<typeof auth>['exchangeCodeForSession']>} | undefined
 
-export default function Account({followingPage=false,initialView=defaultAccountView}:{followingPage?:boolean;initialView?:AccountView}) {
+export default function Account({followingPage=false,connectionView='following',initialView=defaultAccountView}:{followingPage?:boolean;connectionView?:ConnectionView;initialView?:AccountView}) {
   const [view,setView]=useState<AccountView>(initialView)
   useEffect(()=>{
     if(followingPage)return
@@ -341,7 +342,7 @@ export default function Account({followingPage=false,initialView=defaultAccountV
         const identity=parseIdentity({username,displayName})
         if(!identity)throw Error('Choose a valid username (3–20 letters, numbers or underscores) and optional display name (1–40 characters).')
         const confirmation=new URL(redirect)
-        confirmation.search=followingPage?'?returnTo=%2Ffollowing':location.search
+        confirmation.search=followingPage?'?returnTo='+encodeURIComponent(connectionView==='followers'?'/followers':'/following'):location.search
         // Explicit first-signup journey, including the email confirmation
         // callback. Missing optional preferences alone never means signup.
         confirmation.searchParams.set('onboarding','1')
@@ -415,7 +416,8 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   </>
 
   const birthdayField=<label>Date of birth<input type="date" name="birthDate" autoComplete="bday" max={new Date().toISOString().slice(0,10)} required value={birthDate} onChange={e=>setBirthDate(e.target.value)}/></label>
-  if(boot!=='ready')return <AccountLoading view={view} followingPage={followingPage} status={boot==='checking'?'Checking your session…':message} onRetry={boot==='unavailable'?()=>{setBoot('checking');retrySession(n=>n+1)}:undefined}/>
+  const Loading=followingPage?({status,onRetry,onSignOut}:Parameters<typeof AccountLoading>[0])=><ConnectionsLoading view={connectionView} status={status} onRetry={onRetry} onSignOut={onSignOut}/>:AccountLoading
+  if(boot!=='ready')return <Loading view={view} followingPage={followingPage} status={boot==='checking'?'Checking your session…':message} onRetry={boot==='unavailable'?()=>{setBoot('checking');retrySession(n=>n+1)}:undefined}/>
 
   if(mode==='signup'&&ageScreen!=='passed')return <form method="post" onSubmit={screenSignup}>
     <h1>{ageScreen==='ineligible'?'Account unavailable':'Before you create an account'}</h1>
@@ -425,15 +427,16 @@ export default function Account({followingPage=false,initialView=defaultAccountV
   if(mode==='profile'&&user) {
     if(activeAge==='ineligible')return <form onSubmit={e=>e.preventDefault()}><h1>Account unavailable</h1><p>Contact <a href="/help">Help &amp; Safety</a> for assistance.</p><button type="button" onClick={signOut}>Sign out</button></form>
     if(activeAge==='required')return <form onSubmit={completeAge}><h1>Confirm your date of birth</h1><p>We need your birthday to personalize content safely. This is private and cannot be changed in your public profile.</p>{birthdayField}{ageError&&<p role="alert">{ageError}</p>}<button type="submit" disabled={busy}>Save and continue</button><button type="button" onClick={signOut}>Sign out</button></form>
-    if(!activeAge)return <AccountLoading view={view} followingPage={followingPage} status={ageError||'Checking content preferences…'} onRetry={ageError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
-    if(activeProfile&&signupJourney&&!activePreferences&&!editingInterests)return <AccountLoading view={view} followingPage={followingPage} status='Loading your content preferences…' onSignOut={signOut}/>
+    if(!activeAge)return <Loading view={view} followingPage={followingPage} status={ageError||'Checking content preferences…'} onRetry={ageError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
+    if(activeProfile&&signupJourney&&!activePreferences&&!editingInterests)return <Loading view={view} followingPage={followingPage} status='Loading your content preferences…' onSignOut={signOut}/>
     if(activeProfile&&(editingInterests||signupJourney&&!activePreferences?.completed))return <Onboarding key={user.id} getToken={getToken} editing={editingInterests} onComplete={finishInterests}/>
+    if(activeProfile&&followingPage)return <ConnectionsScreen view={connectionView} identity={activeProfile} key={user.id+':'+connectionView} userId={user.id} audience={activeAge as Audience} getToken={getToken}/>
     if(activeProfile) return <>
       {message&&<p role="status">{message}</p>}
       <AccountHub view={view} onViewChange={setView} followingPage={followingPage} key={user.id} user={user} identity={activeProfile} audience={activeAge as Audience} onProfile={updateProfile} getToken={getToken} onSignOut={signOut} onPassword={()=>go('change')} sponsoring={sponsoring}/>
     </>
     if(activeProfile===null) return <form onSubmit={claimProfile} method="post"><h1>Complete your profile</h1><p>Choose the identity you'll use in Aempy's community.</p>{identityFields}{profileError&&<p role="alert">{profileError}</p>}<button disabled={busy} type="submit">Save profile</button><button disabled={busy} type="button" onClick={signOut}>Sign out</button></form>
-    return <AccountLoading view={view} followingPage={followingPage} status={profileError||'Loading your Aempy profile…'} onRetry={profileError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
+    return <Loading view={view} followingPage={followingPage} status={profileError||'Loading your Aempy profile…'} onRetry={profileError?()=>retryProfile(n=>n+1):undefined} onSignOut={signOut}/>
   }
 
   return <form key={mode} onSubmit={submit} method="post">

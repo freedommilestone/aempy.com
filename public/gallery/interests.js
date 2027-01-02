@@ -56,7 +56,7 @@
     function renderSocial(s){
      if(n!==serial||!socialBox||t!==token())return
      socialBox.replaceChildren()
-     for(const [count,label,view] of [[s.following,'Following','following'],[s.followers,'Followers','followers']]){if(!Number.isSafeInteger(count)||count<0)continue;const card=s.self?anchor('','/following?view='+view,'profileSocialCount'):el('div',null,'profileSocialCount');card.append(el('strong',(label==='Followers'&&s.followersLowerBound?'≥':'')+Number(count).toLocaleString()),el('small',label));if(s.self)card.setAttribute('aria-label','View '+label.toLowerCase()+' list');socialBox.append(card)}
+     for(const [count,label,view] of [[s.following,'Following','following'],[s.followers,'Followers','followers']]){if(!Number.isSafeInteger(count)||count<0)continue;const card=s.self?anchor('',view==='followers'?'/followers':'/following','profileSocialCount'):el('div',null,'profileSocialCount');card.append(el('strong',(label==='Followers'&&s.followersLowerBound?'≥':'')+Number(count).toLocaleString()),el('small',label));if(s.self)card.setAttribute('aria-label','View '+label.toLowerCase()+' list');socialBox.append(card)}
      const primary=$('profilePrimaryAction')||socialBox,pref=$('profileFollowPreference')||socialBox
      if(primary!==socialBox)primary.replaceChildren()
      if(pref!==socialBox)pref.replaceChildren()
