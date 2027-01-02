@@ -92,6 +92,15 @@ const paths={
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
 }
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+// Rounded, optically balanced home feed glyphs. Other surfaces retain their
+// existing visual language; all buttons still use the same reaction handlers.
+const homeEngagementPaths={
+ liked:'M20.8 8.6c0 3.2-4.3 7.2-8.8 11.4-4.5-4.2-8.8-8.2-8.8-11.4A4.8 4.8 0 0 1 12 5.8a4.8 4.8 0 0 1 8.8 2.8z',
+ saved:'M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z',
+ reposts:'m17 2.5 3.5 3.5-3.5 3.5M20.5 6H7a3 3 0 0 0-3 3v2m3 10.5L3.5 18 7 14.5M3.5 18H17a3 3 0 0 0 3-3v-2'
+}
+const engagementIcon=k=>cleanHome?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+homeEngagementPaths[k]+'"/></svg>':icon(k)
+
 const labels={all:'For you',trending:'Trending',following:'Following',mine:'Your Posts',community:'Community',saved:'Saved',liked:'Liked posts',reposts:'Reposts'}
 const homeTabs=new Set(['all','trending','following','mine'])
 function session(){
@@ -221,7 +230,7 @@ function attribution(v){
 function repostButton(v){
  const on=!!mine(v),n=sharesFor(v).length,disabled=!!v.mine||!social.me&&!!window.memberToken()
  const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost'
- return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}"${disabled?' disabled':''}>${icon('reposts')}${counter(n)}</button>`
+ return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}"${disabled?' disabled':''}>${engagementIcon('reposts')}${counter(n)}</button>`
 }
 async function timeline(action='read',id,value,signal){
  const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
@@ -564,7 +573,7 @@ function reactionButton(v,name){
  const text=like?'Like':'Save',label=on?(like?'Unlike':'Remove from saves'):text
  const row=social.totals?.[videoKey(v)]
  const count=social.totals?counter(row?.[name]??0):''
- return `<button type="button" class="engagementAction" data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" aria-label="${label}" title="${label}" ${social.me||!window.memberToken()?'':'disabled'}>${icon(like?'liked':'saved')}${count}</button>`
+ return `<button type="button" class="engagementAction" data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" aria-label="${label}" title="${label}" ${social.me||!window.memberToken()?'':'disabled'}>${engagementIcon(like?'liked':'saved')}${count}</button>`
 }
 function engagementReactions(v){return reactionButton(v,'liked')+repostButton(v)+reactionButton(v,'videos')}
 function engagementThread(v){

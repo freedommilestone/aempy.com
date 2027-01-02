@@ -139,3 +139,33 @@ body.cleanWatch .watchActionRow{display:grid;grid-template-columns:repeat(4,minm
 body.cleanWatch .watchActionRow .homeActionMenu{justify-self:end}
 .postMoreMenu .reportPostLink{gap:7px}
 .postMoreMenu .reportPostLink svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Home: let the title lead. Align the action strip to the title's text
+   column rather than spanning the avatar-to-edge width. Keep 44px targets
+   even though the visual icons are intentionally smaller and quieter. */
+body.cleanHome .homeClip .homeCommentArea{padding-block:0 4px}
+body.cleanHome .homeClip .postEngagementRow{
+ width:calc(100% - 54px);max-width:400px;margin-inline-start:54px;
+ grid-template-columns:repeat(4,minmax(0,1fr));gap:0
+}
+body.cleanHome .homeClip .homeCommentArea .discussion .postEngagementRow>button{
+ justify-content:flex-start;gap:5px;padding:0;min-height:44px;
+ color:#a6b4bf;border-radius:6px
+}
+body.cleanHome .homeClip .homeCommentArea .discussion .postEngagementRow>button svg{
+ width:18px;height:18px;stroke-width:1.7
+}
+body.cleanHome .homeClip .homeCommentArea .discussion .postEngagementRow>button:is(:hover,[aria-pressed=true],[aria-expanded=true],[data-payable=true]){
+ color:#c7ed89;background:transparent
+}
+body.cleanHome .homeClip .homeCommentArea .discussion .postEngagementRow>button:is([data-toggle=liked],[data-toggle=videos])[aria-pressed=true] svg{
+ fill:rgba(199,237,137,.14);stroke:currentColor
+}
+body.cleanHome .homeClip .postEngagementRow :is(.threadMetric,.actionCount){
+ color:#a6b4bf;font:550 11px/1 M,Arial,sans-serif;font-variant-numeric:tabular-nums
+}
+body.cleanHome .homeClip .postEngagementRow button:is([aria-pressed=true],[aria-expanded=true],[data-payable=true]) :is(.threadMetric,.actionCount){color:#b5cc9e}
+body.cleanHome .homeClip .postEngagementRow+.threadPreview{margin-block:2px 6px}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ body.cleanHome .homeClip .postEngagementRow{width:calc(100% - 45px);margin-inline-start:45px}
+}

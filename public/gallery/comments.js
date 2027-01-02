@@ -23,6 +23,7 @@
  document.addEventListener('auxclick',trackSponsor)
  const money=cents=>'$'+(cents/100).toFixed(2)
  const recordedAmount=entry=>Number.isInteger(entry.amount)&&entry.amount>=100&&entry.amount<=50000?entry.amount:null
+ const homeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5z"/></svg>'
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/></svg>'
  // Only near-viewport posts request a small public summary. At most two requests
  // run concurrently; the full paid-comment thread is loaded only when opened.
@@ -394,7 +395,7 @@
   const extra=box.querySelector(':scope > template[data-engagement-controls]')
   if(box.firstChild&&!extra)return
   const feed=isFeedPreview(box),watch=isWatchPreview(box),featured=hasFeatured(box)
-  box.innerHTML=extra?'<div class="postEngagementRow" role="group" aria-label="Post engagement"><button type="button" class="threadToggle engagementAction" aria-expanded="false" aria-label="View comments" title="View comments">'+icon+'<span class="threadLabel engagementSrOnly">View comments</span><span class="threadMetric" hidden></span></button>'+extra.innerHTML+'</div><div class="threadPreview" hidden></div>':watch?'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
+  box.innerHTML=extra?'<div class="postEngagementRow" role="group" aria-label="Post engagement"><button type="button" class="threadToggle engagementAction" aria-expanded="false" aria-label="View comments" title="View comments">'+(box.closest('.homeClip')?homeIcon:icon)+'<span class="threadLabel engagementSrOnly">View comments</span><span class="threadMetric" hidden></span></button>'+extra.innerHTML+'</div><div class="threadPreview" hidden></div>':watch?'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">Comments</span><span class="threadCta">View</span><span class="threadArrow" aria-hidden="true">›</span></button><div class="threadPreview" hidden></div>':(featured?'<div class="threadPreview" hidden></div>':'')+'<button type="button" class="threadToggle" aria-expanded="false">'+icon+'<span class="threadLabel">'+(feed?'View comments':'Comments')+'</span>'+(feed?'<span class="threadArrow" aria-hidden="true">›</span>':'')+'</button>'
   const button=box.querySelector('.threadToggle')
   button.onclick=()=>{
    if(box.dataset.busy)return

@@ -54,14 +54,24 @@ with sync_playwright() as p:
   expect(card.locator('.postMoreMenu [data-toggle=liked],.postMoreMenu [data-repost],.postMoreMenu [data-toggle=videos]')).to_have_count(0)
  card=page.locator('.homeClip').filter(has=page.locator('.homePostTitle',has_text=v['title']))
  row=card.locator('.postEngagementRow')
+ def icon_x():return row.locator(':scope > button > svg').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().left)')
+ def check_home_style():
+  assert abs(icon_x()[0]-card.locator('.homePostTitle').bounding_box()['x'])<=1
+  assert row.locator(':scope > button > svg').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().width-18)<1)')
+  assert row.bounding_box()['width']<=401
+ check_home_style()
  expect(page.locator('.homeClip').filter(has_text='My post').locator('[data-repost]')).to_be_disabled()
  row.locator('.threadToggle').click()
  expect(card.locator('.threadBody')).to_contain_text('Great guide')
  for selector,action in (('[data-toggle=liked]','liked'),('[data-repost]','repost'),('[data-toggle=videos]','videos')):
   btn=row.locator(selector)
+  before_x=icon_x()
   if action=='repost':page.once('dialog',lambda d:d.accept())
   btn.click();expect(btn).to_have_attribute('aria-pressed','true')
   expect(card.locator('.threadBody')).to_be_visible()
+  assert all(abs(a-b)<=1 for a,b in zip(before_x,icon_x())), 'Count must not shift adjacent icons'
+  if action in ('liked','videos'):
+   assert btn.locator('svg').evaluate('e=>getComputedStyle(e).fill')=='rgba(199, 237, 137, 0.14)'
   assert writes[-1]['action']==action and writes[-1]['id']==v['id']
   btn.click();expect(btn).to_have_attribute('aria-pressed','false')
   assert writes[-1]['value'] is False
@@ -76,8 +86,12 @@ with sync_playwright() as p:
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  checkrow(row)
- page.set_viewport_size({'width':390,'height':844});row.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-post-engagement.png')
+  checkrow(row);check_home_style()
+ page.set_viewport_size({'width':390,'height':844})
+ row.locator('[data-toggle=liked]').click();expect(row.locator('[data-toggle=liked]')).to_have_attribute('aria-pressed','true')
+ page.once('dialog',lambda d:d.accept());row.locator('[data-repost]').click();expect(row.locator('[data-repost]')).to_have_attribute('aria-pressed','true')
+ row.locator('[data-toggle=videos]').click();expect(row.locator('[data-toggle=videos]')).to_have_attribute('aria-pressed','true')
+ row.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-home-icons-refined.png')
  page.goto(BASE+'/watch/'+v['id'],wait_until='domcontentloaded')
  checkrow(page.locator('.watchActionRow'),True)
  page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_contain_text('Great guide');expect(page.locator('.watchCommentAction')).to_have_attribute('aria-expanded','true')
