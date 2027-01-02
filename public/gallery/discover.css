@@ -631,7 +631,7 @@ body.cleanPost{background:#0c1014}
 .discoverDirectory .discoverGameHeader .gameRating[data-rating-compact=true]{flex:0 0 min(36%,150px);max-width:150px!important;width:auto!important}
 .discoverDirectory .discoverGameHeader .gameRating[data-rating-compact=true][hidden]{display:none!important}
 .discoverDirectory .discoverGameHeader .gameRatingSummary{min-width:0;gap:4px}
-.discoverDirectory .discoverGameHeader .gameRatingLabel{font-size:11px;color:#bfd0d6;text-align:right}
+.discoverDirectory .discoverGameHeader .gameRatingLabel{font-size:11px;color:#bfd0d6;text-align:left}
 @media(max-width:760px){.discoverDirectory .discoverGameHeader .gameRating[data-rating-compact=true]{flex:0 0 min(30%,105px);max-width:105px!important}.discoverDirectory .discoverGameHeader .gameRatingLabel{font-size:10px}}
 
 

@@ -49,6 +49,12 @@ with sync_playwright() as p:
  expect(tile.locator('.discoverFact-steam')).to_contain_text('Steam players')
  expect(tile.locator('.discoverFact-change,.discoverFact-recent,.discoverFact-release,.discoverDevice')).to_have_count(0)
  expect(tile.locator('.gameRatingLabel')).to_have_text('90% positive · 10 votes')
+ # Rating text starts at the same left edge as title and developer metadata,
+ # matching the entertainment directory rather than right-aligning the label.
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  assert tile.locator('.gameRatingLabel').evaluate('e=>{const r=document.createRange();r.selectNodeContents(e);const title=e.closest(".discoverGameHeader").querySelector(".discoverGameText > strong");return getComputedStyle(e).textAlign==="left"&&Math.abs(r.getBoundingClientRect().left-title.getBoundingClientRect().left)<2}'),width
+ page.set_viewport_size({'width':390,'height':844})
  page.locator('#discoverQuery').fill('GTA VI')
  page.locator('#discoverQuery').press('Enter')
  expect(page.locator('.discoverTile')).to_have_count(1)
