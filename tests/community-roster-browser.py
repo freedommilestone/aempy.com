@@ -8,14 +8,15 @@ title=dict(key='game:test-game',name='Test Game',kind='game',label='RPG',href='/
 members=[dict(id=f'{i+1:064x}',name=f'Member {i+1}',username=f'member_{i+1}',avatar=f'/profile-avatar/{i+1:064x}?v=1') for i in range(35)]
 show=dict(key='show:test-show',name='Test Show',kind='show',label='Anime',href='/entertainment/title/test-show')
 calls=[]
+show_member_count=0
 def api(route):
  x=route.request.post_data_json;calls.append(x)
  if x['action']=='mine':
   assert x.get('withMemberPreviews') is True
-  return route.fulfill(json={'titleCommunities':[title,show],'communities':[],'invitations':[],'memberPreviews':{title['key']:{'memberCount':35,'people':members[:4]},show['key']:{'memberCount':0,'people':[]}}})
+  return route.fulfill(json={'titleCommunities':[title,show],'communities':[],'invitations':[],'memberPreviews':{title['key']:{'memberCount':35,'people':members[:4]},show['key']:{'memberCount':show_member_count,'people':members[:show_member_count]}}})
  if x['action']=='roster':
   assert x['titleKey'] in (title['key'],show['key'])
-  if x['titleKey']==show['key']:return route.fulfill(json={'title':show,'memberCount':0,'people':[],'nextCursor':None})
+  if x['titleKey']==show['key']:return route.fulfill(json={'title':show,'memberCount':show_member_count,'people':members[:show_member_count],'nextCursor':None})
   if x.get('after'):
    assert x['after']==members[29]['id']
    return route.fulfill(json={'title':title,'memberCount':35,'people':members[30:],'nextCursor':None})
@@ -70,9 +71,23 @@ with sync_playwright() as p:
  page.keyboard.press('Escape')
  expect(dialog).to_be_hidden()
  expect(button).to_be_focused()
- joined.nth(1).get_by_role('button',name='View members of Test Show').click()
- expect(page.get_by_role('dialog',name='Test Show members').locator('#communityMembersStatus')).to_have_text('No other members yet.')
- expect(page.get_by_role('dialog',name='Test Show members').locator('.communityMemberListRow')).to_have_count(0)
+ # A zero-other-member community still opens from its title/cover, but
+ # the count is plain text and cannot open an empty roster.
+ empty=joined.nth(1).locator('.communityMemberEmpty')
+ expect(empty).to_have_text('No other members yet')
+ expect(joined.nth(1).locator('[data-community-members]')).to_have_count(0)
+ expect(joined.nth(1).locator('.joinedCommunityTitle')).to_have_attribute('href','/communities/title/show%3Atest-show')
+ before=len(calls)
+ empty.click()
+ expect(page.locator('#communityMembersDialog')).to_be_hidden()
+ assert len(calls)==before
+ expect(page).to_have_url(BASE+'/communities')
+ show_member_count=1
+ page.evaluate("dispatchEvent(new StorageEvent('storage',{key:'aempy-membership-refresh'}))")
+ show_button=joined.nth(1).get_by_role('button',name='View members of Test Show')
+ expect(show_button).to_contain_text('1 other member')
+ show_button.click()
+ expect(page.get_by_role('dialog',name='Test Show members').locator('.communityMemberListRow')).to_have_count(1)
  page.get_by_role('button',name='Close members').click()
  button.click()
  expect(dialog.locator('.communityMemberListRow')).to_have_count(30)

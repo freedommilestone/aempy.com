@@ -48,6 +48,8 @@ with sync_playwright() as p:
  page.locator('#groupState').get_by_role('button',name='Try again').click()
  expect(page.locator('#communityMineCards')).to_contain_text('Test Game')
  expect(page.locator('#groupState')).to_have_text('')
+ expect(page.locator('#communityMineCards [data-community-members]')).to_have_count(0)
+ expect(page.locator('#communityMineCards .communityMemberEmpty')).to_have_count(0)
  mode='background-fail'
  page.evaluate("dispatchEvent(new StorageEvent('storage',{key:'aempy-membership-refresh'}))")
  expect(page.locator('#groupState')).to_contain_text('Showing your last loaded list')

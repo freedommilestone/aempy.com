@@ -15,5 +15,5 @@ export async function withGalleryFooter(html:string,audience?:Audience){
  // Older gallery templates use an implicit HTML head. Insert before their
  // first header (or main), so the shared bootstrap always precedes page JS.
  html=html.includes('</head>')?html.replace('</head>',()=>bootstrap+'</head>'):html.replace(/<(?:header|main)(?:\s|>)/i,match=>bootstrap+match)
- return html.replace('<!--site-footer-->',()=>footer).replace(/(src="\/gallery\/(?:post-navigation|discover|media-directory|communities|videos|member-profile|saved-library|entertainment|repost-collections)\.js)(?:\?v=[^"]*)?"/g,'$1?v=communities-load-20270102"')
+ return html.replace('<!--site-footer-->',()=>footer).replace(/(src="\/gallery\/(?:post-navigation|discover|media-directory|communities|videos|member-profile|saved-library|entertainment|repost-collections)\.js)(?:\?v=[^"]*)?"/g,'$1?v=empty-roster-20270102"')
 }

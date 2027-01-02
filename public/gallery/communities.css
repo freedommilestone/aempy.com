@@ -218,6 +218,7 @@
 .communityMemberFaces .communityMemberFace{border:2px solid #0c1115}
 .communityMemberFaces .communityMemberFace+.communityMemberFace{margin-left:-8px}
 .communityMemberFace img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.communityMain .communityMemberEmpty{display:block;font:650 12px/1.3 M,Arial,sans-serif;color:#b7c6ce;padding:4px 0 0;cursor:default;overflow-wrap:anywhere}
 .communityMain .communityMemberStack small{font:650 12px/1.3 M,Arial,sans-serif;color:#b7c6ce;overflow-wrap:anywhere}
 .communityMain .communityMembersDialog{position:fixed;inset:auto;margin:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:min(78vh,740px);box-sizing:border-box;padding:0;overflow:auto;border:1px solid #34434c;border-radius:15px;background:#0d141a;color:#eef4f6;font:500 14px/1.45 M,Arial,sans-serif;overscroll-behavior:contain}
 .communityMain .communityMembersDialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
