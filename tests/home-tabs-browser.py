@@ -48,7 +48,11 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Trending',exact=True).click()
  expect(page).to_have_url(BASE+'/?feed=trending')
  expect(page.locator('#videos .title').first).to_have_text('Trending clip')
- expect(page.locator('#homeFeedNote')).to_contain_text('Paid boosts are excluded')
+ expect(page.locator('#homeFeedNote')).to_be_hidden()
+ expect(page.locator('#homeFeedNote')).to_have_text('')
+ page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#videos .title').first).to_have_text('Trending clip')
+ expect(page.locator('#homeFeedNote')).to_be_hidden()
  expect(page.locator('[data-sponsored]')).to_have_count(0)
  for width in [320,390,768,1366]:
   page.set_viewport_size({'width':width,'height':844})

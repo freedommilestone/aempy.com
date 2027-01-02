@@ -980,9 +980,9 @@ function render(){
  }
  if(cleanHome){
   const note=$('homeFeedNote')
-  note.hidden=source!=='trending'&&source!=='mine'
-  note.title=source==='trending'?'Uses distinct browser playbacks (including autoplay), verified recent likes, lifetime engagement, saves, recent reposts and post recency.':''
-  note.textContent=source==='trending'?(!trendReady?'Loading engagement…':!trend.available?'Engagement data unavailable. Showing newest posts.':!trend.hasActivity?(trend.complete?'No recorded engagement yet. Showing newest posts.':'No activity in available metrics. Showing newest posts.'):'Ranked by engagement and recency'+(trend.complete?'.':' · Some metrics unavailable.')+' Paid boosts are excluded.'):source==='mine'?'Your account-owned posts and videos shared from this browser.':''
+  note.textContent=source==='trending'?(!trendReady?'Loading engagement…':!trend.available?'Engagement data unavailable. Showing newest posts.':!trend.hasActivity?(trend.complete?'No recorded engagement yet. Showing newest posts.':'No activity in available metrics. Showing newest posts.'):trend.complete?'':'Some engagement metrics unavailable.'):source==='mine'?'Your account-owned posts and videos shared from this browser.':''
+  note.hidden=!note.textContent
+  note.removeAttribute('title')
  }
  if(cleanHome&&homeFreshKeys.size&&(source==='all'||source==='following')){
   filtered.sort((a,b)=>Number(homeFreshKeys.has(videoKey(b)))-Number(homeFreshKeys.has(videoKey(a)))||(homeFreshKeys.has(videoKey(a))&&homeFreshKeys.has(videoKey(b))?b.created-a.created:0))
