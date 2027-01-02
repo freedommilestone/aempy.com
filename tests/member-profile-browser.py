@@ -32,31 +32,41 @@ with sync_playwright() as p:
  expect(page.get_by_text('No posts to show')).to_be_visible()
  page.get_by_role('tab',name='Communities').click()
  expect(page.locator('#interestPublic')).to_contain_text('Sign in')
- # Adult profile shows exact data: one follow button next to avatar, posted
- # media, featured visual badge strip, and one section at a time.
+ # Adult profile shows the X-style cover/avatar, one follow button and
+ # single-column posts. Communities are available in their own tab.
  state['signed']=True
  page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({user:{id:'test'},access_token:'mock-token',expires_at:Date.now()/1000+3600}))")
  page.goto(URL,wait_until='domcontentloaded')
  expect(page.locator('.memberPost')).to_have_count(3)
+ assert page.locator('.profileTimelineHeading h2').evaluate('e=>getComputedStyle(e).clipPath')!='none'
  expect(page.locator('#profilePostsSearchPanel')).to_be_hidden()
  page.locator('header .search').click()
  expect(page.locator('#profileSearch')).to_be_focused()
  expect(page.locator('.profilePostFilters')).to_be_visible()
  page.get_by_role('button',name='Back from search').click()
  expect(page.locator('#profilePostsSearchPanel')).to_be_hidden()
- expect(page.locator('#profileBadgePreview .memberCommunityRow')).to_have_count(2)
+ expect(page.locator('#profileBadgePreview')).to_have_count(0)
+ expect(page.locator('.memberCover')).to_be_visible()
+ expect(page.locator('.memberJoined')).to_contain_text('Joined December 2026')
+ expect(page.locator('.memberHandle')).to_have_text('@test_creator')
+ assert page.locator('.memberAvatar').bounding_box()['y'] < page.locator('.memberCover').bounding_box()['y']+page.locator('.memberCover').bounding_box()['height']
+ assert page.locator('.memberIdentityText').bounding_box()['y']>=page.locator('.memberAvatar').bounding_box()['y']+page.locator('.memberAvatar').bounding_box()['height']
+ expect(page.locator('.memberPostComments')).to_have_count(3)
+ assert all('?comments=' in u for u in page.locator('.memberPostComments').evaluate_all('els=>els.map(e=>e.href)'))
+ assert page.locator('.memberPostGrid').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
  expect(page.locator('#profileSocialCounts')).to_contain_text('4')
  expect(page.get_by_role('button',name='+ Follow')).to_be_visible()
  page.get_by_role('button',name='+ Follow').click()
  expect(page.get_by_role('button',name='Following',exact=True)).to_be_visible()
  expect(page.locator('#profileSocialCounts')).to_contain_text('5')
- expect(page.locator('#profileBadgePreview .memberCommunityIdentity').first).to_have_attribute('href','/communities/title/game%3Aelden-ring')
+ expect(page.locator('#profileSocialCounts .profileSocialCount small')).to_have_text(['Following','Followers'])
+ expect(page.locator('#profileSocialCounts a')).to_have_count(0)
  page.screenshot(path='/tmp/aempy-member-profile-mobile.png',full_page=False)
- page.get_by_role('link',name='All communities →').click()
+ page.get_by_role('tab',name='Communities').click()
  expect(page.get_by_role('tab',name='Communities')).to_have_attribute('aria-selected','true')
  expect(page.locator('#profilePosts')).to_be_hidden()
  expect(page.locator('#interestPublic .memberCommunityRow')).to_have_count(2)
- expect(page.locator('.memberCover,.memberJoined')).to_have_count(0)
+ expect(page.locator('.memberCover,.memberJoined')).to_have_count(2)
  expect(page.locator('.memberIdentityText h1')).to_have_text('New Name')
  expect(page.locator('#interestPublic .memberCommunityText small')).to_have_text(['Community member','Community member'])
  expect(page.locator('#interestPublic .activityEmblem')).to_have_count(0)
@@ -83,6 +93,8 @@ with sync_playwright() as p:
  state['owner']=True
  page.reload(wait_until='domcontentloaded');expect(page.get_by_role('link',name='Edit profile')).to_be_visible()
  expect(page.get_by_role('button',name='+ Follow')).to_have_count(0)
+ expect(page.get_by_role('link',name='View followers list')).to_have_attribute('href','/following?view=followers')
+ expect(page.get_by_role('link',name='View following list')).to_have_attribute('href','/following?view=following')
  page.get_by_role('tab',name='Communities').click();expect(page.get_by_role('link',name='Manage communities →')).to_be_visible()
  assert not errors,errors
  browser.close()
