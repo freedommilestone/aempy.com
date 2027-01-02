@@ -1,6 +1,7 @@
 // Test with mocked public content storage; no writes or production credentials.
 const ts=require('typescript'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-let fail=false
+let fail=false,ratingFailure=false
+const ratingRows={'games/member-ratings-v1.json':{'grand-theft-auto-vi':{['a'.repeat(64)]:'up',['b'.repeat(64)]:'up',['c'.repeat(64)]:'down'}},'entertainment/member-ratings-v1.json':{'title-one-piece':{['d'.repeat(64)]:'up'}}}
 const fixture=[
  {id:'DemoVideo01',title:'Guide <script>alert(1)</script> & "tips"',channel:'Demo & channel',game:'Elden Ring',category:'Guides',created:1798412522000,description:'A public walkthrough.',owner:'PRIVATE_OWNER_1',reports:[]},
  {id:'DemoArt0001',title:'Original indie guide',channel:'Demo & channel',game:'Elden Ring',category:'Articles',created:1798412522000,article:true,description:'Full article text '+('original guide '.repeat(100)),owner:'PRIVATE_OWNER_2',reports:[]},
@@ -14,7 +15,7 @@ function load(file){
  const out={};cache.set(file,out)
  const dependency=id=>{
   if(id==='server-only')return {}
-  if(id==='@/lib/private-storage')return {get:async key=>{if(fail)throw Error('temporary');if(key==='community/creator-communities-v1.json')return {stream:JSON.stringify({communities:[{slug:'approved-community',review:'approved',archived:false,titleKey:'game:730',visibility:'public'},{slug:'private-party',review:'approved',archived:false,titleKey:'show:one-piece',visibility:'invite'},{slug:'pending-community',review:'pending',archived:false},{slug:'hidden-community',review:'hidden',archived:false},{slug:'archived-community',review:'approved',archived:true}]}),blob:{etag:'test'}};if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of [...fixture.slice(0,2),fixture[3]])decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short,...(p.externalUrl||p.relatedUrl?['links-v1',p.externalUrl||'',p.relatedUrl||'']:[])])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
+  if(id==='@/lib/private-storage')return {get:async key=>{if(fail)throw Error('temporary');if(key in ratingRows){if(ratingFailure)throw Error('rating unavailable');return {stream:JSON.stringify(ratingRows[key]),blob:{etag:'test'}}};if(key==='community/creator-communities-v1.json')return {stream:JSON.stringify({communities:[{slug:'approved-community',review:'approved',archived:false,titleKey:'game:730',visibility:'public'},{slug:'private-party',review:'approved',archived:false,titleKey:'show:one-piece',visibility:'invite'},{slug:'pending-community',review:'pending',archived:false},{slug:'hidden-community',review:'hidden',archived:false},{slug:'archived-community',review:'approved',archived:true}]}),blob:{etag:'test'}};if(key==='moderation/post-reports.json'){const crypto=require('crypto'),decisions={};for(const p of [...fixture.slice(0,2),fixture[3]])decisions[p.id]={ageReview:{audience:'teen',version:crypto.createHash('sha256').update(JSON.stringify([p.id,p.created,p.title,p.description||'',p.game||'',p.category||'',p.tags||[],p.ai||null,!!p.article,!!p.short,...(p.externalUrl||p.relatedUrl?['links-v1',p.externalUrl||'',p.relatedUrl||'']:[])])).digest('hex')},history:[]};return {stream:JSON.stringify({reports:[],decisions}),blob:{etag:'test'}}};return key==='community/videos.json'?{stream:JSON.stringify(fixture)}:null}}
   if(id.startsWith('.')){const abs=path.resolve(path.dirname(file),id);if(abs.endsWith('.json'))return require(abs);return load(abs+'.ts')}
   return require(id)
  }
@@ -64,6 +65,24 @@ async function test(){
  r=await feed.galleryFeed({audience:'adult',kind:'channel',id:'No posts'});assert.equal(r.status,404)
  r=await feed.galleryFeed({audience:'adult',kind:'game',id:'1245620'});html=await r.text()
  assert.equal(r.status,200);assert.ok(html.includes('/watch/DemoVideo01'))
+ // Both title hubs include verified totals and full-size controls in the
+ // first HTML response; a store error is never represented as zero votes.
+ for(const [kind,id,up,down,label] of [['game','grand-theft-auto-vi',2,1,'67% positive · 3 votes'],['media','one-piece',1,0,'100% positive · 1 vote'],['game','catan',0,0,'']]){
+  const response=await feed.galleryFeed({kind,id,audience:'guest'}),markup=await response.text()
+  assert.equal(response.status,200)
+  assert.match(markup,/id="gameCommunityRating" aria-label="Community rating">/)
+  assert.ok(markup.includes('data-rating-up="'+up+'" data-rating-down="'+down+'"'))
+  assert.ok(markup.includes('aria-pressed="false" disabled'))
+  assert.ok(!markup.includes('a'.repeat(64))&&!markup.includes('d'.repeat(64)))
+  if(label)assert.ok(markup.includes(label))
+  else assert.ok(!markup.includes('No votes yet')&&!markup.includes('class="gameRatingBar has-votes"'))
+  fs.writeFileSync('/tmp/aempy-first-rating-'+id+'.html',markup)
+ }
+ ratingFailure=true
+ const unavailable=await (await feed.galleryFeed({kind:'game',id:'grand-theft-auto-vi'})).text()
+ assert.ok(unavailable.includes('id="gameCommunityRating" aria-label="Community rating" hidden'))
+ assert.ok(!unavailable.includes('data-rating-up='))
+ ratingFailure=false
  const catalog=load('lib/discover-catalog.ts'),games=catalog.discoverGames
  assert.equal(games.length,355);assert.equal(new Set(games.map(g=>String(g.id))).size,games.length)
  assert.equal(games.filter(g=>g.top).length,37);assert.equal(games.filter(g=>g.genre==='MMORPG').length,33)

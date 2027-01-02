@@ -7,6 +7,8 @@ import {withGalleryFooter} from './gallery-footer'
 import {seoHtml,canonical,htmlResponse,htmlEscape as e,jsonScript,siteTitle,siteDescription} from './gallery-seo'
 import {readPublicCatalog,detailsFor,postPath,channelPath,gameMatch,postDescription,postTitle,postSchema,cards,watchFallback,thumb,type PublicPost} from './gallery-posts'
 import {gameHub} from './game-hub'
+import {readRatings} from './game-ratings'
+import {titleRatingId,type RatingTotals} from './rating-markup'
 import {titleHub,titleCover} from './title-hub'
 import {mediaById,mediaPath,mediaMatch,mediaType,type MediaTitle} from './media-directory'
 import {homeFirstCards,homeFirstShell,homeHeadStyles} from './home-first-render'
@@ -19,6 +21,20 @@ type Page={kind:'home'|'watch'|'article'|'channel'|'game'|'media';id?:string;ori
 export async function galleryFeed(page:Page){
  const read=(file:string)=>readFile(path.join(process.cwd(),'public/gallery',file),'utf8')
  const isHub=page.kind==='game'||page.kind==='media'
+ // Start the aggregate read with the existing page data, not after first
+ // paint or the authentication round trip. A bounded read failure never
+ // becomes a false zero or blocks access to the game and creator posts.
+ const ratingId=page.kind==='media'?titleRatingId(page.id||''):page.id||''
+ const ratingRequest:Promise<RatingTotals|null>=isHub?readRatings(new Set([ratingId]),undefined,page.kind==='media'?'entertainment':'games').then(d=>d.ratings[ratingId]||{up:0,down:0}).catch(()=>null):Promise.resolve(null)
+ const firstRating=async():Promise<RatingTotals|null>=>{
+  let timer:ReturnType<typeof setTimeout>|undefined
+  try{
+   return await Promise.race([
+    ratingRequest,
+    new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),1200)})
+   ])
+  }finally{if(timer)clearTimeout(timer)}
+ }
  const [spotlight,template,catalog]=await Promise.all([read('index.html'),read(isHub?'game-hub.html':'videos.html'),readPublicCatalog()])
  const audience=page.audience||'guest'
  const posts=catalog.posts.filter(p=>contentAllowed(p,audience)),community=catalog.community.filter(p=>contentAllowed(p,audience)),available=catalog.available
@@ -74,7 +90,7 @@ export async function galleryFeed(page:Page){
   const entity={'@type':isTabletopGame(game)?'Game':'VideoGame',name:game.name,description:gameSummary(game),genre:game.genres,url:canonical(url),...(facts.officialUrl&&!isGameBoyGame(game)?{sameAs:facts.officialUrl}:{}),...(game.dev?{[game.mobileListing||isTabletopGame(game)?'publisher':'author']:{'@type':'Organization',name:game.dev}}:{}),...(game.platforms?.length&&!isTabletopGame(game)?{gamePlatform:game.platforms}:{}),...(game.releaseDate?{datePublished:game.releaseDate}:{}),...(image?{image}: {})}
   schema={'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical(url),description,mainEntity:entity}
   if(!initial.length&&!popularGamePages.some(g=>g.id===game.id)&&!detailedGame(game))noindex=true
-  gameSections=gameHub(game,initial,available)
+  gameSections=gameHub(game,initial,available,await firstRating())
   if(initial.length){
    const reposts=await readPublicReposts(),count=repostedPosts(initial,reposts.shares,audience).length,topic=topicById('game',String(game.id),directory.games)
    if(count&&topic)collectionLink='<a class="repostDiscoveryLink" href="'+e(topic.href)+'">Explore '+e(topic.name)+' reposts · '+count+' '+(count===1?'post':'posts')+' →</a>'
@@ -90,7 +106,7 @@ export async function galleryFeed(page:Page){
   title=media.name+' | '+mediaType(media)+' directory, creator posts | Aempy';description=media.description
   image=titleCover(media)?.url
   schema={'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical(url),description,mainEntity:{'@type':media.format==='movie'?'Movie':'TVSeries',name:media.name,description:media.description,genre:media.genres,...(media.year?{datePublished:String(media.year)}:{}),...(image?{image}:{}),url:canonical(url),sameAs:media.sourceUrl}}
-  gameSections=titleHub(media,initial,available)
+  gameSections=titleHub(media,initial,available,await firstRating())
   if(initial.length){
    const reposts=await readPublicReposts(),count=repostedPosts(initial,reposts.shares,audience).length,topic=topicById('title',media.id)
    if(count&&topic)collectionLink='<a class="repostDiscoveryLink" href="'+e(topic.href)+'">Explore '+e(topic.name)+' reposts · '+count+' '+(count===1?'post':'posts')+' →</a>'

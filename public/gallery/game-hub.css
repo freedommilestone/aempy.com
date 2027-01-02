@@ -438,3 +438,8 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage .noGamePosts #gameAbout dl dd,.gameHubPage .noGamePosts #gameAbout dl dt{font-size:13px}
 .gameHubPage #gameSearchEmpty{font-size:12px;color:#aebdc5;margin:6px 0}
 .gameHubPage #gameSearchEmpty[hidden]{display:none!important}
+/* Public summary and the final-size controls are present in the first
+   document. Resolving private selection must not collapse the rating row. */
+.gameHubPage .gameRatingActions{min-height:44px}
+.gameHubPage .gameRating[aria-busy=true] .gameRatingActions button:disabled{opacity:1;cursor:wait}
+.gameHubPage .gameRatingSignIn{min-height:44px;min-width:94px;justify-content:center;box-sizing:border-box}

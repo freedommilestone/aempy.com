@@ -2,7 +2,7 @@ import {type DiscoverGame,isTabletopGame} from './discover-catalog'
 import {gameSummary,publicGame} from './game-directory'
 import {htmlEscape as e} from './gallery-seo'
 import {type PublicPost} from './gallery-posts'
-import {ratingMarkup} from './rating-markup'
+import {hubRatingRow,type RatingTotals} from './rating-markup'
 import {discoverMetrics} from './discover-metrics'
 import {titleMembershipControl} from './activity-emblem'
 
@@ -19,12 +19,12 @@ export function gameSocialActions(id:string|number,name:string,art:string|null|u
  return '<div class="gameSocialActions" role="group" aria-label="'+(show?'Your viewing activity and fan discovery':'Your game activity and player discovery')+'">'+titleMembershipControl(key,name,show?'/entertainment/title/'+id:'/game/'+id)+'<div class="gameSocialAction gameFindAction"><a class="gameSocialLink gameFindPlayers" href="/communities/title/'+encoded+'"><span class="gameSocialIcon">'+playerIcon+'</span><span class="gameSocialText"><strong>'+'Community'+'</strong><small>Members &amp; parties</small></span><span class="gameSocialArrow" aria-hidden="true">›</span></a><div class="discoverPlayers gameSocialFaces" '+(show?'data-show-viewers':'data-game-players')+'="'+e(key)+'" data-avatar-only="true" hidden></div></div></div>'
 }
 
-export function gameHub(game:DiscoverGame,posts:PublicPost[],available:boolean){
+export function gameHub(game:DiscoverGame,posts:PublicPost[],available:boolean,totals:RatingTotals|null=null){
  const facts=publicGame(game)
  const platforms=(game.platforms||[]).filter(Boolean)
  const metrics=discoverMetrics([game],posts,available)[0].decision.facts.filter(f=>f.kind==='steam'||f.kind==='review').map(f=>'<span class="gameQuickMetric"><strong'+(f.title?' title="'+e(f.title)+'"':'')+'>'+e(f.value)+'</strong> <small>'+e(f.label)+'</small></span>').join('')
  const status=game.releaseStatus&&game.releaseStatus!=='Unknown'?game.releaseStatus:''
- const header='<section class="gameBanner gameHubHero compactGameHero" aria-labelledby="gameTitle">'+cover(game)+'<div class="gameIdentity"><h1 id="gameTitle">'+e(game.name)+'</h1>'+(metrics?'<div class="gameQuickMetrics">'+metrics+'</div>':'')+'</div></section><div class="gameRatingRow" id="gameCommunityRating" aria-label="Community rating" hidden><div class="gameRatingIntro"><h2>Community rating</h2><p>Would you recommend this game?</p></div>'+ratingMarkup(String(game.id),game.name)+'<p id="gameRatingNotice" class="gameVoteSrOnly" role="status">One vote per signed-in member.</p></div>'+gameSocialActions(game.id,game.name,game.art)
+ const header='<section class="gameBanner gameHubHero compactGameHero" aria-labelledby="gameTitle">'+cover(game)+'<div class="gameIdentity"><h1 id="gameTitle">'+e(game.name)+'</h1>'+(metrics?'<div class="gameQuickMetrics">'+metrics+'</div>':'')+'</div></section>'+hubRatingRow(String(game.id),game.name,'game',totals)+gameSocialActions(game.id,game.name,game.art)
  const price=game.priceNote||(game.free===null?'':game.free?'Free to start':'Paid listing')
  const fields:[string,string|undefined][]=[
   [game.mobileListing?'Store publisher':isTabletopGame(game)?'Publisher':'Developer',game.dev],
