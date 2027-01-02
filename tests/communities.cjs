@@ -1,6 +1,6 @@
 // Exercise server API, private store, SSR and admin actions without production data.
 const ts=require('typescript'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
-const db=new Map(),mods=new Map(),identity={owner:{id:'owner-private-uuid',name:'Indie Creator',username:'indie_creator'},member:{id:'member-private-uuid',name:'First Member',username:'first_member'},other:{id:'other-private-uuid',name:'Other Person',username:'other_person'},teen:{id:'teen-private-uuid',name:'Young Person',username:'young_person'}}
+const db=new Map(),mods=new Map(),identity={owner:{id:'owner-private-uuid',name:'Indie Creator',username:'indie_creator'},member:{id:'member-private-uuid',name:'First Member',username:'first_member'},other:{id:'other-private-uuid',name:'Other Person',username:'other_person'},teen:{id:'teen-private-uuid',name:'Young Person',username:'young_person'},teen2:{id:'teen2-private-uuid',name:'Peer',username:'peer'}}
 const hash=require('node:crypto').createHash
 const publicId=id=>hash('sha256').update(id).digest('hex')
 let studio=false,writes=0,failNext=false,shelfReads=0,slowPreview=false
@@ -12,7 +12,7 @@ function load(file){
   if(name==='@/lib/private-storage')return blob
   if(name==='server-only')return {}
   if(name.endsWith('/member'))return {verifiedProfile:async req=>{const user=identity[req.headers.get('authorization')?.slice(7)];return user?{user:{id:user.id},profile:{displayName:user.name,username:user.username}}:null}}
-  if(name.endsWith('/age-session'))return {memberAudience:async req=>req.headers.get('authorization')==='Bearer teen'?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
+  if(name.endsWith('/age-session'))return {memberAudience:async req=>['Bearer teen','Bearer teen2'].includes(req.headers.get('authorization'))?'teen':req.headers.has('authorization')?'adult':'guest',readAudience:()=> 'guest'}
   if(name.endsWith('/public-profile'))return {profileIdFromUser:publicId,getPublicProfile:async id=>({publicId:id,displayName:'Member',username:'member'}),getPublicProfileCards:async ids=>{assert.ok(ids.length<=30,'profile lookup batch bounded');if(slowPreview)await new Promise(r=>setTimeout(r,1600));return ids.map(id=>({id,name:'Member',username:'member',avatar:'/profile-avatar/'+id+'?v=1'}))}}
   if(name.endsWith('/game-directory'))return {readDirectory:async()=>({available:true,games:[{id:'test-game',name:'Test Game',genre:'RPG'},{id:'other-game',name:'Other Game',genre:'Action'},{id:'grand-theft-auto-vi',name:'Grand Theft Auto VI',genre:'Action'}]})}
   if(name.endsWith('/media-directory'))return {mediaTitles:[{id:'test-show',name:'Test Show'},{id:'one-piece',name:'One Piece'}],mediaPath:t=>'/entertainment/title/'+t.id,mediaType:()=> 'Anime'}
@@ -118,7 +118,7 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  const solo=(await call('owner',{action:'mine',withMemberPreviews:true})).data.memberPreviews[titleKey];assert.equal(solo.memberCount,0);assert.deepEqual(solo.people,[])
  const soloRoster=(await call('owner',{action:'roster',titleKey})).data;assert.equal(soloRoster.memberCount,0);assert.deepEqual(soloRoster.people,[])
  assert.equal((await call('member',{action:'mine'})).data.titleCommunities.length,0)
- assert.equal((await call('teen',{action:'title',titleKey})).status,403)
+ assert.equal((await call('teen',{action:'title',titleKey})).data.privateMembership,true)
  let d=await call('owner',{action:'title',titleKey});assert.equal(d.data.joined,true);assert.equal(d.data.memberCount,1);assert.equal(d.data.people.length,0)
  assert.equal((await call('member',{action:'joinTitle',titleKey})).status,400)
  const party={...base,action:'createParty',slug:'test-party',name:'Private Test Party',titleKey,visibility:'invite'}
@@ -145,7 +145,7 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  const when=Date.now()+3*86400000
  const eventInput={action:'schedulePlayDate',slug:party.slug,name:'Private raid night',start:when,duration:90,format:'online'}
  assert.equal((await call(null,eventInput)).status,401)
- assert.equal((await call('teen',eventInput)).status,403)
+ assert.equal((await call('teen',eventInput)).status,404)
  assert.equal((await call('other',eventInput)).status,404)
  assert.equal((await call('member',{...eventInput,start:Date.now()-1000})).status,400)
  assert.equal((await call('member',{...eventInput,duration:12})).status,400)
@@ -197,7 +197,7 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal(await library.sharedBadge(library.badgeThread(owner,show,newMembership.version)),null)
  assert.equal((await call('owner',{action:'title',titleKey:show,summary:true})).data.joined,true)
  assert.equal((await call('owner',{action:'title',titleKey:show,summary:true})).data.people,undefined)
- assert.equal((await call('teen',{action:'joinTitle',titleKey:show,confirm:true,summary:true})).status,403)
+ assert.equal((await call('teen',{action:'joinTitle',titleKey:show,confirm:true,summary:true})).data.joined,true)
  const writeCount=writes;assert.equal((await call('owner',{action:'joinTitle',titleKey:show,confirm:true,summary:true})).data.joined,true);assert.equal(writes,writeCount)
  await library.editLibrary(owner,'adult',{action:'delete',key:show})
  assert.ok(!(await call('owner',{action:'mine'})).data.titleCommunities.some(t=>t.key===show))
@@ -238,6 +238,48 @@ const base={action:'create',slug:'indie-devs',name:'Indie Devs',description:'A r
  assert.equal(new Set(ids).size,34);assert.ok(!ids.includes(owner)&&ids.includes(member)&&!ids.includes(other))
  await library.setTitleMembership(member,titleKey,false)
  assert.equal((await call('member',{action:'roster',titleKey})).status,403)
+ // Minimal creation generates a unique slug and default text; optional
+ // member limit includes the owner and is enforced inside conditional writes.
+ const short={action:'createParty',titleKey,name:'Friday friends',visibility:'public',mode:'free',accept:true,maxMembers:2}
+ const limited=await call('owner',short);assert.equal(limited.status,200);assert.equal(limited.data.community.maxMembers,2);assert.ok(limited.data.community.description)
+ const limitedSlug=limited.data.community.slug
+ assert.equal((await call('owner',{...short,maxMembers:0})).status,400)
+ assert.equal((await call('member',{action:'joinTitle',titleKey,confirm:true})).status,200)
+ assert.equal((await call('member',{action:'join',slug:limitedSlug})).data.community.full,true)
+ await call('other',{action:'joinTitle',titleKey,confirm:true})
+ assert.equal((await call('other',{action:'join',slug:limitedSlug})).status,409)
+ assert.equal((await call('member',{action:'join',slug:limitedSlug})).status,200)
+ const values={action:'settings',slug:limitedSlug,name:short.name,description:limited.data.community.description,rules:limited.data.community.rules,category:'Gaming',accept:true}
+ assert.equal((await call('owner',{...values,maxMembers:1})).status,400)
+ assert.equal((await call('owner',{...values,maxMembers:null})).data.community.maxMembers,null)
+ assert.equal((await call('other',{action:'join',slug:limitedSlug})).status,200)
+ // Eligible teen accounts create free, private-to-peers groups. No adult or
+ // guest can discover them, and unreviewed UGC/in-person events stay gated.
+ const teen=publicId(identity.teen.id)
+ assert.equal((await call('teen',{action:'joinTitle',titleKey,confirm:true})).data.joined,true)
+ assert.equal((await library.publicLibrary(teen)).entries.length,0)
+ assert.equal((await call('teen',{action:'mine',withMemberPreviews:true})).data.privateMembership,true)
+ assert.equal((await call('teen',{action:'mine',withMemberPreviews:true})).data.memberPreviews,undefined)
+ assert.equal((await call('teen',{...short,mode:'paid',priceCents:500})).status,403)
+ const youth=await call('teen',{...short,maxMembers:null,name:'Peer game session'})
+ assert.equal(youth.status,200);assert.equal(youth.data.community.onlineOnly,true)
+ const youthSlug=youth.data.community.slug
+ assert.equal((await call('owner',{action:'read',slug:youthSlug})).status,404)
+ assert.equal((await call('teen',{action:'read',slug:limitedSlug})).status,404)
+ assert.equal((await pages.communityPage(youthSlug,'guest')).status,404)
+ assert.equal((await call('teen',{action:'post',slug:youthSlug,title:'Hello',body:'Hello friends'})).status,403)
+ assert.equal((await call('teen',{action:'schedulePlayDate',slug:youthSlug,name:'Meet',start:Date.now()+86400000,duration:60,format:'in-person'})).status,403)
+ assert.equal((await call('teen',{action:'schedulePlayDate',slug:youthSlug,name:'Online game',start:Date.now()+86400000,duration:60,format:'online'})).status,200)
+ await call('teen2',{action:'joinTitle',titleKey,confirm:true})
+ assert.equal((await call('teen2',{action:'join',slug:youthSlug})).status,404)
+ const youthRow=(await model.readCommunities()).state.communities.find(c=>c.slug===youthSlug)
+ assert.equal((await model.moderateCommunity(youthSlug,'approve','',youthRow.updated)).status,200)
+ assert.equal((await call('teen2',{action:'join',slug:youthSlug})).status,200)
+ assert.equal((await call('owner',{action:'join',slug:youthSlug})).status,404)
+ assert.ok(!(await (await pages.communitiesPage('guest')).text()).includes('Peer game session'))
+ assert.ok(!(await call('owner',{action:'title',titleKey})).data.parties.some(p=>p.slug===youthSlug))
+ assert.ok((await call('teen2',{action:'title',titleKey})).data.parties.some(p=>p.slug===youthSlug))
+ fs.writeFileSync('/tmp/aempy-party-create-context.html',await(await pages.createCommunityPage('adult',titleKey)).text())
  fs.writeFileSync('/tmp/aempy-title-community-gta.html',await(await pages.titleCommunityPage('game:grand-theft-auto-vi','guest')).text())
  fs.writeFileSync('/tmp/aempy-title-community-show.html',await(await pages.titleCommunityPage('show:one-piece','guest')).text())
  fs.writeFileSync('/tmp/aempy-title-community.html',await(await pages.titleCommunityPage(titleKey,'guest')).text())

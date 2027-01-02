@@ -12,7 +12,7 @@ def mock(route):
     d=route.request.post_data_json
     a=d['action'];actions.append(a)
     if a=='createParty':
-        assert d['titleKey']=='game:test-game' and d['visibility']=='invite' and d['mode']=='paid' and d['priceCents']==499 and d['accept'] and d['slug']=='paid-devs'
+        assert d['titleKey']=='game:test-game' and d['visibility']=='invite' and d['mode']=='paid' and d['priceCents']==499 and d['accept'] and 'slug' not in d and d['maxMembers']==12
         state.update({'mode':'paid','priceCents':499,'name':'Paid Devs','role':'owner','slug':'indie-devs','review':'pending'})
     elif a=='mine':
         route.fulfill(json={'communities':[state] if state['role'] else [],'titleCommunities':[{'key':'game:test-game','name':'Test Game','kind':'game','label':'RPG'}],'invitations':[]});return
@@ -77,7 +77,7 @@ with sync_playwright() as p:
  page.keyboard.press('Enter')
  expect(page.locator('#communityMemberArea')).to_be_hidden()
  expect(page.get_by_role('link',name='Sign in / account')).to_be_visible()
- page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({access_token:'mock-token'}))")
+ page.evaluate("localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',JSON.stringify({access_token:'mock-token',user:{id:'test-user'},expires_at:Date.now()/1000+3600}))")
  page.reload(wait_until='domcontentloaded')
  page.get_by_role('button',name='Join for free').click()
  expect(page.get_by_role('heading',name='Discussions',exact=True)).to_be_visible()
@@ -103,9 +103,11 @@ with sync_playwright() as p:
  page.goto(BASE+'/communities/create',wait_until='domcontentloaded')
  expect(page.get_by_role('heading',name='Create a party.')).to_be_visible()
  page.locator('#partyTitle').select_option('game:test-game')
+ page.locator('.partyOptions summary').click()
  page.locator('select[name=visibility]').select_option('invite')
  page.locator('input[name=name]').fill('Paid Devs')
- expect(page.locator('input[name=slug]')).to_have_value('paid-devs')
+ expect(page.locator('input[name=slug]')).to_have_count(0)
+ page.locator('input[name=maxMembers]').fill('12')
  page.locator('textarea[name=description]').fill('A community for independent developers to learn new skills.')
  page.locator('textarea[name=rules]').fill('Be respectful and post original work.')
  page.locator('input[name=mode][value=paid]').check()

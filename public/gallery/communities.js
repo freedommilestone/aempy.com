@@ -54,7 +54,7 @@
    const people=(t.memberPreview?.people||[]).filter(validPerson).slice(0,4),n=t.memberPreview?.memberCount,count=Number.isInteger(n)&&n>=0?(n===0?'No other members yet':n+' '+(n===1?'other member':'other members')):'View members'
    // A confirmed empty roster is informational, not a navigation target.
    // If the optional preview is unavailable, don't invent a count or link.
-   const members=n===0?'<div class="communityInviteRow"><small class="communityMemberEmpty">No other members yet</small><button type="button" class="communityInviteButton" data-community-invite="'+esc(t.key)+'" aria-label="Invite friends to '+esc(t.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M6 12H4v9h16v-9h-2"/></svg>Invite</button></div>':Number.isInteger(n)&&n>0||people.length?'<button type="button" class="communityMemberStack" data-community-members="'+esc(t.key)+'" aria-label="View members of '+esc(t.name)+'" aria-haspopup="dialog">'+(people.length?'<span class="communityMemberFaces">'+people.map(memberFace).join('')+'</span>':'')+'<small>'+esc(count)+'</small></button>':''
+   const members=t.privateMembership||n===0?'<div class="communityInviteRow"><small class="communityMemberEmpty">'+(t.privateMembership?'Private membership':'No other members yet')+'</small><button type="button" class="communityInviteButton" data-community-invite="'+esc(t.key)+'" aria-label="Invite friends to '+esc(t.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M6 12H4v9h16v-9h-2"/></svg>Invite</button></div>':Number.isInteger(n)&&n>0||people.length?'<button type="button" class="communityMemberStack" data-community-members="'+esc(t.key)+'" aria-label="View members of '+esc(t.name)+'" aria-haspopup="dialog">'+(people.length?'<span class="communityMemberFaces">'+people.map(memberFace).join('')+'</span>':'')+'<small>'+esc(count)+'</small></button>':''
    return '<article class="joinedCommunityRow" data-joined-key="'+esc(t.key)+'"><a class="joinedCommunityCover" href="'+esc(t.href)+'" aria-label="Open '+esc(t.name)+' community"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span></a><div class="joinedCommunityText"><a class="joinedCommunityTitle" href="'+esc(t.href)+'"><strong>'+esc(t.name)+'</strong><span aria-hidden="true">›</span></a>'+members+'</div></article>'
   }
   const inviteDialog=$('communityInviteDialog'),inviteInput=$('communityInviteUrl'),inviteStatus=$('communityInviteStatus')
@@ -67,7 +67,7 @@
   }
   groups.addEventListener('click',async event=>{
    const button=event.target.closest('[data-community-invite]');if(!button)return
-   const t=personal.find(t=>t.kind==='community'&&t.key===button.dataset.communityInvite&&t.memberPreview?.memberCount===0)
+   const t=personal.find(t=>t.kind==='community'&&t.key===button.dataset.communityInvite&&(t.privateMembership||t.memberPreview?.memberCount===0))
    if(!t||!token()||switching)return
    const url=new URL(titleHref(t.key),location.origin);url.searchParams.set('invite','1')
    if(navigator.share){
@@ -188,13 +188,13 @@
     const d=await api({action:'mine',withMemberPreviews:true})
     if(at!==generation||switching||identity()!==user)return
     if(!Array.isArray(d.titleCommunities)||!Array.isArray(d.communities)||!Array.isArray(d.invitations))throw Error('Community response unavailable.')
-    const joined=d.titleCommunities.filter(validTitle).map(t=>({...entry(t),memberPreview:d.memberPreviews?.[t.key]})).filter(validEntry),owned=d.communities.map(partyEntry).filter(validEntry),pending=d.invitations.map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
+    const joined=d.titleCommunities.filter(validTitle).map(t=>({...entry(t),memberPreview:d.memberPreviews?.[t.key],privateMembership:d.privateMembership===true})).filter(validEntry),owned=d.communities.map(partyEntry).filter(validEntry),pending=d.invitations.map(c=>partyEntry({...c,role:'Invited'})).filter(validEntry)
     const changed=JSON.stringify(personal)!==JSON.stringify([...joined,...owned,...pending]);personal=[...joined,...owned,...pending];mineReady=true
     state.innerHTML=joined.length?'':'<p>No communities joined yet. Explore a community above or search for one.</p>'
     if(roster.open&&!joined.some(t=>t.key===rosterKey))roster.close()
     if(changed||!groups.children.length)groups.innerHTML=joined.map(joinedRow).join('')
-    $('partyMine').hidden=false
-    parties.innerHTML=owned.length?owned.map(row).join(''):'<p>No parties yet.</p>'
+    $('partyMine').hidden=!owned.length
+    parties.innerHTML=owned.map(row).join('')
     invites.hidden=!pending.length
     invites.innerHTML=pending.length?'<h2>Invitations</h2>'+pending.map(row).join(''):''
     if(changed||panel.hidden)renderSearch()
@@ -270,19 +270,19 @@
    data=d;const partyList=(d.parties||[]).slice().sort((a,b)=>Number(!!b.role)-Number(!!a.role)||Number(!!b.invited)-Number(!!a.invited)),joined=d.joined===true
    peopleById=new Map((d.people||[]).filter(validPerson).map(p=>[p.id,p]))
    $('titleMemberCount').textContent=countLabel(countOther(d));$('titleMemberFaces').innerHTML=[...peopleById.values()].slice(0,4).map(face).join('')
-   $('titleMemberFaces').hidden=!peopleById.size;opener.hidden=false
+   $('titleMemberFaces').hidden=!peopleById.size;opener.hidden=d.privateMembership===true||!Number.isInteger(d.memberCount)
    membershipCopy(joined)
    if(joined)finishInvite()
    $('titleParties').innerHTML=partyList.map(c=>card(c)).join('')
-   $('titlePartyEmpty').hidden=partyList.length>0
+   $('titlePartyHeading').hidden=!partyList.length
   }
   const initialParties=$('titleParties').innerHTML
-  const initialEmpty=$('titlePartyEmpty').hidden
+  const initialEmpty=$('titlePartyHeading').hidden
   async function refreshTitle(){
    const at=++titleGeneration
    try{const d=await api({action:'title',titleKey:slug});if(at===titleGeneration)renderTitle(d)}
    catch(e){if(at===titleGeneration){
-    if([401,403].includes(e.status)){if(roster.open)roster.close();data=null;peopleById.clear();opener.hidden=true;membershipCopy(false);$('titleParties').innerHTML=initialParties;$('titlePartyEmpty').hidden=initialEmpty}
+    if([401,403].includes(e.status)){if(roster.open)roster.close();data=null;peopleById.clear();opener.hidden=true;membershipCopy(false);$('titleParties').innerHTML=initialParties;$('titlePartyHeading').hidden=initialEmpty}
     status(e.message)
    }}
   }
@@ -350,32 +350,32 @@
  function showPrice(mode){$('communityPrice').hidden=mode!=='paid';modeForm.elements.price.required=mode==='paid'}
  if(modeForm){
   if(page==='create'){
-   const selector=$('partyTitle'),submit=modeForm.querySelector('[type=submit]'),hint=$('partyTitleHint')
+   const selector=$('partyTitle'),field=$('partyTitleField'),submit=modeForm.querySelector('[type=submit]'),hint=$('partyTitleHint'),authNote=$('communityAuthNote')
    submit.disabled=true
-   const requested=new URLSearchParams(location.search).get('title')
-   const category=modeForm.elements.category;category.closest('label').hidden=true
+   const query=new URLSearchParams(location.search),raw=query.get('title'),requested=/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(raw||'')?raw:null
    let joinedTitles=[]
+   const category=modeForm.elements.category
    const syncCategory=()=>{const t=joinedTitles.find(row=>row.key===selector.value);category.value=t?.kind==='game'?'Gaming':/anime/i.test(t?.label||'')?'Anime':/movie/i.test(t?.label||'')?'Movies':'Other';submit.disabled=!t}
    selector.addEventListener('change',syncCategory)
    if(token())api({action:'mine'}).then(d=>{
     joinedTitles=(d.titleCommunities||[]).filter(validTitle)
     selector.replaceChildren(new Option('Choose a community',''),...joinedTitles.map(t=>new Option(t.name,t.key)))
-    if(requested&&joinedTitles.some(t=>t.key===requested))selector.value=requested
-    if(!joinedTitles.length){hint.innerHTML='Join a title community first. <a href="/discover">Discover titles →</a>'}
-    else if(requested&&!joinedTitles.some(t=>t.key===requested)){hint.innerHTML='Join the selected community first. <a href="'+titleHref(requested)+'">View community →</a>'}
+    const chosen=requested&&joinedTitles.find(t=>t.key===requested)
+    if(chosen){selector.value=chosen.key;field.hidden=true}
+    else{field.hidden=false;if(!requested&&joinedTitles.length===1)selector.value=joinedTitles[0].key}
+    if(!joinedTitles.length){hint.hidden=false;hint.innerHTML='Join a community first. <a href="/discover">Discover titles →</a>'}
+    else if(requested&&!chosen){hint.hidden=false;hint.innerHTML='Join this community first. <a href="'+titleHref(requested)+'">View community →</a>'}
+    if(d.partyAccess==='teen'){$('partyVisibility').hidden=true;$('partyPayment').hidden=true;modeForm.elements.visibility.value='public';modeForm.elements.mode.value='free'}
     syncCategory()
-   }).catch(e=>{hint.textContent=e.message})
-   const name=modeForm.elements.name,sl=modeForm.elements.slug
-   let edited=false;sl.oninput=()=>{edited=true}
-   name.oninput=()=>{if(!edited)sl.value=name.value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40).replace(/-$/,'')}
+   }).catch(e=>{hint.hidden=false;hint.textContent=e.message})
+   else{authNote.hidden=false;authNote.innerHTML='<a class="communityPrimary" href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'">Sign in to create a party</a>'}
    modeForm.onchange=()=>showPrice(modeForm.elements.mode.value);showPrice('free')
-   if(!token())$('communityAuthNote').innerHTML='You need an adult account to create a party. <a href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'">Sign in →</a>'
   }
   modeForm.onsubmit=async ev=>{
    ev.preventDefault()
    const f=modeForm.elements,mode=page==='create'?f.mode.value:info?.mode
-   const body={action:page==='create'?'createParty':'settings',slug:page==='create'?f.slug.value:slug,...(page==='create'?{titleKey:f.titleKey.value,visibility:f.visibility.value}:{}),name:f.name.value,category:f.category.value,description:f.description.value,rules:f.rules.value,mode,priceCents:mode==='paid'?Math.round(Number(f.price.value)*100):0,accept:f.accept.checked}
-   await act(body,data=>{if(page==='create')location.assign('/communities/'+data.community.slug);else{render(data.community);status('Settings saved. Listing will be reviewed again.')}})
+   const body={action:page==='create'?'createParty':'settings',...(page==='detail'?{slug}:{}),...(page==='create'?{titleKey:f.titleKey.value,visibility:f.visibility.value}:{}),name:f.name.value,category:f.category.value,description:f.description.value,rules:f.rules.value,maxMembers:f.maxMembers.value===''?null:Number(f.maxMembers.value),mode,priceCents:mode==='paid'?Math.round(Number(f.price.value)*100):0,accept:f.accept.checked}
+   await act(body,data=>{if(page==='create'){notifyPartyChange();location.assign('/communities/'+data.community.slug)}else{render(data.community);status('Settings saved. Listing will be reviewed again.')}})
   }
  }
  async function act(body,onSuccess){
@@ -414,7 +414,7 @@
   dateForm.elements.name.value=d?.name||(info?.titleKey?.startsWith('show:')?'Watch party':'Game night')
   dateForm.elements.start.value=dateLocal(d?.start||nextHour);dateForm.elements.duration.value=String(d?.duration||60);dateForm.elements.format.value=d?.format||'online'
   $('playDateZone').textContent='Your local time · '+Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_',' ')
-  dateForm.elements.name.focus()
+  ;(info?.onlineOnly?dateForm.elements.start:dateForm.elements.name).focus()
  }
  function closeDate(){editingDate=null;dateForm.hidden=true;dateButton.setAttribute('aria-expanded','false')}
  function renderDates(c,member){
@@ -424,7 +424,7 @@
    const start=new Date(d.start),month=start.toLocaleString(undefined,{month:'short'}),day=start.getDate()
    const when=calendarTime(d.start),duration=d.duration<60?d.duration+' min':d.duration/60+' hr'
    const rsvp=[['going','Going'],['maybe','Maybe'],['declined','Can’t go']].map(([value,label])=>'<button type="button" class="partyRsvp" data-date-rsvp="'+value+'" aria-pressed="'+String(d.response===value)+'">'+label+(value==='going'&&d.going?' · '+d.going:value==='maybe'&&d.maybe?' · '+d.maybe:'')+'</button>').join('')
-   const faces=d.attendees?.length?'<p class="partyGoingNames">Going: '+d.attendees.slice(0,3).map(p=>'<a href="/profile/'+esc(p.id)+'">'+esc(p.name)+'</a>').join(', ')+(d.going>d.attendees.slice(0,3).length?' +'+(d.going-d.attendees.slice(0,3).length)+' more':'')+'</p>':''
+   const faces=d.attendees?.length?'<p class="partyGoingNames">Going: '+d.attendees.slice(0,3).map(p=>c.onlineOnly?esc(p.name):'<a href="/profile/'+esc(p.id)+'">'+esc(p.name)+'</a>').join(', ')+(d.going>d.attendees.slice(0,3).length?' +'+(d.going-d.attendees.slice(0,3).length)+' more':'')+'</p>':''
    return '<article class="partyDateRow'+(d.cancelled?' cancelled':'')+'" data-play-date="'+esc(d.id)+'"><div class="partyDateTile" aria-hidden="true"><small>'+esc(month)+'</small><strong>'+esc(day)+'</strong></div><div class="partyDateInfo"><h3>'+esc(d.name)+'</h3><p>'+esc(when)+' · '+esc(duration)+' · '+(d.format==='in-person'?'In person':'Online')+'</p><small>Hosted by '+esc(d.organizer)+'</small>'+(d.cancelled?'<p class="partyDateCancelled">Cancelled</p>':(d.canRespond?'<div class="partyRsvpRow" role="group" aria-label="Your RSVP">'+rsvp+'</div>':'<small>In progress</small>')+faces)+'<details class="partyDateMenu"><summary>Options</summary><div class="communityActions">'+(!d.cancelled?'<button class="communitySecondary" type="button" data-date-calendar>Add to calendar</button>':'')+(d.canManage?'<button class="communitySecondary" type="button" data-date-edit>Edit</button><button class="communitySecondary" type="button" data-date-cancel>Cancel play date</button>':'')+'<button class="communitySecondary" type="button" data-date-report>Report</button></div><form class="communityForm partyDateReport" hidden><label>Report reason<select name="reason">'+reasons.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><button class="communitySecondary" type="submit">Send report</button></form></details></div></article>'
   }).join(''):'<p class="partyDateEmpty">No upcoming play dates. Schedule one to get your party together.</p>'
  }
@@ -458,18 +458,20 @@
  })
  function render(c){
   info=c
+  if(c.onlineOnly===true){const form=$('playDateForm'),format=form?.elements.format;format?.querySelector('option[value=in-person]')?.remove();if(form){form.elements.name.value='Online session';form.elements.name.closest('label').hidden=true}}
+  $('partyDiscussions').hidden=c.discussionEnabled===false
   const active=!c.archived&&c.review!=='hidden',member=active&&!!c.role,manager=member&&['owner','moderator'].includes(c.role),owner=c.role==='owner'
-  $('communityPublicInfo').innerHTML='<div class="communityDetailHero"><div class="communityDetailIcon" aria-hidden="true">◎</div><div><span class="communityEyebrow">'+esc(c.category)+' · Party</span><h1>'+esc(c.name)+'<span>.</span></h1><p class="communityMeta">'+esc(c.memberCount)+' '+(c.memberCount===1?'member':'members')+' · '+esc(price(c))+'</p><p>Created by <a href="/profile/'+esc(c.owner.id)+'">'+esc(c.owner.name)+' (@'+esc(c.owner.username)+')</a></p><p>'+esc(c.description)+'</p>'+(c.titleKey?'<a class="communityBack" href="'+titleHref(c.titleKey)+'">View title community →</a>':'')+'</div></div><details class="partyRules"><summary>Party rules</summary><p class="communityText">'+esc(c.rules)+'</p></details>'
-  $('communityJoinMessage').textContent=!active?(c.archived?'This community is archived.':'This community is restricted by Aempy moderation.'):c.banned?'Membership is unavailable.':member?(owner?'You own this party.':c.role==='moderator'?'You are a moderator.':'You are a member.'):(c.mode==='paid'?'Paid memberships are not available yet. No charge can be made.':c.visibility==='invite'?'You have been invited. Members can see your public profile.':'Join this party for free. Members can see each other’s public profiles.')
+  $('communityPublicInfo').innerHTML='<div class="communityDetailHero"><div class="communityDetailIcon" aria-hidden="true">◎</div><div><span class="communityEyebrow">'+esc(c.category)+' · Party</span><h1>'+esc(c.name)+'<span>.</span></h1><p class="communityMeta">'+esc(c.memberCount)+(Number.isInteger(c.maxMembers)?'/'+esc(c.maxMembers):'')+' '+(c.memberCount===1?'member':'members')+' · '+esc(price(c))+'</p><p>Created by '+(c.onlineOnly?esc(c.owner.name):'<a href="/profile/'+esc(c.owner.id)+'">'+esc(c.owner.name)+' (@'+esc(c.owner.username)+')</a>')+'</p><p>'+esc(c.description)+'</p>'+(c.titleKey?'<a class="communityBack" href="'+titleHref(c.titleKey)+'">View title community →</a>':'')+'</div></div><details class="partyRules"><summary>Party rules</summary><p class="communityText">'+esc(c.rules)+'</p></details>'
+  $('communityJoinMessage').textContent=!active?(c.archived?'This community is archived.':'This community is restricted by Aempy moderation.'):c.banned?'Membership is unavailable.':member?(owner?'You own this party.':c.role==='moderator'?'You are a moderator.':'You are a member.'):(c.full?'This party is full.':c.mode==='paid'?'Paid memberships are not available yet. No charge can be made.':c.visibility==='invite'?'You have been invited. Members can see your public profile.':c.onlineOnly?'Join this free online party.':'Join this party for free. Members can see each other’s public profiles.')
   $('communityMembership').classList.toggle('membershipActive',member)
-  actions.innerHTML=!active||c.banned||owner?'':member?'<button class="communitySecondary" data-action="leave">Leave party</button>':c.mode==='free'?'<button class="communityPrimary" data-action="join">Join for free</button>':'<button class="communitySecondary" disabled>Paid memberships coming later</button>'
-  $('communityMemberArea').hidden=!member;renderDates(c,member);if($('partyRoster')){$('partyRoster').hidden=!member||manager||!c.titleKey;$('partyRosterMembers').innerHTML=member&&!manager&&c.titleKey?c.members.map(m=>'<div class="communityMemberRow"><a href="/profile/'+esc(m.id)+'"><strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small></a></div>').join(''):''};$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
+  actions.innerHTML=!active||c.banned||owner?'':member?'<button class="communitySecondary" data-action="leave">Leave party</button>':c.full?'<button class="communitySecondary" disabled>Party full</button>':c.mode==='free'?'<button class="communityPrimary" data-action="join">Join for free</button>':'<button class="communitySecondary" disabled>Paid memberships coming later</button>'
+  $('communityMemberArea').hidden=!member;renderDates(c,member);if($('partyRoster')){$('partyRoster').hidden=!member||manager||!c.titleKey;$('partyRosterMembers').innerHTML=member&&!manager&&c.titleKey?c.members.map(m=>'<div class="communityMemberRow">'+(c.onlineOnly?'<div>':'<a href="/profile/'+esc(m.id)+'">')+'<strong>'+esc(m.name)+'</strong><small>@'+esc(m.username)+' · '+esc(m.role)+'</small>'+(c.onlineOnly?'</div>':'</a>')+'</div>').join(''):''};$('communityManage').hidden=!manager&&!owner;$('communityOwnerSettings').hidden=!owner;$('communityReport').hidden=!active
   $('communityPosts').innerHTML=member?(c.posts.filter(p=>!p.replyTo).map(p=>'<article class="communityPostCard">'+author(p)+'<h3>'+esc(p.title)+'</h3><p class="communityText">'+esc(p.body)+'</p>'+postActions(p,true)+reportForm(p.id)+c.posts.filter(q=>q.replyTo===p.id).slice().reverse().map(q=>'<div class="communityReply">'+author(q)+'<p class="communityText">'+esc(q.body)+'</p>'+postActions(q)+reportForm(q.id)+'</div>').join('')+'<form data-reply-form="'+esc(p.id)+'" class="communityForm" hidden><label>Your reply<textarea name="body" required minlength="5" maxlength="2500" rows="2"></textarea></label><button class="communitySecondary">Post reply</button></form></article>').join('')||'<div class="communityEmpty"><h2>No discussions yet</h2><p>Start the conversation with your first post.</p></div>'):''
-  if(member)markDiscussions()
-  $('communityReview').textContent=c.visibility==='invite'?'Invite-only · not publicly listed':c.review==='pending'?'Listing pending review':c.review==='approved'?'Public listing approved':'Restricted'
-  if($('partyInviteLink'))$('partyInviteLink').innerHTML=manager&&c.titleKey?'<a class="communitySecondary" href="'+titleHref(c.titleKey)+'">Invite members from the community →</a>':''
+  if(member&&c.discussionEnabled!==false)markDiscussions()
+  $('communityReview').textContent=c.visibility==='invite'?'Invite-only · not publicly listed':c.review==='pending'?'Listing pending review':c.review==='approved'?(c.onlineOnly?'Party approved':'Public listing approved'):'Restricted'
+  if($('partyInviteLink'))$('partyInviteLink').innerHTML=manager&&c.titleKey&&!c.onlineOnly?'<a class="communitySecondary" href="'+titleHref(c.titleKey)+'">Invite members from the community →</a>':''
   if(owner){
-   const f=modeForm.elements;f.name.value=c.name;f.category.value=c.category;f.description.value=c.description;f.rules.value=c.rules;f.price.value=c.priceCents/100;f.accept.checked=false
+   const f=modeForm.elements;f.name.value=c.name;f.category.value=c.category;f.description.value=c.description;f.rules.value=c.rules;f.price.value=c.priceCents/100;f.maxMembers.value=Number.isInteger(c.maxMembers)?String(c.maxMembers):'';f.accept.checked=false
    $('currentMode').textContent=c.mode==='free'?'Free membership · mode fixed at creation':'Planned paid membership · mode fixed at creation';showPrice(c.mode)
    modeForm.hidden=!active
    $('communityArchive').hidden=c.review==='hidden';$('communityArchive').textContent=c.archived?'Restore party':'Archive party'

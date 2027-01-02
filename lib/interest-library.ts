@@ -7,7 +7,7 @@ import {getPublicProfile,getPublicProfileCards} from './public-profile'
 import type {Audience} from './age'
 import coverData from '../app/entertainment/cover-art.json'
 import {activityArtwork,activityHue} from './activity-emblem'
-export type Entry={key:string;status:string;visible:boolean;version?:string;membershipOnly?:true}
+export type Entry={key:string;status:string;visible:boolean;version?:string;membershipOnly?:true;teenJoined?:true}
 type Shelf={entries:Entry[];invites:boolean}
 type State=Record<string,Shelf>
 export type Title={key:string;name:string;kind:'game'|'show';label:string;href:string;art?:string;hue?:number}
@@ -116,7 +116,7 @@ export async function editLibrary(id:string,audience:Audience,x:Record<string,un
    if(x.action==='add'&&previous&&audience==='adult')return {status:200,entries:safeRows(s,catalog,false,id),invites:s.invites,canShare:true,profile:id,addedKey:null}
    if(!previous)addedKey=title.key
    const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
-   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:audience==='adult'&&x.visible===true,version,...(previous?.membershipOnly?{membershipOnly:true as const}:{})},...s.entries.filter(r=>r.key!==title.key)]
+   s.entries=[{key:title.key,status:x.action==='add'?(previous?.status||(title.kind==='game'?'Played':'Watched')):String(x.status),visible:audience==='adult'&&x.visible===true,version,...(previous?.membershipOnly?{membershipOnly:true as const}:{}),...(previous?.teenJoined?{teenJoined:true as const}:{})},...s.entries.filter(r=>r.key!==title.key)]
   }else if(x.action==='visibility'&&title){
    const previous=s.entries.find(r=>r.key===title.key)
    if(!previous)return {status:404,error:'Badge not found.'}
@@ -143,29 +143,29 @@ export async function sharedBadge(thread:string){
 // The existing, versioned private shelf is the sole roster. Legacy public
 // activity is already a community membership; private activity stays private.
 // New memberships do not create a badge discussion or payment thread.
-export async function titleMembership(key:string,id:string){
+export async function titleMembership(key:string,id:string,audience:Audience='adult'){
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
  const title=catalog.get(key);if(!title)return null
  const entry=shelf(data,id).entries.find(r=>r.key===key)
- return {title,joined:entry?.visible===true&&statuses[title.kind].includes(entry.status)}
+ return {title,joined:(audience==='teen'?entry?.teenJoined===true:entry?.visible===true)&&!!entry&&statuses[title.kind].includes(entry.status),privateMembership:audience==='teen'}
 }
-export async function setTitleMembership(id:string,key:string,joined:boolean){
+export async function setTitleMembership(id:string,key:string,joined:boolean,audience:Audience='adult'){
  const catalog=await interestCatalog(),title=catalog.get(key)
  if(!profileKey(id)||!title)return {status:404,error:'Community unavailable.'}
  for(let i=0;i<5;i++){
   const {data,etag}=await read(),s=shelf(data,id),previous=s.entries.find(r=>r.key===key)
-  const active=previous?.visible===true&&statuses[title.kind].includes(previous.status)
+  const active=(audience==='teen'?previous?.teenJoined===true:previous?.visible===true)&&!!previous&&statuses[title.kind].includes(previous.status)
   if(active===joined)return {status:200}
   if(joined){
-   if(s.entries.filter(r=>r.visible).length>=150)return {status:429,error:'You can join up to 150 title communities.'}
+   if(s.entries.filter(r=>r.visible||r.teenJoined).length>=150)return {status:429,error:'You can join up to 150 title communities.'}
    // An explicitly private old badge must not reappear as a paid badge just
    // because its owner now chooses to join the community.
    const version=previous?(versionValid(previous.version)?previous.version:'legacy'):randomBytes(16).toString('hex')
-   s.entries=[{...previous,key,status:previous?.status&&statuses[title.kind].includes(previous.status)?previous.status:title.kind==='game'?'Playing':'Watching',visible:true,version,membershipOnly:true},...s.entries.filter(r=>r.key!==key)]
+   s.entries=[{...previous,key,status:previous?.status&&!!previous&&statuses[title.kind].includes(previous.status)?previous.status:title.kind==='game'?'Playing':'Watching',visible:audience==='adult',version,membershipOnly:true,...(audience==='teen'?{teenJoined:true as const}:{teenJoined:undefined})},...s.entries.filter(r=>r.key!==key)]
   }else{
    // Preserve historical activity and receipt identity, and do not leave
    // independently joined parties when leaving their larger community.
-   s.entries=s.entries.map(r=>r.key===key?{...r,visible:false}:r)
+   s.entries=s.entries.map(r=>r.key===key?{...r,visible:false,teenJoined:undefined}:r)
   }
   if(!s.entries.some(r=>r.visible))s.invites=false
   if(s.entries.length)data[id]=s;else delete data[id]
@@ -176,19 +176,20 @@ export async function setTitleMembership(id:string,key:string,joined:boolean){
  throw Error('Community membership unavailable')
 }
 export const titleCommunityPath=(key:string)=>'/communities/title/'+encodeURIComponent(key)
-export async function sharedTitleKeys(id:string){
+export async function sharedTitleKeys(id:string,audience:Audience='adult'){
  if(!profileKey(id))return new Set<string>()
  const {data}=await read()
- return new Set(shelf(data,id).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
+ return new Set(shelf(data,id).entries.filter(r=>(audience==='teen'?r.teenJoined===true:r.visible===true)&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
 }
-export async function titleCommunities(id:string){
- const [keys,catalog]=await Promise.all([sharedTitleKeys(id),interestCatalog()])
+export async function titleCommunities(id:string,audience:Audience='adult'){
+ const [keys,catalog]=await Promise.all([sharedTitleKeys(id,audience),interestCatalog()])
  return [...keys].flatMap(key=>catalog.has(key)?[catalog.get(key)!]:[])
 }
-export async function titleCommunityPeople(key:string,viewer:string){
+export async function titleCommunityPeople(key:string,viewer:string,audience:Audience='adult'){
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
  const title=catalog.get(key);if(!title)return null
  const mine=shelf(data,viewer).entries.find(r=>r.key===key),kind=title.kind
+ if(audience==='teen')return {title,joined:mine?.teenJoined===true&&statuses[kind].includes(mine.status),privateMembership:true,people:[]}
  const rows=Object.entries(data).flatMap(([id,s])=>{
   const row=profileKey(id)&&Array.isArray(s?.entries)?s.entries.find(r=>r.key===key&&r.visible===true&&statuses[kind].includes(r.status)):undefined
   return row?[{id,status:row.status,invites:s.invites===true}]:[]
@@ -230,11 +231,11 @@ async function memberPreviews(viewer:string,data:State){
 }
 
 // Use one consistent shelf snapshot for memberships and avatar previews.
-export async function joinedCommunityDirectory(viewer:string,withPreviews:boolean){
+export async function joinedCommunityDirectory(viewer:string,withPreviews:boolean,audience:Audience='adult'){
  const [{data},catalog]=await Promise.all([read(),interestCatalog()])
- const keys=new Set(shelf(data,viewer).entries.filter(r=>r.visible===true&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
+ const keys=new Set(shelf(data,viewer).entries.filter(r=>(audience==='teen'?r.teenJoined===true:r.visible===true)&&keyValid(r.key)&&statuses[r.key.startsWith('game:')?'game':'show'].includes(r.status)).map(r=>r.key))
  const titleCommunities=[...keys].flatMap(key=>catalog.has(key)?[catalog.get(key)!]:[])
- if(!withPreviews)return {titleCommunities}
+ if(!withPreviews||audience==='teen')return {titleCommunities,...(audience==='teen'?{privateMembership:true}:{})}
  // An optional profile preview must never prevent the memberships from loading.
  let timer:ReturnType<typeof setTimeout>|undefined
  const memberPreviewsResult=await Promise.race([memberPreviews(viewer,data).catch(()=>null),new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),1200)})]).finally(()=>clearTimeout(timer))

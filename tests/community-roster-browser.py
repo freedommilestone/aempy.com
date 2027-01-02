@@ -44,6 +44,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/communities',wait_until='domcontentloaded')
  joined=page.locator('#communityMineCards .joinedCommunityRow')
  expect(joined).to_have_count(2)
+ expect(page.locator('#partyMine')).to_be_hidden()
  row=joined.first
  expect(row).not_to_contain_text('RPG · Community')
  expect(row.locator('.joinedCommunityTitle')).to_have_attribute('href','/communities/title/game%3Atest-game')

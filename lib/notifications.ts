@@ -102,6 +102,7 @@ export function deriveNotifications({uid,audience,posts,timeline,channels,commun
    receipts.add(c.id);add(grouped('comments','comment',c.key,c.at,postTitle(p),'left a confirmed paid comment',postPath(p)+'?comments='+encodeURIComponent(p.id)))
   }
   for(const c of communities){
+   if((c.audience||'adult')!==audience)continue
    if(!visibleCommunity(c))continue
    const member=c.members.find(m=>m.id===profile)
    if(!member&&(c.review==='approved'||c.visibility==='invite')&&!c.banned?.includes(profile)){

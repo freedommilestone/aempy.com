@@ -23,7 +23,7 @@ for flow in ('existing','signup','restricted'):
    if x['action']=='joinTitle':
     assert x['confirm'] is True and x['summary'] is True
     writes.append(x)
-    if flow=='restricted':return r.fulfill(status=403,json={'error':'Communities are currently available to signed-in adult accounts.'})
+    if flow=='restricted':return r.fulfill(status=403,json={'error':'Confirm your date of birth to use communities.'})
     joined=True
    elif x['action']!='title':raise AssertionError(x)
    return r.fulfill(json={'title':title,'joined':joined,'people':[],'parties':[],'memberCount':int(joined)})
@@ -72,7 +72,7 @@ for flow in ('existing','signup','restricted'):
    # Simulate opening the email confirmation callback in the same browser.
    page.goto(signups[0]+'&code=fixture-confirm-code',wait_until='domcontentloaded')
   if flow=='restricted':
-   expect(page.locator('#titleInviteMessage')).to_contain_text('adult accounts')
+   expect(page.locator('#titleInviteMessage')).to_contain_text('date of birth')
    assert not joined and len(writes)==1
   else:
    expect(page.locator('#titleInviteMessage')).to_contain_text('Welcome to the community',timeout=25000)

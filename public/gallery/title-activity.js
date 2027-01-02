@@ -10,10 +10,10 @@
  const storageKey=window.AEMPY_AUTH_CONFIG?.storageKey||'sb-fyiygeejsylbthfcddgi-auth-token'
  const session=()=>window.aempyMemberSession?.()||null
  const label=key.startsWith('game:')?'Playing':'Watching'
- let generation=0,reading=null,making=null,joined=false,loaded=false,allowed=true
+ let generation=0,reading=null,making=null,joined=false,loaded=false,allowed=true,privateMembership=window.AEMPY_AUDIENCE==='teen'
  const same=(at,s)=>at===generation&&session()?.user?.id===s.user.id&&session()?.access_token===s.access_token
  function status(message,error=false){notice.textContent=message;notice.classList.toggle('activityError',error)}
- function render(member){joined=member===true;link.classList.toggle('activityAdded',joined);link.setAttribute('aria-pressed',String(joined));link.setAttribute('aria-label',label+(joined?' · Community member, tap to leave':' · Join public community'));link.title=joined?'Leave the title community':'Join this public community';caption.textContent=joined?'Community member':allowed?'Join community · Public':'Adult members only';arrow.textContent=joined?'✓':'›'}
+ function render(member){joined=member===true;link.classList.toggle('activityAdded',joined);link.setAttribute('aria-pressed',String(joined));link.setAttribute('aria-label',label+(joined?' · Community member, tap to leave':privateMembership?' · Join community privately':' · Join public community'));link.title=joined?'Leave the title community':privateMembership?'Join this community privately':'Join this public community';caption.textContent=joined?'Community member':allowed?privateMembership?'Join community · Private':'Join community · Public':'Confirm age to join';arrow.textContent=joined?'✓':'›'}
  function reset(){generation++;reading?.abort();making?.abort();reading=making=null;loaded=false;allowed=true;link.removeAttribute('aria-busy');render(false);status('')}
  async function api(action,s,signal){
   const r=await fetch('/communities/api',{method:'POST',headers:{Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},cache:'no-store',signal,body:JSON.stringify({action,titleKey:key,summary:true,...(action==='title'?{}:{confirm:true})})})
@@ -28,7 +28,7 @@
   const s=session();if(at!==generation||!s||making)return
   reading?.abort();const controller=new AbortController();reading=controller
   const timeout=setTimeout(()=>controller.abort(),12000)
-  try{const result=await api('title',s,controller.signal);if(!controller.signal.aborted&&same(at,s)&&!making){loaded=true;allowed=true;render(result.joined)}}
+  try{const result=await api('title',s,controller.signal);if(!controller.signal.aborted&&same(at,s)&&!making){loaded=true;allowed=true;privateMembership=result.privateMembership===true;render(result.joined)}}
   catch(e){if(same(at,s)&&e.status===403){allowed=false;render(false)}}
   finally{clearTimeout(timeout);if(reading===controller)reading=null}
  }
@@ -47,7 +47,7 @@
    if(!loaded){
     caption.textContent='Loading…';const state=await api('title',s,controller.signal)
     if(!same(at,s))return
-    previous=state.joined;loaded=true;allowed=true;render(previous)
+    previous=state.joined;loaded=true;allowed=true;privateMembership=state.privateMembership===true;render(previous)
     // If the first read discovered a different membership, do not turn
     // a tap that looked like Join into an unintended Leave.
     if(displayed!==previous)return
