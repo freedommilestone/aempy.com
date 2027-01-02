@@ -51,7 +51,7 @@ with sync_playwright() as p:
  expect(clip.locator('.reposterFollow')).to_have_count(0)
  expect(clip.locator('.homeMetaGrid .follow')).not_to_be_visible()
  clip.locator('.homeActionMenu summary').click()
- expect(clip.locator('.homeMetaGrid .follow,[data-repost],.addCollectionLink')).to_have_count(0)
+ expect(clip.locator('.homeMetaGrid .follow,.postMoreMenu [data-repost],.addCollectionLink')).to_have_count(0)
  clip.locator('.homeActionMenu summary').click()
  # Following explains the repost and links to the reposter; their follow action is on their timeline.
  page.locator('#sections [data-section="following"]').click()

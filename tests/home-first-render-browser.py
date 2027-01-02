@@ -34,6 +34,8 @@ with sync_playwright() as p:
  expect(page.locator('#homeLoading')).not_to_be_visible()
  expect(page.locator('#videos .homeClip').first).to_be_visible()
  media=page.locator('#videos .homeClip .media,#videos .homeClip .sampleHomeMedia').first.bounding_box()
+ first=page.locator('#videos .homeClip').first
+ if first.locator('.homeCreatorHeader').count():assert first.locator('.homeCreatorHeader').bounding_box()['y']<media['y']<first.locator('.homePostTitle').bounding_box()['y']
  assert media['width']>=388,media
  page.screenshot(path='/tmp/aempy-first-paint-mobile.png')
  for key,label in [('following','Following'),('mine','Your Posts'),('trending','Trending')]:

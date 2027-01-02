@@ -117,7 +117,7 @@
 .cleanWatch .postComments .threadPreview .watchCommentHint{font:500 12px/1.4 M;color:#b0c1c5;margin:0}
 
 /* Consistent comment / like / repost / save strip. Keep comment previews
-   beneath the strip and keep the menu anchored in the creator metadata. */
+   beneath the strip; Home moves its menu alongside the reaction controls. */
 .engagementSrOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .postEngagementRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:4px;width:100%;min-width:0}
 body .clip .homeCommentArea .discussion .postEngagementRow>button,
@@ -140,13 +140,12 @@ body.cleanWatch .watchActionRow .homeActionMenu{justify-self:end}
 .postMoreMenu .reportPostLink{gap:7px}
 .postMoreMenu .reportPostLink svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* Home: let the title lead. Align the action strip to the title's text
-   column rather than spanning the avatar-to-edge width. Keep 44px targets
-   even though the visual icons are intentionally smaller and quieter. */
+/* Home: align to the title, with the fifth slot reserved for the menu.
+   Keep the existing smaller glyphs and 44px tap targets. */
 body.cleanHome .homeClip .homeCommentArea{padding-block:0 4px}
 body.cleanHome .homeClip .postEngagementRow{
- width:calc(100% - 54px);max-width:400px;margin-inline-start:54px;
- grid-template-columns:repeat(4,minmax(0,1fr));gap:0
+ width:100%;max-width:460px;margin-inline-start:0;
+ grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:0
 }
 body.cleanHome .homeClip .homeCommentArea .discussion .postEngagementRow>button{
  justify-content:flex-start;gap:5px;padding:0;min-height:44px;
@@ -166,6 +165,10 @@ body.cleanHome .homeClip .postEngagementRow :is(.threadMetric,.actionCount){
 }
 body.cleanHome .homeClip .postEngagementRow button:is([aria-pressed=true],[aria-expanded=true],[data-payable=true]) :is(.threadMetric,.actionCount){color:#b5cc9e}
 body.cleanHome .homeClip .postEngagementRow+.threadPreview{margin-block:2px 6px}
-@media(max-width:760px),(max-aspect-ratio:6/5){
- body.cleanHome .homeClip .postEngagementRow{width:calc(100% - 45px);margin-inline-start:45px}
-}
+body.cleanHome .homeClip .postEngagementRow>.homeActionMenu{margin:0;justify-self:end}
+body.cleanHome .homeClip .postEngagementRow>.homeActionMenu>summary{width:44px;height:44px;min-height:44px;color:#a6b4bf}
+body.cleanHome .homeClip .postEngagementRow>.homeActionMenu>summary span{font-size:22px}
+body.cleanHome .homeClip .postEngagementRow>.homeActionMenu>summary:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+body.cleanHome .homeClip .postEngagementRow>.homeActionMenu[open]>summary,body.cleanHome .homeClip .postEngagementRow>.homeActionMenu>summary:hover{color:#c7ed89}
+/* Open toward the post, away from the fixed mobile navigation. */
+body.cleanHome .homeClip .postEngagementRow>.homeActionMenu .postMoreMenu{top:auto;bottom:100%;right:0}

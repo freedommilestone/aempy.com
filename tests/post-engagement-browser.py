@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright,expect
 from age_browser_helper import set_audience
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3105')
 created=int(time.time()*1000)
-v={'id':'Video000001','title':'Game walkthrough','channel':'Test creator','game':'Counter-Strike 2','category':'Guides','created':created}
+v={'id':'Video000001','title':'Game walkthrough','channel':'Test creator','channelLabel':'Test creator','username':'test_creator','game':'Counter-Strike 2','category':'Guides','created':created}
 short=dict(v,id='Short000001',title='A short clip',short=True)
 article=dict(v,id='Article0001',title='An article',article=True,description='A guide for this test game.',minutes=1,category='Articles')
 link=dict(article,id='Link0000001',title='Link post',externalUrl='https://example.test/post')
@@ -64,7 +64,11 @@ with sync_playwright() as p:
  for post in posts:
   card=page.locator('.homeClip').filter(has=page.locator('.homePostTitle',has_text=post['title']))
   checkrow(card.locator('.postEngagementRow'))
-  expect(card.locator('.homeMetaGrid .homeActionMenu')).to_be_visible()
+  expect(card.locator('.postEngagementRow > .homeActionMenu')).to_be_visible()
+  assert card.locator('.homeCreatorHeader').bounding_box()['y'] < card.locator('.media,.storyCard').bounding_box()['y'] < card.locator('.homePostTitle').bounding_box()['y']
+  expect(card.locator('.homeCreatorHandle')).to_have_text('@test_creator')
+  assert card.locator('.postEngagementRow > .homeActionMenu summary').bounding_box()['height']>=44
+  assert card.locator('.postEngagementRow > .homeActionMenu').bounding_box()['x'] > card.locator('[data-toggle=videos]').bounding_box()['x']
   expect(card.locator('.postMoreMenu [data-toggle=liked],.postMoreMenu [data-repost],.postMoreMenu [data-toggle=videos]')).to_have_count(0)
  card=page.locator('.homeClip').filter(has=page.locator('.homePostTitle',has_text=v['title']))
  row=card.locator('.postEngagementRow')
@@ -72,7 +76,7 @@ with sync_playwright() as p:
  def check_home_style():
   assert abs(icon_x()[0]-card.locator('.homePostTitle').bounding_box()['x'])<=1
   assert row.locator(':scope > button > svg').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().width-18)<1)')
-  assert row.bounding_box()['width']<=401
+  assert row.bounding_box()['width']<=461
  check_home_style()
  expect(page.locator('.homeClip').filter(has_text='My post').locator('[data-repost]')).to_be_disabled()
  row.locator('.threadToggle').click()
@@ -134,7 +138,7 @@ with sync_playwright() as p:
  row.locator('[data-repost]').click();expect(row.locator('[data-repost]')).to_have_attribute('aria-pressed','true')
  row.locator('[data-toggle=videos]').click();expect(row.locator('[data-toggle=videos]')).to_have_attribute('aria-pressed','true')
  for button in row.locator(':scope > button[aria-busy]').all():expect(button).to_have_attribute('aria-busy','false')
- row.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-home-icons-refined.png')
+ card.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-home-creator-first.png')
  page.goto(BASE+'/watch/'+v['id'],wait_until='domcontentloaded')
  checkrow(page.locator('.watchActionRow'),True)
  watch_repost=page.locator('.watchActionRow [data-repost]')

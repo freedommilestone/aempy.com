@@ -651,7 +651,7 @@ async function toggleEngagement(v,name){
 }
 function engagementReactions(v){return reactionButton(v,'liked')+repostButton(v)+reactionButton(v,'videos')}
 function engagementThread(v){
- return `<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true" data-engagement="true"><template data-engagement-controls>${engagementReactions(v)}</template></div></div>`
+ return `<div class="homeCommentArea"><div class="discussion" data-thread="${v.id}" data-preview="true" data-engagement="true"><template data-engagement-controls>${engagementReactions(v)}${cleanHome?actions(v,'home'):''}</template></div></div>`
 }
 function actions(v,compact=false){
  const boost=`<button data-boost="${v.id}" aria-label="Boost post">${icon('boost')}Boost</button>`
@@ -865,16 +865,19 @@ function channelItem(v){
  ${v.article?meta+articlePreview(v):`<div class="media" id="slot-${v.id}">${thumbnail(v)}</div>`+meta}
  ${engagementThread(v)}</div>`
 }
+function homeCreator(v){
+ const href=creatorUrl(v),name=v.channelLabel||(v.username?'@'+v.username:v.channel)
+ const showHandle=v.username&&name!=='@'+v.username
+ return `<div class="homeCreatorHeader">${attribution(v)}<div class="homeCreatorRow">
+ <a class="homeAvatarLink" href="${href}" aria-label="Open ${esc(name)} profile or source">${avatar({...v,channelLabel:name,username:undefined})}</a>
+ <div class="homeChannelIdentity"><a class="homeChannelLink" href="${href}" title="${esc(name)}">${esc(name)}</a>${showHandle?'<a class="homeCreatorHandle" href="'+href+'">@'+esc(v.username)+'</a>':''}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}</div>
+ </div></div>`
+}
 function homePostMeta(v){
  const date=new Date(v.created)
- const channelHref=creatorUrl(v)
- return `<div class="homePostMeta">${attribution(v)}
- <div class="homeMetaGrid">
- <a class="homeAvatarLink" href="${channelHref}" aria-label="Open ${esc(channelLabel(v))} profile or source">${avatar(v)}</a>
+ return `<div class="homePostMeta"><div class="homeMetaGrid">
  <a class="title homePostTitle" href="${postPath(v)}" title="${esc(v.title)}">${esc(v.title)}</a>
- <div class="homeChannelIdentity"><a class="homeChannelLink" href="${channelHref}">${esc(channelLabel(v))}</a>${badge(v.channel,v.profileId)}${aiBadge(v)}${v.flags?'<span class="reportTag">Reports: '+v.flags+'</span>':''}
- <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div></div>
- ${actions(v,'home')}
+ <div class="audience homePostFacts">${v.article?'':viewCount(v,true)}<time datetime="${date.toISOString()}" title="Posted on Aempy · ${esc(date.toLocaleString())}">${postAge(date)}</time></div>
  </div>${source==='mine'&&v.mine?'<div class="homeMineManage"><span>'+ (v.profileId||v.article||v.ai?'On your profile':'Shared from this browser')+'</span><a href="'+postPath(v)+'">Manage post →</a></div>':''}</div>`
 }
 function gameItem(v){
@@ -889,7 +892,7 @@ function item(v,paid){
  const media=v.article?articlePreview(v):`<div class="media${v.short?' portrait':''}" id="slot-${v.id}">${thumbnail(v)}</div>`
  if(cleanHome){
   const meta=homePostMeta(v)
-  return `<div data-home-key="${esc(videoKey(v))}" class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${v.article?meta+media:media+meta}${engagementThread(v)}</div>`
+  return `<div data-home-key="${esc(videoKey(v))}" class="clip homeClip${v.article?' homeArticle':''}" ${paid?'data-sponsored':''}>${sponsored}${homeCreator(v)}${media}${meta}${engagementThread(v)}</div>`
  }
  return `<div class="clip" ${paid?'data-sponsored':''}>${sponsored}${attribution(v)}
  ${author(v)}<a class="title" href="${postPath(v)}">${esc(v.title)}</a>

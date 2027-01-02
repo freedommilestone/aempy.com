@@ -35,11 +35,12 @@ with sync_playwright() as p:
  expect(page.locator('.composer')).not_to_be_visible()
  expect(page.locator('.homeCreate')).to_be_visible()
  expect(page.locator('header nav a',has_text='Discover')).to_be_visible()
- meta=page.locator('.homeClip').filter(has=page.locator('[data-viewers="FYH9n37B7Yw"]')).locator('.homeMetaGrid')
+ meta=page.locator('.homeClip').filter(has=page.locator('[data-viewers="FYH9n37B7Yw"]'))
  expect(meta.locator('.homeAvatarLink')).to_have_attribute('href','/channel/@Xbox')
  expect(meta.locator('.homePostTitle')).to_be_visible()
  expect(meta.locator('.homeChannelLink')).to_have_text('Xbox')
- expect(meta.locator('.subscriberBadge')).to_have_text('4 followers')
+ expect(meta.locator('.subscriberBadge')).to_have_count(0)
+ expect(meta.locator('.homeCreatorHandle')).to_have_count(0)
  expect(meta.locator('.homeGame')).to_have_count(0)
  expect(meta.locator('.curatedTag')).to_have_count(0)
  expect(meta).not_to_contain_text('Forza Horizon 5')
@@ -113,7 +114,7 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}'
  page.set_viewport_size({'width':390,'height':844})
- assert meta.locator('.homePostTitle').evaluate('(e)=>e.getBoundingClientRect().top < e.closest(".homeMetaGrid").querySelector(".homeChannelIdentity").getBoundingClientRect().top'),'title should come first'
+ assert meta.locator('.homeCreatorHeader').bounding_box()['y'] < meta.locator('.media').bounding_box()['y'] < meta.locator('.homePostTitle').bounding_box()['y'], 'creator above video, title below'
  expect(page.locator('.homeBottomNav a',has_text='Discover')).to_have_attribute('href','/discover')
  expect(page.locator('.mobileProfileTrigger')).to_have_attribute('href','/account')
  assert page.locator('.homeBottomNav a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['/','/discover','/create','/communities','/notifications']
