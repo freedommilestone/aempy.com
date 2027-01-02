@@ -142,6 +142,7 @@ if(game){
  if(showHub)for(const link of document.querySelectorAll('header nav a[href="/discover"],.postBottomNav a[href="/discover"]'))link.href='/discover/watch'
  $('gameShowMore').onclick=()=>{gameLimit+=18;render()}
  const tabs=document.querySelector('.gameFeedTabs')
+ document.querySelector('.gameAboutLink')?.addEventListener('click',()=>{const about=$('gameAbout');if(about)about.open=true})
  function setOrder(order,updateUrl){
   gamePostOrder=order==='new'?'new':'top'
   gameLimit=18
@@ -924,10 +925,16 @@ function renderGameHub(){
  const count=$('gamePostCount')
  if(count&&(gameFresh||gameLoadFailed)){count.textContent=gameFresh&&items.length?items.length+' '+(items.length===1?'post':'posts')+' on Aempy':'';count.hidden=!count.textContent}
  $('gameResultCount').textContent=(query||selected!=='All')&&filtered.length?filtered.length+' '+(filtered.length===1?'post':'posts'):''
- document.querySelector('.gameHubColumns').classList.toggle('noGamePosts',!items.length)
+ const columns=document.querySelector('.gameHubColumns'),empty=!items.length,wasEmpty=columns.classList.contains('noGamePosts')
+ columns.classList.toggle('noGamePosts',empty)
+ document.querySelector('.gamePostsHeading').hidden=empty
+ $('gameSearchEmpty').hidden=!empty
+ // Only transition on real title-content changes, not on zero search matches
+ // or periodic rerenders. Respect an explicitly toggled About in between.
+ if(empty!==wasEmpty){const about=$('gameAbout');if(about)about.open=empty}
  $('videos').className='gamePostGrid'
  if(filtered.length)$('videos').innerHTML=filtered.slice(0,gameLimit).map(gameItem).join('')
- else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search or choose All posts.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
+ else if(items.length)$('videos').innerHTML='<div class="gameEmpty"><div class="gameEmptyIcon" aria-hidden="true">⌕</div><h3>No matching posts</h3><p>Try another search.</p><button type="button" class="gameReset" data-reset-game>Show all posts</button></div>'
  else $('videos').replaceChildren()
  $('gameShowMore').hidden=filtered.length<=gameLimit
  for(const img of $('videos').querySelectorAll('.thumb img')){const fallback=()=>img.hidden=true;img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback()}
@@ -1422,6 +1429,8 @@ async function init(){
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGame()})
   addEventListener('pageshow',e=>{if(e.persisted)refreshGame(true)})
+  // Empty title pages can discover the first eligible post without a reload.
+  setInterval(()=>{if(document.querySelector('.gameHubColumns.noGamePosts'))refreshGame()},60000)
  }
  if(channel){const items=videos().filter(v=>v.channel===channel||v.sourceChannel===channel);profile(items);if(!items.length)render()}
  window.openReturnedThread()

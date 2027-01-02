@@ -20,7 +20,7 @@ with sync_playwright() as p:
  expect(page.locator('h1')).to_have_text('One Piece');expect(page.locator('.gameByline')).to_contain_text('Toei Animation');expect(page.locator('.gameByline')).to_contain_text('Anime series')
  expect(page.locator('.gameCover.portrait')).to_be_visible();expect(page.locator('#gameCommunityRating')).to_be_hidden()
  expect(page.locator('#gamePostCount')).to_be_hidden();expect(page.locator('#videos')).to_be_empty()
- expect(page.locator('.gameFeedTabs a')).to_have_count(2);expect(page.locator('.gameFeedTabs [aria-current=page]')).to_have_text('Most popular')
+ expect(page.locator('.gameFeedTabs')).to_be_hidden();expect(page.locator('#gameAbout')).to_have_attribute('open','')
  expect(page.locator('main a[href^="/create"],main a[href^="https://"],.directoryBack,.entertainmentBack')).to_have_count(0)
  expect(page.locator('.gameLogActivity')).to_have_attribute('href','/account?returnTo=%2Fentertainment%2Ftitle%2Fone-piece')
  expect(page.locator('.gameFindPlayers')).to_have_attribute('href','/communities/title/show%3Aone-piece')
@@ -29,15 +29,17 @@ with sync_playwright() as p:
  expect(page.locator('.gameLogActivity .activityEmblem')).to_have_count(0)
  expect(page.locator('.gameLogActivity .titleMembershipIcon svg')).to_be_visible()
  expect(page.locator('.postBottomNav a[href="/discover/watch"]')).to_have_attribute('aria-current','page')
- expect(page.locator('.gameAboutLink')).to_be_visible();expect(page.locator('.mediaAbout')).to_contain_text('Anime series')
+ expect(page.locator('.gameAboutLink')).to_be_hidden();expect(page.locator('.mediaAbout')).to_contain_text('Anime series');expect(page.locator('.gameSummary')).to_be_visible()
  expect(page.get_by_text('Posts temporarily unavailable',exact=True)).to_have_count(0)
  for w in (320,390,768,1366):
   page.set_viewport_size({'width':w,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
+  assert page.locator('#gameAbout').evaluate('e=>Math.abs(e.getBoundingClientRect().width-e.closest(".gameSide").getBoundingClientRect().width)<2'),w
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-media-title-empty.png',full_page=True)
  state.update(posts=fixture,unavailable=False,rating_unavailable=False)
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gamePostCount')).to_have_text('3 posts on Aempy');expect(page.locator('.gameClip')).to_have_count(3)
+ expect(page.locator('.gameFeedTabs')).to_be_visible();expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
  expect(page.locator('#gameCommunityRating .gameRatingLabel')).to_have_text('70% positive · 10 votes')
  expect(page.locator('.gameClip .title').first).to_have_text('One Piece review')
  expect(page.locator('.gameClip').first.locator('.threadToggle')).to_be_visible()
@@ -54,12 +56,18 @@ with sync_playwright() as p:
  expect(page.locator('.gameClip .title').first).to_have_text('One Piece review')
  page.locator('header .search').click()
  expect(page.locator('#gameControls')).to_be_visible()
- page.get_by_role('button',name='Articles',exact=True).click()
+ expect(page.locator('#categories')).to_be_hidden()
+ page.locator('#videoSearch').fill('article')
  expect(page.locator('.gameClip')).to_have_count(1)
  expect(page.locator('.gameClip .title')).to_have_text('One Piece article')
- page.get_by_role('button',name='All posts',exact=True).click()
  page.locator('#videoSearch').fill('new Short');expect(page.locator('.gameClip')).to_have_count(1)
  page.locator('#videoSearch').fill('');page.get_by_role('button',name='Back from search').click()
+ state['posts']=[]
+ page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+ expect(page.locator('.gameFeedTabs')).to_be_hidden();expect(page.locator('#gameAbout')).to_have_attribute('open','')
+ state['posts']=fixture
+ page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+ expect(page.locator('.gameFeedTabs')).to_be_visible();expect(page.locator('#gameAbout')).not_to_have_attribute('open','')
  page.evaluate('window.scrollTo(0,0)');page.screenshot(path='/tmp/aempy-media-title-populated.png',full_page=True)
  assert not errors,errors
  b.close()

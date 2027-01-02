@@ -125,7 +125,7 @@ export async function galleryFeed(page:Page){
  if(isHub){
   html=html.replace('<header>','<body class="directoryGame cleanPost gameHubPage'+(page.kind==='media'?' mediaTitleDetail':'')+'"><header>')
   if(page.kind==='media')html=html.replace('Game post order','Title post order').replaceAll('Search posts for this game','Search posts for this title').replace('endpoint:"/games/ratings",gamePage:true','endpoint:"/entertainment/ratings",scope:"titles",gamePage:true')
-  if(!initial.length)html=html.replace('class="gameHubColumns"','class="gameHubColumns noGamePosts"')
+  if(!initial.length)html=html.replace('class="gameHubColumns"','class="gameHubColumns noGamePosts"').replace('class="gamePostsHeading"','class="gamePostsHeading" hidden')
   if(page.gameSort==='recent')html=html.replace('Most popular posts</h2>','Recent posts</h2>').replace('data-game-order="top" aria-current="page"','data-game-order="top"').replace('data-game-order="new"','data-game-order="new" aria-current="page"')
  }
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
