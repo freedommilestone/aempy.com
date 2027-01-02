@@ -94,6 +94,11 @@ with sync_playwright() as p:
  with page.expect_request(lambda r:'/account/earnings' in r.url):menu('Earnings dashboard')
  expect(page.get_by_role('heading',name='Estimated creator earnings')).to_be_visible(timeout=25000)
  assert len(earnings)>=1
+ page.route(BASE+'/profile/'+'a'*64,lambda r:r.fulfill(content_type='text/html',body='<h1>Example User public profile</h1>'))
+ page.locator('.hubHeaderAccount').click()
+ expect(page.get_by_role('link',name='View your public profile')).to_have_attribute('href','/profile/'+'a'*64)
+ page.locator('.drawerHandle').click()
+ expect(page).to_have_url(BASE+'/profile/'+'a'*64)
  assert not errors,errors
  browser.close()
 print('Account navigation passed: server-rendered destination, verified session, direct Settings, reload, alias, in-account history, external account drawer, no earnings flash/request, explicit earnings dashboard.')

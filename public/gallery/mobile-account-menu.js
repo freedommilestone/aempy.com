@@ -103,7 +103,7 @@
   const drawer=document.createElement('dialog')
   drawer.id='mobileAccountDrawer';drawer.className='mobileAccountDrawer';drawer.setAttribute('aria-labelledby','mobileAccountTitle')
   const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
-  drawer.innerHTML='<div class="mobileAccountPanel"><div class="mobileAccountHead"><div class="drawerIdentity"><span class="drawerAvatarSlot" aria-hidden="true"></span><h2 id="mobileAccountTitle">Account</h2><p class="drawerHandle" hidden></p></div><button type="button" class="mobileAccountClose" aria-label="Close account menu">×</button></div><div class="drawerConnections" hidden><a href="/following" aria-label="View following list"><strong>—</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>—</strong> Followers</a></div><a class="drawerSignIn" href="/account">Sign in</a><nav aria-label="Account menu">'+[
+  drawer.innerHTML='<div class="mobileAccountPanel"><div class="mobileAccountHead"><a class="drawerIdentity"><span class="drawerAvatarSlot" aria-hidden="true"></span><h2 id="mobileAccountTitle">Account</h2><p class="drawerHandle" hidden></p></a><button type="button" class="mobileAccountClose" aria-label="Close account menu">×</button></div><div class="drawerConnections" hidden><a href="/following" aria-label="View following list"><strong>—</strong> Following</a><a href="/following?view=followers" aria-label="View followers list"><strong>—</strong> Followers</a></div><a class="drawerSignIn" href="/account">Sign in</a><nav aria-label="Account menu">'+[
    ['/account','Earnings dashboard','M4 20h16M6 16v-4m6 4V5m6 11V9'],
    ['/account?view=profile','My Profile','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 16 0v2'],
    ['/account?settings=1','Account settings','M12 3v3m0 12v3M3 12h3m12 0h3M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
@@ -114,7 +114,7 @@
    ['/help','Help &amp; safety','M12 22a10 10 0 1 1 10-10 10 10 0 0 1-10 10zM9 9a3 3 0 1 1 4 2.8L12 14m0 3h.01']
   ].map(([href,label,path])=>'<a href="'+href+'"'+((location.pathname===href||href==='/save-history'&&location.pathname==='/collections/manage')?' aria-current="page"':'')+'>'+glyph(path)+'<span>'+label+'</span><span class="mobileAccountArrow" aria-hidden="true">›</span></a>').join('')+'</nav></div>'
   document.body.append(drawer)
-  const drawerTitle=drawer.querySelector('#mobileAccountTitle'),drawerHandle=drawer.querySelector('.drawerHandle'),drawerAvatar=drawer.querySelector('.drawerAvatarSlot'),connections=drawer.querySelector('.drawerConnections'),signIn=drawer.querySelector('.drawerSignIn')
+  const drawerIdentity=drawer.querySelector('.drawerIdentity'),drawerTitle=drawer.querySelector('#mobileAccountTitle'),drawerHandle=drawer.querySelector('.drawerHandle'),drawerAvatar=drawer.querySelector('.drawerAvatarSlot'),connections=drawer.querySelector('.drawerConnections'),signIn=drawer.querySelector('.drawerSignIn')
   const countNodes=connections.querySelectorAll('strong')
   let profile=null,profileUser=null,countOwner=null,countRequest=null,snapshot=null,lastAttempt=0
   const validCount=n=>Number.isSafeInteger(n)&&n>=0
@@ -166,9 +166,25 @@
    profile=value;profileUser=nextUser;syncCountOwner()
    if(!same||picture)drawerAvatar.replaceChildren()
    drawerTitle.textContent=value?.displayName||'Account';drawerHandle.textContent=value?.username?'@'+value.username:'';drawerHandle.hidden=!value?.username;connections.hidden=!value;signIn.hidden=!!value||!!pending
+   // Identity comes only from the verified profile response, never a handle
+   // or a cached user ID. Remove the link whenever the identity resets.
+   if(nextUser&&typeof value?.publicId==='string'&&/^[a-f0-9]{64}$/.test(value.publicId)){
+    drawerIdentity.href='/profile/'+value.publicId
+    drawerIdentity.setAttribute('aria-label','View your public profile')
+   }else{
+    drawerIdentity.removeAttribute('href')
+    drawerIdentity.removeAttribute('aria-label')
+   }
+
    if(value&&picture){const copy=picture.cloneNode(true);copy.querySelector('img')?.addEventListener('error',e=>e.currentTarget.remove(),{once:true});drawerAvatar.append(copy)}
    if(!value&&!pending){snapshot=null;forgetCache();countRequest?.abort();countRequest=null;lastAttempt=0}
    renderCounts();if(value)refreshCounts()
+  })
+  drawerIdentity.addEventListener('click',e=>{
+   if(!drawerIdentity.hasAttribute('href')||!profile||profileUser!==session()?.user?.id){
+    e.preventDefault();drawerIdentity.removeAttribute('href');drawerIdentity.removeAttribute('aria-label');refreshProfile?.(true);return
+   }
+   if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)drawer.close()
   })
   function invalidateCounts(){forgetCache();if(snapshot)snapshot.at=0;refreshCounts(true)}
   window.addEventListener('aempy-connections-changed',invalidateCounts)

@@ -110,3 +110,8 @@ html[data-aempy-avatar-pending] .mobileProfileTrigger:not([data-avatar-state])::
 html[data-aempy-avatar-pending] .mobileProfileTrigger:not([data-avatar-state])>svg{grid-area:1/1}
 .mobileAccountAvatar[data-photo-state="pending"]{background:#263139;border-color:#35434d}
 .mobileAccountAvatar[data-photo-state="pending"] img{opacity:0}
+
+.mobileAccountDrawer .drawerIdentity{text-decoration:none;color:inherit;border-radius:6px}
+.mobileAccountDrawer .drawerIdentity[href]{cursor:pointer}
+.mobileAccountDrawer .drawerIdentity[href]:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.mobileAccountDrawer .drawerIdentity[href]:focus-visible{outline:2px solid #d5ff64;outline-offset:4px}
