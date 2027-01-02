@@ -229,8 +229,8 @@ function attribution(v){
 }
 function repostButton(v){
  const on=!!mine(v),n=sharesFor(v).length,disabled=!!v.mine||!social.me&&!!window.memberToken()
- const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost'
- return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}"${disabled?' disabled':''}>${engagementIcon('reposts')}${counter(n)}</button>`
+ const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost publicly'
+ return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':window.AEMPY_AUDIENCE==='adult'?'Repost publicly to your profile':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}"${disabled?' disabled':''}>${engagementIcon('reposts')}${counter(n)}</button>`
 }
 async function timeline(action='read',id,value,signal){
  const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
@@ -1328,7 +1328,6 @@ document.addEventListener('click',async e=>{
  if(d.repost||d.player){
   const isRepost=!!d.repost
   const on=btn.getAttribute('aria-pressed')==='true'
-  if(isRepost&&!on&&!confirm(window.AEMPY_AUDIENCE==='adult'?'Repost publicly? This appears in the feed and may link to your public profile. It also goes into your Reposted posts collection, which you can organize and set public or private separately. The original creator keeps credit.':'Repost publicly as '+handle(social.me)+'? It appears in the feed and is added to your Reposted posts collection. You can manage collection privacy separately; the original creator keeps credit.'))return
   btn.disabled=true
   try{
    await timeline(isRepost?'repost':'follow',d.repost||d.player,!on)

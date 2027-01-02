@@ -32,6 +32,10 @@ with sync_playwright() as p:
  b=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ dialogs=[]
+ def unexpected_dialog(d):
+  dialogs.append(d.message);d.dismiss()
+ page.on('dialog',unexpected_dialog)
  page.route('https://**/*',lambda r:r.abort())
  session={'user':{'id':'engagement-fixture'},'access_token':'mock-token','expires_at':int(time.time())+3600}
  page.add_init_script("try{if(location.hostname==='127.0.0.1'||location.hostname==='localhost')localStorage.setItem('sb-fyiygeejsylbthfcddgi-auth-token',"+json.dumps(json.dumps(session))+")}catch{}")
@@ -66,13 +70,13 @@ with sync_playwright() as p:
  for selector,action in (('[data-toggle=liked]','liked'),('[data-repost]','repost'),('[data-toggle=videos]','videos')):
   btn=row.locator(selector)
   before_x=icon_x()
-  if action=='repost':page.once('dialog',lambda d:d.accept())
   btn.click();expect(btn).to_have_attribute('aria-pressed','true')
   expect(card.locator('.threadBody')).to_be_visible()
   assert all(abs(a-b)<=1 for a,b in zip(before_x,icon_x())), 'Count must not shift adjacent icons'
   if action in ('liked','videos'):
    assert btn.locator('svg').evaluate('e=>getComputedStyle(e).fill')=='rgba(199, 237, 137, 0.14)'
   assert writes[-1]['action']==action and writes[-1]['id']==v['id']
+  if action=='repost':assert writes[-1]['publishProfile'] is True
   btn.click();expect(btn).to_have_attribute('aria-pressed','false')
   assert writes[-1]['value'] is False
  row.locator('.threadToggle').click()
@@ -89,11 +93,16 @@ with sync_playwright() as p:
   checkrow(row);check_home_style()
  page.set_viewport_size({'width':390,'height':844})
  row.locator('[data-toggle=liked]').click();expect(row.locator('[data-toggle=liked]')).to_have_attribute('aria-pressed','true')
- page.once('dialog',lambda d:d.accept());row.locator('[data-repost]').click();expect(row.locator('[data-repost]')).to_have_attribute('aria-pressed','true')
+ row.locator('[data-repost]').click();expect(row.locator('[data-repost]')).to_have_attribute('aria-pressed','true')
  row.locator('[data-toggle=videos]').click();expect(row.locator('[data-toggle=videos]')).to_have_attribute('aria-pressed','true')
  row.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-home-icons-refined.png')
  page.goto(BASE+'/watch/'+v['id'],wait_until='domcontentloaded')
  checkrow(page.locator('.watchActionRow'),True)
+ watch_repost=page.locator('.watchActionRow [data-repost]')
+ expect(watch_repost).to_have_attribute('aria-pressed','true')
+ watch_repost.click();expect(watch_repost).to_have_attribute('aria-pressed','false')
+ expect(watch_repost).to_have_attribute('aria-label','Repost publicly')
+ watch_repost.click();expect(watch_repost).to_have_attribute('aria-pressed','true')
  page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_contain_text('Great guide');expect(page.locator('.watchCommentAction')).to_have_attribute('aria-expanded','true')
  page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_have_count(0)
  page.locator('.watchActionRow .postMore summary').click();expect(page.locator('.postMore[open] .reportPostLink svg')).to_be_visible()
@@ -102,6 +111,7 @@ with sync_playwright() as p:
  expect(page.locator('.channelClip .channelClipMeta .homeActionMenu').first).to_be_visible()
  page.goto(BASE+'/game/730',wait_until='domcontentloaded')
  checkrow(page.locator('.gameClip .postEngagementRow').first)
+ assert not dialogs,dialogs
  assert not errors,errors
  b.close()
-print('Post engagement passed: all four content formats, icon order and sizes, direct reactions, private saves, repost confirmation, report menu, watch comment shortcut, mobile widths and game feed.')
+print('Post engagement passed: all four content formats, icon order and sizes, direct reactions, private saves, one-tap repost and undo, report menu, watch comment shortcut, mobile widths and game feed.')
