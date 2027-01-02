@@ -17,6 +17,7 @@ function load(f){f=path.resolve(f);if(cache.has(f))return cache.get(f);const out
 ;(async()=>{
  const {mediaDirectoryPage}=load('lib/media-directory-page.ts')
  const guest=await mediaDirectoryPage('all','guest'),html=await guest.text()
+ assert.ok(!html.includes('<summary>Directory information</summary>'));assert.ok(html.includes('class="discoverSubmitSection"'));assert.ok(html.includes('media-directory.css?v=watch-clean-20270101'))
  assert.equal(guest.headers.get('cache-control'),'private, no-store')
  assert.match(html,/<h1 class="discoverPageTitle">Discover<\/h1>/)
  assert.ok(!html.includes('class="mediaCreatorCount"'));assert.ok(html.includes('Anime film · 2001 · Fantasy'))

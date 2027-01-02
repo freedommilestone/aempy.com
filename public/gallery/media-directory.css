@@ -189,3 +189,9 @@
  .mediaFeatureCard .featureDisclosure{left:8px;top:8px}
  .mediaBrowse .mediaFeatureShelf .discoverSponsoredHead h2{font-size:16px}
 }
+
+/* Keep the top of What to watch open and uncluttered. The active tab retains
+   its lime indicator; title rows still have subtle separators. */
+.entertainmentPage .discoverPageHeader{border-bottom:0}
+.mediaBrowse.discoverPageMain .discoverWorlds{border-bottom:0}
+.mediaBrowse.discoverPageMain .mediaFeatureShelf{border-bottom:0}

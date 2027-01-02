@@ -10,6 +10,14 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('request',lambda r:events.append(r.url) if '/boosts' in r.url else None)
  page.goto(BASE+'/discover/watch',wait_until='domcontentloaded')
+ expect(page.get_by_text('Directory information',exact=True)).to_have_count(0)
+ expect(page.locator('.discoverSubmitSection')).to_have_count(1)
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':844})
+  for selector in ('header.discoverPageHeader','.discoverWorlds','.mediaFeatureShelf'):
+   assert page.locator(selector).first.evaluate('e=>getComputedStyle(e).borderBottomWidth==="0px"'),(selector,width)
+  assert page.locator('.discoverWorlds a[aria-current=page]').evaluate('e=>parseFloat(getComputedStyle(e).borderBottomWidth)>0')
+ page.set_viewport_size({'width':390,'height':844})
  expect(page.get_by_role('heading',name='Featured titles',exact=True)).to_be_visible()
  expect(page.get_by_role('heading',name='Sponsored titles',exact=True)).to_have_count(1)
  expect(page.locator('#featuredTitlesRail .mediaFeatureCard')).to_have_count(4)
