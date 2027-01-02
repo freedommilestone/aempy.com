@@ -39,7 +39,7 @@
   return '<div class="gameRatingSummary"><div class="gameRatingLabel">'+esc(label)+'</div>'+(gamePage&&!total?'':'<div class="gameRatingBar'+(total?' has-votes':'')+'" role="img" aria-label="'+esc(description)+'"><span style="width:'+percent+'%"></span></div>')+'</div><div class="gameRatingActions" role="group" aria-label="Rate '+esc(g.name)+'">'+actions+'</div>'
  }
  function info(node){return {id:node.dataset.ratingId,name:node.dataset.ratingName}}
- function renderRating(node){const compact=node.dataset.ratingCompact==='true';node.innerHTML=ratingInner(info(node),compact);if(gamePage){const row=node.closest('#gameCommunityRating');if(row){row.hidden=!node.innerHTML;if(gameTitlePage){const hasVotes=!!node.querySelector('.gameRatingBar.has-votes');row.classList.toggle('gameRatingHasVotes',hasVotes);const intro=row.querySelector('.gameRatingIntro');if(intro)intro.hidden=hasVotes}}}if(compact){node.hidden=!node.innerHTML;node.classList.toggle('has-votes',!!node.querySelector('.gameRatingBar.has-votes'))}}
+ function renderRating(node){const compact=node.dataset.ratingCompact==='true';node.innerHTML=ratingInner(info(node),compact);if(gamePage){const row=node.closest('#gameCommunityRating');if(row){row.hidden=!node.innerHTML;if(gameTitlePage){const hasVotes=!!node.querySelector('.gameRatingBar.has-votes');row.classList.toggle('gameRatingHasVotes',hasVotes);const prompt=row.querySelector('.gameRatingIntro p');if(prompt)prompt.hidden=hasVotes}}}if(compact){node.hidden=!node.innerHTML;node.classList.toggle('has-votes',!!node.querySelector('.gameRatingBar.has-votes'))}}
  function updateRating(g,focusDirection,focusedNode){
   for(const node of root.querySelectorAll('[data-rating-id="'+CSS.escape(String(g.id))+'"]')){
    renderRating(node)

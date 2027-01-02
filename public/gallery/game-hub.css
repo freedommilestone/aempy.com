@@ -332,7 +332,7 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage:not(.mediaTitleDetail) .gameHubColumns,
 .gameHubPage:not(.mediaTitleDetail) .gameHubColumns.noGamePosts{display:block}
 .gameHubPage:not(.mediaTitleDetail) .gameHubHero{
- grid-template-columns:auto minmax(0,1fr);border:0;padding:4px 0 8px;gap:12px;margin:0
+ grid-template-columns:auto minmax(0,1fr);border:0;border-bottom:1px solid #2d3c45;padding:4px 0 8px;gap:12px;margin:0
 }
 .gameHubPage:not(.mediaTitleDetail) .gameCover{width:100px;border-radius:9px}
 .gameHubPage:not(.mediaTitleDetail) .gameCover.portrait{width:70px}
@@ -340,19 +340,6 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
 .gameHubPage:not(.mediaTitleDetail) .gameQuickMetrics{gap:1px;margin:3px 0 0}
 .gameHubPage:not(.mediaTitleDetail) .gameQuickMetric strong,
 .gameHubPage:not(.mediaTitleDetail) .gameQuickMetric small{font-size:11px;line-height:1.3}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingRow{
- grid-template-columns:auto minmax(0,1fr);gap:5px 12px;padding:2px 0;margin:0;border:0
-}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingIntro h2{font:650 12px/1.3 M;color:#aebdc7}
-.gameHubPage:not(.mediaTitleDetail) .gameRating{justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingSummary{flex:1 1 82px;gap:3px}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingLabel{font-size:11px}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingBar{height:4px}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingActions button{
- width:44px;height:44px;background:transparent;border-color:transparent;border-radius:22px
-}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingActions button svg{width:21px;height:21px}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingSignIn{background:none;border:0;padding:5px 3px}
 .gameHubPage:not(.mediaTitleDetail) .gameSocialActions{gap:8px;margin:4px 0 8px;max-width:none}
 .gameHubPage:not(.mediaTitleDetail) .gameSocialAction{background:none;border:0;border-radius:0}
 .gameHubPage:not(.mediaTitleDetail) .gameSocialLink{
@@ -421,23 +408,15 @@ body.gameHubPage{background:#0c1014;--hub-border:#2c3942;--hub-panel:#151e25;--h
  .gameHubPage:not(.mediaTitleDetail) .gamePosts>.repostDiscoveryLink{margin-inline:12px}
 }
 @media(max-width:350px){
- .gameHubPage:not(.mediaTitleDetail) .gameRatingRow{gap:4px 6px}
- .gameHubPage:not(.mediaTitleDetail) .gameRatingIntro h2{font-size:11px}
  .gameHubPage:not(.mediaTitleDetail) .gameSocialLink{grid-template-columns:27px minmax(0,1fr);gap:5px;padding-inline:5px}
  .gameHubPage:not(.mediaTitleDetail) .gameSocialIcon{width:27px;height:29px}
  .gameHubPage:not(.mediaTitleDetail) .gameSocialIcon .activityEmblem{width:27px;height:30px}
  .gameHubPage:not(.mediaTitleDetail) .gameSocialText strong{font-size:12px}
 }
 
-/* Keep the question only while a title is unrated. Once votes exist,
-   the rating label and vote buttons share a row above a full-width bar. */
-.gameHubPage:not(.mediaTitleDetail) .gameRatingIntro[hidden]{display:none!important}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingRow.gameRatingHasVotes{grid-template-columns:minmax(0,1fr)}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRating{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingSummary{display:contents}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingLabel{grid-column:1;grid-row:1;font:650 12px/1.35 M;color:#c5d1d8}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingActions{grid-column:2;grid-row:1;justify-self:end}
-.gameHubPage:not(.mediaTitleDetail) .gameRatingHasVotes .gameRatingBar{grid-column:1/-1;grid-row:2;width:100%;height:5px;margin:0 0 3px}
+/* Games and entertainment share the same rating controls and bar layout.
+   Keep the heading visible after voting; only the redundant question hides. */
+.gameHubPage .gameRatingIntro p[hidden]{display:none!important}
 .gameHubPage:not(.mediaTitleDetail) .gameClipByline .audience:before{background:none;width:auto;height:auto}
 
 .gameHubPage .titleMembershipIcon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#a6b9c2}

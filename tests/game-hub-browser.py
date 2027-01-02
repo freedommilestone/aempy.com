@@ -100,7 +100,7 @@ with sync_playwright() as p:
  page.route(BASE+'/games/ratings*',lambda route:route.fulfill(json={'ratings':{}}))
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gameCommunityRating .gameRatingSignIn')).to_be_visible()
- expect(page.get_by_role('heading',name='Recommend this game?')).to_be_visible()
+ expect(page.get_by_text('Would you recommend this game?',exact=True)).to_be_visible()
  expect(page.locator('#gameCommunityRating .gameRatingLabel')).to_have_count(0)
  expect(page.locator('#gameCommunityRating .gameRatingBar')).to_have_count(0)
  # Restore the ordinary content and ratings fixture.

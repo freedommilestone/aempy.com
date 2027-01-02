@@ -106,12 +106,13 @@ with sync_playwright() as p:
  for width in [320,390,768,1366]:
   page.set_viewport_size({'width':width,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path='/tmp/aempy-game-rating-mobile.png')
- # A title with its first vote transitions from question to full-width bar.
+ # The first vote reveals the shared entertainment-style bar alongside buttons.
  ratings[ID]={'up':0,'down':0};mine.clear()
  page.route(BASE+'/games/ratings*',route_rating)
  store(page,'account-one')
  tile=page.locator('#gameCommunityRating')
- prompt=tile.get_by_role('heading',name='Recommend this game?')
+ prompt=tile.get_by_text('Would you recommend this game?',exact=True)
+ expect(tile.get_by_role('heading',name='Community rating')).to_be_visible()
  expect(prompt).to_be_visible()
  up=tile.get_by_role('button',name='Recommend '+NAME,exact=True)
  up.click()
@@ -120,10 +121,11 @@ with sync_playwright() as p:
  expect(tile.locator('#gameRatingNotice')).to_have_class('gameVoteSrOnly')
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':844})
-  assert tile.locator('.gameRatingBar').evaluate("e=>Math.abs(e.getBoundingClientRect().width-e.closest('.gameRatingRow').getBoundingClientRect().width)<=1"),width
+  assert tile.locator('.gameRatingBar').evaluate('e=>{const bar=e.getBoundingClientRect(),a=e.closest(".gameRating").querySelector(".gameRatingActions").getBoundingClientRect(),l=e.closest(".gameRatingSummary").querySelector(".gameRatingLabel").getBoundingClientRect(),b=e.closest(".gameRating").querySelector("button").getBoundingClientRect();return Math.abs(bar.left-l.left)<2&&bar.right<=a.left&&bar.top>=a.top-1&&bar.bottom<=a.bottom+1&&b.width>=44&&b.height>=44}'),width
+  expect(tile.get_by_role('heading',name='Community rating')).to_be_visible()
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  page.set_viewport_size({'width':390,'height':844})
- page.screenshot(path='/tmp/aempy-game-rating-full-width.png')
+ page.screenshot(path='/tmp/aempy-game-rating-entertainment-style.png')
  up.click()
  expect(prompt).to_be_visible()
  expect(tile.locator('.gameRatingBar')).to_have_count(0)
