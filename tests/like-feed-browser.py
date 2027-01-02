@@ -45,6 +45,7 @@ with sync_playwright() as p:
  def like(value):
   card.locator('[data-toggle=liked]').click()
   expect(card.locator('[data-toggle=liked]')).to_have_attribute('aria-pressed',str(value).lower())
+  expect(card.locator('[data-toggle=liked]')).to_have_attribute('aria-busy','false')
  like(True);assert actions==[True]
  assert order()==initial,'Liking should not shift the viewport or restart the feed'
  page.get_by_role('button',name='Trending',exact=True).click()

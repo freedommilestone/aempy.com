@@ -227,16 +227,38 @@ function attribution(v){
  const self=share.player===social.me
  return `<div class="via repostAttribution"><div class="repostCredit">${icon('reposts')}<div class="repostBy">${self?'You reposted':`Reposted by ${share.profileId?'<a href="/profile/'+esc(share.profileId)+'">'+esc(share.username?'@'+share.username:'Member profile')+'</a>':playerLink(share.player)}`}${rows.length>1?` <span class="repostOthers" title="${rows.length} total reposts">+ ${rows.length-1} more</span>`:''}</div></div></div>`
 }
-function repostButton(v){
- const on=!!mine(v),n=sharesFor(v).length,disabled=!!v.mine||!social.me&&!!window.memberToken()
- const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost publicly'
- return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':window.AEMPY_AUDIENCE==='adult'?'Repost publicly to your profile':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}"${disabled?' disabled':''}>${engagementIcon('reposts')}${counter(n)}</button>`
+// Keep provisional interactions separate from the authoritative timeline.
+const pendingEngagement=new Map()
+const engagementKey=(v,name)=>name+':'+videoKey(v)
+function confirmedEngagement(v,name){
+ if(name==='repost')return {on:!!mine(v),count:sharesFor(v).length}
+ return {on:sets[name].has(v.id),count:social.totals?.[videoKey(v)]?.[name]??0}
 }
-async function timeline(action='read',id,value,signal){
- const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
- if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return}
+function displayedEngagement(v,name){
+ const state=confirmedEngagement(v,name),pending=pendingEngagement.get(engagementKey(v,name))
+ return pending?{on:pending.desired,count:Math.max(0,state.count+Number(pending.desired)-Number(state.on)),pending:true}:state
+}
+function repostButton(v){
+ const {on,count:n,pending}=displayedEngagement(v,'repost'),disabled=!!v.mine||!social.me&&!!window.memberToken()
+ const label=v.mine?'Reposts (your post)':on?'Undo repost':'Repost publicly'
+ return `<button type="button" class="engagementAction" aria-label="${label}" title="${v.mine?'You cannot repost your own post':on?'Undo repost':window.AEMPY_AUDIENCE==='adult'?'Repost publicly to your profile':'Repost publicly'}" data-repost="${v.id}" aria-pressed="${on}" aria-busy="${!!pending}"${disabled?' disabled':''}>${engagementIcon('reposts')}${counter(n)}</button>`
+}
+// Each response is a full snapshot, so serialize reads and writes to avoid
+// an older response overwriting a more recent reaction on a different post.
+let timelineTail=Promise.resolve()
+function timeline(action='read',id,value,signal){
+ const run=()=>timelineRequest(action,id,value,signal)
+ const result=timelineTail.then(run)
+ timelineTail=result.catch(()=>{})
+ return result
+}
+async function timelineRequest(action,id,value,signal){
+ if(session()?.user?.id!==member)throw Error('Your account changed. Refresh to continue.')
+
+ const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal:signal||(action==='read'?readTimeout():AbortSignal.timeout(15000)),keepalive:action!=='read'})
+ if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return false}
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
- const nextSocial=await response.json();if(action==='follow')window.aempyConnectionsChanged?.();social={...nextSocial,profileFollowing:Array.isArray(nextSocial.profileFollowing)?nextSocial.profileFollowing:action==='read'?[]:social.profileFollowing||[]}
+ const nextSocial=await response.json();if(session()?.user?.id!==member)throw Error('Your account changed. Refresh to continue.');if(action==='follow')window.aempyConnectionsChanged?.();social={...nextSocial,profileFollowing:Array.isArray(nextSocial.profileFollowing)?nextSocial.profileFollowing:action==='read'?[]:social.profileFollowing||[]}
  if(action==='liked'||action==='videos'){
   localReactions[action].delete(id)
   try{localStorage.setItem(storageKey(action),JSON.stringify([...localReactions[action]]))}catch{}
@@ -253,6 +275,7 @@ async function timeline(action='read',id,value,signal){
   if(!byVideo.has(share.key))byVideo.set(share.key,[])
   byVideo.get(share.key).push(share)
  }
+ return true
 }
 function remember(key,value){
  const values=sets[key]
@@ -569,11 +592,62 @@ function promote(items){
 }
 
 function reactionButton(v,name){
- const like=name==='liked',on=sets[name].has(v.id)
+ const like=name==='liked',{on,count,pending}=displayedEngagement(v,name)
  const text=like?'Like':'Save',label=on?(like?'Unlike':'Remove from saves'):text
- const row=social.totals?.[videoKey(v)]
- const count=social.totals?counter(row?.[name]??0):''
- return `<button type="button" class="engagementAction" data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" aria-label="${label}" title="${label}" ${social.me||!window.memberToken()?'':'disabled'}>${engagementIcon(like?'liked':'saved')}${count}</button>`
+ return `<button type="button" class="engagementAction" data-toggle="${name}" data-id="${v.id}" aria-pressed="${on}" aria-busy="${!!pending}" aria-label="${label}" title="${label}" ${social.me||!window.memberToken()?'':'disabled'}>${engagementIcon(like?'liked':'saved')}${counter(count)}</button>`
+}
+// Patch the icon and count in place; preserve playback, comment state, focus
+// and hit targets. Also refresh any not-yet-mounted discussion templates.
+function paintEngagement(v,name){
+ const selector=name==='repost'?`[data-repost="${CSS.escape(v.id)}"]`:`[data-toggle="${name}"][data-id="${CSS.escape(v.id)}"]`
+ const t=document.createElement('template')
+ t.innerHTML=name==='repost'?repostButton(v):reactionButton(v,name)
+ const next=t.content.firstElementChild
+ function paint(root){
+  for(const button of root.querySelectorAll(selector)){
+   for(const attr of ['aria-pressed','aria-busy','aria-label','title'])button.setAttribute(attr,next.getAttribute(attr))
+   button.disabled=next.disabled
+   const counter=button.querySelector('.actionCount'),newCounter=next.querySelector('.actionCount')
+   if(counter&&newCounter){counter.textContent=newCounter.textContent;counter.title=newCounter.title}
+   else if(counter)counter.remove()
+   else if(newCounter)button.append(newCounter.cloneNode(true))
+  }
+ }
+ paint(document)
+ for(const template of document.querySelectorAll('template[data-engagement-controls]'))paint(template.content)
+}
+let engagementNoticeTimer
+function engagementNotice(message){
+ let note=$('engagementNotice')
+ if(!note){note=document.createElement('div');note.id='engagementNotice';note.className='engagementNotice';note.setAttribute('role','status');document.body.append(note)}
+ note.textContent=message;note.hidden=false
+ clearTimeout(engagementNoticeTimer);engagementNoticeTimer=setTimeout(()=>{note.hidden=true},3500)
+}
+async function toggleEngagement(v,name){
+ if(!v||!social.me||name==='repost'&&v.mine)return
+ const key=engagementKey(v,name)
+ const existing=pendingEngagement.get(key)
+ if(existing){existing.desired=!existing.desired;paintEngagement(v,name);return}
+ const pending={desired:!confirmedEngagement(v,name).on}
+ pendingEngagement.set(key,pending)
+ paintEngagement(v,name)
+ try{
+  // Coalesce rapid taps while a write is in flight; after it completes,
+  // send only the newest desired value if it differs from confirmation.
+  while(pending.desired!==confirmedEngagement(v,name).on){
+   const desired=pending.desired
+   if(!await timeline(name,v.id,desired))break
+   if(confirmedEngagement(v,name).on!==desired)throw Error('Could not confirm the update.')
+   paintEngagement(v,name)
+  }
+ }catch{
+  engagementNotice('Could not update. Please try again.')
+ }finally{
+  pendingEngagement.delete(key)
+  paintEngagement(v,name)
+  if(name==='repost'&&$('watchRepostDiscovery'))$('watchRepostDiscovery').innerHTML=watchRepostBadge(v)
+  if(!watchId&&(name==='repost'&&(player||source==='reposts')||source===name||source==='saved'&&name==='videos')&&!document.querySelector('.threadBody'))render()
+ }
 }
 function engagementReactions(v){return reactionButton(v,'liked')+repostButton(v)+reactionButton(v,'videos')}
 function engagementThread(v){
@@ -1325,15 +1399,12 @@ document.addEventListener('click',async e=>{
  if(btn.classList.contains('share')){share()}
  if(d.openComments){const box=document.getElementById('postComments');const toggle=box?.querySelector('.threadToggle');if(toggle){toggle.click();box.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
  if(d.boost){sponsorPost(find(d.boost));return}
- if(d.repost||d.player){
-  const isRepost=!!d.repost
+ if(d.repost){toggleEngagement(find(d.repost),'repost');return}
+ if(d.player){
   const on=btn.getAttribute('aria-pressed')==='true'
   btn.disabled=true
-  try{
-   await timeline(isRepost?'repost':'follow',d.repost||d.player,!on)
-   if(isRepost&&!player&&source!=='reposts'){const v=find(d.repost);btn.outerHTML=repostButton(v);if($('watchRepostDiscovery'))$('watchRepostDiscovery').innerHTML=watchRepostBadge(v)}
-   else if(!watchId)render()
-  }catch(error){alert(error.message)}
+  try{await timeline('follow',d.player,!on);if(!watchId)render()}
+  catch(error){alert(error.message)}
   finally{btn.disabled=false}
   return
  }
@@ -1367,15 +1438,7 @@ document.addEventListener('click',async e=>{
   }else saveSubscription('follow',v.channel,!sets.following.has(v.channel))
   return
  }
- if(d.toggle==='liked'||d.toggle==='videos'){
-  btn.disabled=true
-  try{
-   await timeline(d.toggle,d.id,!sets[d.toggle].has(d.id))
-   if(!watchId&&(source===d.toggle||source==='saved'&&d.toggle==='videos'))render()
-   else btn.outerHTML=reactionButton(find(d.id),d.toggle)
-  }catch(error){alert(error.message)}
-  finally{btn.disabled=false}
- }
+ if(d.toggle==='liked'||d.toggle==='videos')toggleEngagement(find(d.id),d.toggle)
 })
 function updatePeople(){
  const unique=[...new Map(videos().filter(v=>!game||matchesGame(v)).map(v=>[v.channel,v])).values()]

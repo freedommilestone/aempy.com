@@ -50,6 +50,16 @@ with sync_playwright() as p:
   for button in row.locator(':scope > button').all():
    expect(button.locator('svg')).to_be_visible()
    assert button.evaluate('e=>e.getBoundingClientRect().height>=44')
+ # Delay writes in the browser rather than blocking Playwright's route
+ # handler, so we can inspect state while the server has not received them.
+ page.add_init_script("""(()=>{const fetch0=window.fetch.bind(window);window.fetch=async(resource,options)=>{
+ if(resource==='/timeline'&&options?.body&&JSON.parse(options.body).action!=='read'){
+ const delay=window.fixtureReactionDelay||0;
+ if(delay)await new Promise(r=>setTimeout(r,delay));
+ if(window.fixtureReactionFailure){window.fixtureReactionFailure=false;return new Response(null,{status:503})}
+ }
+ return fetch0(resource,options)
+ }})()""")
  page.goto(BASE+'/',wait_until='domcontentloaded')
  for post in posts:
   card=page.locator('.homeClip').filter(has=page.locator('.homePostTitle',has_text=post['title']))
@@ -75,10 +85,38 @@ with sync_playwright() as p:
   assert all(abs(a-b)<=1 for a,b in zip(before_x,icon_x())), 'Count must not shift adjacent icons'
   if action in ('liked','videos'):
    assert btn.locator('svg').evaluate('e=>getComputedStyle(e).fill')=='rgba(199, 237, 137, 0.14)'
+  expect(btn).to_have_attribute('aria-busy','false')
   assert writes[-1]['action']==action and writes[-1]['id']==v['id']
   if action=='repost':assert writes[-1]['publishProfile'] is True
   btn.click();expect(btn).to_have_attribute('aria-pressed','false')
+  expect(btn).to_have_attribute('aria-busy','false')
   assert writes[-1]['value'] is False
+ # A slow or failing request must not delay feedback or lose a rapid undo.
+ page.evaluate('window.fixtureReactionDelay=900')
+ like=row.locator('[data-toggle=liked]')
+ saved=row.locator('[data-toggle=videos]')
+ repost=row.locator('[data-repost]')
+ count_before=len(writes)
+ for button in (like,repost,saved):
+  immediate=button.evaluate("e=>{e.click();return [e.getAttribute('aria-pressed'),e.getAttribute('aria-busy'),e.querySelector('.actionCount')?.textContent]}")
+  assert immediate==['true','true','1'],immediate
+ assert len(writes)==count_before
+ assert like.evaluate("e=>{e.click();return [e.getAttribute('aria-pressed'),!!e.querySelector('.actionCount')]}")==['false',False]
+ for button in (like,repost,saved):expect(button).to_have_attribute('aria-busy','false',timeout=12000)
+ expect(like).to_have_attribute('aria-pressed','false')
+ assert totals[key(v)]['liked']==0 and totals[key(v)]['videos']==1 and shares
+ # Inject a rejected save removal, check immediate rollback and no server write.
+ count_before=len(writes)
+ page.evaluate('window.fixtureReactionFailure=true')
+ assert saved.evaluate("e=>{e.click();return [e.getAttribute('aria-pressed'),!!e.querySelector('.actionCount')]}")==['false',False]
+ expect(saved).to_have_attribute('aria-busy','false')
+ expect(saved).to_have_attribute('aria-pressed','true')
+ expect(saved.locator('.actionCount')).to_have_text('1')
+ expect(page.locator('#engagementNotice')).to_contain_text('Could not update')
+ assert len(writes)==count_before
+ page.evaluate('window.fixtureReactionDelay=0')
+ for button in (repost,saved):
+  button.click();expect(button).to_have_attribute('aria-busy','false');expect(button).to_have_attribute('aria-pressed','false')
  row.locator('.threadToggle').click()
  expect(card.locator('.threadBody')).to_have_count(0)
  expect(card.locator('.threadPreview')).to_contain_text('Great guide')
@@ -95,14 +133,15 @@ with sync_playwright() as p:
  row.locator('[data-toggle=liked]').click();expect(row.locator('[data-toggle=liked]')).to_have_attribute('aria-pressed','true')
  row.locator('[data-repost]').click();expect(row.locator('[data-repost]')).to_have_attribute('aria-pressed','true')
  row.locator('[data-toggle=videos]').click();expect(row.locator('[data-toggle=videos]')).to_have_attribute('aria-pressed','true')
+ for button in row.locator(':scope > button[aria-busy]').all():expect(button).to_have_attribute('aria-busy','false')
  row.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-home-icons-refined.png')
  page.goto(BASE+'/watch/'+v['id'],wait_until='domcontentloaded')
  checkrow(page.locator('.watchActionRow'),True)
  watch_repost=page.locator('.watchActionRow [data-repost]')
  expect(watch_repost).to_have_attribute('aria-pressed','true')
- watch_repost.click();expect(watch_repost).to_have_attribute('aria-pressed','false')
+ watch_repost.click();expect(watch_repost).to_have_attribute('aria-pressed','false');expect(watch_repost).to_have_attribute('aria-busy','false')
  expect(watch_repost).to_have_attribute('aria-label','Repost publicly')
- watch_repost.click();expect(watch_repost).to_have_attribute('aria-pressed','true')
+ watch_repost.click();expect(watch_repost).to_have_attribute('aria-pressed','true');expect(watch_repost).to_have_attribute('aria-busy','false')
  page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_contain_text('Great guide');expect(page.locator('.watchCommentAction')).to_have_attribute('aria-expanded','true')
  page.locator('.watchCommentAction').click();expect(page.locator('#postComments .threadBody')).to_have_count(0)
  page.locator('.watchActionRow .postMore summary').click();expect(page.locator('.postMore[open] .reportPostLink svg')).to_be_visible()
@@ -114,4 +153,4 @@ with sync_playwright() as p:
  assert not dialogs,dialogs
  assert not errors,errors
  b.close()
-print('Post engagement passed: all four content formats, icon order and sizes, direct reactions, private saves, one-tap repost and undo, report menu, watch comment shortcut, mobile widths and game feed.')
+print('Post engagement passed: all four content formats, icon order and sizes, direct reactions, private saves, instant counts before response, rapid undo, simultaneous actions, rollback, one-tap repost, report menu, watch comment shortcut, mobile widths and game feed.')
