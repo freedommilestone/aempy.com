@@ -29,7 +29,7 @@
  let limit=24,watchlist=params.get('saved')==='1'
  const panel=$('mediaSearchPanel'),picker=$('entertainmentCategoryPicker'),filters=$('mediaFilters'),toggle=$('toggleMediaFilters'),trigger=document.querySelector('header .search'),suggestionList=$('mediaSuggestions'),status=$('mediaSuggestionStatus')
  function advanced(open){filters.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){picker.open=false;hideSuggestions()}}
- const surface=window.mountContextSearch?.({panel,input:search,label:'Search entertainment titles',compactField:'.discoverQuickSearch',results:['.discoverListHeading','#gameRatingNotice','.discoverPostNotice','#mediaCards','#mediaEmpty','#mediaMore'],onOpen:()=>{picker.open=false;advanced(false);hideSuggestions();shelves.forEach(shelf=>shelf.hidden=true)},onClose:()=>{picker.open=false;advanced(false);hideSuggestions()},restore:{capture:()=>({limit,watchlist,q:search.value,genre:genre.value,sort:sort.value}),apply:s=>{if(!s)return;limit=s.limit;watchlist=s.watchlist;search.value=s.q;genre.value=s.genre;sort.value=s.sort;render(false)}}})
+ const surface=window.mountContextSearch?.({panel,input:search,label:'Search entertainment titles',results:['.discoverListHeading','#gameRatingNotice','.discoverPostNotice','#mediaCards','#mediaEmpty','#mediaMore'],onOpen:()=>{picker.open=false;advanced(false);hideSuggestions();watchlist=false;genre.value='';sort.value='featured';limit=24;render(false);shelves.forEach(shelf=>shelf.hidden=true)},onClose:()=>{picker.open=false;advanced(false);hideSuggestions()},restore:{capture:()=>({limit,watchlist,q:search.value,genre:genre.value,sort:sort.value}),apply:s=>{if(!s)return;limit=s.limit;watchlist=s.watchlist;search.value=s.q;genre.value=s.genre;sort.value=s.sort;render(false)}}})
  function setSearch(open,focus=true){if(open)surface?.open(focus);else surface?.close(focus)}
  trigger.setAttribute('aria-label','Search entertainment titles');trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');trigger.onclick=()=>setSearch(panel.hidden)
  $('mediaFilterDone').onclick=()=>setSearch(false)
@@ -64,12 +64,13 @@
  function hideSuggestions(){suggestions=[];active=-1;suggestionList.hidden=true;suggestionList.replaceChildren();search.setAttribute('aria-expanded','false');search.removeAttribute('aria-activedescendant');status.textContent=''}
  function showSuggestions(){
   const q=norm(search.value);if(!q)return hideSuggestions();active=-1
-  suggestions=cards.filter(c=>matches(c,q)&&(!genre.value||c.dataset.genre.split('|').includes(genre.value))&&(!watchlist||saved().has(c.dataset.id))).sort((a,b)=>relevance(b,q)-relevance(a,q)).slice(0,7)
+  const shortcut=location.pathname==='/discover/watch'?['ai','ai originals','ai entertainment','ai shows','ai clips','ai anime','ai films'].includes(q)?{href:'/entertainment/ai',dataset:{name:'AI originals',year:'',genre:'Original shows and clips'}}:['anime','anime series','anime movies'].includes(q)?{href:'/entertainment/anime',dataset:{name:'Anime',year:'',genre:'Title directory'}}:['movie','movies','films'].includes(q)?{href:'/entertainment/movies',dataset:{name:'Movies',year:'',genre:'Title directory'}}:null:null
+  suggestions=[...(shortcut?[shortcut]:[]),...cards.filter(c=>matches(c,q)&&(!genre.value||c.dataset.genre.split('|').includes(genre.value))&&(!watchlist||saved().has(c.dataset.id))).sort((a,b)=>relevance(b,q)-relevance(a,q))].slice(0,6)
   if(!suggestions.length)return hideSuggestions();suggestionList.replaceChildren()
-  suggestions.forEach((c,i)=>{const row=document.createElement('div');row.className='discoverSuggestion';row.id='mediaSuggestion-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.dataset.index=String(i);const mark=document.createElement('span');mark.className='discoverSuggestionIcon';mark.setAttribute('aria-hidden','true');mark.textContent='▸';const cover=c.querySelector('.mediaCoverImage');if(cover){const img=document.createElement('img');img.src=cover.src;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();mark.append(img)}const text=document.createElement('span');text.className='discoverSuggestionText';const title=document.createElement('strong');title.textContent=c.dataset.name;const small=document.createElement('small');small.textContent=[c.dataset.year,c.dataset.genre.split('|')[0]].filter(Boolean).join(' · ');text.append(title,small);const arrow=document.createElement('span');arrow.className='discoverSuggestionArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';row.append(mark,text,arrow);suggestionList.append(row)})
+  suggestions.forEach((c,i)=>{const row=document.createElement('div');row.className='discoverSuggestion';row.id='mediaSuggestion-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.dataset.index=String(i);const title=document.createElement('span');title.textContent=c.dataset.name;const small=document.createElement('small');small.textContent=[c.dataset.year,c.dataset.genre.split('|')[0]].filter(Boolean).join(' · ');row.append(title,small);suggestionList.append(row)})
   suggestionList.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=suggestions.length+' suggestions available.'
  }
- function pick(i){const c=suggestions[i];if(!c)return;const href=c.querySelector('.mediaTitleLink')?.getAttribute('href');if(href)location.assign(href)}
+ function pick(i){const c=suggestions[i];if(!c)return;const href=['/entertainment/ai','/entertainment/anime','/entertainment/movies'].includes(c.href)?c.href:c.querySelector('.mediaTitleLink')?.getAttribute('href');if(href)location.assign(href)}
  search.addEventListener('input',e=>{if(e.isComposing)return;limit=24;render();showSuggestions()})
  search.addEventListener('compositionend',()=>{limit=24;render();showSuggestions()})
  search.addEventListener('focus',showSuggestions)
@@ -89,6 +90,7 @@
  window.addEventListener('storage',event=>{if(event.key==='aempy-media-watchlist'){updateStars();render()}})
  $('mediaMore').onclick=()=>{limit+=24;render()}
  $('mediaReset').onclick=()=>{reset();setSearch(true)}
+ window.setupSimpleDirectorySearch?.({panel,input:search,list:suggestionList,count:$('mediaCount'),prompt:'Find a movie, anime or show by name.',showAll:hideSuggestions})
  render(false)
  surface?.openFromUrl()
 })()

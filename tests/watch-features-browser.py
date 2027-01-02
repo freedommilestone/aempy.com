@@ -41,6 +41,8 @@ with sync_playwright() as p:
  page.locator('#mediaSearch').fill('JJK')
  expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(0)
  expect(page.locator('#mediaCount')).to_have_text('1 title')
+ expect(page.locator('#mediaCards')).to_be_hidden()
+ expect(page.locator('#toggleMediaFilters')).to_be_hidden()
  page.locator('#clearMediaSearch').click()
  expect(page.locator('[data-media-feature-shelf]:visible')).to_have_count(0)
  page.locator('#mediaFilterDone').click()

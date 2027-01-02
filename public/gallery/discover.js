@@ -49,7 +49,7 @@
  }
  filterToggle.onclick=()=>setAdvanced(filterPanel.hidden)
  let sponsorHidden=[]
- const surface=window.mountContextSearch?.({panel:searchPanel,input:query,label:'Search games',compactField:'.discoverQuickSearch',results:['.discoverListHeading','#gameRatingNotice','#discoverPostNotice','#discoverCards','#discoverEmpty','#discoverMore'],onOpen:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden=[...document.querySelectorAll('.discoverSponsored,.discoverSecondarySponsor')].map(el=>[el,el.hidden]);sponsorHidden.forEach(([el])=>el.hidden=true)},onClose:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden.forEach(([el,wasHidden])=>el.hidden=wasHidden);sponsorHidden=[]},restore:{capture:()=>({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout,q:query.value,genre:genre.value,price:price.value,sort:sort.value}),apply:s=>{if(!s)return;({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout}=s);query.value=s.q;genre.value=s.genre;price.value=s.price;sort.value=s.sort;render(false)}}})
+ const surface=window.mountContextSearch?.({panel:searchPanel,input:query,label:'Search games',results:['.discoverListHeading','#gameRatingNotice','#discoverPostNotice','#discoverCards','#discoverEmpty','#discoverMore'],onOpen:()=>{picker.open=false;setAdvanced(false);hideSuggestions();scope=categoryPage||'all';collection='all';mobilePlatform=consolePlatform=gameBoyPlatform=tcgFormat='all';genre.value=price.value='';sort.value='featured';limit=24;render(false);sponsorHidden=[...document.querySelectorAll('.discoverSponsored,.discoverSecondarySponsor')].map(el=>[el,el.hidden]);sponsorHidden.forEach(([el])=>el.hidden=true)},onClose:()=>{picker.open=false;setAdvanced(false);hideSuggestions();sponsorHidden.forEach(([el,wasHidden])=>el.hidden=wasHidden);sponsorHidden=[]},restore:{capture:()=>({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout,q:query.value,genre:genre.value,price:price.value,sort:sort.value}),apply:s=>{if(!s)return;({scope,collection,limit,mobilePlatform,consolePlatform,gameBoyPlatform,tcgFormat,layout}=s);query.value=s.q;genre.value=s.genre;price.value=s.price;sort.value=s.sort;render(false)}}})
  function setSearch(open,focus=true){if(open)surface?.open(focus);else surface?.close(focus)}
  function closeFilters(){setSearch(false)}
  $('closeDiscoverFilters').onclick=closeFilters
@@ -116,7 +116,7 @@
    return {all:true,twitch:g.top,steam:!!g.steamSample&&g.steamSample.players>0,content:g.postCount>0,mmorpg:g.genre==='MMORPG',indie:g.genres.includes('Indie'),free:g.free===true,community:g.community}[collection]
  }
  function matchesText(g,q,terms){
-   const hay=[g.name,g.dev||'',...g.genres,...g.aliases,...g.platforms,...g.devices,...g.tags,...(g.blockchain?['crypto','blockchain','web3','nft']:[]),...(g.gameBoy?['Gameboy','retro','handheld',...(g.platforms.includes('Game Boy Advance')?['GBA']:g.platforms.includes('Game Boy Color')?['GBC']:['GB'])]:[]),...(g.tcg?['TCG','trading card game','collectible cards']:[]),...(g.boardGame?['board games','board game','tabletop board game','game night']:[])].map(normalize)
+   const hay=[g.name,g.dev||'',...g.genres,...g.aliases,...g.platforms,...g.devices,...g.tags,...(g.pc?['PC games','PC']:[]),...(g.mobile?['mobile games','mobile']:[]),...(isConsole(g)?['console games','console']:[]),...(g.blockchain?['crypto','blockchain','web3','nft']:[]),...(g.gameBoy?['Gameboy','retro','handheld',...(g.platforms.includes('Game Boy Advance')?['GBA']:g.platforms.includes('Game Boy Color')?['GBC']:['GB'])]:[]),...(g.tcg?['TCG','trading card game','collectible cards']:[]),...(g.boardGame?['board games','board game','tabletop board game','game night']:[])].map(normalize)
    return !q||hay.some(field=>field.includes(q))||terms.every(t=>hay.some(field=>field.includes(t)))
  }
  let suggestions=[],activeSuggestion=-1,pointerInFlight=false
@@ -158,35 +158,20 @@
   if(!q)return hideSuggestions()
   const eligible=data.games.filter(matchesFilters)
   const titles=eligible.map((g,index)=>({g,index,score:titleScore(g,q,terms)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index)
-  const genreValues=new Set([...genre.options].map(o=>o.value).filter(Boolean)),facets=new Map()
-  for(const g of eligible){
-   for(const [kind,values] of [['genre',[g.genre,...g.genres]],['studio',[g.dev]]]){
-    for(const value of values){
-     if(typeof value!=='string'||!value.trim()||kind==='genre'&&!genreValues.has(value))continue
-     const n=normalize(value),boardPlural=kind==='genre'&&value==='Board Game'&&['boardgames','tabletopboardgames'].includes(q);if(!n||!(boardPlural||n.startsWith(q)||q.length>=2&&n.includes(q)))continue
-     const key=kind+':'+n,score=n===q||boardPlural?100:n.startsWith(q)?80:60
-     if(!facets.has(key))facets.set(key,{kind,label:value,score})
-    }
-   }
-  }
-  const groups=[...facets.values()].sort((a,b)=>b.score-a.score||a.label.localeCompare(b.label)).slice(0,2)
-  const relevant=titles.some(x=>x.score>=60)?titles.filter(x=>x.score>=60):groups.length?[]:titles
-  const games=relevant.slice(0,groups.length?5:7).map(({g})=>({kind:'game',label:g.name,game:g}))
-  // Exact genre/studio suggestions should be easily reachable even for broad searches.
-  suggestions=[...groups.filter(x=>x.score===100),...games,...groups.filter(x=>x.score!==100)].slice(0,7)
+  // Search titles and metadata (including genre, platform and studio) without
+  // exposing a separate filter interface or hidden active filter.
+  const fallback=eligible.filter(g=>matchesText(g,q,terms)&&!titles.some(x=>x.g===g))
+  const category=categoryPage?null:({mobile:'mobile',mobilegames:'mobile',consolegames:'console',console:'console',gameboy:'gameboy',gameboygames:'gameboy',boardgames:'board-games',tabletopboardgames:'board-games',tcg:'tcg',tradingcardgames:'tcg',cryptogames:'crypto',crypto:'crypto'})[q]
+  const shortcut=typeof category==='string'&&Object.hasOwn(modes,category)?{kind:'directory',label:modes[category][0],href:'/games/'+category}:null
+  suggestions=[...(shortcut?[shortcut]:[]),...[...titles.map(x=>x.g),...fallback].map(g=>({kind:'game',label:g.name,game:g}))].slice(0,6)
   activeSuggestion=-1;query.removeAttribute('aria-activedescendant')
   if(!suggestions.length)return hideSuggestions()
   suggestionList.replaceChildren()
   suggestions.forEach((item,index)=>{
    const row=document.createElement('div');row.className='discoverSuggestion';row.id='discoverSuggestion-'+index;row.dataset.suggestionIndex=String(index);row.setAttribute('role','option');row.setAttribute('aria-selected','false')
-   const mark=document.createElement('span');mark.className='discoverSuggestionIcon';mark.setAttribute('aria-hidden','true');mark.textContent=item.kind==='game'?'▸':'⌕'
-   if(item.kind==='game'&&item.game.frames?.[0]?.url){const img=document.createElement('img');img.src=item.game.frames[0].url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();mark.append(img)}
-   const text=document.createElement('span');text.className='discoverSuggestionText'
-   const title=document.createElement('strong');title.textContent=item.label
-   const detail=document.createElement('small');detail.textContent=item.kind==='game'?[item.game.genre,item.game.dev].filter(Boolean).join(' · ')||'Game':item.kind==='genre'?'Genre · Filter games':'Studio · Search games'
-   text.append(title,detail)
-   const arrow=document.createElement('span');arrow.className='discoverSuggestionArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent=item.kind==='game'?'→':'↵'
-   row.append(mark,text,arrow);suggestionList.append(row)
+   const name=document.createElement('span');name.textContent=item.label
+   const detail=document.createElement('small');detail.textContent=item.kind==='directory'?'Game directory':[item.game.genre,item.game.dev].filter(Boolean).join(' · ')||'Game'
+   row.append(name,detail);suggestionList.append(row)
   })
   suggestionList.hidden=false;query.setAttribute('aria-expanded','true');suggestionStatus.textContent=suggestions.length+' suggestions available.'
  }
@@ -202,10 +187,7 @@
  function pickSuggestion(index){
   const item=suggestions[index];if(!item)return
   hideSuggestions()
-  if(item.kind==='game'){location.assign('/game/'+encodeURIComponent(String(item.game.id)));return}
-  if(item.kind==='genre'){genre.value=item.label;query.value=''}else query.value=item.label
-  limit=24;render();hideSuggestions()
-  const title=$('discoverTitle');title.tabIndex=-1;title.focus({preventScroll:true});title.scrollIntoView({block:'start'})
+  location.assign(item.kind==='directory'?item.href:'/game/'+encodeURIComponent(String(item.game.id)))
  }
  suggestionList.addEventListener('mousedown',e=>e.preventDefault())
  suggestionList.addEventListener('click',e=>{const row=e.target.closest('[data-suggestion-index]');if(row)pickSuggestion(Number(row.dataset.suggestionIndex))})
@@ -327,6 +309,7 @@
  function charts(){if(!details)return;details.open=true;details.scrollIntoView({block:'start'});loadCharts().then(()=>$('query')?.focus({preventScroll:true}))}
  if(details)details.addEventListener('toggle',()=>{if(details.open)loadCharts()})
  if(!categoryPage&&params.get('view')==='charts')requestAnimationFrame(charts)
+ window.setupSimpleDirectorySearch?.({panel:searchPanel,input:query,list:suggestionList,count:$('discoverCount'),prompt:'Find a game by title, genre or studio.',showAll:hideSuggestions})
  window.setupPostNavigation?.(()=>setSearch(searchPanel.hidden))
  headerSearch?.setAttribute('aria-label','Search games');headerSearch?.setAttribute('aria-controls','discoverSearchPanel');headerSearch?.setAttribute('aria-expanded','false')
  document.querySelector('.postBottomNav a[href="/discover"]')?.setAttribute('aria-current','page')

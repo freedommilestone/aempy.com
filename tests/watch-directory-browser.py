@@ -34,6 +34,7 @@ with sync_playwright() as p:
  tile.scroll_into_view_if_needed();page.screenshot(path='/tmp/aempy-watch-preview-desktop.png')
  page.locator('header .search').click()
  page.locator('#mediaSearch').fill('Spirited Away')
+ page.locator('#mediaSearch').press('Enter')
  expect(page.locator('#mediaCount')).to_have_text('1 title')
  expect(tile.locator('.mediaPostPreview')).to_be_visible()
  assert not errors,errors

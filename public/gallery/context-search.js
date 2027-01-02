@@ -13,6 +13,21 @@
   while(root&&nodes.some(n=>!root.contains(n)))root=root.parentElement
   return !root||root.closest('header')?document.body:root
  }
+ // Match Communities: a plain search field, a short suggestion list, then
+ // explicit full results. Keep the existing contextual matching engines.
+ window.setupSimpleDirectorySearch=({panel,input,list,count,prompt,showAll})=>{
+  panel.classList.add('simpleDirectorySearch');list.classList.add('simpleSearchList')
+  const hint=document.createElement('p');hint.className='simpleSearchPrompt';hint.textContent=prompt;list.before(hint)
+  const all=document.createElement('button');all.type='button';all.className='simpleSearchSeeAll';all.hidden=true;list.after(all)
+  function sync(){const q=input.value.trim(),n=Number((count.textContent.match(/^[\d,]+/)||['0'])[0].replaceAll(',',''));hint.hidden=!!q;all.hidden=!q||list.hidden||n<=6;all.textContent='See all '+n+' results'}
+  all.onclick=()=>{showAll();sync()}
+  input.addEventListener('input',sync)
+  new MutationObserver(sync).observe(list,{attributes:true,attributeFilter:['hidden']})
+  new MutationObserver(sync).observe(count,{childList:true,characterData:true,subtree:true})
+  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['hidden']})
+  sync()
+  return sync
+ }
  window.aempyContextSearchRequested=wanted
  window.mountContextSearch=({panel,input,label='Search',results=[],onOpen,onClose,restore,onReturn,extraTrigger,compactField})=>{
   if(!panel||!input)return null
@@ -40,7 +55,7 @@
    const heading=document.createElement('div');heading.className='contextSearchTitle';heading.textContent=label
    nav.append(back,heading)
    body.append(nav);screen.append(body);root.append(screen)
-   for(const n of items){const marker=document.createComment('search-return');n.before(marker);moved.push({n,marker});body.append(n)}
+   for(const n of items){const marker=document.createComment('search-return');n.before(marker);moved.push({n,marker});if(n!==panel)n.dataset.contextSearchResult='true';body.append(n)}
    panel.hidden=false
    // The three primary search screens use a single sticky row: back and input.
    // Keep the actual input and its handlers; restore it before the panel closes.
@@ -72,7 +87,7 @@
    if(!screen)return
    const previous=screen;screen=null
    if(fieldOriginal){fieldOriginal.marker.replaceWith(fieldOriginal.field);fieldOriginal=null}
-   for(const {n,marker} of moved){marker.replaceWith(n)}
+   for(const {n,marker} of moved){delete n.dataset.contextSearchResult;marker.replaceWith(n)}
    moved=[];if(backOriginal){const o=backOriginal;back.innerHTML=o.html;back.className=o.className;back.onclick=o.onclick;if(o.label===null)back.removeAttribute('aria-label');else back.setAttribute('aria-label',o.label);o.marker.replaceWith(back);backOriginal=null}for(const {a,href} of hrefs)a.setAttribute('href',href);hrefs=[];hiddenFields.forEach(f=>f.remove());hiddenFields=[];previous.close();previous.remove();panel.hidden=true
    document.documentElement.classList.remove('contextSearchActive');dispatchEvent(new Event('aempy-search-screen'))
    trigger?.setAttribute('aria-expanded','false');extraTrigger?.setAttribute('aria-expanded','false')

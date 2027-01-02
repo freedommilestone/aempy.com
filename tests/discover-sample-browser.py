@@ -23,6 +23,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844})
  page.locator('header .search').click()
  page.locator('#discoverQuery').fill('Stardew Valley')
+ page.locator('#discoverQuery').press('Enter')
  expect(page.locator('#discoverCount')).to_have_text('1 game')
  row=page.locator('#discoverCards .discoverTile').first
  expect(row.locator('.discoverGameSlide')).to_have_count(4)
