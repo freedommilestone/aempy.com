@@ -438,3 +438,22 @@
  .memberProfilePage .memberAboutDialog{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}
  .memberAboutDialog .memberAboutTop{padding-top:calc(8px + env(safe-area-inset-top))}
 }
+
+/* Profile pin is a timeline annotation, not another feed card or tab. */
+.memberPinnedLabel{display:flex;align-items:center;gap:7px;padding:10px 16px;color:#a9b8c0;font:650 12px/1.4 M,Arial,sans-serif}
+.memberPinnedLabel svg{width:16px;height:16px}
+.memberPostInfo{position:relative}
+.memberPostInfo:has(.memberPostMore:not([hidden])) .memberPostTitle{padding-right:42px}
+.memberPostMore{position:absolute;top:4px;right:0;z-index:2}
+.memberPostMore summary{list-style:none}
+.memberPostMore summary::-webkit-details-marker{display:none}
+.memberPostMore .memberPostMoreButton{width:44px;height:44px;display:grid;place-items:center;color:#aab7c0;border-radius:50%;cursor:pointer}
+.memberPostMore .memberPostMoreButton svg{width:21px;height:21px}
+.memberPostMore .memberPostMoreButton:hover{background:#202b31}
+.memberPostMoreMenu{position:absolute;right:0;top:calc(100% + 3px);min-width:176px;background:#192229;border:1px solid #37464f;border-radius:11px;box-shadow:0 6px 20px #0008;z-index:6;padding:4px}
+.memberPostMoreMenu button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:9px 10px;border:0;background:none;border-radius:6px;color:#e8edf0;text-align:left;white-space:nowrap;font:600 13px M,Arial,sans-serif;cursor:pointer}
+.memberPostMoreMenu button:disabled{opacity:.6}
+.memberPostMoreMenu button:hover{background:#25323b}
+.memberPostMoreMenu svg{width:17px;height:17px}
+.memberProfilePage #profilePinStatus{margin:10px 16px}
+@media(max-width:760px){.memberPostMore{right:8px}.memberPinnedLabel{padding:9px 14px}}

@@ -23,6 +23,7 @@
   const primary=$('profilePrimaryAction'),visitor=$('profileVisitorActions')
   if(visitor){visitor.hidden=self||!resolved;if(visitor.hidden&&$('profileMore'))$('profileMore').open=false}
   if(self&&primary){primary.replaceChildren(anchor('Edit profile','/account?settings=1','memberEdit'))}
+  for(const menu of document.querySelectorAll('[data-owner-post-action]')){menu.hidden=!self;if(!self)menu.open=false}
   for(const box of document.querySelectorAll('[data-owner-action]')){
    box.replaceChildren();box.hidden=!self
    if(self){const collections=box.closest('#profileCollections');box.append(anchor(collections?'Manage collections':'Create a post',collections?'/collections/manage':'/create','memberPrimary'))}

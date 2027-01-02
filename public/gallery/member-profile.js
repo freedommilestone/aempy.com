@@ -106,4 +106,30 @@
  document.getElementById('profileCopyLink')?.addEventListener('click',copyLink)
  document.addEventListener('click',e=>{if(more?.open&&!more.contains(e.target))closeMore()})
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more?.open){e.preventDefault();closeMore(true)}})
+ // An owner can select one pinned post from the Posts timeline. The server
+ // verifies current ownership and age eligibility before changing storage.
+ let pinBusy=false
+ function closePostMenus(except){for(const menu of root.querySelectorAll('.memberPostMore[open]'))if(menu!==except)menu.open=false}
+ root.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-profile-pin]');if(!button)return
+  const menu=button.closest('.memberPostMore')
+  if(!menu||menu.hidden||pinBusy)return
+  const session=window.aempyMemberSession?.();if(!session?.access_token)return
+  pinBusy=true;button.disabled=true;const label=button.querySelector('span'),previous=label.textContent;label.textContent='Saving…'
+  const note=document.getElementById('profilePinStatus');if(note){note.hidden=true;note.textContent=''}
+  try{
+   const response=await fetch('/profile/'+encodeURIComponent(root.dataset.memberProfile)+'/pin',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:button.dataset.profilePin,postId:button.dataset.postId,created:Number(button.dataset.postCreated)})})
+   const data=await response.json().catch(()=>null)
+   if(window.aempyMemberSession?.()?.user?.id!==session.user.id)return
+   if(!response.ok||!data?.ok)throw Error(data?.error||'Could not update your pinned post.')
+   const url=new URL(location.href);for(const key of ['page','type','q','repostPage'])url.searchParams.delete(key);url.hash='profilePosts'
+   history.replaceState(history.state,'',url.pathname+url.search+url.hash);location.reload()
+  }catch(err){
+   if(note){note.textContent=err.message||'Could not update pinned post.';note.hidden=false;note.scrollIntoView({block:'nearest'})}
+   menu.open=false
+  }finally{pinBusy=false;button.disabled=false;label.textContent=previous}
+ })
+ document.addEventListener('click',e=>{closePostMenus(e.target.closest('.memberPostMore'))})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const menu=root.querySelector('.memberPostMore[open]');if(menu){e.preventDefault();closePostMenus();menu.querySelector('summary')?.focus({preventScroll:true})}}})
+
 })()

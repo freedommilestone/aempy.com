@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('AEMPY_TEST_URL','http://127.0.0.1:3010')
 adult=Path('/tmp/aempy-member-profile-adult.html').read_text()
 guest=Path('/tmp/aempy-public-profile-fixture.html').read_text()
+pinned=Path('/tmp/aempy-member-profile-pinned.html').read_text()
 id=re.search('data-member-profile="([a-f0-9]{64})"',adult).group(1)
 URL=BASE+'/profile/'+id
 badge='/profile/'+id+'/badge/game%3Aelden-ring/legacy'
@@ -13,14 +14,18 @@ with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--single-process'])
  page=browser.new_page(viewport={'width':390,'height':844});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('https://**/*',lambda r:r.abort())
- state={'signed':False,'followed':False,'owner':False}
- page.route(URL,lambda r:r.fulfill(content_type='text/html',body=adult if state['signed'] else guest))
+ state={'signed':False,'followed':False,'owner':False,'pin':False}
+ page.route(URL,lambda r:r.fulfill(content_type='text/html',body=(pinned if state['pin'] else adult) if state['signed'] else guest))
  def social(r):
   if r.request.method=='POST':state['followed']=r.request.post_data_json['value']
   r.fulfill(json={'followers':4+int(state['followed']),'following':7,'followed':state['followed'],'self':state['owner'],'canFollow':not state['owner'],'discoverable':True})
  page.route(BASE+'/profiles/social**',social)
  page.route(BASE+'/interests/api**',lambda r:r.fulfill(json={'self':state['owner'],'entries':rows,'invites':False}))
  page.route(BASE+'/profile/'+id+'/comments*',lambda r:r.fulfill(json={'entries':[{'postTitle':'Example post','href':'/watch/MockVideo02?comments=MockVideo02','message':'A public comment','created':1798412522000,'attachment':False}],'nextCursor':None}))
+ def pin(r):
+  body=r.request.post_data_json;assert body['postId']=='MockVideo03' and body['created']==1798412522000
+  state['pin']=body['action']=='pin';r.fulfill(json={'ok':True})
+ page.route(BASE+'/profile/'+id+'/pin',pin)
  page.route(BASE+'/age',lambda r:r.fulfill(json={'status':'adult' if state['signed'] else 'guest'}))
  page.route(BASE+'/profiles',lambda r:r.fulfill(json={'profile':{'displayName':'Viewer','username':'viewer'}}))
  page.route(BASE+'/notifications/api',lambda r:r.fulfill(json={'unread':0}))
@@ -94,6 +99,7 @@ with sync_playwright() as p:
  assert page.locator('#profilePosts .memberPostGrid').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==1
  expect(page.locator('#profileSocialCounts')).to_contain_text('4')
  expect(page.get_by_role('button',name='Follow',exact=True)).to_be_visible()
+ expect(page.locator('.memberPostMore:visible')).to_have_count(0)
  page.get_by_role('button',name='Follow',exact=True).click()
  expect(page.get_by_role('button',name='Following',exact=True)).to_be_visible()
  expect(page.locator('#profileSocialCounts')).to_contain_text('5')
@@ -135,6 +141,15 @@ with sync_playwright() as p:
  assert page.locator('.memberActions :is(a,button):visible').count()==1
  page.set_viewport_size({'width':390,'height':844});page.evaluate('window.scrollTo(0,0)');page.screenshot(path='/tmp/aempy-owner-profile-reference.png')
  expect(page.get_by_role('button',name='Follow',exact=True)).to_have_count(0)
+ expect(page.locator('.memberPostMore:visible')).to_have_count(3)
+ page.get_by_label('More actions for A quick game clip').click()
+ page.get_by_role('button',name='Pin to profile',exact=True).click()
+ expect(page.locator('#profilePosts .memberPostTitle').first).to_have_text('A quick game clip')
+ expect(page.locator('.memberPinnedLabel')).to_have_text('Pinned')
+ expect(page.locator('#profilePosts .memberPost')).to_have_count(3)
+ page.get_by_label('More actions for A quick game clip').click()
+ page.get_by_role('button',name='Unpin from profile',exact=True).click()
+ expect(page.locator('.memberPinnedLabel')).to_have_count(0)
  expect(page.get_by_role('link',name='View followers list')).to_have_attribute('href','/following?view=followers')
  expect(page.get_by_role('link',name='View following list')).to_have_attribute('href','/following?view=following')
  page.get_by_role('tab',name='Communities').click();expect(page.get_by_role('link',name='Manage communities →')).to_be_visible()
