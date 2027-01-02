@@ -48,7 +48,7 @@ function sponsoredSamples(entries:DirectoryEntry[],ads=sampleAds){
  return ads.flatMap(sample=>{
   const g=entries.find(x=>x.name===sample.name)
   if(!g)return []
-  return ['<a class="gameAd sampleGameAd featuredGame '+e(sample.theme)+'" href="/game/'+e(g.id)+'" data-sample-placement="true"><span class="featureArtwork" aria-hidden="true">'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span><span class="featureShade" aria-hidden="true"></span><small class="featureDisclosure">Sample placement · Not paid</small><div class="featureCopy"><strong>'+e(g.name)+'</strong><span class="featurePitch">'+e(sample.pitch)+'</span><b>Explore game →</b></div></a>']
+  return ['<a class="gameAd sampleGameAd featuredGame '+e(sample.theme)+'" href="/game/'+e(g.id)+'" data-sample-placement="true"><span class="featureArtwork" aria-hidden="true">'+(g.art?'<img src="'+e(g.art)+'" alt="" loading="lazy" decoding="async">':'')+'</span><span class="featureShade" aria-hidden="true"></span><div class="featureCopy"><strong>'+e(g.name)+'</strong><span class="featurePitch">'+e(sample.pitch)+'</span><b>Explore game →</b></div></a>']
  }).join('')
 }
 export async function renderDiscover(category:Category='all',audience:Audience='guest',sampleMode=false,showCharts=false){

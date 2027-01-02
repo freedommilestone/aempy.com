@@ -243,3 +243,35 @@
  .communityMain .communityMembersDialog{inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;transform:none;border:0;border-radius:0}
  .communityMembersHead{padding-top:max(12px,env(safe-area-inset-top))}
 }
+
+/* A title community is a single clean mobile-first page, not a second
+   directory. The roster opens only when its compact avatar row is tapped. */
+.communityPage[data-community-page=title] .communityMain{max-width:880px;padding-top:16px}
+.communityPage[data-community-page=title] .titleCommunityHero{gap:14px;padding:0 0 14px;align-items:center}
+.communityPage[data-community-page=title] .titleCommunityHero .titleCommunityArt{width:84px;height:108px;border:0;border-radius:9px;align-self:center}
+.communityPage[data-community-page=title] .titleCommunityHero h1{font-size:clamp(23px,4.4vw,32px);line-height:1.15;letter-spacing:-.035em}
+.titleCommunityIdentity{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:3px}
+.communityPage[data-community-page=title] .titleContentLink{font-size:12px;font-weight:650;margin:0;min-height:34px;display:inline-flex;align-items:center}
+.communityPage[data-community-page=title] .communityMemberStack{min-height:40px;gap:7px}
+.titleMemberChevron{color:#aebec9;font-size:18px}
+.communityPage[data-community-page=title] .titleCommunityMembership{padding:0 0 15px;display:block;margin:0;border-bottom:1px solid #303c43}
+.communityPage[data-community-page=title] .titleCommunityMembership .gameLogActivity{width:100%;max-width:100%;min-height:52px;grid-template-columns:32px minmax(0,1fr) 20px;gap:10px;padding:7px 13px;border-radius:10px}
+.communityPage[data-community-page=title] .titleCommunityMembership .gameSocialIcon{width:32px;height:32px}
+.communityPage[data-community-page=title] .titleCommunityMembership .gameSocialArrow{display:block}
+.communityPage[data-community-page=title] .titleCommunityMembership .titleStatusText{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.communityPage[data-community-page=title] .communitySectionHead{margin:18px 0 5px}
+.communityPage[data-community-page=title] .communitySectionHead h2{font-size:19px}
+.communityPage[data-community-page=title] .communityGrid{grid-template-columns:minmax(0,1fr);gap:0}
+.communityPage[data-community-page=title] .communityCardArt{flex-basis:52px;height:52px}
+.communityPage[data-community-page=title] .communityCardText .communityMeta span{background:none;padding:0}
+.communityPage[data-community-page=title] .communityCardText .communityMeta span+span::before{content:"·";padding-right:5px;color:#8b9da7}
+.communityPage[data-community-page=title] .communityCardText h2{font-size:16px}
+.communityPage[data-community-page=title] .communityQuietEmpty{padding:3px 0;margin:0;text-align:left;background:none;border:0}
+.communityPage[data-community-page=title] .partyCreateBanner{margin:12px 0 10px}
+.communityPage[data-community-page=title] .communityHelp{margin-top:12px}
+.communityPage[data-community-page=title] .titlePersonCard{padding:0;border:0}
+.communityPage[data-community-page=title] .titlePersonCard .communityMemberListRow{padding:12px 0}
+.communityPage[data-community-page=title] .partyInvite{padding:5px 0 12px 55px;border-bottom:1px solid #303c43}
+.communityPage[data-community-page=title] #titleRosterMore{margin:12px 16px 16px}
+.communityPage[data-community-page=title] #titleRosterStatus:not(:empty){padding:0 16px 10px}
+@media(max-width:400px){.communityPage[data-community-page=title] .titleCommunityHero .titleCommunityArt{width:70px;height:94px}.communityPage[data-community-page=title] .titleCommunityHero{gap:12px}.communityPage[data-community-page=title] .communityMain{padding:12px 12px 85px}}

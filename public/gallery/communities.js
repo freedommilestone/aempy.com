@@ -155,35 +155,85 @@
   return
  }
  if(page==='title'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(slug)){
-  let data=null,titleGeneration=0
+  let data=null,titleGeneration=0,rosterCursor=null,rosterGeneration=0,rosterBusy=false,rosterSeen=new Set(),peopleById=new Map()
+  const roster=$('titleMembersDialog'),list=$('titlePeopleCards'),more=$('titleRosterMore'),rosterStatus=$('titleRosterStatus'),opener=$('titlePeople')
+  const validPerson=p=>p&&typeof p.name==='string'&&typeof p.username==='string'&&/^[a-f0-9]{64}$/.test(p.id)
+  const face=p=>'<span class="communityMemberFace" aria-hidden="true">'+esc(p.name.slice(0,1).toUpperCase())+(typeof p.avatar==='string'&&p.avatar.startsWith('/profile-avatar/'+p.id+'?v=')&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" alt="" loading="lazy" onerror="this.hidden=true">':'')+'</span>'
+  const countOther=d=>Math.max(0,(Number.isInteger(d?.memberCount)?d.memberCount:0)-(d?.joined===true?1:0))
+  const countLabel=n=>n===0?'No other members yet':n+' '+(n===1?'other member':'other members')
   function membershipCopy(joined){
    $('titleMembershipText').textContent=joined?'You’re in this community.':'Join this community to meet members and create parties.'
    $('createTitleParty').hidden=!joined
   }
-  function renderTitle(d){
-   data=d;const partyList=d.parties||[],joined=d.joined===true
-   $('titleMemberCount').textContent=d.memberCount+' '+(d.memberCount===1?'member':'members');$('titleMemberCount').hidden=!d.memberCount
-   membershipCopy(joined)
-   $('titleParties').innerHTML=partyList.map(c=>card(c)).join('');$('titlePartyEmpty').hidden=partyList.length>0
-   const manageable=partyList.filter(c=>['owner','moderator'].includes(c.role)&&(c.review==='approved'||c.visibility==='invite')&&!c.archived)
-   $('titlePeople').hidden=false
-   $('titlePeopleCards').innerHTML=(d.people||[]).map((p,i)=>'<article class="titlePersonCard"><a href="/profile/'+esc(p.id)+'"><span class="titlePersonAvatar">'+(typeof p.avatar==='string'&&/^\/profile-avatar\/[a-f0-9]{64}\?v=\d+$/.test(p.avatar)?'<img src="'+esc(p.avatar)+'" alt="" loading="lazy">':esc(p.name.slice(0,1).toUpperCase()))+'</span><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · Member'+'</small></span></a>'+(p.invites&&manageable.length?'<details class="partyInvite"><summary>Invite to party</summary><select aria-label="Select party" data-invite-select="'+i+'">'+manageable.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('')+'</select><button class="communitySecondary" data-title-invite="'+i+'">Send invite</button></details>':'')+'</article>').join('')||'<p>No other members have joined this community yet.</p>'
+  function appendPeople(records){
+   const manageable=(data?.parties||[]).filter(c=>['owner','moderator'].includes(c.role)&&(c.review==='approved'||c.visibility==='invite')&&!c.archived)
+   for(const raw of records.filter(validPerson)){
+    if(rosterSeen.has(raw.id))continue
+    const p=peopleById.get(raw.id)||raw;peopleById.set(p.id,p);rosterSeen.add(p.id)
+    list.insertAdjacentHTML('beforeend','<article class="titlePersonCard"><a class="communityMemberListRow" href="/profile/'+esc(p.id)+'">'+face(p)+'<span class="communityMemberListName"><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+'</small></span><span aria-hidden="true">›</span></a>'+(p.invites&&manageable.length?'<details class="partyInvite"><summary>Invite to party</summary><select aria-label="Select party" data-invite-select="'+esc(p.id)+'">'+manageable.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('')+'</select><button class="communitySecondary" data-title-invite="'+esc(p.id)+'">Send invite</button></details>':'')+'</article>')
+   }
   }
+  function resetRoster(){
+   rosterGeneration++;rosterBusy=false;rosterCursor=null;rosterSeen.clear();list.replaceChildren();rosterStatus.textContent='';more.hidden=true;more.disabled=false
+  }
+  async function loadRoster(){
+   if(rosterBusy||!roster.open||!data?.joined)return
+   const at=rosterGeneration;rosterBusy=true;more.disabled=true;rosterStatus.textContent='Loading members…'
+   try{
+    const d=await api({action:'roster',titleKey:slug,...(rosterCursor?{after:rosterCursor}:{})})
+    if(at!==rosterGeneration||!roster.open)return
+    appendPeople(d.people||[])
+    $('titleRosterCount').textContent=countLabel(d.memberCount)
+    rosterCursor=typeof d.nextCursor==='string'&&/^[a-f0-9]{64}$/.test(d.nextCursor)?d.nextCursor:null
+    more.hidden=!rosterCursor;more.textContent='Show more members';rosterStatus.textContent=rosterSeen.size?'':'No other members yet.'
+   }catch(e){
+    if(at!==rosterGeneration||!roster.open)return
+    if([401,403,404].includes(e.status)){list.replaceChildren();rosterSeen.clear();more.hidden=true;$('titleRosterCount').textContent=''}
+    else{more.hidden=false;more.textContent='Try again'}
+    rosterStatus.textContent=e.message
+   }finally{if(at===rosterGeneration){rosterBusy=false;more.disabled=false}}
+  }
+  opener.onclick=()=>{
+   if(!data)return
+   resetRoster();$('titleRosterCount').textContent=countLabel(countOther(data));appendPeople(data.people||[])
+   rosterStatus.textContent=rosterSeen.size?'':'No other members yet.'
+   more.hidden=!data.joined||countOther(data)<=rosterSeen.size;more.textContent='Show more members'
+   roster.showModal()
+  }
+  $('closeTitleMembers').onclick=()=>roster.close()
+  roster.addEventListener('close',()=>{resetRoster();if(!opener.hidden)opener.focus({preventScroll:true})})
+  more.onclick=loadRoster
+  function renderTitle(d){
+   if(roster.open)roster.close()
+   data=d;const partyList=(d.parties||[]).slice().sort((a,b)=>Number(!!b.role)-Number(!!a.role)||Number(!!b.invited)-Number(!!a.invited)),joined=d.joined===true
+   peopleById=new Map((d.people||[]).filter(validPerson).map(p=>[p.id,p]))
+   $('titleMemberCount').textContent=countLabel(countOther(d));$('titleMemberFaces').innerHTML=[...peopleById.values()].slice(0,4).map(face).join('')
+   $('titleMemberFaces').hidden=!peopleById.size;opener.hidden=false
+   membershipCopy(joined)
+   $('titleParties').innerHTML=partyList.map(c=>card(c)).join('')
+   $('titlePartyEmpty').hidden=partyList.length>0
+  }
+  const initialParties=$('titleParties').innerHTML
+  const initialEmpty=$('titlePartyEmpty').hidden
   async function refreshTitle(){
    const at=++titleGeneration
    try{const d=await api({action:'title',titleKey:slug});if(at===titleGeneration)renderTitle(d)}
-   catch(e){if(at===titleGeneration)status(e.message)}
+   catch(e){if(at===titleGeneration){
+    if([401,403].includes(e.status)){if(roster.open)roster.close();data=null;peopleById.clear();opener.hidden=true;membershipCopy(false);$('titleParties').innerHTML=initialParties;$('titlePartyEmpty').hidden=initialEmpty}
+    status(e.message)
+   }}
   }
   window.addEventListener('aempy:membership-changed',event=>{
    if(event.detail?.key!==slug)return
+   if(roster.open)roster.close()
    membershipCopy(event.detail.joined)
    refreshTitle()
   })
-  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key)&&token())refreshTitle()})
-  $('titlePeopleCards').addEventListener('click',async ev=>{
+  window.addEventListener('storage',event=>{if(['aempy-membership-refresh','aempy-badge-refresh','aempy-party-refresh'].includes(event.key)&&token())refreshTitle()})
+  list.addEventListener('click',async ev=>{
    const b=ev.target.closest('[data-title-invite]');if(!b||b.disabled||!data)return
-   const i=Number(b.dataset.titleInvite),p=data.people[i],select=$('titlePeopleCards').querySelector('[data-invite-select="'+i+'"]');if(!p||!select)return
-   b.disabled=true;try{await api({action:'invite',slug:select.value,target:p.id});status('Invitation sent. They can decide whether to join.')}catch(e){status(e.message)}finally{b.disabled=false}
+   const id=b.dataset.titleInvite,p=peopleById.get(id),select=list.querySelector('[data-invite-select="'+CSS.escape(id)+'"]');if(!p||!p.invites||!select)return
+   b.disabled=true;try{await api({action:'invite',slug:select.value,target:p.id});rosterStatus.textContent='Invitation sent.'}catch(e){rosterStatus.textContent=e.message}finally{b.disabled=false}
   })
   $('createTitleParty').hidden=true
   if(token())refreshTitle()

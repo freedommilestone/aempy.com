@@ -79,7 +79,7 @@ with sync_playwright() as p:
  state['ads']=[];state['rating_error']=True
  page.reload(wait_until='domcontentloaded')
  expect(page.locator('#gameSponsors .sampleGameAd')).to_have_count(4)
- expect(page.locator('#gameSponsors .sampleGameAd .featureDisclosure').first).to_have_text('Sample placement · Not paid')
+ expect(page.locator('#gameSponsors .sampleGameAd .featureDisclosure')).to_have_count(0)
  expect(page.locator('#gameSponsors .sampleGameAd .featureArtwork img')).to_have_count(4)
  expect(page.locator('#sponsoredDisclosure')).to_contain_text('No paid sponsorship')
  expect(page.locator('#gameSponsors a[rel~=sponsored]')).to_have_count(0)
