@@ -1,7 +1,8 @@
 /* Mobile Account opens a left-side navigation drawer; the link remains a
    usable account-page fallback if modal dialogs are unavailable. */
 ;(()=>{
- const authKey=window.AEMPY_AUTH_CONFIG?.storageKey||'sb-fyiygeejsylbthfcddgi-auth-token',revisionKey='aempy-profile-revision'
+ const authKey=window.AEMPY_AUTH_CONFIG?.storageKey||'sb-fyiygeejsylbthfcddgi-auth-token',revisionKey='aempy-profile-revision',connectionRevision='aempy-connections-revision',cacheKey='aempy-drawer-counts-v1'
+ window.aempyConnectionsChanged=()=>{try{localStorage.setItem(connectionRevision,String(Date.now())+':'+Math.random())}catch{}window.dispatchEvent(new Event('aempy-connections-changed'))}
  function storedSession(){
   try{return JSON.parse(localStorage.getItem(authKey)||'null')}catch{return null}
  }
@@ -37,6 +38,7 @@
   }
   async function show(profile,controller,current,id){
    if(typeof profile?.displayName!=='string'||!profile.displayName.trim()){reset(true);return}
+   onProfile(profile,null,false)
    const initial=document.createElement('span');initial.className='mobileAccountInitial';initial.textContent=Array.from(profile.displayName.trim())[0].toUpperCase()
    const match=typeof profile.avatarUrl==='string'?profile.avatarUrl.match(/^\/profile-avatar\/([a-f0-9]{64})\?v=\d{1,8}$/):null
    let img=null
@@ -114,38 +116,72 @@
   document.body.append(drawer)
   const drawerTitle=drawer.querySelector('#mobileAccountTitle'),drawerHandle=drawer.querySelector('.drawerHandle'),drawerAvatar=drawer.querySelector('.drawerAvatarSlot'),connections=drawer.querySelector('.drawerConnections'),signIn=drawer.querySelector('.drawerSignIn')
   const countNodes=connections.querySelectorAll('strong')
-  let profile=null,countRequest=null
-  function clearCounts(){countRequest?.abort();countRequest=null;for(const node of countNodes)node.textContent='—'}
+  let profile=null,profileUser=null,countOwner=null,countRequest=null,snapshot=null,lastAttempt=0
   const validCount=n=>Number.isSafeInteger(n)&&n>=0
-  async function refreshCounts(){
-   clearCounts()
-   const current=session()?.access_token
-   if(!current||!drawer.open||!profile)return
-   const request=new AbortController();countRequest=request
+  const validCounts=d=>validCount(d?.following)&&(validCount(d.followers)||d.followers===null)&&typeof d.followersLowerBound==='boolean'
+  const fmt=n=>n.toLocaleString('en-US')
+  function forgetCache(){try{sessionStorage.removeItem(cacheKey)}catch{}}
+  function renderCounts(){
+   const usable=profile&&profileUser===countOwner&&session()?.user?.id===countOwner&&snapshot?.owner===countOwner
+   countNodes[0].textContent=usable?fmt(snapshot.following):'—'
+   countNodes[1].textContent=usable&&window.AEMPY_AUDIENCE!=='teen'&&snapshot.followers!==null?(snapshot.followersLowerBound?'≥':'')+fmt(snapshot.followers):'—'
+  }
+  function syncCountOwner(){
+   const owner=sessionHint()?storedSession()?.user?.id||null:null
+   if(owner===countOwner)return
+   countRequest?.abort();countRequest=null;snapshot=null;lastAttempt=0
+   if(countOwner||!owner)forgetCache()
+   countOwner=owner
+   if(owner)try{
+    const cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null')
+    if(cached?.owner===owner&&validCounts(cached)&&Number.isFinite(cached.at)&&cached.at<=Date.now()&&Date.now()-cached.at<=120000&&cached.revision===(localStorage.getItem(connectionRevision)||''))snapshot=cached
+    else forgetCache()
+   }catch{}
+   renderCounts()
+  }
+  async function refreshCounts(force=false){
+   syncCountOwner()
+   const active=session(),owner=active?.user?.id
+   if(!owner||owner!==countOwner||document.hidden||getComputedStyle(trigger).display==='none')return
+   if(countRequest&&!force)return
+   if(!force&&(snapshot&&Date.now()-snapshot.at<30000||Date.now()-lastAttempt<8000))return
+   countRequest?.abort()
+   const request=new AbortController();countRequest=request;lastAttempt=Date.now()
    const timer=setTimeout(()=>request.abort(),10000)
-   const read=async(path,body)=>{
-    const headers={Authorization:'Bearer '+current};if(body)headers['Content-Type']='application/json'
-    const r=await fetch(path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',signal:request.signal})
-    if(path==='/profiles/social'&&r.status===403)return {restricted:true}
-    if(!r.ok)throw Error('Unavailable');return r.json()
-   }
+   let revision='';try{revision=localStorage.getItem(connectionRevision)||''}catch{}
    try{
-    const [social,channels,timeline]=await Promise.allSettled([read('/profiles/social'),read('/subscriptions',{action:'read',accountOverview:true}),read('/timeline',{action:'read'})])
-    if(countRequest!==request||session()?.access_token!==current||!drawer.open)return
-    const data=social.status==='fulfilled'?social.value:null
-    if(validCount(data?.followers))countNodes[1].textContent=(data.followersLowerBound?'≥':'')+data.followers.toLocaleString('en-US')
-    const list=channels.status==='fulfilled'?channels.value?.channels:null,following=timeline.status==='fulfilled'?timeline.value?.following:null
-    if((validCount(data?.following)||data?.restricted)&&Array.isArray(list)&&Array.isArray(following)){
-     const keys=new Set((Array.isArray(data.people)?data.people:[]).map(p=>p.channelKey))
-     countNodes[0].textContent=(list.filter(c=>c.following&&!keys.has(c.channel)).length+following.length+(data.following||0)).toLocaleString('en-US')
-    }
-   }catch{}finally{clearTimeout(timer);if(countRequest===request)countRequest=null}
+    const r=await fetch('/profiles/connection-counts',{headers:{Authorization:'Bearer '+active.access_token},cache:'no-store',signal:request.signal})
+    if(countRequest!==request||session()?.user?.id!==owner||countOwner!==owner)return
+    if(!r.ok){if(r.status===401||r.status===403){if(session()?.access_token!==active.access_token){lastAttempt=0;setTimeout(()=>refreshCounts(),0)}else{snapshot=null;forgetCache();renderCounts()}}return}
+    const data=await r.json()
+    if(countRequest!==request||session()?.user?.id!==owner||countOwner!==owner||!validCounts(data))return
+    snapshot={owner,following:data.following,followers:data.followers,followersLowerBound:data.followersLowerBound,at:Date.now(),revision}
+    try{sessionStorage.setItem(cacheKey,JSON.stringify(snapshot))}catch{}
+    renderCounts()
+   }catch{/* Keep verified counts during a transient failure, never invent zero. */}
+   finally{clearTimeout(timer);if(countRequest===request)countRequest=null}
   }
   const refreshProfile=profileIcon(trigger,(value,picture,pending)=>{
-   profile=value;clearCounts();drawerAvatar.replaceChildren();drawerTitle.textContent=value?.displayName||'Account';drawerHandle.textContent=value?.username?'@'+value.username:'';drawerHandle.hidden=!value?.username;connections.hidden=!value;signIn.hidden=!!value||!!pending
+   const nextUser=value?session()?.user?.id||null:null,same=nextUser&&nextUser===profileUser
+   profile=value;profileUser=nextUser;syncCountOwner()
+   if(!same||picture)drawerAvatar.replaceChildren()
+   drawerTitle.textContent=value?.displayName||'Account';drawerHandle.textContent=value?.username?'@'+value.username:'';drawerHandle.hidden=!value?.username;connections.hidden=!value;signIn.hidden=!!value||!!pending
    if(value&&picture){const copy=picture.cloneNode(true);copy.querySelector('img')?.addEventListener('error',e=>e.currentTarget.remove(),{once:true});drawerAvatar.append(copy)}
-   if(drawer.open&&value)refreshCounts()
+   if(!value&&!pending){snapshot=null;forgetCache();countRequest?.abort();countRequest=null;lastAttempt=0}
+   renderCounts();if(value)refreshCounts()
   })
+  function invalidateCounts(){forgetCache();if(snapshot)snapshot.at=0;refreshCounts(true)}
+  window.addEventListener('aempy-connections-changed',invalidateCounts)
+  window.addEventListener('storage',e=>{
+   if(e.key===authKey||e.key===null){syncCountOwner();refreshCounts()}
+   if(e.key===connectionRevision)invalidateCounts()
+  })
+  // Begin the lightweight read as soon as a usable session is restored,
+  // independently of menu interaction and the profile-picture download.
+  Promise.resolve(window.aempyMemberReady).then(()=>refreshCounts())
+  window.addEventListener('resize',()=>refreshCounts())
+  window.addEventListener('pageshow',()=>refreshCounts())
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCounts()})
   const creditLink=drawer.querySelector('a[href="/credits"]')
   const creditBadge=document.createElement('span');creditBadge.className='accountCreditBadge';creditBadge.hidden=true;creditBadge.setAttribute('aria-live','polite')
   creditLink.insertBefore(creditBadge,creditLink.querySelector('.mobileAccountArrow'))
@@ -168,16 +204,16 @@
    }catch{}finally{clearTimeout(timer);if(creditRequest===request)creditRequest=null}
   }
   window.addEventListener('storage',e=>{if(e.key===authKey||e.key===null)refreshCredit()})
-  window.addEventListener('pagehide',()=>{clearCredit();clearCounts()})
+  window.addEventListener('pagehide',()=>{clearCredit();countRequest?.abort();countRequest=null;lastAttempt=0})
   document.addEventListener('visibilitychange',()=>{if(drawer.open&&!document.hidden){refreshCredit();refreshProfile?.(true)}})
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',drawer.id);trigger.setAttribute('aria-expanded','false')
   trigger.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-   e.preventDefault();drawer.showModal();Promise.resolve(window.aempyRestoreMember?.()).then(()=>{refreshCredit();refreshProfile?.(true)});trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
+   e.preventDefault();syncCountOwner();renderCounts();drawer.showModal();refreshCounts();Promise.resolve(window.aempyRestoreMember?.()).then(()=>{refreshCredit();refreshProfile?.();refreshCounts()});trigger.setAttribute('aria-expanded','true');window.dispatchEvent(new Event('aempy-account-drawer'))
   })
   drawer.querySelector('.mobileAccountClose').onclick=()=>drawer.close()
   drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()})
-  drawer.addEventListener('close',()=>{clearCredit();clearCounts();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});window.dispatchEvent(new Event('aempy-account-drawer'))})
+  drawer.addEventListener('close',()=>{clearCredit();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});window.dispatchEvent(new Event('aempy-account-drawer'))})
   window.addEventListener('pageshow',()=>{if(drawer.open)drawer.close()})
  }
  // Post detail navigation can mount asynchronously, after DOMContentLoaded.

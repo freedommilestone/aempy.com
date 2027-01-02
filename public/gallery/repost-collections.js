@@ -22,7 +22,7 @@
   for(const b of document.querySelectorAll('[data-undo-repost]'))b.hidden=!(token()&&state.me===id&&state.shares?.some(s=>s.id===b.dataset.undoRepost&&s.player===id))
  }
  submit({action:'read'}).then(data=>{state=data;update()}).catch(()=>{})
- follow.onclick=async()=>{if(!state)return;follow.disabled=true;try{state=await submit({action:'follow',id,value:!state.following?.includes(id)});update();status.textContent='Follow preference saved.'}catch(e){status.textContent=e.message}finally{follow.disabled=false}}
+ follow.onclick=async()=>{if(!state)return;follow.disabled=true;try{state=await submit({action:'follow',id,value:!state.following?.includes(id)});window.aempyConnectionsChanged?.();update();status.textContent='Follow preference saved.'}catch(e){status.textContent=e.message}finally{follow.disabled=false}}
  for(const b of document.querySelectorAll('[data-undo-repost]'))b.onclick=async()=>{
   if(!token()||state?.me!==id)return
   b.disabled=true

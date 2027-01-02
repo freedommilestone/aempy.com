@@ -47,6 +47,16 @@ async function legacyFor(id:string,channel:string|undefined,uid?:string){
  }):[]
  return {legacy,people}
 }
+export function countProfileFollowers(followers:Follow[],legacyMembers:ReadonlySet<string>){
+ // Existing channel subscriber hashes cannot be reversed into profile IDs.
+ // Deduplicate every known relationship; disclose a lower bound for old
+ // overlapping records rather than inventing an exact count.
+ const known=followers.filter(r=>r.legacyKey),overlap=known.filter(r=>legacyMembers.has(r.legacyKey!)).length,unknown=followers.length-known.length
+ const remaining=legacyMembers.size-overlap
+ const followersCount=legacyMembers.size+known.length-overlap+Math.max(0,unknown-remaining)
+ const followersLowerBound=remaining>0&&unknown>0
+ return {followers:followersCount,followersLowerBound}
+}
 export async function socialProfile(id:string,viewer:string,uid?:string){
  const p=await getPublicProfile(id)
  const {rows}=await readProfileFollows()
@@ -56,16 +66,10 @@ export async function socialProfile(id:string,viewer:string,uid?:string){
  const {legacy,people}=await legacyFor(id,p?.channelKey,uid)
  const legacyMembers=new Set(legacy?.members||[])
  const legacyFollowed=!!uid&&!!p?.channelKey&&legacyMembers.has(memberLegacyKey(uid,p.channelKey))
- // Existing channel subscriber hashes cannot be reversed into profile IDs.
- // Deduplicate every known relationship; disclose a lower bound for old
- // overlapping records rather than inventing an exact count.
- const known=followers.filter(r=>r.legacyKey),overlap=known.filter(r=>legacyMembers.has(r.legacyKey!)).length,unknown=followers.length-known.length
- const remaining=legacyMembers.size-overlap
- const followerCount=legacyMembers.size+known.length-overlap+Math.max(0,unknown-remaining)
- const lowerBound=remaining>0&&unknown>0
+ const followerCounts=countProfileFollowers(followers,legacyMembers)
  const direct=own?(await Promise.all(following.slice(0,100).map(async r=>{try{return await getPublicProfile(r.to)}catch{return null}}))).filter(Boolean):[]
  const list=own?[...new Map([...direct,...people].filter(x=>x?.publicId&&x.publicId!==id).map(x=>[x!.publicId!,{id:x!.publicId!,name:x!.displayName,username:x!.username,avatar:x!.avatarUrl,channelKey:x!.channelKey}])).values()]:undefined
- return {following:own?new Set([...following.map(r=>r.to),...people.flatMap(x=>x.publicId?[x.publicId]:[])]).size:following.length,followers:followerCount,followersLowerBound:lowerBound,followed:legacyFollowed||followers.some(r=>r.from===viewer),self:own,discoverable,enabled,canFollow:!own&&discoverable,...(own?{people:list}:{})}
+ return {following:own?new Set([...following.map(r=>r.to),...people.flatMap(x=>x.publicId?[x.publicId]:[])]).size:following.length,...followerCounts,followed:legacyFollowed||followers.some(r=>r.from===viewer),self:own,discoverable,enabled,canFollow:!own&&discoverable,...(own?{people:list}:{})}
 }
 export async function changeProfileFollow(from:string,to:string,value:boolean,uid?:string){
  if(!validPublicId(from)||!validPublicId(to)||from===to)return {status:400,error:'Choose another profile.'}

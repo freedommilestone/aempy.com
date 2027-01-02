@@ -227,7 +227,7 @@ async function timeline(action='read',id,value,signal){
  const response=await fetch('/timeline',{method:'POST',headers:window.memberToken()?memberHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,id,value,...(action==='repost'&&value===true&&window.AEMPY_AUDIENCE==='adult'?{publishProfile:true}:{})}),signal})
  if(response.status===401&&['liked','videos','repost'].includes(action)){window.signInToParticipate();return}
  if(!response.ok)throw Error(response.status===401?'Open Account to refresh your sign-in.':'Unable to update reposts. Try again shortly.')
- const nextSocial=await response.json();social={...nextSocial,profileFollowing:Array.isArray(nextSocial.profileFollowing)?nextSocial.profileFollowing:action==='read'?[]:social.profileFollowing||[]}
+ const nextSocial=await response.json();if(action==='follow')window.aempyConnectionsChanged?.();social={...nextSocial,profileFollowing:Array.isArray(nextSocial.profileFollowing)?nextSocial.profileFollowing:action==='read'?[]:social.profileFollowing||[]}
  if(action==='liked'||action==='videos'){
   localReactions[action].delete(id)
   try{localStorage.setItem(storageKey(action),JSON.stringify([...localReactions[action]]))}catch{}
@@ -408,6 +408,7 @@ async function syncSubscriptions(action='read',name,value){
  const r=await fetch('/subscriptions',{method:'POST',headers,body:JSON.stringify({action,name,value,legacy,profileChannel:channel}),...(action==='read'?{signal:readTimeout()}: {})})
  if(!r.ok)throw Error()
  const data=await r.json()
+ if(action==='follow'||action==='followMany'||legacy.length&&window.memberToken())window.aempyConnectionsChanged?.()
  studio=data.studio
  subscriptions=new Map(data.channels.map(row=>[row.channel,row]))
  sets.following=new Set(data.channels.filter(row=>row.following).map(row=>row.channel))
@@ -1350,7 +1351,7 @@ document.addEventListener('click',async e=>{
    btn.disabled=true
    try{
     const r=await fetch('/profiles/social',{method:'POST',headers:memberHeaders(),body:JSON.stringify({profile:v.profileId,value:!isFollowed(v)}),cache:'no-store'})
-    const result=await r.json();if(!r.ok)throw Error(result.error||'Could not update follow.')
+    const result=await r.json();if(!r.ok)throw Error(result.error||'Could not update follow.');window.aempyConnectionsChanged?.()
     await timeline();await syncSubscriptions('read')
     for(const b of document.querySelectorAll('[data-toggle="following"]')){const on=isFollowed(find(b.dataset.id));b.setAttribute('aria-pressed',String(on));b.textContent=on?'Following':'+ Follow'}
     if(!watchId&&!document.querySelector('.threadBody'))render()

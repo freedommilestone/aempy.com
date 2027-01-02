@@ -9,7 +9,10 @@ photo='/profile-avatar/'+'a'*64+'?v=1'
 photo2='/profile-avatar/'+'a'*64+'?v=2'
 profile={'username':'player','displayName':'Jake Example','publicId':'a'*64,'avatarUrl':photo}
 current={'profile':profile,'status':200}
-calls=[];images=[];credit_calls=[]
+calls=[];images=[];credit_calls=[];count_calls=[]
+counts={'following':5,'followers':7,'followersLowerBound':False}
+def count_api(route):
+ count_calls.append(route.request.headers.get('authorization'));route.fulfill(json=counts)
 def credit_api(route):
  credit_calls.append(route.request.headers.get('authorization'));route.fulfill(json={'availableCredits':0,'mode':'demo_only','checkoutAvailable':False})
 avatar=io.BytesIO()
@@ -36,17 +39,20 @@ with sync_playwright() as p:
  page.route(BASE+'/profiles',profile_api)
  page.route(BASE+'/profiles/social',lambda r:r.fulfill(json={'following':3,'followers':7,'people':[{'channelKey':'member-channel'}]}))
  page.route(BASE+'/credits/balance',credit_api)
+ page.route(BASE+'/profiles/connection-counts',count_api)
  page.route(BASE+'/profile-avatar/**',photo_api)
  for endpoint,body in {'age':{'status':'guest'},'videos':[],'timeline':{'me':'guest','following':['private-collection'],'shares':[],'totals':{}},'subscriptions':{'studio':False,'channels':[{'channel':'member-channel','following':True},{'channel':'source','following':True}]},'boosts':{'active':[],'plans':{}},'viewers':{},'comments':{'ageRestricted':True},'notifications/api':{'unread':0},'preferences':{'preferences':{'completed':True},'signals':{}}}.items():
   page.route(BASE+'/'+endpoint+'*',mock(body))
  page.goto(BASE+'/',wait_until='domcontentloaded')
  link=page.locator('.mobileProfileTrigger')
  expect(link.locator('svg')).to_be_visible();expect(link.locator('.mobileAccountAvatar')).to_be_hidden()
- assert not calls
+ assert not calls and not count_calls
  store(page,session)
  expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
  expect(link.locator('svg')).to_be_hidden()
  assert calls[-1]=='Bearer fake-one'
+ expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('5')
+ assert 1<=len(count_calls)<=2 and set(count_calls)=={'Bearer fake-one'},count_calls
  page.wait_for_function("()=>{const e=document.querySelector('.mobileProfileTrigger .mobileAccountAvatar img');return e?.complete&&e.naturalWidth>0}")
  # On a signed-in hard navigation, deliberately delay BOTH profile identity
  # and image bytes. Neither guest silhouette nor initials may paint.
@@ -99,7 +105,10 @@ with sync_playwright() as p:
  page.goto(BASE+'/',wait_until='domcontentloaded')
  expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
  expect(link).to_have_accessible_name('Open account menu')
+ before_counts=len(count_calls)
  link.click();expect(page.locator('#mobileAccountDrawer')).to_be_visible()
+ assert page.locator('.drawerConnections strong').all_text_contents()==['5','7']
+ assert len(count_calls)==before_counts,'Opening drawer must not fetch fresh counts'
  expect(page.get_by_role('link',name='Saved & Collections')).to_be_visible()
  expect(page.locator('#mobileAccountTitle')).to_have_text(profile['displayName'])
  expect(page.locator('.drawerHandle')).to_have_text('@player')
@@ -112,6 +121,31 @@ with sync_playwright() as p:
  expect(page.locator('#mobileAccountDrawer a[href="/credits"] .accountCreditBadge')).to_contain_text('Demo only')
  assert credit_calls[-1].startswith('Bearer fake-')
  page.keyboard.press('Escape')
+ link.click();assert page.locator('.drawerConnections strong').all_text_contents()==['5','7']
+ assert len(count_calls)==before_counts
+ # Refresh after a confirmed mutation without blanking the current figures.
+ held_counts=[]
+ def hold_counts(route):held_counts.append(route)
+ page.route(BASE+'/profiles/connection-counts',hold_counts)
+ page.evaluate('window.aempyConnectionsChanged()')
+ for _ in range(40):
+  if held_counts:break
+  page.wait_for_timeout(100)
+ assert held_counts
+ assert page.locator('.drawerConnections strong').all_text_contents()==['5','7']
+ counts.update(following=6,followers=8)
+ held_counts[0].fulfill(json=counts)
+ expect(page.locator('.drawerConnections strong').first).to_have_text('6')
+ page.unroute(BASE+'/profiles/connection-counts',hold_counts)
+ page.keyboard.press('Escape')
+ # Cache survives a same-account navigation before a deliberately slow refresh.
+ page.goto(BASE+'/discover',wait_until='domcontentloaded')
+ expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
+ link.click();assert page.locator('.drawerConnections strong').all_text_contents()==['6','8']
+ page.keyboard.press('Escape')
+ counts.update(following=5,followers=7)
+ page.evaluate('window.aempyConnectionsChanged()')
+ expect(page.locator('.drawerConnections strong').first).to_have_text('5')
  profile['avatarUrl']=photo2;revised(page)
  expect(link.locator('.mobileAccountAvatar img')).to_have_attribute('src',photo2)
  profile['avatarUrl']='/profile-avatar/'+'a'*64+'?v=3';revised(page)
@@ -119,7 +153,10 @@ with sync_playwright() as p:
  expect(link.locator('.mobileAccountInitial')).to_have_text('J')
  # Never follow arbitrary profile image URLs or reveal the previous account.
  profile['avatarUrl']='https://external.example/track.png';profile['displayName']='Other Viewer'
+ counts.update(following=1,followers=2)
  store(page,{**session,'access_token':'fake-two','user':{'id':'second'}})
+ expect(page.locator('.drawerConnections strong').first).not_to_have_text('5')
+ expect(page.locator('.drawerConnections strong').first).to_have_text('1')
  expect(link.locator('.mobileAccountInitial')).to_have_text('O')
  expect(link.locator('.mobileAccountAvatar img')).to_have_count(0)
  assert calls[-1]=='Bearer fake-two'
@@ -129,6 +166,8 @@ with sync_playwright() as p:
  expect(link.locator('.mobileAccountAvatar img')).to_have_attribute('src',photo2)
  # A detail page has the back arrow in the same slot; returning to
  # the original Home page restores the verified account drawer.
+ page.goto(BASE+'/',wait_until='domcontentloaded')
+ expect(link.locator('.mobileAccountAvatar img')).to_be_visible()
  page.goto(BASE+'/watch/FYH9n37B7Yw',wait_until='domcontentloaded')
  expect(page.locator('.mobileContextBack')).to_be_visible()
  expect(page.locator('.mobileProfileTrigger')).to_be_hidden()
@@ -137,10 +176,13 @@ with sync_playwright() as p:
  expect(link.locator('.mobileAccountAvatar img')).to_have_attribute('src',photo2)
  link.click();expect(page.locator('#mobileAccountDrawer')).to_be_visible()
  expect(page.locator('#mobileAccountTitle')).to_have_text(profile['displayName'])
- expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('5')
+ expect(page.locator('.drawerConnections a[href="/following"] strong')).to_have_text('1')
  page.keyboard.press('Escape')
  store(page,None)
  expect(link.locator('.mobileAccountAvatar')).to_be_hidden();expect(link.locator('svg')).to_be_visible()
+ page.reload(wait_until='domcontentloaded')
+ expect(link).to_have_attribute('data-mounted','true')
+ assert page.evaluate("sessionStorage.getItem('aempy-drawer-counts-v1')===null")
  link.click();expect(page.locator('#mobileAccountDrawer .accountCreditBadge')).to_be_hidden();expect(page.locator('.drawerConnections')).to_be_hidden();expect(page.locator('.drawerSignIn')).to_be_visible();page.keyboard.press('Escape')
  calls_before=len(calls)
  store(page,{**session,'expires_at':int(time.time())-5})

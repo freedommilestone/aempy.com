@@ -30,7 +30,7 @@ export default function Onboarding({getToken,onComplete,editing=false}:{getToken
   if(busy)return
   setBusy(true);setError('')
   try{
-   if(!skip&&selected.length)await request('/subscriptions',{action:'followMany',names:selected})
+   if(!skip&&selected.length){await request('/subscriptions',{action:'followMany',names:selected});try{localStorage.setItem('aempy-connections-revision',String(Date.now())+':'+Math.random())}catch{}window.dispatchEvent(new Event('aempy-connections-changed'))}
    const response=await request('/preferences',skip?{skip:true}:{topics,games,completed:true})
    if(response.signals){try{const s=JSON.parse(localStorage.getItem('sb-fyiygeejsylbthfcddgi-auth-token')||'null');if(s?.user?.id)localStorage.setItem('aempy-'+s.user.id+'-preferences',JSON.stringify(response.signals))}catch{}}
    onComplete(response.preferences)

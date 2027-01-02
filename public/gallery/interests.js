@@ -59,7 +59,7 @@
      if(primary!==socialBox)primary.replaceChildren()
      if(pref!==socialBox)pref.replaceChildren()
      $('profileSocialStatus').textContent=''
-     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','memberFollow');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};primary.append(b)}
+     if(!s.self&&(s.canFollow||s.followed)){const b=el('button',s.followed?'Following':'+ Follow','memberFollow');b.type='button';b.setAttribute('aria-pressed',String(s.followed));b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{profile:id,value:!s.followed},t));window.aempyConnectionsChanged?.()}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}};primary.append(b)}
      if(s.self){
       ownerActions(true)
       if(!s.discoverable||s.enabled){
