@@ -404,3 +404,37 @@
 }
 
 .profileEditDialog .profileEditPublicNote{font:500 12px/1.5 M;color:#a5b5bf;margin:0}
+
+/* The four main profile tabs have equal space; account information lives
+   behind the joined date, not another feed tab. */
+.memberProfilePage.profileReference .memberTabs a{flex:1 0 0;min-width:0;justify-content:center;padding:0 8px}
+.memberProfilePage .memberAboutDialog{width:min(100% - 24px,520px);max-width:520px;border:1px solid #35404a;border-radius:16px;padding:0;overflow:auto;max-height:calc(100dvh - 24px);margin:auto;background:#0d1117;color:#edf3f5;font:500 14px/1.5 M,Arial,sans-serif}
+.memberProfilePage .memberAboutDialog::backdrop{background:#000a}
+.memberAboutDialog .memberAboutTop{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-bottom:1px solid #2b353d;position:sticky;top:0;background:#0d1117;z-index:2}
+.memberAboutDialog .memberAboutTop button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#edf3f5;cursor:pointer}
+.memberAboutDialog .memberAboutTop button svg{width:23px;height:23px}
+.memberAboutDialog .memberAboutTop h2{margin:0;font:750 18px/1.3 M;color:#f3f5f5}
+.memberAboutDialog .memberAboutIdentity{display:flex;flex-direction:column;gap:2px;padding:20px 18px 14px}
+.memberAboutDialog .memberAboutIdentity strong{font:800 21px/1.3 M}
+.memberAboutDialog .memberAboutIdentity span{color:#9eacb5}
+.memberAboutDialog .memberAbout{border:0;border-radius:0;background:transparent;padding:0 18px 18px}
+.memberAboutDialog .memberAboutRow{align-items:center;border-bottom:1px solid #29343d;padding:15px 0}
+.memberAboutDialog .memberAboutRow>span{display:flex;align-items:center;gap:8px;color:#b0bec7}
+.memberAboutDialog .memberAboutRow svg{width:19px;height:19px}
+.memberAboutDialog .identityHistoryRow{padding:14px 0}
+.memberAboutDialog .memberAbout>p{margin:14px 0;color:#96a6af}
+.profileCommentCard{padding:16px 18px;border-bottom:1px solid #29343d;overflow-wrap:anywhere}
+.profileCommentMeta{display:flex;align-items:baseline;gap:5px 7px;flex-wrap:wrap;color:#a8b6bf;font:500 12px/1.4 M}
+.profileCommentMeta a{color:#d3e5cd;font-weight:700}
+.profileCommentMeta time{margin-left:auto;font-size:11px}
+.profileCommentCard p{margin:10px 0;font:500 15px/1.5 M;white-space:pre-wrap;color:#edf1f2}
+.profileCommentCard small{display:block;color:#a8b6bf;font-size:12px}
+.profileCommentDiscussion{display:inline-flex;align-items:center;min-height:44px;color:#c7ed89;font:650 12px M}
+.profileCommentStatus{margin:18px;color:#9eacb5;text-align:center;font:500 13px/1.5 M}
+.profileCommentStatus:empty{display:none}
+#profileCommentMore{display:block;width:max-content;margin:12px auto}
+@media(max-width:760px){
+ .memberProfilePage.profileReference .memberTabs a{flex:1 0 0;min-width:0;font-size:12px;padding:0 5px}
+ .memberProfilePage .memberAboutDialog{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+ .memberAboutDialog .memberAboutTop{padding-top:calc(8px + env(safe-area-inset-top))}
+}

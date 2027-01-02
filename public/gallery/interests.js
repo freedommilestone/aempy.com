@@ -68,7 +68,7 @@
        const note=el('p',s.enabled?'Your profile accepts followers without posts or community memberships.':'Allow eligible adults to follow your profile before you publish or join a community.')
        const b=el('button',s.enabled?'Turn off follower opt-in':'Allow followers','memberEdit');b.type='button';b.onclick=async()=>{b.disabled=true;try{renderSocial(await api('/profiles/social',{action:'enable',value:!s.enabled},t))}catch(e){$('profileSocialStatus').textContent=e.message}finally{b.disabled=false}}
        pref.append(note,b)
-       if(!s.discoverable){const msg=$('profileSocialStatus');const link=anchor('Manage visibility →','#profileAbout');link.dataset.profileTab='profileAbout';msg.append('Followers are off. ',link)}
+       if(!s.discoverable){const msg=$('profileSocialStatus');const link=anchor('Manage visibility →','#profileAbout');link.dataset.profileAbout='';msg.append('Followers are off. ',link)}
       }
      }
     }
