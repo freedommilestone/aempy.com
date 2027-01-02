@@ -82,10 +82,21 @@ with sync_playwright() as p:
  expect(page.locator('#communityMembersDialog')).to_be_hidden()
  assert len(calls)==before
  expect(page).to_have_url(BASE+'/communities')
+ # Empty roster stays plain text; separate Invite opens a shareable link.
+ page.evaluate("Object.defineProperty(navigator,'share',{value:undefined,configurable:true})")
+ invite=joined.nth(1).get_by_role('button',name='Invite friends to Test Show')
+ invite.click()
+ share=page.get_by_role('dialog',name='Invite to Test Show')
+ expect(share).to_be_visible()
+ expect(share.locator('#communityInviteUrl')).to_have_value(BASE+'/communities/title/show%3Atest-show?invite=1')
+ assert len(calls)==before
+ page.get_by_role('button',name='Close invitation').click()
+ expect(invite).to_be_focused()
  show_member_count=1
  page.evaluate("dispatchEvent(new StorageEvent('storage',{key:'aempy-membership-refresh'}))")
  show_button=joined.nth(1).get_by_role('button',name='View members of Test Show')
  expect(show_button).to_contain_text('1 other member')
+ expect(joined.nth(1).locator('[data-community-invite]')).to_have_count(0)
  show_button.click()
  expect(page.get_by_role('dialog',name='Test Show members').locator('.communityMemberListRow')).to_have_count(1)
  page.get_by_role('button',name='Close members').click()

@@ -276,3 +276,12 @@
 .communityPage[data-community-page=title] #titleRosterMore{margin:12px 16px 16px}
 .communityPage[data-community-page=title] #titleRosterStatus:not(:empty){padding:0 16px 10px}
 @media(max-width:400px){.communityPage[data-community-page=title] .titleCommunityHero .titleCommunityArt{width:70px;height:94px}.communityPage[data-community-page=title] .titleCommunityHero{gap:12px}.communityPage[data-community-page=title] .communityMain{padding:12px 12px 85px}}
+.communityInviteRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.communityMain .communityInviteButton{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 3px;border:0;background:none;color:var(--lime);font:750 13px M,Arial,sans-serif;cursor:pointer}
+.communityInviteButton svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.communityInviteButton:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:5px}
+.communityInviteDialog{padding:16px}
+.communityInviteDialog input{display:block;width:100%;min-width:0;box-sizing:border-box;padding:12px;margin:6px 0 12px;border:1px solid #465762;border-radius:8px;background:#142028;color:#edf2f4;font:14px M,Arial,sans-serif}
+.communityInviteDialog label,.communityInviteDialog p{font-size:14px;line-height:1.5;color:#b7c6ce}
+.communityInviteDialog #communityInviteStatus:empty{display:none}
+.titleInvitation{margin:12px 0}

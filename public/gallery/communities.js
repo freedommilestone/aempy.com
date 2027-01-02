@@ -54,9 +54,28 @@
    const people=(t.memberPreview?.people||[]).filter(validPerson).slice(0,4),n=t.memberPreview?.memberCount,count=Number.isInteger(n)&&n>=0?(n===0?'No other members yet':n+' '+(n===1?'other member':'other members')):'View members'
    // A confirmed empty roster is informational, not a navigation target.
    // If the optional preview is unavailable, don't invent a count or link.
-   const members=n===0?'<small class="communityMemberEmpty">No other members yet</small>':Number.isInteger(n)&&n>0||people.length?'<button type="button" class="communityMemberStack" data-community-members="'+esc(t.key)+'" aria-label="View members of '+esc(t.name)+'" aria-haspopup="dialog">'+(people.length?'<span class="communityMemberFaces">'+people.map(memberFace).join('')+'</span>':'')+'<small>'+esc(count)+'</small></button>':''
+   const members=n===0?'<div class="communityInviteRow"><small class="communityMemberEmpty">No other members yet</small><button type="button" class="communityInviteButton" data-community-invite="'+esc(t.key)+'" aria-label="Invite friends to '+esc(t.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M6 12H4v9h16v-9h-2"/></svg>Invite</button></div>':Number.isInteger(n)&&n>0||people.length?'<button type="button" class="communityMemberStack" data-community-members="'+esc(t.key)+'" aria-label="View members of '+esc(t.name)+'" aria-haspopup="dialog">'+(people.length?'<span class="communityMemberFaces">'+people.map(memberFace).join('')+'</span>':'')+'<small>'+esc(count)+'</small></button>':''
    return '<article class="joinedCommunityRow" data-joined-key="'+esc(t.key)+'"><a class="joinedCommunityCover" href="'+esc(t.href)+'" aria-label="Open '+esc(t.name)+' community"><span class="titleCommunityArt">'+art(t)+'<b>'+esc(t.name.slice(0,1).toUpperCase())+'</b></span></a><div class="joinedCommunityText"><a class="joinedCommunityTitle" href="'+esc(t.href)+'"><strong>'+esc(t.name)+'</strong><span aria-hidden="true">›</span></a>'+members+'</div></article>'
   }
+  const inviteDialog=$('communityInviteDialog'),inviteInput=$('communityInviteUrl'),inviteStatus=$('communityInviteStatus')
+  let inviteOpener=null
+  inviteDialog.addEventListener('close',()=>{inviteOpener?.focus({preventScroll:true});inviteOpener=null;inviteInput.value='';inviteStatus.textContent=''})
+  $('communityInviteClose').onclick=()=>inviteDialog.close()
+  $('communityInviteCopy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(inviteInput.value);inviteStatus.textContent='Link copied.'}
+   catch{inviteInput.focus();inviteInput.select();inviteStatus.textContent='Select and copy the link to share.'}
+  }
+  groups.addEventListener('click',async event=>{
+   const button=event.target.closest('[data-community-invite]');if(!button)return
+   const t=personal.find(t=>t.kind==='community'&&t.key===button.dataset.communityInvite&&t.memberPreview?.memberCount===0)
+   if(!t||!token()||switching)return
+   const url=new URL(titleHref(t.key),location.origin);url.searchParams.set('invite','1')
+   if(navigator.share){
+    try{await navigator.share({title:'Join '+t.name+' on Aempy',text:'Come join the '+t.name+' community on Aempy.',url:url.href});return}catch(error){if(error?.name==='AbortError')return}
+   }
+   if(switching||!token())return
+   inviteOpener=button;$('communityInviteHeading').textContent='Invite to '+t.name;inviteInput.value=url.href;inviteStatus.textContent='';inviteDialog.showModal()
+  })
   const roster=$('communityMembersDialog'),rosterList=$('communityMembersList'),rosterMore=$('communityMembersMore'),rosterStatus=$('communityMembersStatus')
   let rosterKey=null,rosterCursor=null,rosterGeneration=0,rosterBusy=false,rosterPeople=new Set(),rosterOpener=null
   function resetRoster(){
@@ -144,6 +163,7 @@
   let queuedMine=false
   function clearMine(){
    if(roster.open)roster.close()
+   if(inviteDialog.open)inviteDialog.close()
    mineReady=false;groups.replaceChildren();parties.replaceChildren();invites.replaceChildren();invites.hidden=true;$('partyMine').hidden=true;personal=[];renderSearch()
   }
   function retryState(message,account=false){
@@ -196,6 +216,7 @@
   return
  }
  if(page==='title'&&/^(game|show):[a-z0-9][a-z0-9-]{0,99}$/.test(slug)){
+  let finishInvite=()=>{}
   let data=null,titleGeneration=0,rosterCursor=null,rosterGeneration=0,rosterBusy=false,rosterSeen=new Set(),peopleById=new Map()
   const roster=$('titleMembersDialog'),list=$('titlePeopleCards'),more=$('titleRosterMore'),rosterStatus=$('titleRosterStatus'),opener=$('titlePeople')
   const validPerson=p=>p&&typeof p.name==='string'&&typeof p.username==='string'&&/^[a-f0-9]{64}$/.test(p.id)
@@ -251,6 +272,7 @@
    $('titleMemberCount').textContent=countLabel(countOther(d));$('titleMemberFaces').innerHTML=[...peopleById.values()].slice(0,4).map(face).join('')
    $('titleMemberFaces').hidden=!peopleById.size;opener.hidden=false
    membershipCopy(joined)
+   if(joined)finishInvite()
    $('titleParties').innerHTML=partyList.map(c=>card(c)).join('')
    $('titlePartyEmpty').hidden=partyList.length>0
   }
@@ -277,6 +299,49 @@
    b.disabled=true;try{await api({action:'invite',slug:select.value,target:p.id});rosterStatus.textContent='Invitation sent.'}catch(e){rosterStatus.textContent=e.message}finally{b.disabled=false}
   })
   $('createTitleParty').hidden=true
+  // A public invitation links to a title, not an account or private party.
+  // Merely opening or previewing it never writes membership. Acceptance
+  // survives account creation using a short-lived, browser-local intent.
+  const invitation=$('titleInvitation'),query=new URLSearchParams(location.search),intentKey='aempy-title-invite:'+slug
+  if(invitation&&(query.get('invite')==='1'||query.has('accept'))){
+   const accept=$('acceptTitleInvite'),message=$('titleInviteMessage'),account=$('titleInviteAccount')
+   invitation.hidden=false
+   const currentPath=titleHref(slug)
+   const storedIntent=()=>{try{return JSON.parse(localStorage.getItem(intentKey)||'null')}catch{return null}}
+   const clearIntent=()=>{try{localStorage.removeItem(intentKey)}catch{}}
+   const saveIntent=()=>{
+    const nonce=crypto.randomUUID()
+    try{localStorage.setItem(intentKey,JSON.stringify({nonce,expires:Date.now()+86400000}))}catch{}
+    return nonce
+   }
+   const accountPath=nonce=>'/account?returnTo='+encodeURIComponent(currentPath+'?accept='+nonce)
+   const cleanUrl=()=>history.replaceState(null,'',currentPath)
+   finishInvite=()=>{clearIntent();cleanUrl();accept.hidden=true;account.hidden=true;message.textContent='You’re in! Welcome to the community.'}
+   const confirmJoin=async(nonce)=>{
+    if(accept.disabled||switching)return
+    if(!token()){location.assign(accountPath(nonce));return}
+    accept.disabled=true;account.hidden=true;message.textContent='Joining community…'
+    try{
+     const d=await api({action:'joinTitle',titleKey:slug,summary:true,confirm:true})
+     if(d.joined!==true||d.title?.key!==slug)throw Error('Could not join. Try again.')
+     finishInvite()
+     membershipCopy(true)
+     window.dispatchEvent(new CustomEvent('aempy:membership-changed',{detail:{key:slug,joined:true}}))
+     try{localStorage.setItem('aempy-membership-refresh',String(Date.now())+':'+Math.random())}catch{}
+    }catch(e){
+     if(switching)return
+     message.textContent=e.message||'Could not join. Please try again.'
+     if([401,403].includes(e.status)){account.href=accountPath(nonce);account.hidden=false}
+    }finally{accept.disabled=false}
+   }
+   accept.onclick=()=>confirmJoin(saveIntent())
+   const pending=storedIntent(),nonce=query.get('accept')
+   if(nonce&&pending?.nonce===nonce&&Number.isFinite(pending.expires)&&pending.expires>Date.now()&&/^[a-f0-9-]{36}$/.test(nonce)&&token()){
+    confirmJoin(nonce)
+   }else if(!token()){
+    accept.textContent='Sign in or sign up to join'
+   }
+  }
   if(token())refreshTitle()
   return
  }

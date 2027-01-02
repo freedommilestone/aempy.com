@@ -69,6 +69,12 @@
  }
  link.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;event.preventDefault();change()})
  addEventListener('storage',event=>{if(event.key===storageKey||event.key===null){reset();load()}else if(['aempy-membership-refresh','aempy-badge-refresh'].includes(event.key)&&!making){loaded=false;load()}})
+ addEventListener('aempy:membership-changed',event=>{
+  if(event.detail?.key!==key||typeof event.detail.joined!=='boolean'||making)return
+  // Another confirmed action (such as an accepted invitation) may update
+  // this same title without a click on the membership control.
+  generation++;reading?.abort();reading=null;loaded=true;allowed=true;render(event.detail.joined)
+ })
  addEventListener('pagehide',reset)
  addEventListener('pageshow',event=>{if(event.persisted){reset();load()}})
  load()
