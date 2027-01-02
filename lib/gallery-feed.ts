@@ -123,10 +123,15 @@ export async function galleryFeed(page:Page){
  if(page.kind==='home'&&page.feed==='mine'){initial=[];noindex=true}
  if(page.kind==='home'&&page.feed==='trending')initial=[...initial].sort((a,b)=>b.created-a.created)
  const cleanHome=page.kind==='home'&&!page.legacyPlayer
- const header=spotlight.slice(spotlight.indexOf('<header>'),spotlight.indexOf('</header>')+9)
+ let header=spotlight.slice(spotlight.indexOf('<header>'),spotlight.indexOf('</header>')+9)
   .replace('href="/"',page.kind==='home'?'href="/" aria-current="page"':'href="/"')
   .replace("browse('Search')","document.getElementById('videoSearch').focus()")
   .replace('<button onclick="newsletter()">Newsletter</button>','<a href="/newsletter">Newsletter</a>')
+ if(page.kind==='channel'){
+  const name=initial.find(p=>p.channel===page.id&&p.profileId&&p.channelLabel)?.channelLabel||page.id||'Source'
+  const count=available?initial.length.toLocaleString()+' '+(initial.length===1?'post':'posts'):''
+  header=header.replace('<button class="search"',()=>'<div class="sourceTopIdentity"><strong>'+e(name)+'</strong><small id="sourceTopCount">'+e(count)+'</small></div><button type="button" id="sourceTopShare" class="sourceTopIcon" aria-label="Share profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button><button class="search"')
+ }
  // The same public fallback is available to every visitor, not just crawlers.
  let html=template.replace('<!--header-->',()=>header).replace('<main>',()=>'<main'+(mainClass?' class="'+mainClass+'"':'')+'>'+extra)
   .replace('<!--game-header-->',()=>gameSections?.header||'')
@@ -144,6 +149,7 @@ export async function galleryFeed(page:Page){
   if(!initial.length)html=html.replace('class="gameHubColumns"','class="gameHubColumns noGamePosts"').replace('class="gamePostsHeading"','class="gamePostsHeading" hidden')
   if(page.gameSort==='recent')html=html.replace('Most popular posts</h2>','Recent posts</h2>').replace('data-game-order="top" aria-current="page"','data-game-order="top"').replace('data-game-order="new"','data-game-order="new" aria-current="page"')
  }
+ if(page.kind==='channel')html=html.replace('<header>','<body class="cleanPost cleanChannel sourceProfileReference"><header>')
  if(page.kind==='watch'||page.kind==='article')html=html.replace('<html lang="en">','<html lang="en" class="seoWatchPage">').replace('<header>','<body class="cleanPost cleanWatch"><header>').replace('<h1 id="heading">For you</h1>','<div id="heading">For you</div>')
  html=html.replace('<script src="/gallery/videos.js">','<script src="/gallery/age-client.js"></script><script src="/gallery/interest-rank.js"></script><script src="/gallery/like-rank.js"></script><script src="/gallery/trending-rank.js"></script><script src="/gallery/videos.js">')
  html=seoHtml(await withGalleryFooter(html),{path:url,title,description,image,schema,noindex,type:page.kind==='article'?'article':page.kind==='watch'?'video.other':'website'})

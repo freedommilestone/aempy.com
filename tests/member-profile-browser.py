@@ -78,6 +78,8 @@ with sync_playwright() as p:
  expect(page.locator('#profilePostsSearchPanel')).to_be_hidden()
  expect(page.locator('#profileBadgePreview')).to_have_count(0)
  expect(page.locator('.memberCover')).to_be_visible()
+ for selector in ('.memberCover','#profilePosts .memberPostMedia'):
+  rect=page.locator(selector).first.bounding_box();assert abs(rect['x'])<=1 and abs(rect['width']-390)<=1,(selector,rect)
  expect(page.locator('.memberJoined')).to_contain_text('Joined December 2026')
  expect(page.locator('.memberHandle')).to_have_text('@test_creator')
  assert page.locator('.memberAvatar').bounding_box()['y'] < page.locator('.memberCover').bounding_box()['y']+page.locator('.memberCover').bounding_box()['height']

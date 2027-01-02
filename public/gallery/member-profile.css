@@ -358,3 +358,12 @@
  .memberProfilePage .memberActions #profilePrimaryAction a,.memberProfilePage .memberActions #profilePrimaryAction button{padding-inline:11px}
  .memberProfilePage .memberMoreMenu{right:auto;left:0}
 }
+
+/* Both registered and source profiles use an edge-to-edge mobile timeline. */
+@media(max-width:760px){
+ .cleanPost.memberProfilePage.profileReference main.identityPage{width:100%;max-width:none;margin:0 auto 76px;padding:0}
+ .memberProfilePage.profileReference .memberCover{width:100%;border-radius:0}
+ .memberProfilePage .memberPost{padding:0 0 7px}
+ .memberProfilePage .memberPostMedia{border-radius:0}
+ .memberProfilePage .memberPostInfo{padding:9px 14px 0}
+}
